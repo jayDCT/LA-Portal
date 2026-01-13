@@ -1,17 +1,17 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import MainLayout from "@/components/layout/MainLayout";
-
+import { Leads } from "@/Pages/Leads";
 // Placeholder pages - replace with actual imports when pages are created
 const Dashboard = () => (
   <div className="p-6">
     <h1 className="text-2xl font-bold">Dashboard</h1>
   </div>
 );
-const Leads = () => (
-  <div className="p-6">
-    <h1 className="text-2xl font-bold">Leads</h1>
-  </div>
-);
+// const Leads = () => (
+//   <div className="p-6">
+//     <h1 className="text-2xl font-bold">Leads</h1>
+//   </div>
+// );
 const Owners = () => (
   <div className="p-6">
     <h1 className="text-2xl font-bold">Owners</h1>
