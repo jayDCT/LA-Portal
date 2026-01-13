@@ -41,8 +41,8 @@ function AppRoutes() {
           <Route index element={<Dashboard />} />
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="leads" element={<Leads />} />
-          <Route path="users" element={<Users />} />
-          <Route path="documents" element={<Documents />} />
+          {/* <Route path="users" element={<Users />} /> */}
+          {/* <Route path="documents" element={<Documents />} /> */}
           <Route path="owners" element={<Owners />} />
           <Route path="mediators" element={<Mediators />} />
           <Route path="masters" element={<Masters />} />
