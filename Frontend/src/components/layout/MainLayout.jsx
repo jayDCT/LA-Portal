@@ -4,9 +4,9 @@ import Topbar from "./Topbar";
 
 function MainLayout() {
   return (
-    <div className="flex h-screen bg-background">
+    <div className="h-screen overflow-hidden bg-background">
       <Sidebar />
-      <div className="flex flex-col flex-1 overflow-hidden">
+      <div className="flex h-screen flex-col overflow-hidden md:pl-52">
         <Topbar />
         <main className="flex-1 overflow-y-auto">
           <Outlet />
