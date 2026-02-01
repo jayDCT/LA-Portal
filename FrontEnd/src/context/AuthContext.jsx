@@ -1,5 +1,17 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { usersAPI, authAPI } from '../services/api';
+import { 
+  getToken, 
+  getUserId, 
+  getUserData, 
+  getUserRole,
+  getUserAccess,
+  setUserAccess as storeUserAccess,
+  clearAllAuthData,
+  storeAuthSession,
+  isRememberMeEnabled,
+  getRememberedEmail
+} from '../utils/authStorage';
 
 const AuthContext = createContext(null);
 
@@ -18,7 +30,8 @@ const isTokenExpired = (token) => {
   try {
     const payload = JSON.parse(atob(token.split('.')[1]));
     const currentTime = Date.now() / 1000;
-    return payload.exp < currentTime;
+    // Add 30 second buffer to handle clock skew and timing issues
+    return payload.exp < (currentTime + 30);
   } catch (error) {
     console.error('Invalid token format:', error);
     return true;
@@ -31,24 +44,25 @@ export const AuthProvider = ({ children }) => {
   const [error, setError] = useState(null);
   const [isFirstLogin, setIsFirstLogin] = useState(false);
   const [forcePasswordChange, setForcePasswordChange] = useState(false);
+  const [userAccess, setUserAccess] = useState([]);
 
   // Clear session helper
   const clearSession = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user_id');
-    localStorage.removeItem('user');
+    clearAllAuthData();
     setUser(null);
     setError(null);
     setIsFirstLogin(false);
     setForcePasswordChange(false);
+    setUserAccess([]);
   };
 
   useEffect(() => {
     const initAuth = async () => {
       try {
-        const token = localStorage.getItem('token');
-        const userId = localStorage.getItem('user_id');
-        const userData = localStorage.getItem('user');
+        const token = getToken(); // Check both localStorage and sessionStorage
+        const userId = getUserId();
+        const userData = getUserData();
+        const userAccessData = getUserAccess(); // Get stored access data
 
         if (!token) {
           setLoading(false);
@@ -62,6 +76,11 @@ export const AuthProvider = ({ children }) => {
           setError('Your session has expired. Please log in again.');
           setLoading(false);
           return;
+        }
+
+        // Set user access from storage if available
+        if (userAccessData) {
+          setUserAccess(userAccessData);
         }
 
         if (userData) {
@@ -82,7 +101,7 @@ export const AuthProvider = ({ children }) => {
                 const response = await usersAPI.getById(userId);
                 const userData = { ...response, token };
                 setUser(userData);
-                localStorage.setItem('user', JSON.stringify(response));
+                storeAuthSession({ user: response, rememberMe: isRememberMeEnabled() });
               } catch (fetchError) {
                 console.error('Failed to fetch user profile:', fetchError);
                 // If we can't get user data but token is valid, keep minimal user
@@ -98,11 +117,8 @@ export const AuthProvider = ({ children }) => {
             const response = await usersAPI.getById(userId);
             const userData = { ...response, token };
             setUser(userData);
-            // Store user data in localStorage for future use
-            localStorage.setItem('user', JSON.stringify(response));
-            if (response.role) {
-              localStorage.setItem('userRole', response.role);
-            }
+            // Store user data for future use
+            storeAuthSession({ user: response, rememberMe: isRememberMeEnabled() });
           } catch (fetchError) {
             console.error('Failed to fetch user profile:', fetchError);
             // If token is expired, this will be caught by API layer
@@ -174,25 +190,23 @@ export const AuthProvider = ({ children }) => {
           throw new Error('Received expired token from server');
         }
 
-        localStorage.setItem('token', response.token);
+        // Store complete auth session with proper persistence
+        storeAuthSession({
+          token: response.token,
+          user: response.user,
+          rememberMe,
+          email: credentials.email
+        });
 
-        // Handle remember me
-        if (rememberMe) {
-          localStorage.setItem('rememberMe', 'true');
-          localStorage.setItem('rememberedEmail', credentials.email);
-        } else {
-          localStorage.removeItem('rememberMe');
-          localStorage.removeItem('rememberedEmail');
-        }
-
-        // Store user data if available
+        // Set user state and access
         if (response.user) {
-          localStorage.setItem('user_id', response.user.id || response.user.user_id);
-          localStorage.setItem('user', JSON.stringify(response.user));
-          if (response.user.role) {
-            localStorage.setItem('userRole', response.user.role);
-          }
           setUser({ ...response.user, token: response.token });
+          
+          // Store access data if available
+          if (response.access) {
+            setUserAccess(response.access);
+            storeUserAccess(response.access); // Store in storage
+          }
 
           // Check if it's first login
           if (response.user.firstLogin) {
@@ -232,17 +246,12 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user_id');
-    localStorage.removeItem('user');
-    localStorage.removeItem('userRole');
-    localStorage.removeItem('rememberMe');
-    localStorage.removeItem('rememberedEmail');
+    clearAllAuthData();
     setUser(null);
     setError(null);
     setIsFirstLogin(false);
     setForcePasswordChange(false);
-    clearSession();
+    setUserAccess([]);
   };
 
   const markPasswordChanged = () => {
@@ -251,7 +260,7 @@ export const AuthProvider = ({ children }) => {
     // Update stored user data
     if (user) {
       const updatedUser = { ...user, firstLogin: false };
-      localStorage.setItem('user', JSON.stringify(updatedUser));
+      storeAuthSession({ user: updatedUser, rememberMe: isRememberMeEnabled() });
       setUser(updatedUser);
     }
   };
@@ -270,6 +279,7 @@ export const AuthProvider = ({ children }) => {
         forcePasswordChange,
         isAuthenticated: Boolean(user?.token && !isTokenExpired(user.token)),
         userRole: user?.role,
+        userAccess,
         clearError: () => setError(null),
       }}
     >

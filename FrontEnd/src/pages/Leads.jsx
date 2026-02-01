@@ -10,7 +10,7 @@ import { useMediators } from "../context/MediatorsContext.jsx"
 import { useUsers } from "../context/UsersContext.jsx"
 import { useMaster } from "../context/Mastercontext.jsx"
 import { useLeads } from "../context/LeadsContext.jsx"
-import { locationsAPI } from "../services/api"
+import { useYield } from "../context/YieldContext.jsx"
 import { ChevronLeft, Upload, FileText, CheckCircle2, AlertCircle, Loader2 } from "lucide-react"
 import LeadStepper from "@/components/ui/LeadStepper"
 import toast from "react-hot-toast"
@@ -22,6 +22,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   const { users, loading: usersLoading, fetchUsers } = useUsers()
   const { masters, loading: stagesLoading, fetchStages } = useMaster()
   const { formError, formLoading, clearFormError, getCurrentUserRole, setFormError, transformLeadPayload, submitLeadForm } = useLeads()
+  const { yieldResult, calculateYieldPercentage, updateYieldData, updateNestedYieldData } = useYield()
 
   // Helper function to check if a field is editable
   const isFieldEditable = (fieldName) => {
@@ -105,6 +106,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     location: "",
     zone: "",
     area: "",
+    // areaValue: "", // Added for area calculation
+    // areaUnit: "hectare", // Added for area calculation
     landName: "",
     sourceCategory: "",
     source: "",
@@ -196,14 +199,175 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     callDate: "", // Call date for calls and notes
     callTime: "", // Call time for calls and notes
     callNotes: "", // Call notes for calls
+
+    // Site area fields for yield calculation
+    roadSiteArea: "",
+    osrSiteArea: "",
+    tnebSiteArea: "",
+    localBodySiteArea: "",
+    manualRoadArea: "",
+    osrManualRoadArea: "",
+    tnebManualRoadArea: "",
+    localBodyManualRoadArea: "",
+    osrPercentage: "10",
+    tnebPercentage: "0.5",
+    localBodyPercentage: "0.5",
+
+    // Channel, gas line, HT tower line fields
+    channelWidth: "",
+    channelLength: "",
+    channelInBetween: "",
+    channelNearBoundary: "",
+    gasLineWidth: "",
+    gasLineLength: "",
+    gasLineInBetween: "",
+    gasLineNearBoundary: "",
+    htTowerLineWidth: "",
+    htTowerLineLength: "",
+    htTowerLineInBetween: "",
+    htTowerLineNearBoundary: "",
+
+    // River, lake, railway, burial, highway fields
+    riverLength: "",
+    riverNearBoundary: "",
+    lakeLength: "",
+    lakeNearBoundary: "",
+    railwayBoundaryLength: "",
+    railwayBoundaryNearBoundary: "",
+    burialGroundLength: "",
+    burialGroundNearBoundary: "",
+    highwayLength: "",
+    highwayNearBoundary: "",
   })
 
-  console.log('formdata :>> ', formData);
+  // Calculate OSR eligibility based on area input
+  const isOSREligible = useCallback(() => {
+    if (!formData.areaValue || !formData.areaUnit) return false;
+    
+    const value = parseFloat(formData.areaValue);
+    if (isNaN(value) || value <= 0) return false;
+
+    // Convert area to cents
+    let areaInCents;
+    switch (formData.areaUnit) {
+      case "cents":
+        areaInCents = value;
+        break;
+      case "acres":
+        areaInCents = value * 100;
+        break;
+      case "hectare":
+        areaInCents = value * 247.105;
+        break;
+      default:
+        return false;
+    }
+
+    // OSR eligible if area is >= 247 cents (with tolerance for rounding)
+    return Math.abs(areaInCents - 247) <= 0.5 || areaInCents > 247;
+  }, []);
+
+  // Calculate yield with current form data
+  const handleCalculateYield = useCallback(() => {
+    console.log('🔥 Calculate Yield Button Clicked!');
+    
+    // First update the context with current form data
+    const yieldData = {
+      area: {
+        value: parseFloat(formData.areaValue) || 0,
+        unit: formData.areaUnit || 'cents'
+      },
+      channel: {
+        width: parseFloat(formData.channelWidth) || 0,
+        length: parseFloat(formData.channelLength) || 0,
+        inBetween: parseFloat(formData.channelInBetween) || 0,
+        nearBoundary: parseFloat(formData.channelNearBoundary) || 0
+      },
+      gasLine: {
+        width: parseFloat(formData.gasLineWidth) || 0,
+        length: parseFloat(formData.gasLineLength) || 0,
+        inBetween: parseFloat(formData.gasLineInBetween) || 0,
+        nearBoundary: parseFloat(formData.gasLineNearBoundary) || 0
+      },
+      htTowerLine: {
+        width: parseFloat(formData.htTowerLineWidth) || 0,
+        length: parseFloat(formData.htTowerLineLength) || 0,
+        inBetween: parseFloat(formData.htTowerLineInBetween) || 0,
+        nearBoundary: parseFloat(formData.htTowerLineNearBoundary) || 0
+      },
+      river: {
+        length: parseFloat(formData.riverLength) || 0,
+        nearBoundary: parseFloat(formData.riverNearBoundary) || 0
+      },
+      lake: {
+        length: parseFloat(formData.lakeLength) || 0,
+        nearBoundary: parseFloat(formData.lakeNearBoundary) || 0
+      },
+      railwayBoundary: {
+        length: parseFloat(formData.railwayBoundaryLength) || 0,
+        nearBoundary: parseFloat(formData.railwayBoundaryNearBoundary) || 0
+      },
+      burialGround: {
+        length: parseFloat(formData.burialGroundLength) || 0,
+        nearBoundary: parseFloat(formData.burialGroundNearBoundary) || 0
+      },
+      highway: {
+        length: parseFloat(formData.highwayLength) || 0,
+        nearBoundary: parseFloat(formData.highwayNearBoundary) || 0
+      },
+      roadArea: {
+        siteArea: parseFloat(formData.roadSiteArea) || 0,
+        manualRoadArea: parseFloat(formData.manualRoadArea) || 0
+      },
+      osr: isOSREligible() ? {
+        siteArea: parseFloat(formData.osrSiteArea) || 0,
+        manualRoadArea: parseFloat(formData.osrManualRoadArea) || 0,
+        percentage: parseFloat(formData.osrPercentage) || 0
+      } : null,
+      tneb: {
+        siteArea: parseFloat(formData.tnebSiteArea) || 0,
+        manualRoadArea: parseFloat(formData.tnebManualRoadArea) || 0,
+        percentage: parseFloat(formData.tnebPercentage) || 0
+      },
+      localBody: {
+        siteArea: parseFloat(formData.localBodySiteArea) || 0,
+        manualRoadArea: parseFloat(formData.localBodyManualRoadArea) || 0,
+        percentage: parseFloat(formData.localBodyPercentage) || 0
+      }
+    };
+
+    console.log('📊 Yield Data:', yieldData);
+
+    // Update all context data
+    Object.entries(yieldData).forEach(([key, value]) => {
+      if (value !== null && value !== undefined) {
+        if (typeof value === 'object' && !Array.isArray(value)) {
+          Object.entries(value).forEach(([subKey, subValue]) => {
+            updateNestedYieldData(key, subKey, subValue);
+          });
+        } else {
+          updateYieldData(key, value);
+        }
+      }
+    });
+
+    // Then calculate yield
+    const result = calculateYieldPercentage();
+    console.log('🎯 Calculation Result:', result);
+    console.log('🎯 Current yieldResult from context:', yieldResult);
+  }, [
+    formData, 
+    isOSREligible, 
+    updateYieldData, 
+    updateNestedYieldData, 
+    calculateYieldPercentage,
+    yieldResult
+  ]);
+
   // Store original data for change tracking
   const [originalData, setOriginalData] = useState(null)
 
-  const [locationsData, setLocationsData] = useState({ locations: [], regions: [], zones: [] })
-  const [loading, setLoading] = useState({ locations: false, regions: false, zones: false, submit: false })
+  const [loading, setLoading] = useState({ submit: false })
   const [errors, setErrors] = useState({})
 
   // Form persistence functions
@@ -322,85 +486,18 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   }
 
   const fetchLocations = useCallback(async () => {
-    setLoading((prev) => ({ ...prev, locations: true, regions: true, zones: true }))
-    setFormError(null)
-    // const loadingToast = toast.loading('Loading locations...')
-
-    try {
-      const locationsData = await locationsAPI.getAll()
-      const transformedLocations = locationsData.map((loc) => ({
-        id: loc._id,
-        name: loc.location,
-        regions: loc.regions || [],
-      }))
-
-      const transformedRegions = []
-      const transformedZones = []
-
-      locationsData.forEach((location) => {
-        if (location.regions?.length > 0) {
-          location.regions.forEach((region) => {
-            transformedRegions.push({
-              id: region._id,
-              location: location.location,
-              region: region.region,
-              zones: region.zones || [],
-            })
-
-            if (region.zones?.length > 0) {
-              region.zones.forEach((zone) => {
-                transformedZones.push({
-                  id: zone._id,
-                  location: location.location,
-                  region: region.region,
-                  zone: zone.zone,
-                })
-              })
-            }
-          })
-        }
-      })
-
-      setLocationsData({ locations: transformedLocations, regions: transformedRegions, zones: transformedZones })
-      // toast.success('Locations loaded successfully', { id: loadingToast })
-    } catch (err) {
-      console.error("Failed to fetch locations:", err)
-      const errorMsg = err.response?.data?.message || "Failed to load locations. Please try again."
-      setFormError(errorMsg)
-      // toast.error(errorMsg, { id: loadingToast })
-    } finally {
-      setLoading((prev) => ({ ...prev, locations: false, regions: false, zones: false }))
-    }
+    // Locations are now handled by the masters context
+    // This function is kept for compatibility but doesn't need to do anything
+    console.log('Locations are handled by masters context');
   }, [])
 
   useEffect(() => {
     const loadData = async () => {
       try {
-        await fetchLocations()
-
-        // Fetch stages
-        if (!stagesLoading) {
-          try {
-            await fetchStages()
-            console.log('Stages fetched:', masters.stages)
-            
-            // Temporary test - add mock stages if none exist
-            if (!masters.stages || masters.stages.length === 0) {
-              console.log('No stages from API, adding test stages')
-              // This is just for testing - remove once API works
-              const testStages = [
-                { id: 'test1', name: 'Test Stage 1' },
-                { id: 'test2', name: 'Test Stage 2' },
-                { id: 'test3', name: 'Test Stage 3' }
-              ]
-              console.log('Test stages would be:', testStages)
-            }
-          } catch (err) {
-            console.error('Failed to load stages:', err)
-            toast.error('Failed to load stages. Lead stages may be limited.')
-          }
-        }
-
+        // Fetch all masters data (locations, types, stages)
+        await fetchStages()
+        console.log('Stages fetched:', masters.stages)
+        
         // Only fetch mediators if they haven't been fetched yet
         if (!mediatorsFetched && !mediatorsLoading && !mediators.length) {
           try {
@@ -424,35 +521,18 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         }
       } catch (error) {
         console.error('Initial data loading error:', error)
-        toast.error('Failed to load initial data. Please refresh the page.')
       }
-    }
+    };
 
     loadData()
-  }, [fetchLocations, fetchStages, stagesLoading, masters.stages.length, fetchMediators, mediatorsFetched, mediatorsLoading, mediators.length, usersLoading, users.length, fetchUsers])
+  }, []) // Remove all dependencies to prevent infinite loops
 
   useEffect(() => {
-    // Auto-set currentRole from localStorage when creating new lead (not editing)
     if (!data) {
       const userRole = getCurrentUserRole()
       
-      // Try to load form draft first
-      // const draft = loadFormDraft();
-      // if (draft) {
-      //   setFormData(prev => ({
-      //     ...prev,
-      //     ...draft,
-      //     currentRole: userRole // Always use current user role
-      //   }));
-      //   setHasUnsavedChanges(true);
-      //   // toast.success('Draft loaded', { 
-      //   //   icon: '📝',
-      //   //   duration: 3000 
-      //   // });
-      // } else {
-        // Reset form to initial state when creating new lead
+ 
         setFormData({
-          // Basic Lead Information
           leadType: "mediator",
           contactNumber: "",
           mediatorName: "",
@@ -460,6 +540,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
           location: "",
           zone: "",
           area: "",
+          areaValue: "", // Added for area calculation
+          areaUnit: "hectare", // Added for area calculation
           landName: "",
           sourceCategory: "",
           source: "",
@@ -485,7 +567,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
           // Yield Calculation
           yield: "",
 
-          // Competitor Analysis
           competitorDeveloperName: "",
           competitorProjectName: "",
           competitorProductType: "",
@@ -536,7 +617,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
           checkSoilTest: false,
           checkWaterList: false,
 
-          // Special Fields (Checkbox + Upload)
           checkFMBSketch: false,
           fileFMBSketch: null,
           checkPattaChitta: false,
@@ -551,22 +631,60 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
           callDate: "",
           callTime: "",
           callNotes: "",
+
+          // Site area fields for yield calculation
+          roadSiteArea: "",
+          osrSiteArea: "",
+          tnebSiteArea: "",
+          localBodySiteArea: "",
+          manualRoadArea: "",
+          osrManualRoadArea: "",
+          tnebManualRoadArea: "",
+          localBodyManualRoadArea: "",
+          osrPercentage: "10",
+          tnebPercentage: "0.5",
+          localBodyPercentage: "0.5",
+
+          // Channel, gas line, HT tower line fields
+          channelWidth: "",
+          channelLength: "",
+          channelInBetween: "",
+          channelNearBoundary: "",
+          gasLineWidth: "",
+          gasLineLength: "",
+          gasLineInBetween: "",
+          gasLineNearBoundary: "",
+          htTowerLineWidth: "",
+          htTowerLineLength: "",
+          htTowerLineInBetween: "",
+          htTowerLineNearBoundary: "",
+
+          // River, lake, railway, burial, highway fields
+          riverLength: "",
+          riverNearBoundary: "",
+          lakeLength: "",
+          lakeNearBoundary: "",
+          railwayBoundaryLength: "",
+          railwayBoundaryNearBoundary: "",
+          burialGroundLength: "",
+          burialGroundNearBoundary: "",
+          highwayLength: "",
+          highwayNearBoundary: "",
         })
         setOriginalData(null)
         setHasUnsavedChanges(false)
-      // }
     }
   }, [data])
 
   useEffect(() => {
     if (!data) return
 
-    // hydrate from backend schema
     const firstCompetitor = Array.isArray(data.competitorAnalysis) ? data.competitorAnalysis[0] : null
     const firstChecklist = Array.isArray(data.checkListPage) ? data.checkListPage[0] : null
 
     const hydratedData = {
       ...data,
+      Area: data.area || "",
       leadType: data.leadType || data.lead_type || "mediator", // Ensure leadType is properly mapped
       leadStatus: data.lead_status || "",
       lead_stage: data.lead_stage || "Enquired",
@@ -577,6 +695,10 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       callDate: data.callDate || "",
       callTime: data.callTime || "",
       callNotes: data.callNotes || "",
+
+      // Area calculation fields - prioritize yieldCalculation data
+      areaValue: (data.yieldCalculation?.area?.value ?? data.areaValue)?.toString() ?? "",
+      areaUnit: data.yieldCalculation?.area?.unit ?? data.areaUnit ?? "hectare",
 
       // Missing basic fields from API
       propertyType: data.propertyType || "",
@@ -648,6 +770,55 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       checkFMBSketch: !!(firstChecklist?.fmbSketchPath),
       checkPattaChitta: !!(firstChecklist?.pattaChittaPath),
 
+      // Yield calculation input fields from yieldCalculation.inputs
+      // Note: areaValue and areaUnit are already mapped above
+      
+      // Channel fields
+      channelWidth: (data.yieldCalculation?.inputs?.channel?.width ?? 0).toString(),
+      channelLength: (data.yieldCalculation?.inputs?.channel?.mannualLength ?? data.yieldCalculation?.inputs?.channel?.length ?? 0).toString(),
+      channelInBetween: (data.yieldCalculation?.inputs?.channel?.inBetweenSite ?? data.yieldCalculation?.inputs?.channel?.inBetween ?? 0).toString(),
+      channelNearBoundary: (data.yieldCalculation?.inputs?.channel?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.channel?.nearBoundary ?? 0).toString(),
+      
+      // Gas line fields
+      gasLineWidth: (data.yieldCalculation?.inputs?.gasLine?.width ?? 0).toString(),
+      gasLineLength: (data.yieldCalculation?.inputs?.gasLine?.length ?? 0).toString(),
+      gasLineInBetween: (data.yieldCalculation?.inputs?.gasLine?.inBetweenSite ?? data.yieldCalculation?.inputs?.gasLine?.inBetween ?? 0).toString(),
+      gasLineNearBoundary: (data.yieldCalculation?.inputs?.gasLine?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.gasLine?.nearBoundary ?? 0).toString(),
+      
+      // HT tower line fields
+      htTowerLineWidth: (data.yieldCalculation?.inputs?.htTowerLine?.width ?? 0).toString(),
+      htTowerLineLength: (data.yieldCalculation?.inputs?.htTowerLine?.manualLength ?? data.yieldCalculation?.inputs?.htTowerLine?.length ?? 0).toString(),
+      htTowerLineInBetween: (data.yieldCalculation?.inputs?.htTowerLine?.inBetweenSite ?? data.yieldCalculation?.inputs?.htTowerLine?.inBetween ?? 0).toString(),
+      htTowerLineNearBoundary: (data.yieldCalculation?.inputs?.htTowerLine?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.htTowerLine?.nearBoundary ?? 0).toString(),
+      
+      // River, lake, railway, burial, highway fields
+      riverLength: (data.yieldCalculation?.inputs?.river?.length ?? 0).toString(),
+      riverNearBoundary: (data.yieldCalculation?.inputs?.river?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.river?.nearBoundary ?? 0).toString(),
+      lakeLength: (data.yieldCalculation?.inputs?.lake?.length ?? 0).toString(),
+      lakeNearBoundary: (data.yieldCalculation?.inputs?.lake?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.lake?.nearBoundary ?? 0).toString(),
+      railwayBoundaryLength: (data.yieldCalculation?.inputs?.railwayBoundary?.length ?? 0).toString(),
+      railwayBoundaryNearBoundary: (data.yieldCalculation?.inputs?.railwayBoundary?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.railwayBoundary?.nearBoundary ?? 0).toString(),
+      burialGroundLength: (data.yieldCalculation?.inputs?.burialGround?.length ?? 0).toString(),
+      burialGroundNearBoundary: (data.yieldCalculation?.inputs?.burialGround?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.burialGround?.nearBoundary ?? 0).toString(),
+      highwayLength: (data.yieldCalculation?.inputs?.highway?.length ?? 0).toString(),
+      highwayNearBoundary: (data.yieldCalculation?.inputs?.highway?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.highway?.nearBoundary ?? 0).toString(),
+      
+      // Site area fields for yield calculation
+      roadSiteArea: (data.yieldCalculation?.inputs?.roadArea?.siteArea ?? 0).toString(),
+      manualRoadArea: (data.yieldCalculation?.inputs?.roadArea?.manualRoadArea ?? 0).toString(),
+      osrSiteArea: (data.yieldCalculation?.inputs?.osr?.siteArea ?? 0).toString(),
+      osrManualRoadArea: (data.yieldCalculation?.inputs?.osr?.manualRoadArea ?? 0).toString(),
+      osrPercentage: (data.yieldCalculation?.inputs?.osr?.percentage ?? 10).toString(),
+      tnebSiteArea: (data.yieldCalculation?.inputs?.tneb?.siteArea ?? 0).toString(),
+      tnebManualRoadArea: (data.yieldCalculation?.inputs?.tneb?.manualRoadArea ?? 0).toString(),
+      tnebPercentage: (data.yieldCalculation?.inputs?.tneb?.percentage ?? 0.5).toString(),
+      localBodySiteArea: (data.yieldCalculation?.inputs?.localBody?.siteArea ?? 0).toString(),
+      localBodyManualRoadArea: (data.yieldCalculation?.inputs?.localBody?.manualRoadArea ?? 0).toString(),
+      localBodyPercentage: (data.yieldCalculation?.inputs?.localBody?.percentage ?? 0.5).toString(),
+
+      // Yield percentage from yieldCalculation
+      yield: data.yieldCalculation?.yieldPercentage ? (data.yieldCalculation.yieldPercentage * 100).toFixed(2) : "",
+
       // Assignment fields
       assignedTo: (() => {
         if (Array.isArray(data.assignedTo) && data.assignedTo.length > 0) {
@@ -669,7 +840,74 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     
     // Store original data for change tracking (deep clone to avoid reference issues)
     setOriginalData(JSON.parse(JSON.stringify(hydratedData)))
-  }, [data])
+    
+    // Populate site areas after data is hydrated
+    setTimeout(() => {
+      populateSiteAreas();
+    }, 0);
+  }, [data?._id]) // Use only the data ID as dependency to prevent infinite loops
+
+  // Calculate area in cents from areaValue and areaUnit
+  const calculateAreaInCents = useCallback(() => {
+    const areaValue = formData.areaValue;
+    const areaUnit = formData.areaUnit;
+    
+    if (!areaValue || !areaUnit) return 0;
+    
+    const value = parseFloat(areaValue);
+    if (isNaN(value) || value <= 0) return 0;
+
+    switch (areaUnit) {
+      case "cents":
+        return value;
+      case "acres":
+        return value * 100;
+      case "hectare":
+        return value * 247.105;
+      default:
+        return 0;
+    }
+  }, []);
+
+  // Auto-populate site area fields when area changes
+  const populateSiteAreas = useCallback(() => {
+    const areaInCents = calculateAreaInCents();
+    
+    if (areaInCents > 0) {
+      console.log('🔄 Auto-mapping area to site fields:', areaInCents, 'cents');
+      
+      // Update all site area fields with the calculated area in cents
+      const siteAreaUpdates = {
+        roadSiteArea: areaInCents.toString(),
+        osrSiteArea: areaInCents.toString(),
+        tnebSiteArea: areaInCents.toString(),
+        localBodySiteArea: areaInCents.toString()
+      };
+      
+      setFormData(prev => ({ ...prev, ...siteAreaUpdates }));
+      
+      // Also update the yield context with the new site areas
+      Object.entries(siteAreaUpdates).forEach(([field, value]) => {
+        const contextField = field.replace('SiteArea', 'siteArea');
+        const contextSection = field.replace('SiteArea', '').toLowerCase();
+        if (contextSection === 'road') {
+          updateNestedYieldData('roadArea', 'siteArea', parseFloat(value) || 0);
+        } else if (contextSection === 'osr') {
+          updateNestedYieldData('osr', 'siteArea', parseFloat(value) || 0);
+        } else if (contextSection === 'tneb') {
+          updateNestedYieldData('tneb', 'siteArea', parseFloat(value) || 0);
+        } else if (contextSection === 'localbody') {
+          updateNestedYieldData('localBody', 'siteArea', parseFloat(value) || 0);
+        }
+      });
+      
+      console.log('✅ Site areas updated:', siteAreaUpdates);
+      
+      // Return the updates for immediate use
+      return siteAreaUpdates;
+    }
+    return {};
+  }, [calculateAreaInCents, updateNestedYieldData]);
 
   const handleChange = useCallback((key, value) => {
     setFormData(prev => ({ ...prev, [key]: value }))
@@ -682,7 +920,15 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         return newErrors
       })
     }
-  }, [errors])
+
+    // Auto-populate site areas when area value or unit changes
+    if (key === 'areaValue' || key === 'areaUnit') {
+      // Use setTimeout to ensure the form state is updated before calculating
+      setTimeout(() => {
+        populateSiteAreas();
+      }, 0);
+    }
+  }, [errors, populateSiteAreas])
 
   const handleMultipleChanges = (changes) => {
     const newFormData = { ...formData, ...changes };
@@ -738,6 +984,135 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     }
   }, [formData.assignedTo, onStepChange])
 
+  // Calculate yield when relevant form data changes - DISABLED to prevent infinite loops
+  // useEffect(() => {
+  //   // Only calculate if we have the necessary data
+  //   if (formData.area && formData.areaValue) {
+  //     const yieldData = {
+  //       area: {
+  //         value: parseFloat(formData.areaValue) || 0,
+  //         unit: formData.areaUnit || 'cents'
+  //       },
+  //       channel: {
+  //         width: parseFloat(formData.channelWidth) || 0,
+  //         length: parseFloat(formData.channelLength) || 0,
+  //         inBetween: parseFloat(formData.channelInBetween) || 0,
+  //         nearBoundary: parseFloat(formData.channelNearBoundary) || 0
+  //       },
+  //       gasLine: {
+  //         width: parseFloat(formData.gasLineWidth) || 0,
+  //         length: parseFloat(formData.gasLineLength) || 0,
+  //         inBetween: parseFloat(formData.gasLineInBetween) || 0,
+  //         nearBoundary: parseFloat(formData.gasLineNearBoundary) || 0
+  //       },
+  //       htTowerLine: {
+  //         width: parseFloat(formData.htTowerLineWidth) || 0,
+  //         length: parseFloat(formData.htTowerLineLength) || 0,
+  //         inBetween: parseFloat(formData.htTowerLineInBetween) || 0,
+  //         nearBoundary: parseFloat(formData.htTowerLineNearBoundary) || 0
+  //       },
+  //       river: {
+  //         length: parseFloat(formData.riverLength) || 0,
+  //         nearBoundary: parseFloat(formData.riverNearBoundary) || 0
+  //       },
+  //       lake: {
+  //         length: parseFloat(formData.lakeLength) || 0,
+  //         nearBoundary: parseFloat(formData.lakeNearBoundary) || 0
+  //       },
+  //       railwayBoundary: {
+  //         length: parseFloat(formData.railwayBoundaryLength) || 0,
+  //         nearBoundary: parseFloat(formData.railwayBoundaryNearBoundary) || 0
+  //       },
+  //       burialGround: {
+  //         length: parseFloat(formData.burialGroundLength) || 0,
+  //         nearBoundary: parseFloat(formData.burialGroundNearBoundary) || 0
+  //       },
+  //       highway: {
+  //         length: parseFloat(formData.highwayLength) || 0,
+  //         nearBoundary: parseFloat(formData.highwayNearBoundary) || 0
+  //       },
+  //       roadArea: {
+  //         siteArea: parseFloat(formData.roadSiteArea) || 0,
+  //         manualRoadArea: parseFloat(formData.manualRoadArea) || 0
+  //       },
+  //       osr: isOSREligible() ? {
+  //         siteArea: parseFloat(formData.osrSiteArea) || 0,
+  //         manualRoadArea: parseFloat(formData.osrManualRoadArea) || 0,
+  //         percentage: parseFloat(formData.osrPercentage) || 0
+  //       } : null,
+  //       tneb: {
+  //         siteArea: parseFloat(formData.tnebSiteArea) || 0,
+  //         manualRoadArea: parseFloat(formData.tnebManualRoadArea) || 0,
+  //         percentage: parseFloat(formData.tnebPercentage) || 0
+  //       },
+  //       localBody: {
+  //         siteArea: parseFloat(formData.localBodySiteArea) || 0,
+  //         manualRoadArea: parseFloat(formData.localBodyManualRoadArea) || 0,
+  //         percentage: parseFloat(formData.localBodyPercentage) || 0
+  //       }
+  //     };
+
+  //     // Update the yield context data
+  //     Object.entries(yieldData).forEach(([key, value]) => {
+  //       if (value !== null && value !== undefined) {
+  //         if (typeof value === 'object' && !Array.isArray(value)) {
+  //           Object.entries(value).forEach(([subKey, subValue]) => {
+  //             // Update nested data in context
+  //             updateNestedYieldData(key, subKey, subValue);
+  //           });
+  //         } else {
+  //           // Update simple data in context
+  //           updateYieldData(key, value);
+  //         }
+  //       }
+  //     });
+
+  //     // Calculate yield percentage
+  //     calculateYieldPercentage();
+  //   }
+  // }, [
+  //   formData.area, 
+  //   formData.areaValue, 
+  //   formData.areaUnit,
+  //   formData.channelWidth, 
+  //   formData.channelLength, 
+  //   formData.channelInBetween, 
+  //   formData.channelNearBoundary,
+  //   formData.gasLineWidth, 
+  //   formData.gasLineLength, 
+  //   formData.gasLineInBetween, 
+  //   formData.gasLineNearBoundary,
+  //   formData.htTowerLineWidth, 
+  //   formData.htTowerLineLength, 
+  //   formData.htTowerLineInBetween, 
+  //   formData.htTowerLineNearBoundary,
+  //   formData.riverLength, 
+  //   formData.riverNearBoundary,
+  //   formData.lakeLength, 
+  //   formData.lakeNearBoundary,
+  //   formData.railwayBoundaryLength, 
+  //   formData.railwayBoundaryNearBoundary,
+  //   formData.burialGroundLength, 
+  //   formData.burialGroundNearBoundary,
+  //   formData.highwayLength, 
+  //   formData.highwayNearBoundary,
+  //   formData.roadSiteArea, 
+  //   formData.manualRoadArea,
+  //   formData.osrSiteArea, 
+  //   formData.osrManualRoadArea, 
+  //   formData.osrPercentage,
+  //   formData.tnebSiteArea, 
+  //   formData.tnebManualRoadArea, 
+  //   formData.tnebPercentage,
+  //   formData.localBodySiteArea, 
+  //   formData.localBodyManualRoadArea, 
+  //   formData.localBodyPercentage,
+  //   calculateYieldPercentage,
+  //   updateYieldData,
+  //   updateNestedYieldData,
+  //   isOSREligible
+  // ])
+
   const handleFileChange = (key, file) => {
     if (file) {
       // Validate file type
@@ -761,6 +1136,23 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     setFormData((prev) => ({ ...prev, [key]: file || null }))
   }
 
+  // Prevent wheel behavior on number inputs
+  useEffect(() => {
+    const handleWheel = (e) => {
+      if (e.target.type === 'number') {
+        e.preventDefault();
+      }
+    };
+
+    // Add event listener to the document
+    document.addEventListener('wheel', handleWheel, { passive: false });
+
+    // Cleanup on unmount
+    return () => {
+      document.removeEventListener('wheel', handleWheel);
+    };
+  }, []);
+
   const handleLocationChange = (value) => {
     setFormData((prev) => ({ ...prev, location: value, zone: "", area: "" }))
   }
@@ -771,127 +1163,102 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
 
   const getOptions = useCallback(
     (type) => {
-      if (type === "location") return locationsData.locations.map((l) => ({ value: l.name, label: l.name }))
+      if (type === "location") return masters.locations.map((l) => ({ value: l.name, label: l.name }))
       if (type === "region") {
         if (!formData.location) return []
-        return locationsData.regions.filter((r) => r.location === formData.location).map((r) => ({ value: r.region, label: r.region }))
+        return masters.regions.filter((r) => r.location === formData.location).map((r) => ({ value: r.region, label: r.region }))
       }
       if (type === "zone") {
         if (!formData.location || !formData.zone) return []
-        return locationsData.zones
+        return masters.zones
           .filter((z) => z.location === formData.location && z.region === formData.zone)
           .map((z) => ({ value: z.zone, label: z.zone }))
       }
-      return []
     },
-    [locationsData, formData.location, formData.zone],
+    [masters, formData.location, formData.zone],
   )
+
+  // Function to calculate site areas and return updated form data
+  const calculateSiteAreasForPayload = useCallback(() => {
+    // Get current form values directly to avoid closure issues
+    const currentAreaValue = formData.areaValue;
+    const currentAreaUnit = formData.areaUnit;
+    
+    console.log('🔍 Current area values:', { currentAreaValue, currentAreaUnit });
+    
+    // Calculate area in cents directly
+    let areaInCents = 0;
+    if (currentAreaValue && currentAreaUnit) {
+      const value = parseFloat(currentAreaValue);
+      if (!isNaN(value) && value > 0) {
+        switch (currentAreaUnit) {
+          case "cents":
+            areaInCents = value;
+            break;
+          case "acres":
+            areaInCents = value * 100;
+            break;
+          case "hectare":
+            areaInCents = value * 247.105;
+            break;
+          default:
+            areaInCents = 0;
+        }
+      }
+    }
+    
+    console.log('🔄 Calculated areaInCents:', areaInCents);
+    
+    if (areaInCents > 0) {
+      // Create site area updates
+      const siteAreaUpdates = {
+        roadSiteArea: areaInCents.toString(),
+        osrSiteArea: areaInCents.toString(),
+        tnebSiteArea: areaInCents.toString(),
+        localBodySiteArea: areaInCents.toString()
+      };
+      
+      // Return updated form data with calculated site areas
+      const updatedFormData = { ...formData, ...siteAreaUpdates };
+      
+      console.log('✅ Updated form data for payload:', updatedFormData);
+      console.log('🔍 Site area values in updated data:', {
+        roadSiteArea: updatedFormData.roadSiteArea,
+        osrSiteArea: updatedFormData.osrSiteArea,
+        tnebSiteArea: updatedFormData.tnebSiteArea,
+        localBodySiteArea: updatedFormData.localBodySiteArea
+      });
+      
+      return updatedFormData;
+    }
+    
+    console.log('⚠️ No valid area calculated, returning original formData');
+    return formData;
+  }, [formData]);
 
   const handleSubmit = async () => {
     try {
       setIsSubmitting(true);
-      const leadPayload = transformLeadPayload(formData, data)
+      
+      // Calculate site areas and get updated form data immediately
+      const updatedFormData = calculateSiteAreasForPayload();
+      
+      const leadPayload = transformLeadPayload(updatedFormData, data);
 
-      // Debug: Show payload optimization for edits
-      if (data) {
-        const fullPayloadSize = JSON.stringify({
-          leadType: formData.leadType || "mediator",
-          contactNumber: formData.contactNumber || "",
-          mediatorName: formData.mediatorName || "",
-          location: formData.location || "",
-          landName: formData.landName || "",
-          sourceCategory: formData.sourceCategory || "",
-          source: formData.source || "",
-          currentRole: getCurrentUserRole(),
-          assignedTo: formData.assignedTo ,
-          competitorAnalysis: [
-            {
-              developerName: formData.competitorDeveloperName || "",
-              projectName: formData.competitorProjectName || "",
-              productType: formData.competitorProductType || "",
-              location: formData.competitorLocation || "",
-              plotUnitSize: formData.competitorPlotSize || "",
-              landExtent: formData.competitorLandExtent || "",
-              priceRange: formData.competitorPriceRange || "",
-              approxPrice: formData.competitorApproxPrice || "",
-              approxPriceCent: formData.competitorApproxPriceCent || "",
-              totalPlotsUnits: formData.competitorTotalUnits || "",
-              keyAmenities: String(formData.competitorKeyAmenities || "")
-                .split(",")
-                .map((s) => s.trim())
-                .filter(Boolean),
-              uspPositioning: formData.competitorUSP || "",
-            }
-          ],
-          checkListPage: [
-            {
-              landLocation: formData.checkLandLocation || "",
-              landExtent: formData.checkLandExtent || "",
-              landZone: formData.checkLandZone || "",
-              classificationOfLand: formData.checkLandClassification || "",
-              googlePin: formData.checkGooglePin || "",
-              approachRoadWidth: formData.checkApproachRoadWidth || "",
-              ebLine: yesNo(formData.checkEBLine),
-              soilType: formData.checkSoilType || "",
-              quarryCrusher: yesNo(formData.checkQuarryCrusher),
-              sellingPrice: formData.checkSellingPrice || "",
-              guidelineValue: formData.checkGuidelineValue || "",
-              locationSellingPrice: formData.checkLocationSellingPrice || "",
-              marketingPrice: formData.checkMarketingPrice || "",
-              roadWidth: formData.checkRoadWidth || "",
-              govtLandAcquisition: yesNo(formData.checkGovtLandAcquisition),
-              railwayTrackNoc: yesNo(formData.checkRailwayTrackNOC),
-              bankIssues: yesNo(formData.checkBankIssues),
-              dumpyardQuarryCheck: yesNo(formData.checkDumpyardQuarry),
-              waterbodyNearby: yesNo(formData.checkWaterbodyNearby),
-              nearbyHtLine: yesNo(formData.checkNearbyHTLine),
-              templeLand: yesNo(formData.checkTempleLand),
-              futureGovtProjects: yesNo(formData.checkFutureGovtProjects),
-              farmLand: yesNo(formData.checkFarmLand),
-              totalSaleableArea: formData.checkTotalSaleableArea || "",
-              landCleaning: yesNo(formData.checkLandCleaning),
-              subDivision: yesNo(formData.checkSubDivision),
-              soilTest: yesNo(formData.checkSoilTest),
-              waterList: yesNo(formData.checkWaterList),
-              ownerName: formData.checkOwnerName || "",
-              consultantName: formData.checkConsultantName || "",
-              notes: formData.checkNotes || "",
-              projects: formData.checkProjects || "",
-              googleLocation: formData.checkGoogleLocation || "",
-            }
-          ]
-        }).length
-
-        const optimizedPayloadSize = JSON.stringify(leadPayload).length
-        const savings = fullPayloadSize - optimizedPayloadSize
-        const savingsPercent = ((savings / fullPayloadSize) * 100).toFixed(1)
-
-        console.log(`🚀 Payload Optimization:`)
-        console.log(`   Full payload: ${(fullPayloadSize / 1024).toFixed(2)} KB`)
-        console.log(`   Optimized: ${(optimizedPayloadSize / 1024).toFixed(2)} KB`)
-        console.log(`   Saved: ${(savings / 1024).toFixed(2)} KB (${savingsPercent}%)`)
-        console.log(`   Fields sent: ${Object.keys(leadPayload).length}`)
-      }
-
-      console.log('📤 Lead Payload being sent:', JSON.stringify(leadPayload, null, 2))
+      console.log('📤 Lead Payload being sent:', JSON.stringify(leadPayload, null, 2));
 
       const files = {
-        ...(formData.checkFMBSketch && formData.fileFMBSketch ? { fmb_sketch: formData.fileFMBSketch } : {}),
+        ...(updatedFormData.checkFMBSketch && updatedFormData.fileFMBSketch ? { fmb_sketch: updatedFormData.fileFMBSketch } : {}),
+        ...(updatedFormData.checkPattaChitta && updatedFormData.filePattaChitta ? { patta_chitta: updatedFormData.filePattaChitta } : {}),
         ...(formData.checkPattaChitta && formData.filePattaChitta ? { patta_chitta: formData.filePattaChitta } : {}),
       }
       
-      const result = await submitLeadForm(formData, data, files)
+      const result = await submitLeadForm(formData, data, files);
       
       // Call onSubmit if provided (for backward compatibility)
       if (onSubmit) {
-       
-        
         try {
-          await onSubmit(leadPayload, files)
-
-          // clearFormDraft()
-          
-         
+          await onSubmit(leadPayload, files);
 
           if (Object.keys(files).length > 0) {
             toast.success('Files uploaded successfully', { duration: 2000 })
@@ -910,13 +1277,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       setIsSubmitting(false);
     }
   }
-
-  const SectionHeader = ({ title, icon: Icon }) => (
-    <div className="flex items-center gap-2 mb-4 pb-2 border-b border-gray-100">
-      {Icon && <Icon className="w-5 h-5 text-indigo-600" />}
-      <h3 className="font-semibold text-lg text-gray-800">{title}</h3>
-    </div>
-  )
 
   // CSS for disabling all inputs except Lead Stage when editableFields is restricted
   const getFormWrapperClass = () => {
@@ -955,6 +1315,13 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     </div>
   )
 
+  const SectionHeader = ({ title, icon: Icon }) => (
+    <div className="flex items-center gap-2 mb-4 pb-2 border-b border-gray-100">
+      {Icon && <Icon className="w-5 h-5 text-indigo-600" />}
+      <h3 className="font-semibold text-lg text-gray-800">{title}</h3>
+    </div>
+  )
+
   return (
     <>
     <style>{`
@@ -976,6 +1343,15 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       
       input[type="number"] {
         -moz-appearance: textfield;
+      }
+      
+      /* Prevent scroll wheel behavior on number inputs */
+      input[type="number"] {
+        scroll-behavior: auto;
+      }
+      
+      input[type="number"]:hover {
+        scroll-behavior: auto;
       }
     `}</style>
 
@@ -1549,25 +1925,19 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                         <SelectItem value="Approved">Purchased</SelectItem>
                       ) : (
                         <>
-                          {/* Always use predefined stages instead of API stages */}
-                          <>
-                            <SelectItem value="Test Stage 1">Test Stage 1</SelectItem>
-                            <SelectItem value="Test Stage 2">Test Stage 2</SelectItem>
-                            <SelectItem value="Test Stage 3">Test Stage 3</SelectItem>
-                            <SelectItem value="Enquired">Enquired</SelectItem>
-                            <SelectItem value="Lead Allocated">Lead Allocated</SelectItem>
-                            <SelectItem value="First Called">First Called</SelectItem>
-                            <SelectItem value="Site Visit">Site Visit</SelectItem>
-                            <SelectItem value="Owner Meeting">Owner Meeting</SelectItem>
-                            <SelectItem value="Negotiation Started">Negotiation Started</SelectItem>
-                            <SelectItem value="Negotiation_End">Negotiation End</SelectItem>
-                            <SelectItem value="Due_Diligence_Started">Due Diligence Started</SelectItem>
-                            <SelectItem value="Due_Diligence_End">Due Diligence End</SelectItem>
-                            <SelectItem value="Approved">Approved</SelectItem>
-                            <SelectItem value="Hold">Hold</SelectItem>
-                            <SelectItem value="L1_Qualification">L1 Qualification</SelectItem>
-                            <SelectItem value="director_sv">Director sv</SelectItem>
-                          </>
+                        
+                          {/* Show stages from API */}
+                          {masters.stages && masters.stages.length > 0 ? (
+                            <>
+                              {masters.stages.map((stage) => (
+                                <SelectItem key={stage.id || stage.stage_id} value={stage.name}>
+                                  {stage.name}
+                                </SelectItem>
+                              ))}
+                            </>
+                          ) : (
+                          null
+                          )}
                         </>
                       )}
                     </SelectContent>
@@ -2351,11 +2721,10 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                 {/* CALL HISTORY CARD */}
                 <Card className="border-0 shadow-md bg-white sticky top-20 mt-16">
                   <CardHeader>
-                    <CardTitle className="text-lg text-gray-800">Call History</CardTitle>
+                    <CardTitle className="text-lg text-gray-800">Call History & Yield</CardTitle>
                     <CardDescription>Quick reference</CardDescription>
                   </CardHeader>
-                  <CardContent>
-                    {/* CALL HISTORY */}
+                  <CardContent className="space-y-6">
                     <div>
                       <div className="h-[35vh] overflow-y-auto border border-gray-200 rounded-lg bg-gray-50/50 p-3 mb-2">
                         {calls?.length > 0 ? (
@@ -2373,6 +2742,11 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                                 <p className="text-xs text-gray-500 mt-1">
                                   {new Date(call.created_at || call.createdAt).toLocaleTimeString()}
                                 </p>
+                                {call.note && (
+                                  <div className="mt-2 p-2 bg-gray-50 rounded text-xs text-gray-700">
+                                    <span className="font-medium">Summary:</span> {call.note}
+                                  </div>
+                                )}
                               </div>
                             ))}
                             </div>
@@ -2401,7 +2775,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
-                      <div className="space-y-2">
+                      {/* <div className="space-y-2">
                         <Label className="text-gray-700 font-medium">Yield (%)</Label>
                         {viewMode ? (
                           <div className="p-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-800 min-h-[40px] flex items-center">
@@ -2418,9 +2792,9 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                             <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm">%</span>
                           </div>
                         )}
-                      </div>
+                      </div> */}
                       
-                      {formData.yield && (
+                      {/* {formData.yield && (
                         <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
                           <div className="flex items-center space-x-2">
                             <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
@@ -2429,8 +2803,567 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                             </p>
                           </div>
                         </div>
-                      )}
+                      ) : (
+                        <p className="text-sm text-gray-400 italic mt-2">No call history</p>
+                      )} */}
                     </div>
+
+                    {/* YIELD */}
+                    {data && (
+                      <div>
+                      <Label className="text-sm font-medium text-gray-700">Yield (%)</Label>
+                      <div className="p-2 bg-gray-50 border rounded-md mt-1">
+                        {yieldResult ? 
+                          `${(yieldResult.yieldPercentage).toFixed(2)}%` : 
+                          formData.yield || "-"
+                        }
+                      </div>
+                    </div>
+                    )}
+
+                   
+
+                    {/* YIELD CALCULATION INPUTS */}
+                    <div className="space-y-6 border-t pt-6">
+                        <Label className="text-sm font-medium text-gray-700">Yield Calculation Fields</Label>
+                        
+                        {/* 1️⃣ Site Area */}
+                        <div className="space-y-3">
+                          <Label className="text-sm font-medium text-gray-700"> Site Area </Label>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <Label className="text-xs text-gray-600">Value</Label>
+                              <Input
+                                type="number"
+                                value={formData.areaValue || ""}
+                                onChange={(e) => handleChange("areaValue", e.target.value)}
+                                placeholder="Area value"
+                                disabled={viewMode}
+                                className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50 [appearance:textfield] [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none"}
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-xs text-gray-600">Unit</Label>
+                              <Select value={formData.areaUnit || "hectare"} onValueChange={(value) => handleChange("areaUnit", value)} disabled={viewMode}>
+                                <SelectTrigger className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}>
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                   <SelectItem value="hectare">Hectare</SelectItem>
+                                  <SelectItem value="cents">Cents</SelectItem>
+                                  <SelectItem value="acres">Acres</SelectItem>
+                                 
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Area Calculation Indicator */}
+                        {/* {formData.areaValue && formData.areaUnit && (
+                          <div className="bg-blue-50 border border-blue-200 rounded-md p-3">
+                            <div className="flex items-center justify-between">
+                              <div className="text-sm">
+                                <span className="font-medium text-blue-800">Calculated Area:</span>
+                                <span className="ml-2 text-blue-700">
+                                  {calculateAreaInCents().toFixed(3)} cents
+                                </span>
+                              </div>
+                              <div className="text-xs text-blue-600">
+                                ✓ Auto-mapped to site areas
+                              </div>
+                            </div>
+                          </div>
+                        )} */}
+
+                        {/* 2️⃣ Channel */}
+                        <div className="space-y-3">
+                          <Label className="text-sm font-medium text-gray-700"> Channel </Label>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <Label className="text-xs text-gray-600">Width (meters)</Label>
+                              <Input
+                                type="number"
+                                value={formData.channelWidth || ""}
+                                onChange={(e) => handleChange("channelWidth", e.target.value)}
+                                placeholder="Width in meters"
+                                disabled={viewMode}
+                                className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-xs text-gray-600">Manual Length (meters)</Label>
+                              <Input
+                                type="number"
+                                value={formData.channelLength || ""}
+                                onChange={(e) => handleChange("channelLength", e.target.value)}
+                                placeholder="Manual length in meters"
+                                disabled={viewMode}
+                                className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-xs text-gray-600">In Between Site (meters)</Label>
+                              <Input
+                                type="number"
+                                value={formData.channelInBetween || ""}
+                                onChange={(e) => handleChange("channelInBetween", e.target.value)}
+                                placeholder="In between site in meters"
+                                disabled={viewMode}
+                                className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-xs text-gray-600">Nearby Site Boundary (meters)</Label>
+                              <Input
+                                type="number"
+                                value={formData.channelNearBoundary || ""}
+                                onChange={(e) => handleChange("channelNearBoundary", e.target.value)}
+                                placeholder="Nearby boundary in meters"
+                                disabled={viewMode}
+                                className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* 3️⃣ Gas Line */}
+                        <div className="space-y-3">
+                          <Label className="text-sm font-medium text-gray-700"> Gas Line </Label>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <Label className="text-xs text-gray-600">Width (meters)</Label>
+                              <Input
+                                type="number"
+                                value={formData.gasLineWidth || ""}
+                                onChange={(e) => handleChange("gasLineWidth", e.target.value)}
+                                placeholder="Width in meters"
+                                disabled={viewMode}
+                                className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-xs text-gray-600">Length (meters)</Label>
+                              <Input
+                                type="number"
+                                value={formData.gasLineLength || ""}
+                                onChange={(e) => handleChange("gasLineLength", e.target.value)}
+                                placeholder="Length in meters"
+                                disabled={viewMode}
+                                className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-xs text-gray-600">In Between Site (meters)</Label>
+                              <Input
+                                type="number"
+                                value={formData.gasLineInBetween || ""}
+                                onChange={(e) => handleChange("gasLineInBetween", e.target.value)}
+                                placeholder="In between site in meters"
+                                disabled={viewMode}
+                                className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-xs text-gray-600">Nearby Site Boundary (meters)</Label>
+                              <Input
+                                type="number"
+                                value={formData.gasLineNearBoundary || ""}
+                                onChange={(e) => handleChange("gasLineNearBoundary", e.target.value)}
+                                placeholder="Nearby boundary in meters"
+                                disabled={viewMode}
+                                className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* 4️⃣ HT Tower Line */}
+                        <div className="space-y-3">
+                          <Label className="text-sm font-medium text-gray-700"> HT Tower Line </Label>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <Label className="text-xs text-gray-600">Width (meters)</Label>
+                              <Input
+                                type="number"
+                                value={formData.htTowerLineWidth || ""}
+                                onChange={(e) => handleChange("htTowerLineWidth", e.target.value)}
+                                placeholder="Width in meters"
+                                disabled={viewMode}
+                                className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-xs text-gray-600">Manual Length (meters)</Label>
+                              <Input
+                                type="number"
+                                value={formData.htTowerLineLength || ""}
+                                onChange={(e) => handleChange("htTowerLineLength", e.target.value)}
+                                placeholder="Manual length in meters"
+                                disabled={viewMode}
+                                className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-xs text-gray-600">In Between Site (meters)</Label>
+                              <Input
+                                type="number"
+                                value={formData.htTowerLineInBetween || ""}
+                                onChange={(e) => handleChange("htTowerLineInBetween", e.target.value)}
+                                placeholder="In between site in meters"
+                                disabled={viewMode}
+                                className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-xs text-gray-600">Nearby Site Boundary (meters)</Label>
+                              <Input
+                                type="number"
+                                value={formData.htTowerLineNearBoundary || ""}
+                                onChange={(e) => handleChange("htTowerLineNearBoundary", e.target.value)}
+                                placeholder="Nearby boundary in meters"
+                                disabled={viewMode}
+                                className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* 5️⃣ River */}
+                        <div className="space-y-3">
+                          <Label className="text-sm font-medium text-gray-700"> River</Label>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <Label className="text-xs text-gray-600">Length (meters)</Label>
+                              <Input
+                                type="number"
+                                value={formData.riverLength || ""}
+                                onChange={(e) => handleChange("riverLength", e.target.value)}
+                                placeholder="Length in meters"
+                                disabled={viewMode}
+                                className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-xs text-gray-600">Nearby Site Boundary (meters)</Label>
+                              <Input
+                                type="number"
+                                value={formData.riverNearBoundary || ""}
+                                onChange={(e) => handleChange("riverNearBoundary", e.target.value)}
+                                placeholder="Nearby boundary in meters"
+                                disabled={viewMode}
+                                className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* 6️⃣ Lake */}
+                        <div className="space-y-3">
+                          <Label className="text-sm font-medium text-gray-700"> Lake </Label>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <Label className="text-xs text-gray-600">Length (meters)</Label>
+                              <Input
+                                type="number"
+                                value={formData.lakeLength || ""}
+                                onChange={(e) => handleChange("lakeLength", e.target.value)}
+                                placeholder="Length in meters"
+                                disabled={viewMode}
+                                className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-xs text-gray-600">Nearby Site Boundary (meters)</Label>
+                              <Input
+                                type="number"
+                                value={formData.lakeNearBoundary || ""}
+                                onChange={(e) => handleChange("lakeNearBoundary", e.target.value)}
+                                placeholder="Nearby boundary in meters"
+                                disabled={viewMode}
+                                className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* 7️⃣ Railway Boundary */}
+                        <div className="space-y-3">
+                          <Label className="text-sm font-medium text-gray-700"> Railway Boundary </Label>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <Label className="text-xs text-gray-600">Length (meters)</Label>
+                              <Input
+                                type="number"
+                                value={formData.railwayBoundaryLength || ""}
+                                onChange={(e) => handleChange("railwayBoundaryLength", e.target.value)}
+                                placeholder="Length in meters"
+                                disabled={viewMode}
+                                className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-xs text-gray-600">Nearby Site Boundary (meters)</Label>
+                              <Input
+                                type="number"
+                                value={formData.railwayBoundaryNearBoundary || ""}
+                                onChange={(e) => handleChange("railwayBoundaryNearBoundary", e.target.value)}
+                                placeholder="Nearby boundary in meters"
+                                disabled={viewMode}
+                                className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* 8️⃣ Burial Ground */}
+                        <div className="space-y-3">
+                          <Label className="text-sm font-medium text-gray-700"> Burial Ground </Label>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <Label className="text-xs text-gray-600">Length (meters)</Label>
+                              <Input
+                                type="number"
+                                value={formData.burialGroundLength || ""}
+                                onChange={(e) => handleChange("burialGroundLength", e.target.value)}
+                                placeholder="Length in meters"
+                                disabled={viewMode}
+                                className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-xs text-gray-600">Nearby Site Boundary (meters)</Label>
+                              <Input
+                                type="number"
+                                value={formData.burialGroundNearBoundary || ""}
+                                onChange={(e) => handleChange("burialGroundNearBoundary", e.target.value)}
+                                placeholder="Nearby boundary in meters"
+                                disabled={viewMode}
+                                className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* 9️⃣ State / National Highway */}
+                        <div className="space-y-3">
+                          <Label className="text-sm font-medium text-gray-700"> State / National Highway </Label>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <Label className="text-xs text-gray-600">Length (meters)</Label>
+                              <Input
+                                type="number"
+                                value={formData.highwayLength || ""}
+                                onChange={(e) => handleChange("highwayLength", e.target.value)}
+                                placeholder="Length in meters"
+                                disabled={viewMode}
+                                className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-xs text-gray-600">Nearby Site Boundary (meters)</Label>
+                              <Input
+                                type="number"
+                                value={formData.highwayNearBoundary || ""}
+                                onChange={(e) => handleChange("highwayNearBoundary", e.target.value)}
+                                placeholder="Nearby boundary in meters"
+                                disabled={viewMode}
+                                className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* 🔟 Road Area */}
+                        <div className="space-y-3">
+                          <Label className="text-sm font-medium text-gray-700">Road Area </Label>
+                          <div className="grid grid-cols-2 gap-2">
+                            {data && (
+                              <div>
+                                <Label className="text-xs text-gray-600">Site Area (cents)</Label>
+                                <Input
+                                  type="number"
+                                  value={formData.roadSiteArea || ""}
+                                  onChange={(e) => handleChange("roadSiteArea", e.target.value)}
+                                  placeholder="Site area in cents"
+                                  disabled={viewMode}
+                                  className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
+                                />
+                              </div>
+                            )}
+                            <div>
+                              <Label className="text-xs text-gray-600">Manual Road Area (cents)</Label>
+                              <Input
+                                type="number"
+                                value={formData.manualRoadArea || ""}
+                                onChange={(e) => handleChange("manualRoadArea", e.target.value)}
+                                placeholder="Manual road area in cents"
+                                disabled={viewMode}
+                                className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* 1️⃣1️⃣ OSR */}
+                        <div className="space-y-3">
+                          <Label className="text-sm font-medium text-gray-700"> OSR</Label>
+                          <div className="grid grid-cols-3 gap-2">
+                            {data && (
+                              <div>
+                                <Label className="text-xs text-gray-600">Site Area(cents)</Label>
+                                <Input
+                                  type="number"
+                                  value={formData.osrSiteArea || ""}
+                                  readOnly
+                                  placeholder="Auto-calculated"
+                                  className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-100 cursor-not-allowed"}
+                                />
+                              </div>
+                            )}
+                            <div>
+                              <Label className="text-xs text-gray-600">Manual Road Area</Label>
+                              <Input
+                                type="number"
+                                value={formData.osrManualRoadArea || ""}
+                                onChange={(e) => handleChange("osrManualRoadArea", e.target.value)}
+                                placeholder="Manual road area"
+                                disabled={viewMode}
+                                className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-xs text-gray-600">Percentage(%)</Label>
+                              <Input
+                                type="number"
+                                value={formData.osrPercentage || "10"}
+                                readOnly
+                                placeholder="10"
+                                className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-100 cursor-not-allowed"}
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* 1️⃣2️⃣ TNEB */}
+                        <div className="space-y-3">
+                          <Label className="text-sm font-medium text-gray-700"> TNEB </Label>
+                          <div className="grid grid-cols-3 gap-2">
+                            {data && (
+                              <div>
+                                <Label className="text-xs text-gray-600">Site Area(cents)</Label>
+                                <Input
+                                  type="number"
+                                  value={formData.tnebSiteArea || ""}
+                                  readOnly
+                                  placeholder="Auto-calculated"
+                                  className="bg-gray-100 cursor-not-allowed"
+                                />
+                              </div>
+                            )}
+                            <div>
+                              <Label className="text-xs text-gray-600">Manual Road Area</Label>
+                              <Input
+                                type="number"
+                                value={formData.tnebManualRoadArea || ""}
+                                onChange={(e) => handleChange("tnebManualRoadArea", e.target.value)}
+                                placeholder="Manual road area"
+                                disabled={viewMode}
+                                className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-xs text-gray-600">Percentage(%)</Label>
+                              <Input
+                                type="number"
+                                value={formData.tnebPercentage || "0.5"}
+                                readOnly
+                                placeholder="0.5"
+                                className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-100 cursor-not-allowed"}
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* 1️⃣3️⃣ Local Body Deduction */}
+                        <div className="space-y-3">
+                          <Label className="text-sm font-medium text-gray-700">Local Body Deduction </Label>
+                          <div className="grid grid-cols-3 gap-2">
+                            {data && (
+                              <div>
+                                <Label className="text-xs text-gray-600">Site Area</Label>
+                                <Input
+                                  type="number"
+                                  value={formData.localBodySiteArea || ""}
+                                  readOnly
+                                  placeholder="Auto-calculated"
+                                  className="bg-gray-100 cursor-not-allowed"
+                                />
+                              </div>
+                            )}
+                            <div>
+                              <Label className="text-xs text-gray-600">Manual Road Area</Label>
+                              <Input
+                                type="number"
+                                value={formData.localBodyManualRoadArea || ""}
+                                onChange={(e) => handleChange("localBodyManualRoadArea", e.target.value)}
+                                placeholder="Manual road area"
+                                disabled={viewMode}
+                                className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-xs text-gray-600">Percentage</Label>
+                              <Input
+                                type="number"
+                                value={formData.localBodyPercentage || "0.5"}
+                                readOnly
+                                placeholder="0.5"
+                                className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-100 cursor-not-allowed"}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                        
+                        {/* YIELD RESULTS - Visible only after calculation */}
+                        {(() => {
+                          console.log('🔍 UI Render Check - yieldResult:', yieldResult);
+                          return yieldResult;
+                        })() && (
+                          <div className="space-y-3 p-4 bg-green-50 border border-green-200 rounded-md">
+                            <Label className="text-sm font-medium text-green-800">Yield Calculation Results</Label>
+                            <div className="grid grid-cols-2 gap-4">
+                              <div>
+                                <Label className="text-xs text-green-600">Yield Area (cents)</Label>
+                                <div className="p-2 bg-white border border-green-300 rounded text-sm font-medium text-green-800">
+                                  {yieldResult.yieldArea ? yieldResult.yieldArea.toFixed(2) : "0.00"}
+                                </div>
+                              </div>
+                              <div>
+                                <Label className="text-xs text-green-600">Yield Percentage (%)</Label>
+                                <div className="p-2 bg-white border border-green-300 rounded text-sm font-medium text-green-800">
+                                  {yieldResult.yieldPercentage ? (yieldResult.yieldPercentage * 100).toFixed(2) : "0.00"}%
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        )} 
+
+                         {/* CALCULATE YIELD BUTTON */}
+                    {/* {!viewMode && (
+                      <div>
+                        <Button 
+                          onClick={handleCalculateYield}
+                          variant="outline" 
+                          size="sm"
+                          className="w-full bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-100"
+                        >
+                          Calculate Yield
+                        </Button>
+                      </div>
+                    )} */}
+                      </div>
+                    
                   </CardContent>
                 </Card>
               </div>

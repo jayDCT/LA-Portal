@@ -1,3 +1,5 @@
+import { getToken, clearAllAuthData } from '../utils/authStorage';
+
 // const API_BASE_URL = 'http://13.201.132.94:5000/api';
 const API_BASE_URL = 'http://localhost:5000/api';
 const REQUEST_TIMEOUT = 30000; // 30 seconds
@@ -44,7 +46,8 @@ const isTokenExpired = (token) => {
   try {
     const payload = JSON.parse(atob(token.split('.')[1]));
     const currentTime = Date.now() / 1000;
-    return payload.exp < currentTime;
+    // Add 30 second buffer to handle clock skew and timing issues
+    return payload.exp < (currentTime + 30);
   } catch (error) {
     console.error('Invalid token format:', error);
     return true;
@@ -53,9 +56,7 @@ const isTokenExpired = (token) => {
 
 // Session cleanup helper
 const clearSession = () => {
-  localStorage.removeItem('token');
-  localStorage.removeItem('user_id');
-  localStorage.removeItem('user');
+  clearAllAuthData();
   // Dispatch custom event for auth context to listen
   window.dispatchEvent(new CustomEvent('auth:logout'));
 };
@@ -64,8 +65,8 @@ const clearSession = () => {
 const apiRequest = async (endpoint, options = {}, retryCount = 0) => {
   const url = `${API_BASE_URL}${endpoint}`;
  
-  // Get token from localStorage
-  const token = localStorage.getItem('token');
+  // Get token from centralized storage (checks both localStorage and sessionStorage)
+  const token = getToken();
  
   // Skip authentication for auth endpoints
   const isAuthEndpoint = endpoint.startsWith('/auth/');
@@ -294,7 +295,6 @@ export const leadsAPI = {
         formData.append('patta_chitta', files.patta_chitta);
       }
 
-      console.log('📤 Making FormData PUT request to:', `/leads/update/${id}`);
       const response = await apiRequest(`/leads/update/${id}`, {
         method: 'PUT',
         body: formData,
@@ -303,7 +303,6 @@ export const leadsAPI = {
       return response;
     } else {
       // Regular JSON update
-      console.log('📤 Making JSON PUT request to:', `/leads/update/${id}`);
       const response = await apiRequest(`/leads/update/${id}`, {
         method: 'PUT',
         body: JSON.stringify(leadData),
@@ -623,10 +622,34 @@ export const authAPI = {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${localStorage.getItem('token')}`,
+        'Authorization': `Bearer ${getToken()}`,
       },
       body: JSON.stringify({ oldPassword, newPassword }),
     });
+  },
+};
+
+// Dashboard API
+export const dashboardAPI = {
+  // Get dashboard data with optional filters
+  getDashboardData: async (filters = {}) => {
+    const params = new URLSearchParams();
+    
+    // Add query parameters if provided
+    if (filters.fromDate) params.append('fromDate', filters.fromDate);
+    if (filters.toDate) params.append('toDate', filters.toDate);
+    
+    // Only add location parameter if it's not 'all' and not empty
+    if (filters.location && filters.location !== 'all' && filters.location.trim() !== '') {
+      params.append('location', filters.location);
+    }
+    
+    const queryString = params.toString() ? `?${params}` : '';
+    const response = await apiRequest(`/dashboard${queryString}`);
+    
+    // The API returns { data: {...} }
+    // We want to return the data object
+    return response.data || response;
   },
 };
 
@@ -646,5 +669,6 @@ export default {
   stagesAPI,
   callsAPI,
   authAPI,
+  dashboardAPI,
   accessAPI,
 }

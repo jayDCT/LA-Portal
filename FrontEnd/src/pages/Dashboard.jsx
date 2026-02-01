@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
-import { useLeads } from "../context/LeadsContext";
-import { accessAPI } from "../services/api";
+import { useDashboard } from "../context/DashboardContext";
+import { locationsAPI } from "../services/api";
+
 import {
   Card,
   CardContent,
@@ -20,54 +21,25 @@ import {
   Info,
   Users,
 } from "lucide-react";
- 
+
 import {
   PieChart,
   Pie,
   Cell,
   ResponsiveContainer,
 } from "recharts";
- import { locationsAPI } from "@/services/api";
+
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-
+ 
 import toast from "react-hot-toast";
 
-//import { Select } from "@/components/ui/select";
 import DateFilter from "@/components/ui/datefilter";
 import { Button } from "@/components/ui/button";
 import { RefreshCw } from "lucide-react";
- 
 
-
-function DashboardFilters({ filters, setFilters }) {
-  return (
-    <div className="flex flex-wrap gap-3">
-      {/* <Select
-        label="Location"
-        value={filters.location}
-        onChange={(value) =>
-          setFilters((prev) => ({ ...prev, location: value }))
-        }
-        options={locations}
-        placeholder="Location"
-      /> */}
- 
-      {/* <Select
-        label="Zone"
-        value={filters.zone}
-        onChange={(value) =>
-          setFilters((prev) => ({ ...prev, zone: value }))
-        }
-        options={zones}
-        placeholder="Zone"
-      /> */}
-    </div>
-  );
-}
- 
 /* -------------------- DONUT CHART -------------------- */
- 
+
 function DonutChart({ title, dateRange, total, segments, tone }) {
   const toneStyles = {
     blue: "border-sky-100 bg-sky-50/80 before:bg-sky-500",
@@ -76,7 +48,7 @@ function DonutChart({ title, dateRange, total, segments, tone }) {
     purple: "border-violet-100 bg-violet-50/80 before:bg-violet-500",
     indigo: "border-indigo-100 bg-indigo-50/70 before:bg-indigo-500",
   };
- 
+
   return (
     <Card
       className={
@@ -92,7 +64,7 @@ function DonutChart({ title, dateRange, total, segments, tone }) {
           {dateRange}
         </CardDescription>
       </CardHeader>
- 
+
       <CardContent>
         <div className="relative h-40">
           <ResponsiveContainer width="100%" height="100%">
@@ -111,7 +83,7 @@ function DonutChart({ title, dateRange, total, segments, tone }) {
               </Pie>
             </PieChart>
           </ResponsiveContainer>
- 
+
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <div className="text-2xl font-bold text-slate-900">
               {total}
@@ -121,7 +93,7 @@ function DonutChart({ title, dateRange, total, segments, tone }) {
             </div>
           </div>
         </div>
- 
+
         <div className="mt-4 grid grid-cols-2 gap-2">
           {segments.map((s) => (
             <div key={s.label} className="flex items-center gap-2">
@@ -142,9 +114,9 @@ function DonutChart({ title, dateRange, total, segments, tone }) {
     </Card>
   );
 }
- 
+
 /* -------------------- STATUS CARD -------------------- */
- 
+
 function StatusCard({ icon: Icon, label, value, tone }) {
   const toneStyles = {
     success: "border-emerald-100 bg-emerald-50/80 before:bg-emerald-500",
@@ -152,7 +124,7 @@ function StatusCard({ icon: Icon, label, value, tone }) {
     destructive: "border-rose-100 bg-rose-50/80 before:bg-rose-500",
     info: "border-sky-100 bg-sky-50/80 before:bg-sky-500",
   };
- 
+
   return (
     <Card
       className={
@@ -176,9 +148,9 @@ function StatusCard({ icon: Icon, label, value, tone }) {
     </Card>
   );
 }
- 
+
 /* -------------------- WIDE CARD -------------------- */
- 
+
 function WideMetricCard({ icon: Icon, label, value }) {
   return (
     <Card>
@@ -196,149 +168,95 @@ function WideMetricCard({ icon: Icon, label, value }) {
     </Card>
   );
 }
- 
+
 /* -------------------- DASHBOARD -------------------- */
- 
+
 function Dashboard() {
-  const { leads, fetchLeads, loading } = useLeads();
-  const [filters, setFilters] = useState({
-    location: "all",
-    zone: "all",
-    startDate: "",
-    endDate: "",
-  });
-  const [dashboardData, setDashboardData] = useState({
-    leadStatusCounts: {},
-    leadStageCounts: {},
-    workStageCounts: {},
-    totals: {
-      approvedLeads: 0,
-      pendingLeads: 0,
-      purchasedLeads: 0
-    }
-  });
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
- 
-  // State for date range
-  const [dateRange, setDateRange] = useState({
-    from: '',
-    to: ''
-  });
- 
+  const {
+    dashboardData,
+    loading,
+    error,
+    fetchDashboardData,
+    refreshDashboard,
+    updateFilters,
+  } = useDashboard();
   const [locations, setLocations] = useState([
-    { label: "All Locations", value: "all" }
+    { label: "All Locations", value: "all" },
   ]);
-  const [selectedLocation, setSelectedLocation] = useState({ id: "all", name: "All Locations" });
+  const [selectedLocation, setSelectedLocation] = useState({
+    id: "all",
+    name: "All Locations",
+  });
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
-  
-  // Update date range when fromDate or toDate changes
-  useEffect(() => {
-    setDateRange({
-      from: fromDate,
-      to: toDate
-    });
-  }, [fromDate, toDate]);
+  const [isMounted, setIsMounted] = useState(false);
 
-  // Log the selected location for debugging
+  // Update date range when fromDate or toDate changes (but not on initial mount)
   useEffect(() => {
-    console.log('Selected location:', selectedLocation);
-  }, [selectedLocation]);
- 
+    if (isMounted && (fromDate || toDate || selectedLocation.name !== "All Locations")) {
+      const filters = {
+        fromDate,
+        toDate,
+        location: selectedLocation.name,
+      };
+      updateFilters(filters);
+    } else {
+      setIsMounted(true);
+      return;
+    }
+  }, [fromDate, toDate, selectedLocation]);
+
+  // Fetch locations data
   useEffect(() => {
     const fetchLocations = async () => {
       try {
         const locationsData = await locationsAPI.getAll();
         const formattedLocations = [
           { label: "All Locations", value: "all" },
-          ...locationsData.map(loc => ({
-            label: loc.name || loc.location_name || loc.location || 'Unknown',
-            value: loc._id || loc.id || loc.name || loc.location_name || loc.location || 'unknown'
-          }))
+          ...locationsData.map((loc) => ({
+            label:
+              loc.name ||
+              loc.location_name ||
+              loc.location ||
+              "Unknown",
+            value:
+              loc._id ||
+              loc.id ||
+              loc.name ||
+              loc.location_name ||
+              loc.location ||
+              "unknown",
+          })),
         ];
         setLocations(formattedLocations);
       } catch (error) {
-        console.error('Failed to fetch locations:', error);
+        console.error("Failed to fetch locations:", error);
         // Keep default locations if API fails
         setLocations([
           { label: "All Locations", value: "all" },
           { label: "Chennai", value: "chennai" },
           { label: "Bangalore", value: "bangalore" },
-          { label: "Mysore", value: "mysore" }
+          { label: "Mysore", value: "mysore" },
         ]);
       }
     };
-
+ 
     fetchLocations();
   }, []);
-  // Fetch dashboard data from API
-  const fetchDashboardData = async () => {
-    try {
-      setIsLoading(true);
-      const token = localStorage.getItem('token');
-      if (!token) {
-        throw new Error('No authentication token found');
-      }
- 
-      // Build query parameters
-      const params = new URLSearchParams();
-      if (dateRange.from) params.append('fromDate', dateRange.from);
-      if (dateRange.to) params.append('toDate', dateRange.to);
-      
-      // Add location filter if not 'all'
-      if (selectedLocation && selectedLocation.id !== 'all') {
-        // Use the location name for the API call
-        params.append('location', selectedLocation.name);
-      } else {
-        // Remove location parameter if 'all' is selected
-        params.delete('location');
-      }
-      
-      const url = `http://13.201.132.94:5000/api/dashboard${params.toString() ? `?${params}` : ''}`;
-     
-      const response = await fetch(url, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        }
-      });
- 
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
- 
-      const data = await response.json();
-      setDashboardData(data.data);
-      setError(null);
-    } catch (err) {
-      console.error('Error fetching dashboard data:', err);
-      setError('Failed to load dashboard data');
-      toast.error('Failed to load dashboard data');
-    } finally {
-      setIsLoading(false);
-    }
-  };
- 
-  // Fetch data when date range or location changes
-  useEffect(() => {
-    fetchDashboardData();
-  }, [dateRange, selectedLocation]);
- 
+
   // Extract data from API response
   const {
     leadStatusCounts = {},
     leadStageCounts = {},
     workStageCounts = {},
-    totals = {}
+    totals = {},
   } = dashboardData;
- 
+
   // Use API response data directly without mapping
   const activeLeadsCount = leadStatusCounts.pendingLeads || 0;
   const approvedLeadsCount = totals.approvedLeads || 0;
   const purchasedLeadsCount = totals.purchasedLeads || 0;
- 
+
   // Use leadStageCounts directly from API
   const leadStages = {
     ...leadStageCounts,
@@ -346,42 +264,60 @@ function Dashboard() {
     hot: leadStageCounts.hot || 0,
     warm: leadStageCounts.warm || 0,
     cold: leadStageCounts.cold || 0,
-    management_hot: leadStageCounts.management_hot || leadStageCounts['management hot'] || 0,
-    step1: leadStageCounts.step1 || 0
+    management_hot: leadStageCounts.management_hot || leadStageCounts["management hot"] || 0,
+    step1: leadStageCounts.step1 || 0,
   };
- 
+
   // Use workStageCounts directly from API
   const workStages = { ...workStageCounts };
- 
+
   // Debug log to see the actual API response structure
-  console.log('Dashboard API Response:', {
+  console.log("Dashboard API Response:", {
     leadStatusCounts,
     leadStageCounts,
     workStageCounts,
-    totals
+    totals,
   });
- 
+
   const donutCards = [
     {
       title: "Leads Stages",
       dateRange: "2025-08-30 – 2025-11-30",
-      total: Object.values(leadStatusCounts).reduce((sum, count) => sum + (Number(count) || 0), 0),
+      total: Object.values(leadStatusCounts).reduce(
+        (sum, count) => sum + (Number(count) || 0),
+        0
+      ),
       tone: "blue",
       segments: Object.entries(leadStatusCounts).map(([status, count]) => ({
         label: status,
         value: count,
-        color: ["#22c55e", "#f59e0b", "#ef4444", "#3b82f6", "#8b5cf6"][Object.keys(leadStatusCounts).indexOf(status) % 5] || "#94a3b8"
+        color: [
+          "#22c55e",
+          "#f59e0b",
+          "#ef4444",
+          "#3b82f6",
+          "#8b5cf6",
+        ][Object.keys(leadStatusCounts).indexOf(status) % 5] || "#94a3b8",
       })),
     },
     {
       title: "Leads Status",
       dateRange: "2025-08-30 – 2025-11-30",
-      total: Object.values(leadStageCounts).reduce((sum, count) => sum + (Number(count) || 0), 0),
+      total: Object.values(leadStageCounts).reduce(
+        (sum, count) => sum + (Number(count) || 0),
+        0
+      ),
       tone: "red",
       segments: Object.entries(leadStageCounts).map(([stage, count]) => ({
-        label: stage.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+        label: stage.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()),
         value: count,
-        color: ["#ef4444", "#f59e0b", "#3b82f6", "#22c55e", "#8b5cf6"][Object.keys(leadStageCounts).indexOf(stage) % 5] || "#94a3b8"
+        color: [
+          "#ef4444",
+          "#f59e0b",
+          "#3b82f6",
+          "#22c55e",
+          "#8b5cf6",
+        ][Object.keys(leadStageCounts).indexOf(stage) % 5] || "#94a3b8",
       })),
     },
     {
@@ -390,129 +326,129 @@ function Dashboard() {
       total: Object.values(workStages).reduce((sum, count) => sum + count, 0),
       tone: "purple",
       segments: Object.entries(workStages).map(([label, value], index) => ({
-        label: label.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+        label: label.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()),
         value: value,
         color: [
-          "#0f172a", "#22c55e", "#3b82f6", "#f59e0b",
-          "#8b5cf6", "#ec4899", "#14b8a6", "#f97316", "#6366f1"
-        ][index % 9]
+          "#0f172a",
+          "#22c55e",
+          "#3b82f6",
+          "#f59e0b",
+          "#8b5cf6",
+          "#ec4899",
+          "#14b8a6",
+          "#f97316",
+          "#6366f1",
+        ][index % 9],
       })),
     },
- 
-//   total: Object.values(workStages).reduce((s, v) => s + v, 0),
-//   tone: "purple",
-//   segments: Object.entries(workStages).map(([role, value], index) => ({
-//     label: role
-//       .replace(/_/g, " ")
-//       .replace(/\b\w/g, l => l.toUpperCase()),   // converts to Land Executive
-//     value,
-//     color: [
-//       "#0f172a", "#22c55e", "#3b82f6", "#f59e0b",
-//       "#8b5cf6", "#ec4899", "#14b8a6", "#f97316", "#6366f1"
-//     ][index % 9]
-//   })),
-// }
- 
   ];
- 
+
   return (
     <div className="min-h-full bg-background">
-           <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6">
-             {/* HEADER + FILTERS */}
-             <div className="mb-4 flex items-start justify-between">
-      
-       {/* LEFT SIDE - Title */}
-       <div>
-         <div className="text-xl font-bold text-indigo-700">
-           Dashboard
-         </div>
-         <div className="text-sm text-slate-500">
-           CRM Analytics Overview
-         </div>
-       </div>
-    
-       {/* RIGHT SIDE - Filters */}
-       <div className="flex items-center gap-3">
-        
-         {/* Location */}
-         <Select 
-            value={selectedLocation.id}
-            onValueChange={(value) => {
-              const selected = locations.find(loc => loc.value === value) || { value: 'all', label: 'All Locations' };
-              setSelectedLocation({
-                id: selected.value,
-                name: selected.label
-              });
-            }}
-            disabled={isLoading}
-          >
-           <SelectTrigger className="w-[140px]">
-             <SelectValue placeholder="Location">
-               {selectedLocation.name}
-             </SelectValue>
-           </SelectTrigger>
-           <SelectContent className="bg-white border border-gray-200 shadow-lg">
-             {locations.map((location) => (
-               <SelectItem key={location.value} value={location.value}>
-                 {location.label}
-               </SelectItem>
-             ))}
-           </SelectContent>
-         </Select>
-    
-         {/* From Date */}
-         <div className="flex items-center gap-2">
-           <Label className="text-sm text-gray-600 whitespace-nowrap">From</Label>
-           <Input
-             type="date"
-             value={fromDate}
-             onChange={(e) => setFromDate(e.target.value)}
-             className="w-full"
-             max={toDate || new Date().toISOString().split('T')[0]}
-             disabled={isLoading}
-           />
-         </div>
-    
-         {/* To Date */}
-         <div className="flex items-center gap-2">
-           <Label className="text-sm text-gray-600 whitespace-nowrap">To</Label>
-           <Input
-             type="date"
-             value={toDate}
-             onChange={(e) => setToDate(e.target.value)}
-             className="w-[150px]"
-             min={fromDate}
-             max={new Date().toISOString().split('T')[0]}
-             disabled={isLoading}
-           />
-         </div>
-       </div>
-     </div>
- 
+      <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6">
+        {/* HEADER + FILTERS */}
+        <div className="mb-4 flex items-start justify-between">
+          {/* LEFT SIDE - Title */}
+          <div>
+            <div className="text-xl font-bold text-indigo-700">
+              Dashboard
+            </div>
+            <div className="text-sm text-slate-500">
+              CRM Analytics Overview
+            </div>
+          </div>
+
+          {/* RIGHT SIDE - Filters */}
+          <div className="flex items-center gap-3">
+            {/* Location */}
+            <Select
+              value={selectedLocation.id}
+              onValueChange={(value) => {
+                const selected = locations.find((loc) => loc.value === value) || {
+                  value: "all",
+                  label: "All Locations",
+                };
+                setSelectedLocation({
+                  id: selected.value,
+                  name: selected.label,
+                });
+              }}
+              disabled={loading}
+            >
+              <SelectTrigger className="w-[140px]">
+                <SelectValue placeholder="Location">
+                  {selectedLocation.name}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent className="bg-white border border-gray-200 shadow-lg">
+                {locations.map((location) => (
+                  <SelectItem key={location.value} value={location.value}>
+                    {location.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            {/* From Date */}
+            <div className="flex items-center gap-2">
+              <Label className="text-sm text-gray-600 whitespace-nowrap">
+                From
+              </Label>
+              <Input
+                type="date"
+                value={fromDate}
+                onChange={(e) => setFromDate(e.target.value)}
+                className="w-full"
+                max={toDate || new Date().toISOString().split("T")[0]}
+                disabled={loading}
+              />
+            </div>
+
+            {/* To Date */}
+            <div className="flex items-center gap-2">
+              <Label className="text-sm text-gray-600 whitespace-nowrap">
+                To
+              </Label>
+              <Input
+                type="date"
+                value={toDate}
+                onChange={(e) => setToDate(e.target.value)}
+                className="w-[150px]"
+                min={fromDate}
+                max={new Date().toISOString().split("T")[0]}
+                disabled={loading}
+              />
+            </div>
+          </div>
+        </div>
+
         {/* FILTERS */}
         <div className="flex flex-col gap-4">
-           <div className="flex justify-end items-center">
-             {/* <DashboardFilters filters={filters} setFilters={setFilters} /> */}
-             <Button
-               variant="outline"
-               size="sm"
-               onClick={async () => {
-                 try {
-                   await fetchLeads();
-                   toast.success("Dashboard data refreshed");
-                 } catch (error) {
-                   console.error("Error refreshing data:", error);
-                   toast.error("Failed to refresh data");
-                 }
-               }}
-               disabled={loading}
-               className="gap-2"
-             >
-               <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-               Refresh
-             </Button>
-           </div>
-         </div>
+          <div className="flex justify-end items-center">
+            {/* <DashboardFilters filters={filters} setFilters={setFilters} /> */}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={async () => {
+                try {
+                  await refreshDashboard();
+                  toast.success("Dashboard data refreshed");
+                } catch (error) {
+                  console.error("Error refreshing data:", error);
+                  toast.error("Failed to refresh data");
+                }
+              }}
+              disabled={loading}
+              className="gap-2"
+            >
+              <RefreshCw
+                className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+              />
+              Refresh
+            </Button>
+          </div>
+        </div>
+
  
         {/* DONUT CHARTS */}
         <section className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -565,6 +501,7 @@ function Dashboard() {
 }
  
 export default Dashboard;
+ 
  
  
  

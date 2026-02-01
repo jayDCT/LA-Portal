@@ -26,17 +26,13 @@ export const LeadsProvider = ({ children }) => {
     try {
       setLoading(true);
       setError(null);
+      console.log('Fetching leads from API...');
       const response = await leadsAPI.getAll();
       setLeads(response.data ?? response);
-      console.log('API response:', response);
-      // Handle both response formats: { data: [...] } or direct array
       const leadsData = response.data || response;
       setLeads(Array.isArray(leadsData) ? leadsData : []);
-      console.log('Leads set:', Array.isArray(leadsData) ? leadsData : []);
     } catch (err) {
-      console.error('Error fetching leads:', err);
       setError(err.message);
-      // Don't throw - let UI handle the error state
     } finally {
       setLoading(false);
     }
@@ -50,7 +46,6 @@ export const LeadsProvider = ({ children }) => {
       const response = await leadsAPI.getApproved();
       setApprovedLeads(response.data ?? response);
     } catch (err) {
-      console.error('Error fetching approved leads:', err);
       setError(err.message);
     } finally {
       setLoading(false);
@@ -64,7 +59,6 @@ export const LeadsProvider = ({ children }) => {
       const response = await leadsAPI.getPurchased();
       setPurchasedLeads(response.data ?? response);
     } catch (err) {
-      console.error('Error fetching purchased leads:', err);
       setError(err.message);
     } finally {
       setLoading(false);
@@ -81,7 +75,6 @@ export const LeadsProvider = ({ children }) => {
         fetchPurchasedLeads()
       ]);
     } catch (err) {
-      console.error('Error fetching all lead statuses:', err);
       setError(err.message);
     } finally {
       setLoading(false);
@@ -97,12 +90,10 @@ export const LeadsProvider = ({ children }) => {
       
       // Extract the latest assignedTo from history array
       if (leadData.history && Array.isArray(leadData.history) && leadData.history.length > 0) {
-        // Sort history by createdAt in descending order to get the latest
         const sortedHistory = leadData.history.sort((a, b) => 
           new Date(b.createdAt || b.created_at) - new Date(a.createdAt || a.created_at)
         );
         
-        // Get the latest assignment
         const latestAssignment = sortedHistory[0];
         if (latestAssignment && latestAssignment.assignedTo) {
           leadData.assignedTo = latestAssignment.assignedTo;
@@ -111,7 +102,6 @@ export const LeadsProvider = ({ children }) => {
       
       return leadData;
     } catch (err) {
-      console.error('Error fetching lead:', err);
       setError(err.message);
       throw err;
     } finally {
@@ -131,7 +121,6 @@ export const LeadsProvider = ({ children }) => {
       });
       return response;
     } catch (err) {
-      console.error('Error creating lead:', err);
       setError(err.message);
       throw err;
     } finally {
@@ -143,23 +132,12 @@ export const LeadsProvider = ({ children }) => {
     try {
       setLoading(true);
       setError(null);
-      
-      console.log('🔄 LeadsContext - updateLead called:', {
-        id,
-        leadDataKeys: Object.keys(leadData),
-        leadDataSize: JSON.stringify(leadData).length,
-        leadData,
-        filesKeys: Object.keys(files)
-      });
+ 
       
       const response = await leadsAPI.update(id, leadData, files);
       const updated = response.data ?? response;
       
-      console.log('✅ LeadsContext - API response received:', {
-        responseStatus: response.status,
-        updatedKeys: Object.keys(updated || {}),
-        updated
-      });
+  
 
       setLeads(prev =>
         prev.map(lead =>
@@ -171,7 +149,6 @@ export const LeadsProvider = ({ children }) => {
 
       return response;
     } catch (err) {
-      // console.error('❌ Error updating lead:', err);
       setError(err.message);
       throw err;
     } finally {
@@ -188,7 +165,6 @@ export const LeadsProvider = ({ children }) => {
         prev.filter(lead => lead._id !== id && lead.id !== id)
       );
     } catch (err) {
-      console.error('Error deleting lead:', err);
       setError(err.message);
       throw err;
     } finally {
@@ -210,7 +186,6 @@ export const LeadsProvider = ({ children }) => {
         const parsed = JSON.parse(userData)
         return parsed.role || 'tele_caller'
       } catch (e) {
-        console.error("Failed to parse user data for role", e)
       }
     }
     return 'tele_caller'
@@ -221,20 +196,25 @@ export const LeadsProvider = ({ children }) => {
     if (userData) {
       try {
         const parsed = JSON.parse(userData)
+        console.log('🔍 Parsed user data from localStorage:', parsed)
         return {
-          user_id: parsed._id || parsed.id || '',
-          name: parsed.name || '',
+          user_id: parsed._id || parsed.id || parsed.user_id || 'unknown_user',
+          name: parsed.name || parsed.fullName || 'Unknown User',
           role: parsed.role || 'tele_caller'
         }
       } catch (e) {
-        console.error("Failed to parse user data", e)
+        console.error('❌ Error parsing user data from localStorage:', e)
       }
     }
-    return {
-      user_id: '',
-      name: '',
+    
+    // Fallback values when no user data is found
+    const fallbackUser = {
+      user_id: 'unknown_user',
+      name: 'Unknown User',
       role: 'tele_caller'
     }
+    console.log('🔍 Using fallback user info:', fallbackUser)
+    return fallbackUser
   }, []);
 
   const getAssignedUserInfo = useCallback((role, selectedUserId = null, users = []) => {
@@ -283,14 +263,14 @@ export const LeadsProvider = ({ children }) => {
     // Default: create a user object for the role
     const currentUserInfo = getCurrentUserInfo();
     const result = {
-      user_id: currentUserInfo.user_id,
+      user_id: currentUserInfo.user_id || 'unknown_user',
       name: `${roleValue && typeof roleValue === 'string' ? roleValue.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'Unknown Role'}`,
       role: roleValue
     };
     
     console.log('🔍 getAssignedUserInfo result:', result);
     return result;
-  }, [getCurrentUserRole, getCurrentUserInfo]);
+  }, [getCurrentUserRole]);
 
   // Form validation
   const validateLeadForm = useCallback((formData) => {
@@ -473,6 +453,9 @@ export const LeadsProvider = ({ children }) => {
       const currentUserInfo = getCurrentUserInfo();
       const assignedUserInfo = getAssignedUserInfo(formData.assignedTo || currentRoleValue, formData.assignToUser);
       
+      console.log('🔍 currentUserInfo:', currentUserInfo);
+      console.log('🔍 assignedUserInfo:', assignedUserInfo);
+      
       const payload = {
         leadType: formData.leadType || "mediator",
         contactNumber: formData.contactNumber || "",
@@ -482,8 +465,16 @@ export const LeadsProvider = ({ children }) => {
         landName: formData.landName || "",
         sourceCategory: formData.sourceCategory || "",
         source: formData.source || "",
-        currentRole: [currentUserInfo],
-        assignedTo: [assignedUserInfo],
+        currentRole: [{
+          user_id: currentUserInfo.user_id,
+          name: currentUserInfo.name,
+          role: currentUserInfo.role
+        }],
+        assignedTo: [{
+          user_id: assignedUserInfo.user_id,
+          name: assignedUserInfo.name,
+          role: assignedUserInfo.role
+        }],
         competitorAnalysis,
         checkListPage,
       }
@@ -522,6 +513,142 @@ export const LeadsProvider = ({ children }) => {
         payload.callDate = formData.callDate
         payload.callTime = formData.callTime
       }
+
+      // Yield calculation data - send area with proper structure
+      const calculateAreaInCents = () => {
+        const areaValue = formData.areaValue;
+        const areaUnit = formData.areaUnit;
+        
+        if (!areaValue || !areaUnit) return 0;
+        
+        const value = parseFloat(areaValue);
+        if (isNaN(value) || value <= 0) return 0;
+
+        switch (areaUnit) {
+          case "cents":
+            return value;
+          case "acres":
+            return value * 100;
+          case "hectare":
+            return value * 247.105;
+          default:
+            return 0;
+        }
+      };
+      
+      const areaInCents = calculateAreaInCents();
+      payload.area = JSON.stringify({
+        value: parseFloat(formData.areaValue) || 0,
+        unit: formData.areaUnit || "hectare",
+        areaInCents: areaInCents
+      })
+
+      payload.channel = JSON.stringify({
+        width: parseFloat(formData.channelWidth) || 0,
+        mannualLength: parseFloat(formData.channelLength) || 0,
+        inBetweenSite: parseFloat(formData.channelInBetween) || 0,
+        nearBySiteBoundary: parseFloat(formData.channelNearBoundary) || 0
+      })
+
+      payload.gasLine = JSON.stringify({
+  width: parseFloat(formData.gasLineWidth) || 0,
+  length: parseFloat(formData.gasLineLength) || 0,
+  inBetweenSite: parseFloat(formData.gasLineInBetween) || 0,
+  nearBySiteBoundary: parseFloat(formData.gasLineNearBoundary) || 0
+})
+
+
+      payload.htTowerLine = JSON.stringify({
+  width: parseFloat(formData.htTowerLineWidth) || 0,
+  manualLength: parseFloat(formData.htTowerLineLength) || 0,
+  inBetweenSite: parseFloat(formData.htTowerLineInBetween) || 0,
+  nearBySiteBoundary: parseFloat(formData.htTowerLineNearBoundary) || 0
+})
+
+
+      payload.river = JSON.stringify({
+        length: parseFloat(formData.riverLength) || 0,
+  nearBySiteBoundary: parseFloat(formData.riverNearBoundary) || 0
+      })
+
+      payload.lake = JSON.stringify({
+        length: parseFloat(formData.riverLength) || 0,
+  nearBySiteBoundary: parseFloat(formData.riverNearBoundary) || 0
+      })
+
+      payload.railwayBoundary = JSON.stringify({
+         length: parseFloat(formData.riverLength) || 0,
+  nearBySiteBoundary: parseFloat(formData.riverNearBoundary) || 0
+      })
+
+      payload.burialGround = JSON.stringify({
+        length: parseFloat(formData.riverLength) || 0,
+  nearBySiteBoundary: parseFloat(formData.riverNearBoundary) || 0
+      })
+
+      payload.highway = JSON.stringify({
+        length: parseFloat(formData.riverLength) || 0,
+  nearBySiteBoundary: parseFloat(formData.riverNearBoundary) || 0
+      })
+
+      payload.roadArea = JSON.stringify({
+        siteArea: parseFloat(formData.roadSiteArea) || 0,
+        manualRoadArea: parseFloat(formData.manualRoadArea) || 0
+      })
+
+      console.log('🔍 transformLeadPayload - roadArea values:', {
+        roadSiteArea_from_form: formData.roadSiteArea,
+        parsed_roadSiteArea: parseFloat(formData.roadSiteArea),
+        final_roadSiteArea: parseFloat(formData.roadSiteArea) || 0
+      });
+
+      // OSR data - always send to match expected structure
+      const osrSiteArea = parseFloat(formData.osrSiteArea) || 0;
+      const osrPercentage = parseFloat(formData.osrPercentage) || 0;
+      
+      console.log('🔍 transformLeadPayload - OSR values:', {
+        osrSiteArea_from_form: formData.osrSiteArea,
+        parsed_osrSiteArea: parseFloat(formData.osrSiteArea),
+        final_osrSiteArea: osrSiteArea
+      });
+      
+      payload.osr = JSON.stringify({
+        siteArea: osrSiteArea,
+        manualRoadArea: parseFloat(formData.osrManualRoadArea) || 0,
+        percentage: osrPercentage
+      })
+
+      // TNEB data - always send to match expected structure
+      const tnebSiteArea = parseFloat(formData.tnebSiteArea) || 0;
+      const tnebPercentage = parseFloat(formData.tnebPercentage) || 0;
+      
+      console.log('🔍 transformLeadPayload - TNEB values:', {
+        tnebSiteArea_from_form: formData.tnebSiteArea,
+        parsed_tnebSiteArea: parseFloat(formData.tnebSiteArea),
+        final_tnebSiteArea: tnebSiteArea
+      });
+      
+      payload.tneb = JSON.stringify({
+        siteArea: tnebSiteArea,
+        manualRoadArea: parseFloat(formData.tnebManualRoadArea) || 0,
+        percentage: tnebPercentage
+      })
+
+      // Local Body data - always send to match expected structure
+      const localBodySiteArea = parseFloat(formData.localBodySiteArea) || 0;
+      const localBodyPercentage = parseFloat(formData.localBodyPercentage) || 0;
+      
+      console.log('🔍 transformLeadPayload - Local Body values:', {
+        localBodySiteArea_from_form: formData.localBodySiteArea,
+        parsed_localBodySiteArea: parseFloat(formData.localBodySiteArea),
+        final_localBodySiteArea: localBodySiteArea
+      });
+      
+      payload.localBody = JSON.stringify({
+        siteArea: localBodySiteArea,
+        manualRoadArea: parseFloat(formData.localBodyManualRoadArea) || 0,
+        percentage: localBodyPercentage
+      })
 
       return payload
     }
@@ -629,6 +756,131 @@ export const LeadsProvider = ({ children }) => {
       payload.checkListPage = checkListPage
     }
 
+    // Check yield calculation fields for changes
+    const yieldCalculationFields = [
+      'areaValue', 'areaUnit', 'channelWidth', 'channelLength', 'channelInBetween', 'channelNearBoundary',
+      'gasLineWidth', 'gasLineLength', 'gasLineInBetween', 'gasLineNearBoundary',
+      'htTowerLineWidth', 'htTowerLineLength', 'htTowerLineInBetween', 'htTowerLineNearBoundary',
+      'riverLength', 'riverNearBoundary', 'lakeLength', 'lakeNearBoundary',
+      'railwayBoundaryLength', 'railwayBoundaryNearBoundary', 'burialGroundLength', 'burialGroundNearBoundary',
+      'highwayLength', 'highwayNearBoundary', 'roadSiteArea', 'manualRoadArea',
+      'osrSiteArea', 'osrManualRoadArea', 'osrPercentage', 'tnebSiteArea', 'tnebManualRoadArea', 
+      'tnebPercentage', 'localBodySiteArea', 'localBodyManualRoadArea', 'localBodyPercentage'
+    ]
+
+    let yieldCalculationChanged = false
+    const yieldCalculationData = {}
+
+    // Check each yield calculation field for changes
+    yieldCalculationFields.forEach(field => {
+      const currentValue = formData[field] || ""
+      const originalValue = originalData?.yieldCalculation?.inputs?.[getFieldMapping(field)] || ""
+      
+      if (currentValue !== originalValue.toString()) {
+        yieldCalculationChanged = true
+        console.log(`📝 Yield field changed: ${field}, current="${currentValue}", original="${originalValue}"`)
+      }
+    })
+
+    // Helper function to map form field names to yieldCalculation input structure
+    function getFieldMapping(formField) {
+      const mapping = {
+        'channelWidth': 'channel.width', 'channelLength': 'channel.length', 'channelInBetween': 'channel.inBetween', 'channelNearBoundary': 'channel.nearBoundary',
+        'gasLineWidth': 'gasLine.width', 'gasLineLength': 'gasLine.length', 'gasLineInBetween': 'gasLine.inBetween', 'gasLineNearBoundary': 'gasLine.nearBoundary',
+        'htTowerLineWidth': 'htTowerLine.width', 'htTowerLineLength': 'htTowerLine.length', 'htTowerLineInBetween': 'htTowerLine.inBetween', 'htTowerLineNearBoundary': 'htTowerLine.nearBoundary',
+        'riverLength': 'river.length', 'riverNearBoundary': 'river.nearBoundary',
+        'lakeLength': 'lake.length', 'lakeNearBoundary': 'lake.nearBoundary',
+        'railwayBoundaryLength': 'railwayBoundary.length', 'railwayBoundaryNearBoundary': 'railwayBoundary.nearBoundary',
+        'burialGroundLength': 'burialGround.length', 'burialGroundNearBoundary': 'burialGround.nearBoundary',
+        'highwayLength': 'highway.length', 'highwayNearBoundary': 'highway.nearBoundary',
+        'roadSiteArea': 'roadArea.siteArea', 'manualRoadArea': 'roadArea.manualRoadArea',
+        'osrSiteArea': 'osr.siteArea', 'osrManualRoadArea': 'osr.manualRoadArea', 'osrPercentage': 'osr.percentage',
+        'tnebSiteArea': 'tneb.siteArea', 'tnebManualRoadArea': 'tneb.manualRoadArea', 'tnebPercentage': 'tneb.percentage',
+        'localBodySiteArea': 'localBody.siteArea', 'localBodyManualRoadArea': 'localBody.manualRoadArea', 'localBodyPercentage': 'localBody.percentage'
+      }
+      return mapping[formField] || formField
+    }
+
+    // If any yield calculation fields changed, send all yield calculation data
+    if (yieldCalculationChanged) {
+      console.log('🔄 Yield calculation fields changed, sending updated data')
+      
+      // Send yield calculation data as separate fields for backend processing
+      payload.yieldArea = JSON.stringify({
+        value: parseFloat(formData.areaValue) || 0,
+        unit: formData.areaUnit || "hectare"
+      })
+
+      payload.channel = JSON.stringify({
+        width: parseFloat(formData.channelWidth) || 0,
+        length: parseFloat(formData.channelLength) || 0,
+        inBetween: parseFloat(formData.channelInBetween) || 0,
+        nearBoundary: parseFloat(formData.channelNearBoundary) || 0
+      })
+
+      payload.gasLine = JSON.stringify({
+        width: parseFloat(formData.gasLineWidth) || 0,
+        length: parseFloat(formData.gasLineLength) || 0,
+        inBetween: parseFloat(formData.gasLineInBetween) || 0,
+        nearBoundary: parseFloat(formData.gasLineNearBoundary) || 0
+      })
+
+      payload.htTowerLine = JSON.stringify({
+        width: parseFloat(formData.htTowerLineWidth) || 0,
+        length: parseFloat(formData.htTowerLineLength) || 0,
+        inBetween: parseFloat(formData.htTowerLineInBetween) || 0,
+        nearBoundary: parseFloat(formData.htTowerLineNearBoundary) || 0
+      })
+
+      payload.river = JSON.stringify({
+        length: parseFloat(formData.riverLength) || 0,
+        nearBoundary: parseFloat(formData.riverNearBoundary) || 0
+      })
+
+      payload.lake = JSON.stringify({
+        length: parseFloat(formData.lakeLength) || 0,
+        nearBoundary: parseFloat(formData.lakeNearBoundary) || 0
+      })
+
+      payload.railwayBoundary = JSON.stringify({
+        length: parseFloat(formData.railwayBoundaryLength) || 0,
+        nearBoundary: parseFloat(formData.railwayBoundaryNearBoundary) || 0
+      })
+
+      payload.burialGround = JSON.stringify({
+        length: parseFloat(formData.burialGroundLength) || 0,
+        nearBoundary: parseFloat(formData.burialGroundNearBoundary) || 0
+      })
+
+      payload.highway = JSON.stringify({
+        length: parseFloat(formData.highwayLength) || 0,
+        nearBoundary: parseFloat(formData.highwayNearBoundary) || 0
+      })
+
+      payload.roadArea = JSON.stringify({
+        siteArea: parseFloat(formData.roadSiteArea) || 0,
+        manualRoadArea: parseFloat(formData.manualRoadArea) || 0
+      })
+
+      payload.osr = JSON.stringify({
+        siteArea: parseFloat(formData.osrSiteArea) || 0,
+        manualRoadArea: parseFloat(formData.osrManualRoadArea) || 0,
+        percentage: parseFloat(formData.osrPercentage) || 0
+      })
+
+      payload.tneb = JSON.stringify({
+        siteArea: parseFloat(formData.tnebSiteArea) || 0,
+        manualRoadArea: parseFloat(formData.tnebManualRoadArea) || 0,
+        percentage: parseFloat(formData.tnebPercentage) || 0
+      })
+
+      payload.localBody = JSON.stringify({
+        siteArea: parseFloat(formData.localBodySiteArea) || 0,
+        manualRoadArea: parseFloat(formData.localBodyManualRoadArea) || 0,
+        percentage: parseFloat(formData.localBodyPercentage) || 0
+      })
+    }
+
     // Only include currentRole and assignedTo if they actually changed
     // Don't force include them for updates to avoid validation issues
 
@@ -641,7 +893,7 @@ export const LeadsProvider = ({ children }) => {
     }
 
     return payload
-  }, [getCurrentUserRole, getCurrentUserInfo, getAssignedUserInfo]);
+  }, []);
 
   // Submit lead form
   const submitLeadForm = useCallback(async (formData, originalData = null, files = {}) => {
