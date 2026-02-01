@@ -775,33 +775,33 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       
       // Channel fields
       channelWidth: (data.yieldCalculation?.inputs?.channel?.width ?? 0).toString(),
-      channelLength: (data.yieldCalculation?.inputs?.channel?.length ?? 0).toString(),
-      channelInBetween: (data.yieldCalculation?.inputs?.channel?.inBetween ?? 0).toString(),
-      channelNearBoundary: (data.yieldCalculation?.inputs?.channel?.nearBoundary ?? 0).toString(),
+      channelLength: (data.yieldCalculation?.inputs?.channel?.mannualLength ?? data.yieldCalculation?.inputs?.channel?.length ?? 0).toString(),
+      channelInBetween: (data.yieldCalculation?.inputs?.channel?.inBetweenSite ?? data.yieldCalculation?.inputs?.channel?.inBetween ?? 0).toString(),
+      channelNearBoundary: (data.yieldCalculation?.inputs?.channel?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.channel?.nearBoundary ?? 0).toString(),
       
       // Gas line fields
       gasLineWidth: (data.yieldCalculation?.inputs?.gasLine?.width ?? 0).toString(),
       gasLineLength: (data.yieldCalculation?.inputs?.gasLine?.length ?? 0).toString(),
-      gasLineInBetween: (data.yieldCalculation?.inputs?.gasLine?.inBetween ?? 0).toString(),
-      gasLineNearBoundary: (data.yieldCalculation?.inputs?.gasLine?.nearBoundary ?? 0).toString(),
+      gasLineInBetween: (data.yieldCalculation?.inputs?.gasLine?.inBetweenSite ?? data.yieldCalculation?.inputs?.gasLine?.inBetween ?? 0).toString(),
+      gasLineNearBoundary: (data.yieldCalculation?.inputs?.gasLine?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.gasLine?.nearBoundary ?? 0).toString(),
       
       // HT tower line fields
       htTowerLineWidth: (data.yieldCalculation?.inputs?.htTowerLine?.width ?? 0).toString(),
-      htTowerLineLength: (data.yieldCalculation?.inputs?.htTowerLine?.length ?? 0).toString(),
-      htTowerLineInBetween: (data.yieldCalculation?.inputs?.htTowerLine?.inBetween ?? 0).toString(),
-      htTowerLineNearBoundary: (data.yieldCalculation?.inputs?.htTowerLine?.nearBoundary ?? 0).toString(),
+      htTowerLineLength: (data.yieldCalculation?.inputs?.htTowerLine?.manualLength ?? data.yieldCalculation?.inputs?.htTowerLine?.length ?? 0).toString(),
+      htTowerLineInBetween: (data.yieldCalculation?.inputs?.htTowerLine?.inBetweenSite ?? data.yieldCalculation?.inputs?.htTowerLine?.inBetween ?? 0).toString(),
+      htTowerLineNearBoundary: (data.yieldCalculation?.inputs?.htTowerLine?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.htTowerLine?.nearBoundary ?? 0).toString(),
       
       // River, lake, railway, burial, highway fields
       riverLength: (data.yieldCalculation?.inputs?.river?.length ?? 0).toString(),
-      riverNearBoundary: (data.yieldCalculation?.inputs?.river?.nearBoundary ?? 0).toString(),
+      riverNearBoundary: (data.yieldCalculation?.inputs?.river?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.river?.nearBoundary ?? 0).toString(),
       lakeLength: (data.yieldCalculation?.inputs?.lake?.length ?? 0).toString(),
-      lakeNearBoundary: (data.yieldCalculation?.inputs?.lake?.nearBoundary ?? 0).toString(),
+      lakeNearBoundary: (data.yieldCalculation?.inputs?.lake?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.lake?.nearBoundary ?? 0).toString(),
       railwayBoundaryLength: (data.yieldCalculation?.inputs?.railwayBoundary?.length ?? 0).toString(),
-      railwayBoundaryNearBoundary: (data.yieldCalculation?.inputs?.railwayBoundary?.nearBoundary ?? 0).toString(),
+      railwayBoundaryNearBoundary: (data.yieldCalculation?.inputs?.railwayBoundary?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.railwayBoundary?.nearBoundary ?? 0).toString(),
       burialGroundLength: (data.yieldCalculation?.inputs?.burialGround?.length ?? 0).toString(),
-      burialGroundNearBoundary: (data.yieldCalculation?.inputs?.burialGround?.nearBoundary ?? 0).toString(),
+      burialGroundNearBoundary: (data.yieldCalculation?.inputs?.burialGround?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.burialGround?.nearBoundary ?? 0).toString(),
       highwayLength: (data.yieldCalculation?.inputs?.highway?.length ?? 0).toString(),
-      highwayNearBoundary: (data.yieldCalculation?.inputs?.highway?.nearBoundary ?? 0).toString(),
+      highwayNearBoundary: (data.yieldCalculation?.inputs?.highway?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.highway?.nearBoundary ?? 0).toString(),
       
       // Site area fields for yield calculation
       roadSiteArea: (data.yieldCalculation?.inputs?.roadArea?.siteArea ?? 0).toString(),
