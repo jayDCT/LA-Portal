@@ -537,64 +537,64 @@ export const LeadsProvider = ({ children }) => {
       };
       
       const areaInCents = calculateAreaInCents();
-      payload.area = JSON.stringify({
+      payload.area = {
         value: parseFloat(formData.areaValue) || 0,
         unit: formData.areaUnit || "hectare",
         areaInCents: areaInCents
-      })
+      }
 
-      payload.channel = JSON.stringify({
+      payload.channel = {
         width: parseFloat(formData.channelWidth) || 0,
         mannualLength: parseFloat(formData.channelLength) || 0,
         inBetweenSite: parseFloat(formData.channelInBetween) || 0,
         nearBySiteBoundary: parseFloat(formData.channelNearBoundary) || 0
-      })
+      }
 
-      payload.gasLine = JSON.stringify({
-  width: parseFloat(formData.gasLineWidth) || 0,
-  length: parseFloat(formData.gasLineLength) || 0,
-  inBetweenSite: parseFloat(formData.gasLineInBetween) || 0,
-  nearBySiteBoundary: parseFloat(formData.gasLineNearBoundary) || 0
-})
-
-
-      payload.htTowerLine = JSON.stringify({
-  width: parseFloat(formData.htTowerLineWidth) || 0,
-  manualLength: parseFloat(formData.htTowerLineLength) || 0,
-  inBetweenSite: parseFloat(formData.htTowerLineInBetween) || 0,
-  nearBySiteBoundary: parseFloat(formData.htTowerLineNearBoundary) || 0
-})
+      payload.gasLine = {
+        width: parseFloat(formData.gasLineWidth) || 0,
+        length: parseFloat(formData.gasLineLength) || 0,
+        inBetweenSite: parseFloat(formData.gasLineInBetween) || 0,
+        nearBySiteBoundary: parseFloat(formData.gasLineNearBoundary) || 0
+      }
 
 
-      payload.river = JSON.stringify({
+      payload.htTowerLine = {
+        width: parseFloat(formData.htTowerLineWidth) || 0,
+        manualLength: parseFloat(formData.htTowerLineLength) || 0,
+        inBetweenSite: parseFloat(formData.htTowerLineInBetween) || 0,
+        nearBySiteBoundary: parseFloat(formData.htTowerLineNearBoundary) || 0
+      }
+
+
+      payload.river = {
         length: parseFloat(formData.riverLength) || 0,
-  nearBySiteBoundary: parseFloat(formData.riverNearBoundary) || 0
-      })
+        nearBySiteBoundary: parseFloat(formData.riverNearBoundary) || 0
+      }
 
-      payload.lake = JSON.stringify({
-        length: parseFloat(formData.riverLength) || 0,
-  nearBySiteBoundary: parseFloat(formData.riverNearBoundary) || 0
-      })
+      payload.lake = {
+        length: parseFloat(formData.lakeLength) || 0,
+        nearBySiteBoundary: parseFloat(formData.lakeNearBoundary) || 0
+      }
 
-      payload.railwayBoundary = JSON.stringify({
-         length: parseFloat(formData.riverLength) || 0,
-  nearBySiteBoundary: parseFloat(formData.riverNearBoundary) || 0
-      })
+      payload.railwayBoundary = {
+        length: parseFloat(formData.railwayLength) || 0,
+        nearBySiteBoundary: parseFloat(formData.railwayNearBoundary) || 0
+      }
 
-      payload.burialGround = JSON.stringify({
-        length: parseFloat(formData.riverLength) || 0,
-  nearBySiteBoundary: parseFloat(formData.riverNearBoundary) || 0
-      })
+      payload.burialGround = {
+        length: parseFloat(formData.burialGroundLength) || 0,
+        nearBySiteBoundary: parseFloat(formData.burialGroundNearBoundary) || 0
+      }
 
-      payload.highway = JSON.stringify({
-        length: parseFloat(formData.riverLength) || 0,
-  nearBySiteBoundary: parseFloat(formData.riverNearBoundary) || 0
-      })
+      payload.highway = {
+        length: parseFloat(formData.highwayLength) || 0,
+        nearBySiteBoundary: parseFloat(formData.highwayNearBoundary) || 0
+      }
 
-      payload.roadArea = JSON.stringify({
+      payload.roadArea = {
         siteArea: parseFloat(formData.roadSiteArea) || 0,
         manualRoadArea: parseFloat(formData.manualRoadArea) || 0
-      })
+      }
 
       console.log('🔍 transformLeadPayload - roadArea values:', {
         roadSiteArea_from_form: formData.roadSiteArea,
@@ -602,53 +602,50 @@ export const LeadsProvider = ({ children }) => {
         final_roadSiteArea: parseFloat(formData.roadSiteArea) || 0
       });
 
-      // OSR data - always send to match expected structure
-      const osrSiteArea = parseFloat(formData.osrSiteArea) || 0;
+      // OSR data - use calculated areaInCents instead of form value
       const osrPercentage = parseFloat(formData.osrPercentage) || 0;
       
       console.log('🔍 transformLeadPayload - OSR values:', {
         osrSiteArea_from_form: formData.osrSiteArea,
-        parsed_osrSiteArea: parseFloat(formData.osrSiteArea),
-        final_osrSiteArea: osrSiteArea
+        calculated_areaInCents: areaInCents,
+        final_osrSiteArea: areaInCents
       });
       
-      payload.osr = JSON.stringify({
-        siteArea: osrSiteArea,
+      payload.osr = {
+        siteArea: areaInCents,
         manualRoadArea: parseFloat(formData.osrManualRoadArea) || 0,
         percentage: osrPercentage
-      })
+      }
 
-      // TNEB data - always send to match expected structure
-      const tnebSiteArea = parseFloat(formData.tnebSiteArea) || 0;
+      // TNEB data - use calculated areaInCents instead of form value
       const tnebPercentage = parseFloat(formData.tnebPercentage) || 0;
       
       console.log('🔍 transformLeadPayload - TNEB values:', {
         tnebSiteArea_from_form: formData.tnebSiteArea,
-        parsed_tnebSiteArea: parseFloat(formData.tnebSiteArea),
-        final_tnebSiteArea: tnebSiteArea
+        calculated_areaInCents: areaInCents,
+        final_tnebSiteArea: areaInCents
       });
       
-      payload.tneb = JSON.stringify({
-        siteArea: tnebSiteArea,
+      payload.tneb = {
+        siteArea: areaInCents,
         manualRoadArea: parseFloat(formData.tnebManualRoadArea) || 0,
         percentage: tnebPercentage
-      })
+      }
 
-      // Local Body data - always send to match expected structure
-      const localBodySiteArea = parseFloat(formData.localBodySiteArea) || 0;
+      // Local Body data - use calculated areaInCents instead of form value
       const localBodyPercentage = parseFloat(formData.localBodyPercentage) || 0;
       
       console.log('🔍 transformLeadPayload - Local Body values:', {
         localBodySiteArea_from_form: formData.localBodySiteArea,
-        parsed_localBodySiteArea: parseFloat(formData.localBodySiteArea),
-        final_localBodySiteArea: localBodySiteArea
+        calculated_areaInCents: areaInCents,
+        final_localBodySiteArea: areaInCents
       });
       
-      payload.localBody = JSON.stringify({
-        siteArea: localBodySiteArea,
+      payload.localBody = {
+        siteArea: areaInCents,
         manualRoadArea: parseFloat(formData.localBodyManualRoadArea) || 0,
         percentage: localBodyPercentage
-      })
+      }
 
       return payload
     }
@@ -806,79 +803,90 @@ export const LeadsProvider = ({ children }) => {
       console.log('🔄 Yield calculation fields changed, sending updated data')
       
       // Send yield calculation data as separate fields for backend processing
-      payload.yieldArea = JSON.stringify({
+      payload.area = {
         value: parseFloat(formData.areaValue) || 0,
         unit: formData.areaUnit || "hectare"
-      })
+      }
 
-      payload.channel = JSON.stringify({
+      payload.channel = {
         width: parseFloat(formData.channelWidth) || 0,
-        length: parseFloat(formData.channelLength) || 0,
-        inBetween: parseFloat(formData.channelInBetween) || 0,
-        nearBoundary: parseFloat(formData.channelNearBoundary) || 0
-      })
+        mannualLength: parseFloat(formData.channelLength) || 0,
+        inBetweenSite: parseFloat(formData.channelInBetween) || 0,
+        nearBySiteBoundary: parseFloat(formData.channelNearBoundary) || 0
+      }
 
-      payload.gasLine = JSON.stringify({
+      payload.gasLine = {
         width: parseFloat(formData.gasLineWidth) || 0,
         length: parseFloat(formData.gasLineLength) || 0,
-        inBetween: parseFloat(formData.gasLineInBetween) || 0,
-        nearBoundary: parseFloat(formData.gasLineNearBoundary) || 0
-      })
+        inBetweenSite: parseFloat(formData.gasLineInBetween) || 0,
+        nearBySiteBoundary: parseFloat(formData.gasLineNearBoundary) || 0
+      }
 
-      payload.htTowerLine = JSON.stringify({
+      payload.htTowerLine = {
         width: parseFloat(formData.htTowerLineWidth) || 0,
-        length: parseFloat(formData.htTowerLineLength) || 0,
-        inBetween: parseFloat(formData.htTowerLineInBetween) || 0,
-        nearBoundary: parseFloat(formData.htTowerLineNearBoundary) || 0
-      })
+        manualLength: parseFloat(formData.htTowerLineLength) || 0,
+        inBetweenSite: parseFloat(formData.htTowerLineInBetween) || 0,
+        nearBySiteBoundary: parseFloat(formData.htTowerLineNearBoundary) || 0
+      }
 
-      payload.river = JSON.stringify({
+      payload.river = {
         length: parseFloat(formData.riverLength) || 0,
-        nearBoundary: parseFloat(formData.riverNearBoundary) || 0
-      })
+        nearBySiteBoundary: parseFloat(formData.riverNearBoundary) || 0
+      }
 
-      payload.lake = JSON.stringify({
+      payload.lake = {
         length: parseFloat(formData.lakeLength) || 0,
-        nearBoundary: parseFloat(formData.lakeNearBoundary) || 0
-      })
+        nearBySiteBoundary: parseFloat(formData.lakeNearBoundary) || 0
+      }
 
-      payload.railwayBoundary = JSON.stringify({
+      payload.railwayBoundary = {
         length: parseFloat(formData.railwayBoundaryLength) || 0,
-        nearBoundary: parseFloat(formData.railwayBoundaryNearBoundary) || 0
-      })
+        nearBySiteBoundary: parseFloat(formData.railwayBoundaryNearBoundary) || 0
+      }
 
-      payload.burialGround = JSON.stringify({
+      payload.burialGround = {
         length: parseFloat(formData.burialGroundLength) || 0,
-        nearBoundary: parseFloat(formData.burialGroundNearBoundary) || 0
-      })
+        nearBySiteBoundary: parseFloat(formData.burialGroundNearBoundary) || 0
+      }
 
-      payload.highway = JSON.stringify({
+      payload.highway = {
         length: parseFloat(formData.highwayLength) || 0,
-        nearBoundary: parseFloat(formData.highwayNearBoundary) || 0
-      })
+        nearBySiteBoundary: parseFloat(formData.highwayNearBoundary) || 0
+      }
 
-      payload.roadArea = JSON.stringify({
+      // Calculate areaInCents for OSR, TNEB, and Local Body
+      const areaValue = parseFloat(formData.areaValue) || 0;
+      const areaUnit = formData.areaUnit || "hectare";
+      let areaInCents = areaValue;
+      
+      if (areaUnit === "acres") {
+        areaInCents = areaValue * 100;
+      } else if (areaUnit === "hectare" || areaUnit === "hectares") {
+        areaInCents = areaValue * 247.105;
+      }
+
+      payload.roadArea = {
         siteArea: parseFloat(formData.roadSiteArea) || 0,
         manualRoadArea: parseFloat(formData.manualRoadArea) || 0
-      })
+      }
 
-      payload.osr = JSON.stringify({
-        siteArea: parseFloat(formData.osrSiteArea) || 0,
+      payload.osr = {
+        siteArea: areaInCents,
         manualRoadArea: parseFloat(formData.osrManualRoadArea) || 0,
         percentage: parseFloat(formData.osrPercentage) || 0
-      })
+      }
 
-      payload.tneb = JSON.stringify({
-        siteArea: parseFloat(formData.tnebSiteArea) || 0,
+      payload.tneb = {
+        siteArea: areaInCents,
         manualRoadArea: parseFloat(formData.tnebManualRoadArea) || 0,
         percentage: parseFloat(formData.tnebPercentage) || 0
-      })
+      }
 
-      payload.localBody = JSON.stringify({
-        siteArea: parseFloat(formData.localBodySiteArea) || 0,
+      payload.localBody = {
+        siteArea: areaInCents,
         manualRoadArea: parseFloat(formData.localBodyManualRoadArea) || 0,
         percentage: parseFloat(formData.localBodyPercentage) || 0
-      })
+      }
     }
 
     // Only include currentRole and assignedTo if they actually changed

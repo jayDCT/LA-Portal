@@ -1629,7 +1629,10 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                 <Label className="text-gray-700 font-medium">Area</Label>
                 {viewMode ? (
                   <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                    {formData.area || "-"}
+                    {formData.area && typeof formData.area === 'object' 
+                      ? `${formData.area.value || 0} ${formData.area.unit || 'cents'}` 
+                      : formData.area || "-"
+                    }
                   </div>
                 ) : (
                   <Select value={formData.area} onValueChange={(val) => handleChange("area", val)} disabled={!formData.zone || formLoading.zones}>

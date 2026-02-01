@@ -102,7 +102,7 @@ const leadSchema = new mongoose.Schema({
   },
 
   area: {
-    type: String
+    type: mongoose.Schema.Types.Mixed
   },
 
   yield: {
@@ -315,6 +315,18 @@ const leadSchema = new mongoose.Schema({
   yieldCalculation: {
     type: mongoose.Schema.Types.Mixed,
     default: null
+  },
+  
+  callDate: {
+    type: String
+  },
+  
+  callTime: {
+    type: String
+  },
+  
+  note: {
+    type: String
   }
 });
 
