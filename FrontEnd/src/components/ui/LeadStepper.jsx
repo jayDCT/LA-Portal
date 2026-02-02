@@ -7,23 +7,23 @@ const STAGES = [
 
 
 
-  { id: "tele_caller", label: "Tele Caller" },
+  { id: "tele_caller", label: "TeleCaller" },
 
 
 
-  { id: "land_executive", label: "Land Executive" },
+  { id: "land_executive", label: "LandExecutive" },
 
 
 
-  { id: "analytics_team", label: "Analytics Team" },
+  { id: "analytics_team", label: "AnalyticsTeam" },
 
 
 
-  { id: "feasibility_team", label: "Feasibility Team" },
+  { id: "feasibility_team", label: "FeasibilityTeam" },
 
 
 
-  { id: "field_study_product_team", label: "Field study / Product Team" },
+  { id: "field_study_product_team", label: "Fieldstudy / Product Team" },
 
 
 
@@ -31,7 +31,7 @@ const STAGES = [
 
 
 
-  { id: "l1_md", label: "L1 MD" },
+  { id: "l1_md", label: "L1MD" },
 
 
 

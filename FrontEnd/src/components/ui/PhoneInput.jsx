@@ -82,7 +82,7 @@ const PhoneInput = React.forwardRef(({
   const hasError = showValidation && touched && error;
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2 w-full">
       {label && (
         <Label className="text-gray-700 font-medium">
           {label}
@@ -94,6 +94,7 @@ const PhoneInput = React.forwardRef(({
         <Tooltip>
           <TooltipTrigger asChild>
             <Input
+            style ={{width:"590px"}}
               ref={ref}
               type="tel"
               value={inputValue}

@@ -330,14 +330,13 @@ export default function LeadsPage() {
                       //   duration: 2000
                       // });
                     } catch (err) {
-                      console.error('Failed to refresh leads:', err);
                       const errorMessage = err.response?.data?.message || 'Could not refresh leads. Please try again.';
                       
-                      toast.error(errorMessage, { 
-                        id: loadingToast,
-                        icon: <AlertCircle className="w-5 h-5 text-red-500" />,
-                        duration: 5000
-                      });
+                      // toast.error(errorMessage, { 
+                      //   id: loadingToast,
+                      //   icon: <AlertCircle className="w-5 h-5 text-red-500" />,
+                      //   duration: 5000
+                      // });
                     }
                   }} 
                   disabled={loading}
