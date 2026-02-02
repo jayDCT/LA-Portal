@@ -2575,39 +2575,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
           </div>
         </div>
 
-        {/* Call History Display */}
-        {/* {calls?.length > 0 && (
-          <div className="space-y-4">
-            <Label className="text-gray-700 font-medium">Call History</Label>
-            <div className="space-y-3">
-              {calls.map((call, idx) => (
-                <div key={idx} className="p-4 border rounded-lg bg-gray-50">
-                  <div className="flex justify-between items-start mb-3">
-                    <div>
-                      <p className="font-semibold text-gray-800">
-                        {new Date(call.created_at || call.createdAt).toLocaleDateString()}
-                      </p>
-                      <p className="text-sm text-gray-500">
-                        {new Date(call.created_at || call.createdAt).toLocaleTimeString()}
-                      </p>
-                    </div>
-                    <span className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded-full">
-                      {call.role || 'Call'}
-                    </span>
-                  </div>
-                  <div className="space-y-2">
-                    <p className="text-sm text-gray-700">
-                      <span className="font-medium">Name:</span> {call.name || 'Unknown'}
-                    </p>
-                    <p className="text-sm text-gray-700">
-                      <span className="font-medium">Notes:</span> {call.note || "No notes"}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )} */}
+      
 
     
       <div className="space-y-2">
@@ -2631,11 +2599,9 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
               </div>
               {/* RIGHT COLUMN – CALL HISTORY */}
               <div className="lg:col-span-4 space-y-6">
-                {/* CALL HISTORY CARD */}
                 <Card className="border-0 shadow-md bg-white sticky top-3 mb-4">
                   <CardHeader>
                     <CardTitle className="text-lg text-gray-800">Call History</CardTitle>
-                    {/* <CardDescription>Quick reference</CardDescription> */}
                   </CardHeader>
                   <CardContent className="space-y-6">
                     <div>
@@ -2687,39 +2653,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                     <CardDescription>Quick reference</CardDescription>
                   </CardHeader> */}
                   <CardContent className="flex-1 overflow-y-auto">
-                    <div className="space-y-4">
-                      {/* <div className="space-y-2">
-                        <Label className="text-gray-700 font-medium">Yield (%)</Label>
-                        {viewMode ? (
-                          <div className="p-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-800 min-h-[40px] flex items-center">
-                            {formData.yield ? `${formData.yield}%` : "-"}
-                          </div>
-                        ) : (
-                          <div className="relative">
-                            <Input 
-                              value={formData.yield} 
-                              onChange={(e) => handleChange("yield", e.target.value)} 
-                              className="bg-gray-50/50 pr-8" 
-                              placeholder="Enter yield percentage"
-                            />
-                            <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm">%</span>
-                          </div>
-                        )}
-                      </div> */}
-                      
-                      {/* {formData.yield && (
-                        <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                          <div className="flex items-center space-x-2">
-                            <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
-                            <p className="text-sm text-blue-700">
-                              Current yield: <span className="font-semibold">{formData.yield}%</span>
-                            </p>
-                          </div>
-                        </div>
-                      ) : (
-                        <p className="text-sm text-gray-400 italic mt-2">No call history</p>
-                      )} */}
-                    </div>
+                   
 
                     {/* YIELD */}
                     {data && (
@@ -2779,22 +2713,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                           </div>
                         </div>
 
-                        {/* Area Calculation Indicator */}
-                        {/* {formData.areaValue && formData.areaUnit && (
-                          <div className="bg-blue-50 border border-blue-200 rounded-md p-3">
-                            <div className="flex items-center justify-between">
-                              <div className="text-sm">
-                                <span className="font-medium text-blue-800">Calculated Area:</span>
-                                <span className="ml-2 text-blue-700">
-                                  {calculateAreaInCents().toFixed(3)} cents
-                                </span>
-                              </div>
-                              <div className="text-xs text-blue-600">
-                                ✓ Auto-mapped to site areas
-                              </div>
-                            </div>
-                          </div>
-                        )} */}
+                       
 
                         {/* 2️⃣ Channel */}
                         <div className="space-y-3">
