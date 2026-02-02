@@ -11,7 +11,7 @@ import { toast } from "react-hot-toast";
 import { formatCallDate } from "@/utils/dateUtils";
 import { useLeads } from "../context/LeadsContext";
 import Modal from "@/components/ui/modal";
-import Leads from "./Leads";
+import Leads from "../pages/Leads";
 import LeadStepper from "@/components/ui/LeadStepper";
 import { getToken } from "@/utils/authStorage";
 
@@ -122,7 +122,7 @@ export default function ApprovedLeads() {
                 />
               </div>
              
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="lg:col-span-2">
                   <Leads
                     data={selectedLead}
@@ -132,66 +132,7 @@ export default function ApprovedLeads() {
                 </div>
  
                 {/* Right-side calls and notes thread (show when viewing) */}
-                <div className="lg:col-span-1">
-                  <div className="h-full rounded-lg border bg-slate-50 sticky top-4">
-                    <div className="px-4 py-3 border-b bg-white rounded-t-lg">
-                      <div className="text-sm font-semibold text-slate-800">
-                        Communication History
-                      </div>
-                    </div>
- 
-                    <div className="p-4 space-y-3 max-h-[80vh] overflow-y-auto">
-                      {/* Display calls history if available */}
-                      {selectedLead?.calls && selectedLead.calls.length > 0 &&
-                        selectedLead.calls.map((call, index) => (
-                          <div
-                            key={call._id || index}
-                            className="w-full border bg-white px-3 py-2 rounded-md shadow-sm"
-                          >
-                            <div className="flex justify-between items-start mb-1">
-                              <div>
-                                <p className="text-sm font-medium text-slate-800">{call.name || 'Unknown User'}</p>
-                                <p className="text-xs text-slate-600">{call.role || 'No role'}</p>
-                              </div>
-                              <p className="text-xs text-slate-500">
-                                {new Date(call.created_at || call.createdAt).toLocaleDateString()}
-                              </p>
-                            </div>
-                            {call.note && (
-                              <p className="text-xs text-slate-700 mt-1">{call.note}</p>
-                            )}
-                          </div>
-                        ))
-                      }
- 
-                      {/* Display notes from different sources without headers */}
-                      {selectedLead?.remark && (
-                        <div className="w-full border bg-white px-3 py-2 text-sm text-slate-800 rounded-md shadow-sm">
-                          <p className="text-xs font-medium text-slate-600 mb-1">Remark:</p>
-                          {selectedLead.remark}
-                        </div>
-                      )}
-                      {selectedLead?.comment && (
-                        <div className="w-full border bg-white px-3 py-2 text-sm text-slate-800 rounded-md shadow-sm">
-                          <p className="text-xs font-medium text-slate-600 mb-1">Comment:</p>
-                          {selectedLead.comment}
-                        </div>
-                      )}
-                      {selectedLead?.checkNotes && (
-                        <div className="w-full border bg-white px-3 py-2 text-sm text-slate-800 rounded-md shadow-sm">
-                          <p className="text-xs font-medium text-slate-600 mb-1">Additional Notes:</p>
-                          {selectedLead.checkNotes}
-                        </div>
-                      )}
-                      {selectedLead?.checkListPage?.[0]?.notes && (
-                        <div className="w-full border bg-white px-3 py-2 text-sm text-slate-800 rounded-md shadow-sm">
-                          <p className="text-xs font-medium text-slate-600 mb-1">Site Visit Notes:</p>
-                          {selectedLead.checkListPage[0].notes}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
+            
               </div>
             </div>
           </div>
@@ -203,8 +144,8 @@ export default function ApprovedLeads() {
           <div className="bg-white border-b px-8 py-4">
             <div className="flex items-center justify-between max-w-[1600px] mx-auto">
               <div>
-                <h1 className="text-2xl font-semibold text-indigo-700">Approved Leads</h1>
-                <p className="text-sm text-gray-500 mt-1">Approved leads list · Last updated today</p>
+                <h1 className="text-2xl font-semibold text-indigo-700">Approval Leads</h1>
+                <p className="text-sm text-gray-500 mt-1">Approval leads list · Last updated today</p>
               </div>
               <div className="flex items-center gap-3">
                 <Button
@@ -350,7 +291,7 @@ export default function ApprovedLeads() {
                     ) : filteredLeads.length === 0 ? (
                       <tr>
                         <td colSpan="8" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
-                          No approved leads found
+                          No approval leads found
                         </td>
                       </tr>
                     ) : (
@@ -407,7 +348,7 @@ export default function ApprovedLeads() {
                 <div className="px-6 py-3 flex items-center justify-between border-t border-gray-200">
                   <div className="text-sm text-gray-700">
                     Showing <span className="font-medium">1</span> to <span className="font-medium">{filteredLeads.length}</span> of{' '}
-                    <span className="font-medium">{leads.length}</span> results
+                     results
                   </div>
                   <div className="flex space-x-2">
                     <Button variant="outline" size="sm" disabled>
