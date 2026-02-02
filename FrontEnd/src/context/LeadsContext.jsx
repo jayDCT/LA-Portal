@@ -29,7 +29,34 @@ export const LeadsProvider = ({ children }) => {
       const currentUserInfo = getCurrentUserInfo();
       const userId = isAdmin() ? null : currentUserInfo.user_id;
       const response = await leadsAPI.getAll(userId);
-      const leadsData = response.data || response;
+      let leadsData = response.data || response;
+      
+      // Apply frontend filtering for non-admin users
+      if (!isAdmin() && Array.isArray(leadsData)) {
+        const currentUserRole = getCurrentUserRole();
+        
+        leadsData = leadsData.filter(lead => {
+          // User can see lead if they created it
+          if (lead.created_by === currentUserInfo.user_id) {
+            return true;
+          }
+          
+          // User can see lead if it's currently assigned to their role
+          if (lead.assignedTo && Array.isArray(lead.assignedTo)) {
+            return lead.assignedTo.some(assignment => 
+              assignment.role === currentUserRole
+            );
+          }
+          
+          // Handle case where assignedTo is a single object
+          if (lead.assignedTo && typeof lead.assignedTo === 'object') {
+            return lead.assignedTo.role === currentUserRole;
+          }
+          
+          return false;
+        });
+      }
+      
       setLeads(Array.isArray(leadsData) ? leadsData : []);
     } catch (err) {
       setError(err.message);
@@ -46,7 +73,34 @@ export const LeadsProvider = ({ children }) => {
       const currentUserInfo = getCurrentUserInfo();
       const userId = isAdmin() ? null : currentUserInfo.user_id;
       const response = await leadsAPI.getApproved(userId);
-      const approvedLeadsData = response.data || response;
+      let approvedLeadsData = response.data || response;
+      
+      // Apply frontend filtering for non-admin users
+      if (!isAdmin() && Array.isArray(approvedLeadsData)) {
+        const currentUserRole = getCurrentUserRole();
+        
+        approvedLeadsData = approvedLeadsData.filter(lead => {
+          // User can see lead if they created it
+          if (lead.created_by === currentUserInfo.user_id) {
+            return true;
+          }
+          
+          // User can see lead if it's currently assigned to their role
+          if (lead.assignedTo && Array.isArray(lead.assignedTo)) {
+            return lead.assignedTo.some(assignment => 
+              assignment.role === currentUserRole
+            );
+          }
+          
+          // Handle case where assignedTo is a single object
+          if (lead.assignedTo && typeof lead.assignedTo === 'object') {
+            return lead.assignedTo.role === currentUserRole;
+          }
+          
+          return false;
+        });
+      }
+      
       setApprovedLeads(Array.isArray(approvedLeadsData) ? approvedLeadsData : []);
     } catch (err) {
       setError(err.message);
@@ -62,7 +116,34 @@ export const LeadsProvider = ({ children }) => {
       const currentUserInfo = getCurrentUserInfo();
       const userId = isAdmin() ? null : currentUserInfo.user_id;
       const response = await leadsAPI.getPurchased(userId);
-      const purchasedLeadsData = response.data || response;
+      let purchasedLeadsData = response.data || response;
+      
+      // Apply frontend filtering for non-admin users
+      if (!isAdmin() && Array.isArray(purchasedLeadsData)) {
+        const currentUserRole = getCurrentUserRole();
+        
+        purchasedLeadsData = purchasedLeadsData.filter(lead => {
+          // User can see lead if they created it
+          if (lead.created_by === currentUserInfo.user_id) {
+            return true;
+          }
+          
+          // User can see lead if it's currently assigned to their role
+          if (lead.assignedTo && Array.isArray(lead.assignedTo)) {
+            return lead.assignedTo.some(assignment => 
+              assignment.role === currentUserRole
+            );
+          }
+          
+          // Handle case where assignedTo is a single object
+          if (lead.assignedTo && typeof lead.assignedTo === 'object') {
+            return lead.assignedTo.role === currentUserRole;
+          }
+          
+          return false;
+        });
+      }
+      
       setPurchasedLeads(Array.isArray(purchasedLeadsData) ? purchasedLeadsData : []);
     } catch (err) {
       setError(err.message);
@@ -145,7 +226,7 @@ export const LeadsProvider = ({ children }) => {
      
  
  
-      setLeads(prev =>
+      setLeads(prev =>  
         prev.map(lead =>
           lead._id === id || lead.id === id
             ? { ...lead, ...updated }
