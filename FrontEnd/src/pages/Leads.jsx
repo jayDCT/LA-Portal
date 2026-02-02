@@ -269,21 +269,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
 
   // Calculate yield with current form data
   const handleCalculateYield = useCallback(() => {
-    console.log('🔥 Calculate Yield Button Clicked!');
-    console.log('📝 Current formData:', {
-      areaValue: formData.areaValue,
-      areaUnit: formData.areaUnit,
-      channelWidth: formData.channelWidth,
-      channelLength: formData.channelLength,
-      channelNearBoundary: formData.channelNearBoundary,
-      htTowerLineWidth: formData.htTowerLineWidth,
-      htTowerLineLength: formData.htTowerLineLength,
-      manualRoadArea: formData.manualRoadArea,
-      osrManualRoadArea: formData.osrManualRoadArea,
-      osrPercentage: formData.osrPercentage
-    });
-    
-    // Prepare yield data from current form data
+
     const yieldData = {
       area: {
         value: parseFloat(formData.areaValue) || 0,
@@ -348,8 +334,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       }
     };
 
-    console.log('📊 Yield Data:', yieldData);
-
     // Update context data (for persistence)
     Object.entries(yieldData).forEach(([key, value]) => {
       if (value !== null && value !== undefined) {
@@ -381,53 +365,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   const [loading, setLoading] = useState({ submit: false })
   const [errors, setErrors] = useState({})
 
-  // Form persistence functions
-  // const saveFormDraft = useCallback((formData) => {
-  //   if (!viewMode && !data) { // Only save drafts for new forms
-  //     try {
-  //       localStorage.setItem(FORM_STORAGE_KEY, JSON.stringify({
-  //         ...formData,
-  //         timestamp: Date.now()
-  //       }));
-  //     } catch (error) {
-  //       console.warn('Could not save form draft:', error);
-  //     }
-  //   }
-  // }, [viewMode, data]);
-
-  // const loadFormDraft = useCallback(() => {
-  //   if (!viewMode && !data) { // Only load drafts for new forms
-  //     try {
-  //       const saved = localStorage.getItem(FORM_STORAGE_KEY);
-  //       if (saved) {
-  //         const parsed = JSON.parse(saved);
-  //         // Check if draft is less than 24 hours old
-  //         if (Date.now() - parsed.timestamp < 24 * 60 * 60 * 1000) {
-  //           delete parsed.timestamp;
-  //           return parsed;
-  //         } else {
-  //           // Remove old draft
-  //           localStorage.removeItem(FORM_STORAGE_KEY);
-  //         }
-  //       }
-  //     } catch (error) {
-  //       console.warn('Could not load form draft:', error);
-  //       localStorage.removeItem(FORM_STORAGE_KEY);
-  //     }
-  //   }
-  //   return null;
-  // }, [viewMode, data]);
-
-  // const clearFormDraft = useCallback(() => {
-  //   try {
-  //     localStorage.removeItem(FORM_STORAGE_KEY);
-  //     setHasUnsavedChanges(false);
-  //   } catch (error) {
-  //     console.warn('Could not clear form draft:', error);
-  //   }
-  // }, []);
-
-  // Warn user about unsaved changes
   useEffect(() => {
     const handleBeforeUnload = (e) => {
       if (hasUnsavedChanges && !isSubmitting) {
@@ -456,12 +393,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     if (!dataToValidate.sourceCategory) nextErrors.sourceCategory = "Source category is required"
     if (!dataToValidate.source) nextErrors.source = "Source is required"
     
-    // Assign To (User) is required when Assigned To (Role) is selected
-    // if (dataToValidate.assignedTo && !dataToValidate.assignToUser?.trim()) {
-    //   nextErrors.assignToUser = "Please select a user when a role is assigned"
-    // }
 
-      // Numeric fields (soft validation)
       ;["extent", "fsi", "asp", "revenue", "rate", "builderShare"].forEach((k) => {
         const v = dataToValidate[k]
         if (v && isNaN(parseFloat(v))) nextErrors[k] = `${k} must be a number`
@@ -531,7 +463,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
           }
         }
       } catch (error) {
-        console.error('Initial data loading error:', error)
       }
     };
 
