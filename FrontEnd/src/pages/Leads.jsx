@@ -2706,14 +2706,14 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
               {/* RIGHT COLUMN – CALL HISTORY */}
               <div className="lg:col-span-4 space-y-6">
                 {/* CALL HISTORY CARD */}
-                <Card className="border-0 shadow-md bg-white sticky top-20 mt-16">
+                <Card className="border-0 shadow-md bg-white sticky top-4 mb-4">
                   <CardHeader>
-                    <CardTitle className="text-lg text-gray-800">Call History & Yield</CardTitle>
+                    <CardTitle className="text-lg text-gray-800">Call History</CardTitle>
                     <CardDescription>Quick reference</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-6">
                     <div>
-                      <div className="h-[35vh] overflow-y-auto border border-gray-200 rounded-lg bg-gray-50/50 p-3 mb-2">
+                      <div className="h-[25vh] overflow-y-auto border border-gray-200 rounded-lg bg-gray-50/50 p-3 mb-2">
                         {calls?.length > 0 ? (
                           <div className="space-y-3">
                             {calls.map((call, idx) => (
@@ -2755,12 +2755,12 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                 </Card>
 
                 {/* YIELD CARD */}
-                <Card className="border-0 shadow-md bg-white sticky top-[50vh] mt-8">
-                  <CardHeader>
+                <Card className="border-0 shadow-md bg-white sticky top-[400px] mt-4 mb-4 max-h-[45vh] flex flex-col">
+                  <CardHeader className="flex-shrink-0">
                     <CardTitle className="text-lg text-gray-800">Yield</CardTitle>
                     <CardDescription>Quick reference</CardDescription>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="flex-1 overflow-y-auto">
                     <div className="space-y-4">
                       {/* <div className="space-y-2">
                         <Label className="text-gray-700 font-medium">Yield (%)</Label>
