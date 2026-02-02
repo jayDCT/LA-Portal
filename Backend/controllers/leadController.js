@@ -64,12 +64,10 @@ const { calculateLeadYield } = require("../utils/leadYieldCalculator");
 // };
 
 exports.createLead = async (req, res) => {
-  console.log("🔥 createLead function called!");
   
   try {
 
     // 🔹 Parse JSON sent as text (from body or from form-data "data" field)
-    console.log("DEBUG: Raw req.body:", JSON.stringify(req.body, null, 2));
 
     let leadData =
       typeof req.body.data === "string"
@@ -94,7 +92,6 @@ exports.createLead = async (req, res) => {
       });
     }
 
-    console.log("DEBUG: Parsed leadData:", JSON.stringify(leadData, null, 2));
 
 
 
@@ -238,10 +235,7 @@ exports.createLead = async (req, res) => {
 
       : [];
 
-    // Create the lead first
 
-    console.log("DEBUG: About to create lead with lead_status:", lead_status);
-    console.log("DEBUG: About to create lead with lead_stage:", lead_stage);
 
     // Build yield input from leadData (support nested objects and form-data JSON strings)
     const parseField = (v) => {
@@ -408,13 +402,6 @@ exports.createLead = async (req, res) => {
     };
     const lead = await Lead.create(createPayload);
 
-    console.log("DEBUG: Lead created with yields:", JSON.stringify(lead.yields, null, 2));
-    console.log("DEBUG: Lead created with yieldCalculation:", lead.yieldCalculation ? "present" : "missing");
-    console.log("DEBUG: Lead created with lead_status:", lead.lead_status);
-    console.log("DEBUG: Lead created with lead_stage:", lead.lead_stage);
-
-
-
     // Create call record if userId is provided
 
     if (userId) {
@@ -469,7 +456,6 @@ exports.createLead = async (req, res) => {
 
 // Update lead function with yield calculation
 exports.updateLead = async (req, res) => {
-  console.log("🔥 updateLead function called!");
   try {
     if (!req.user || !req.user.user_id) {
       return res.status(401).json({
@@ -478,13 +464,11 @@ exports.updateLead = async (req, res) => {
     }
 
     const { leadId } = req.params;
-    console.log("🔥 Update lead ID:", leadId);
 
     let updateData = typeof req.body.data === "string"
       ? JSON.parse(req.body.data || "{}")
       : req.body;
 
-    console.log("🔥 Raw req.body in update:", JSON.stringify(req.body, null, 2));
 
     if (req.body && typeof req.body === "object" && req.body.data !== undefined) {
       Object.keys(req.body).forEach((key) => {
@@ -519,10 +503,8 @@ exports.updateLead = async (req, res) => {
       return v;
     };
     
-    console.log("DEBUG: Update lead - Raw updateData:", JSON.stringify(updateData, null, 2));
     
     const parsedSiteArea = parseField(updateData.siteArea);
-    console.log("DEBUG: Update lead - Parsed siteArea:", parsedSiteArea);
     
     const yieldInput = {
       area: parseField(updateData.area) || parsedSiteArea || {
@@ -543,9 +525,7 @@ exports.updateLead = async (req, res) => {
       localBody: parseField(updateData.localBody) || {}
     };
     
-    console.log("DEBUG: Update lead - Yield input:", JSON.stringify(yieldInput, null, 2));
     const yieldCalculationResult = calculateLeadYield(yieldInput);
-    console.log("DEBUG: Update lead - Yield calculation result:", JSON.stringify(yieldCalculationResult, null, 2));
     const yieldCalculationToStore = {
       ...yieldCalculationResult,
       calculatedAt: new Date(),
@@ -917,7 +897,6 @@ exports.getApprovedLeads = async (req, res) => {
     }
     const leads = await Lead.find(query)
     // .sort({ created_at: -1 });
-    console.log('leads :>> ', leads);
     return res.status(200).json({
 
       message: "Approved leads loaded successfully",

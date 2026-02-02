@@ -170,7 +170,6 @@ export default function LeadsPage() {
   };
 
   const handleDeleteLead = (lead) => {
-    console.log('Delete clicked for lead:', lead);
     setLeadToDelete(lead);
     setDeleteModalOpen(true);
   };
@@ -341,7 +340,7 @@ export default function LeadsPage() {
                   }} 
                   disabled={loading}
                 >
-                  <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
+                  {/* <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} /> */}
                   Refresh
                 </Button>
                 <Button className="bg-indigo-600 hover:bg-indigo-700 text-white" onClick={handleCreate}>

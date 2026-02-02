@@ -191,7 +191,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     filePattaChitta: null,
 
     currentRole: "",
-    assignedTo: "",
+    assignedTo: "tele_caller",
     assignToUser: "", // New field for specific user assignment
     inquiredBy: "", // New field for inquiry status (only enabled when leadStatus is "Pending"/Enquired)
     L1_Qualification: "", // L1 Qualification status
@@ -428,18 +428,13 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     return nextErrors
   }
 
-  const fetchLocations = useCallback(async () => {
-    // Locations are now handled by the masters context
-    // This function is kept for compatibility but doesn't need to do anything
-    console.log('Locations are handled by masters context');
-  }, [])
+  
 
   useEffect(() => {
     const loadData = async () => {
       try {
         // Fetch all masters data (locations, types, stages)
         await fetchStages()
-        console.log('Stages fetched:', masters.stages)
         
         // Only fetch mediators if they haven't been fetched yet
         if (!mediatorsFetched && !mediatorsLoading && !mediators.length) {
@@ -812,7 +807,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     const areaInCents = calculateAreaInCents();
     
     if (areaInCents > 0) {
-      console.log('🔄 Auto-mapping area to site fields:', areaInCents, 'cents');
       
       // Update all site area fields with the calculated area in cents
       const siteAreaUpdates = {
@@ -1121,7 +1115,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     const currentAreaValue = formData.areaValue;
     const currentAreaUnit = formData.areaUnit;
     
-    console.log('🔍 Current area values:', { currentAreaValue, currentAreaUnit });
     
     // Calculate area in cents directly
     let areaInCents = 0;
@@ -1144,7 +1137,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       }
     }
     
-    console.log('🔄 Calculated areaInCents:', areaInCents);
     
     if (areaInCents > 0) {
       // Create site area updates
@@ -1161,7 +1153,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       return updatedFormData;
     }
     
-    console.log('⚠️ No valid area calculated, returning original formData');
     return formData;
   }, [formData]);
 
@@ -2011,46 +2002,38 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                           <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                             {(() => {
                               const assignToUserId = formData.assignToUser;
-                              console.log('View mode - assignToUserId:', assignToUserId, 'type:', typeof assignToUserId);
                               if (!assignToUserId) return "-";
                               
                               // If it's already a string ID, find the user
                               if (typeof assignToUserId === 'string') {
                                 const user = users.find(u => (u._id || u.user_id || u.id) === assignToUserId);
-                                console.log('Found user for ID:', user);
                                 return user ? user.name : assignToUserId;
                               }
                               
                               // If it's an object, get the name
                               if (typeof assignToUserId === 'object') {
-                                console.log('assignToUserId is object, using name:', assignToUserId.name);
                                 return assignToUserId.name || String(assignToUserId._id || assignToUserId.user_id || assignToUserId.id || "-");
                               }
                               
-                              console.log('assignToUserId is unexpected type, converting to string');
                               return String(assignToUserId);
                             })()}
                           </div>
                         ) : (
                           <Select value={(() => {
                             const assignToUser = formData.assignToUser;
-                            console.log('Select value calculation - assignToUser:', assignToUser, 'type:', typeof assignToUser);
                             if (!assignToUser) return "";
                             
                             // If it's already a string, use it
                             if (typeof assignToUser === 'string') {
-                              console.log('Using string value:', assignToUser);
                               return assignToUser;
                             }
                             
                             // If it's an object, extract the ID
                             if (typeof assignToUser === 'object') {
                               const id = String(assignToUser._id || assignToUser.user_id || assignToUser.id || "");
-                              console.log('Extracted ID from object:', id);
                               return id;
                             }
                             
-                            console.log('Unexpected type, converting to string:', String(assignToUser));
                             return String(assignToUser);
                           })()} onValueChange={(v) => handleChange("assignToUser", v)}>
                             <SelectTrigger className="bg-gray-50/50">
@@ -2592,39 +2575,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
           </div>
         </div>
 
-        {/* Call History Display */}
-        {/* {calls?.length > 0 && (
-          <div className="space-y-4">
-            <Label className="text-gray-700 font-medium">Call History</Label>
-            <div className="space-y-3">
-              {calls.map((call, idx) => (
-                <div key={idx} className="p-4 border rounded-lg bg-gray-50">
-                  <div className="flex justify-between items-start mb-3">
-                    <div>
-                      <p className="font-semibold text-gray-800">
-                        {new Date(call.created_at || call.createdAt).toLocaleDateString()}
-                      </p>
-                      <p className="text-sm text-gray-500">
-                        {new Date(call.created_at || call.createdAt).toLocaleTimeString()}
-                      </p>
-                    </div>
-                    <span className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded-full">
-                      {call.role || 'Call'}
-                    </span>
-                  </div>
-                  <div className="space-y-2">
-                    <p className="text-sm text-gray-700">
-                      <span className="font-medium">Name:</span> {call.name || 'Unknown'}
-                    </p>
-                    <p className="text-sm text-gray-700">
-                      <span className="font-medium">Notes:</span> {call.note || "No notes"}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )} */}
+      
 
     
       <div className="space-y-2">
@@ -2648,11 +2599,10 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
               </div>
               {/* RIGHT COLUMN – CALL HISTORY */}
               <div className="lg:col-span-4 space-y-6">
-                {/* CALL HISTORY CARD */}
                 <Card className="border-0 shadow-md bg-white sticky top-3 mb-4">
+                  
                   <CardHeader>
-                    <CardTitle className="text-lg text-gray-800">Call History</CardTitle>
-                    {/* <CardDescription>Quick reference</CardDescription> */}
+                    <CardTitle className="text-md text-blue-800">Call History</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-6">
                     <div>
@@ -2698,47 +2648,9 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                 </Card>
 
                 {/* YIELD CARD */}
-                <Card className="border-0 shadow-md bg-white sticky top-[350px] mt-2 mb-4 max-h-[50vh] flex flex-col">
-                  {/* <CardHeader className="flex-shrink-0">
-                    <CardTitle className="text-lg text-gray-800">Yield</CardTitle>
-                    <CardDescription>Quick reference</CardDescription>
-                  </CardHeader> */}
+                <Card className="border-0 shadow-md bg-white sticky top-[350px] mt-2 mb-4 max-h-[50vh] flex flex-col">           
                   <CardContent className="flex-1 overflow-y-auto">
-                    <div className="space-y-4">
-                      {/* <div className="space-y-2">
-                        <Label className="text-gray-700 font-medium">Yield (%)</Label>
-                        {viewMode ? (
-                          <div className="p-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-800 min-h-[40px] flex items-center">
-                            {formData.yield ? `${formData.yield}%` : "-"}
-                          </div>
-                        ) : (
-                          <div className="relative">
-                            <Input 
-                              value={formData.yield} 
-                              onChange={(e) => handleChange("yield", e.target.value)} 
-                              className="bg-gray-50/50 pr-8" 
-                              placeholder="Enter yield percentage"
-                            />
-                            <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm">%</span>
-                          </div>
-                        )}
-                      </div> */}
-                      
-                      {/* {formData.yield && (
-                        <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                          <div className="flex items-center space-x-2">
-                            <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
-                            <p className="text-sm text-blue-700">
-                              Current yield: <span className="font-semibold">{formData.yield}%</span>
-                            </p>
-                          </div>
-                        </div>
-                      ) : (
-                        <p className="text-sm text-gray-400 italic mt-2">No call history</p>
-                      )} */}
-                    </div>
 
-                    {/* YIELD */}
                     {data && (
                       <div>
                       <Label className="text-sm font-medium text-gray-700">Yield (%)</Label>
@@ -2755,7 +2667,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
 
                     {/* YIELD CALCULATION INPUTS */}
                     <div className="space-y-6 border-t pt-6">
-                        <Label className="text-sm font-medium text-gray-700">Yield Calculation Fields</Label>
+                        <Label className="text-md font-medium text-blue-800">Yield Calculation Fields</Label>
                         
                         {/* 1️⃣ Site Area */}
                         <div className="space-y-3">
@@ -2796,22 +2708,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                           </div>
                         </div>
 
-                        {/* Area Calculation Indicator */}
-                        {/* {formData.areaValue && formData.areaUnit && (
-                          <div className="bg-blue-50 border border-blue-200 rounded-md p-3">
-                            <div className="flex items-center justify-between">
-                              <div className="text-sm">
-                                <span className="font-medium text-blue-800">Calculated Area:</span>
-                                <span className="ml-2 text-blue-700">
-                                  {calculateAreaInCents().toFixed(3)} cents
-                                </span>
-                              </div>
-                              <div className="text-xs text-blue-600">
-                                ✓ Auto-mapped to site areas
-                              </div>
-                            </div>
-                          </div>
-                        )} */}
+                       
 
                         {/* 2️⃣ Channel */}
                         <div className="space-y-3">

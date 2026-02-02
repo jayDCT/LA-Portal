@@ -138,7 +138,6 @@ const apiRequest = async (endpoint, options = {}, retryCount = 0) => {
     );
 
     if (shouldRetry) {
-      console.log(`Retrying request (${retryCount + 1}/${MAX_RETRIES}):`, endpoint);
       // Exponential backoff: 1s, 2s, 4s
       const delay = Math.pow(2, retryCount) * 1000;
       await new Promise(resolve => setTimeout(resolve, delay));
@@ -277,14 +276,7 @@ export const leadsAPI = {
  
   // Update lead
   update: async (id, leadData, files = {}) => {
-    console.log('🌐 API Service - leadsAPI.update called:', {
-      id,
-      leadDataKeys: Object.keys(leadData),
-      leadDataSize: JSON.stringify(leadData).length,
-      leadData,
-      filesKeys: Object.keys(files),
-      hasFiles: !!(files.fmb_sketch || files.patta_chitta)
-    });
+ 
     
     // If files are provided, use FormData
     if (files.fmb_sketch || files.patta_chitta) {
@@ -303,7 +295,6 @@ export const leadsAPI = {
         method: 'PUT',
         body: formData,
       });
-      console.log('✅ FormData API response received:', response);
       return response;
     } else {
       // Regular JSON update
@@ -311,7 +302,6 @@ export const leadsAPI = {
         method: 'PUT',
         body: JSON.stringify(leadData),
       });
-      console.log('✅ JSON API response received:', response);
       return response;
     }
   },
