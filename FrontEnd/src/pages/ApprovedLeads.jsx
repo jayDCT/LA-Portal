@@ -348,7 +348,7 @@ export default function ApprovedLeads() {
                 <div className="px-6 py-3 flex items-center justify-between border-t border-gray-200">
                   <div className="text-sm text-gray-700">
                     Showing <span className="font-medium">1</span> to <span className="font-medium">{filteredLeads.length}</span> of{' '}
-                     results
+                    <span className="font-medium">{approvedLeads.length}</span> results
                   </div>
                   <div className="flex space-x-2">
                     <Button variant="outline" size="sm" disabled>
