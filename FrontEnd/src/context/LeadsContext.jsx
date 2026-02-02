@@ -472,15 +472,8 @@ export const LeadsProvider = ({ children }) => {
     // For new leads, send all fields
     if (!originalData) {
       const currentUserInfo = getCurrentUserInfo();
-<<<<<<< HEAD
-      const assignedUserInfo = await getAssignedUserInfo(formData.assignedTo || currentRoleValue, formData.assignToUser);
-      
-      console.log('🔍 currentUserInfo:', currentUserInfo);
-      console.log('🔍 assignedUserInfo:', assignedUserInfo);
-=======
       const assignedUserInfo = getAssignedUserInfo(formData.assignedTo || currentRoleValue, formData.assignToUser);
  
->>>>>>> ea6d768529d9a424af3a8649ccb5f17f38bd8850
       
       const payload = {
         leadType: formData.leadType || "mediator",
