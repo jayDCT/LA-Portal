@@ -27,9 +27,10 @@ import {
 import Leads from "./Leads"
 import { callsAPI } from "../services/api"
 import { useLeads } from "../context/LeadsContext.jsx"
+import { getUserRole } from "../utils/authStorage"
 import toast from "react-hot-toast"
 import { formatDateWithFallback, formatCallDate } from "@/utils/dateUtils";
- 
+
 export default function LeadsPage() {
   const [open, setOpen] = useState(false);
   const [selectedLead, setSelectedLead] = useState(null);
@@ -50,6 +51,10 @@ export default function LeadsPage() {
  
   const [currentStep, setCurrentStep] = useState(1)
   const [isFetchingLead, setIsFetchingLead] = useState(false)
+  
+  // Check if current user can create leads
+  const currentUserRole = getUserRole()
+  const canCreateLead = currentUserRole === 'admin' || currentUserRole === 'tele_caller'
   
   const leadComments = [
     selectedLead?.remark,
@@ -344,10 +349,16 @@ export default function LeadsPage() {
                   <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
                   Refresh
                 </Button>
-                <Button className="bg-indigo-600 hover:bg-indigo-700 text-white" onClick={handleCreate}>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add
-                </Button>
+                {canCreateLead && (
+                  <Button 
+                    className="bg-indigo-600 hover:bg-indigo-700 text-white" 
+                    onClick={handleCreate}
+                    title="Create new lead"
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add
+                  </Button>
+                )}
               </div>
             </div>
           </div>
