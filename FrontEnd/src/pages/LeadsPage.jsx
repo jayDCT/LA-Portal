@@ -321,7 +321,7 @@ export default function LeadsPage() {
                   variant="ghost" 
                   className="text-gray-700" 
                   onClick={async () => {
-                    const loadingToast = toast.loading('Refreshing leads...');
+                    // const loadingToast = toast.loading('Refreshing leads...');
                     try {
                       await fetchLeads();
                       // toast.success('Leads refreshed', { 
