@@ -1480,72 +1480,77 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                         )}
                       </div>
 
-                      <div className="space-y-2">
-                        <Label>Contact Number</Label>
-                        {viewMode ? (
-                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                            {formData.contactNumber || "-"}
+                      {/* Contact & Mediator - Hidden for specific roles */}
+                      {!["feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
+                        <div>
+                          <div className="space-y-2">
+                            <Label>Contact Number</Label>
+                            {viewMode ? (
+                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                                {formData.contactNumber || "-"}
+                              </div>
+                            ) : (
+                              <Input
+                                type="number"
+                                value={formData.contactNumber}
+                                onChange={(e) => handleChange("contactNumber", e.target.value)}
+                                className={errors.contactNumber ? "border-red-500 focus:border-red-500" : ""}
+                                placeholder="+91 XXXXX XXXXX"
+                              />
+                            )}
+                            {errors.contactNumber && !viewMode && (
+                              <p className="text-red-500 text-sm flex items-center gap-1">
+                                <AlertCircle className="h-4 w-4" />
+                                {errors.contactNumber}
+                              </p>
+                            )}
                           </div>
-                        ) : (
-                          <Input
-                            type="number"
-                            value={formData.contactNumber}
-                            onChange={(e) => handleChange("contactNumber", e.target.value)}
-                            className={errors.contactNumber ? "border-red-500 focus:border-red-500" : ""}
-                            placeholder="+91 XXXXX XXXXX"
-                          />
-                        )}
-                        {errors.contactNumber && !viewMode && (
-                          <p className="text-red-500 text-sm flex items-center gap-1">
-                            <AlertCircle className="h-4 w-4" />
-                            {errors.contactNumber}
-                          </p>
-                        )}
-                      </div>
 
-                      <div className="space-y-2">
-                        <Label>{formData.leadType === "owner" ? "Owner Name" : "Mediator Name"}</Label>
-                        {viewMode ? (
-                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                            {formData.mediatorName || "-"}
+                          <div className="space-y-2">
+                            <Label>{formData.leadType === "owner" ? "Owner Name" : "Mediator Name"}</Label>
+                            {viewMode ? (
+                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                                {formData.mediatorName || "-"}
+                              </div>
+                            ) : formData.leadType === "owner" ? (
+                              // Show text input when owner is selected
+                              <Input
+                                value={formData.mediatorName}
+                                onChange={(e) => handleChange("mediatorName", e.target.value)}
+                                className={errors.mediatorName ? "border-red-500 focus:border-red-500" : ""}
+                                placeholder="Enter owner name"
+                              />
+                            ) : (
+                              // Show dropdown when mediator is selected
+                              <Select value={formData.mediatorName} onValueChange={(v) => handleChange("mediatorName", v)}>
+                                <SelectTrigger className={errors.mediatorName ? "border-red-500 focus:border-red-500" : ""}>
+                                  {mediatorsLoading ? (
+                                    <div className="flex items-center gap-2">
+                                      <Loader2 className="h-4 w-4 animate-spin" />
+                                      <SelectValue placeholder="Loading..." />
+                                    </div>
+                                  ) : (
+                                    <SelectValue placeholder="Select Mediator" />
+                                  )}
+                                </SelectTrigger>
+                                <SelectContent className="bg-white z-50 shadow-lg">
+                                  {mediators.map((m) => (
+                                    <SelectItem key={m._id || m.id} value={m.name}>
+                                      {m.name}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            )}
+                            {errors.mediatorName && !viewMode && (
+                              <p className="text-red-500 text-sm flex items-center gap-1">
+                                <AlertCircle className="h-4 w-4" />
+                                {errors.mediatorName}
+                              </p>
+                            )}
                           </div>
-                        ) : formData.leadType === "owner" ? (
-                          // Show text input when owner is selected
-                          <Input
-                            value={formData.mediatorName}
-                            onChange={(e) => handleChange("mediatorName", e.target.value)}
-                            className={errors.mediatorName ? "border-red-500 focus:border-red-500" : ""}
-                            placeholder="Enter owner name"
-                          />
-                        ) : (
-                          // Show dropdown when mediator is selected
-                          <Select value={formData.mediatorName} onValueChange={(v) => handleChange("mediatorName", v)}>
-                            <SelectTrigger className={errors.mediatorName ? "border-red-500 focus:border-red-500" : ""}>
-                              {mediatorsLoading ? (
-                                <div className="flex items-center gap-2">
-                                  <Loader2 className="h-4 w-4 animate-spin" />
-                                  <SelectValue placeholder="Loading..." />
-                                </div>
-                              ) : (
-                                <SelectValue placeholder="Select Mediator" />
-                              )}
-                            </SelectTrigger>
-                            <SelectContent className="bg-white z-50 shadow-lg">
-                              {mediators.map((m) => (
-                                <SelectItem key={m._id || m.id} value={m.name}>
-                                  {m.name}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        )}
-                        {errors.mediatorName && !viewMode && (
-                          <p className="text-red-500 text-sm flex items-center gap-1">
-                            <AlertCircle className="h-4 w-4" />
-                            {errors.mediatorName}
-                          </p>
-                        )}
-                      </div>
+                        </div>
+                      )}
 
 
                       <div className="space-y-2 hidden">
@@ -1561,46 +1566,49 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
 
 
                       {/* Row 1: Location, Zone, Area */}
-                      <div className="space-y-2">
-                        <Label className="text-gray-700 font-medium">Location</Label>
-                        {viewMode ? (
-                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                            {formData.location || "-"}
-                          </div>
-                        ) : (
-                          <Select value={formData.location} onValueChange={handleLocationChange} disabled={formLoading.locations}>
-                            <SelectTrigger className={`bg-gray-50/50 ${errors.location ? "border-red-500 focus:border-red-500" : ""}`}>
-                              {formLoading.locations ? (
-                                <div className="flex items-center gap-2">
-                                  <Loader2 className="h-4 w-4 animate-spin" />
-                                  <SelectValue placeholder="Loading..." />
-                                </div>
-                              ) : (
-                                <SelectValue placeholder="Select location" />
-                              )}
-                            </SelectTrigger>
-                            <SelectContent className="bg-white z-50 shadow-xl border-gray-200">
-                              {getOptions("location").length > 0 ? (
-                                getOptions("location").map((opt) => (
-                                  <SelectItem key={opt.value} value={opt.value}>
-                                    {opt.label}
-                                  </SelectItem>
-                                ))
-                              ) : (
-                                <div className="px-2 py-1 text-sm text-gray-500 italic">
-                                  Locations not found
-                                </div>
-                              )}
-                            </SelectContent>
-                          </Select>
-                        )}
-                        {errors.location && !viewMode && (
-                          <p className="text-red-500 text-sm flex items-center gap-1">
-                            <AlertCircle className="h-4 w-4" />
-                            {errors.location}
-                          </p>
-                        )}
-                      </div>
+                      {/* Location - Hidden for specific roles */}
+                      {!["finance"].includes(getCurrentUserRole()) && (
+                        <div className="space-y-2">
+                          <Label className="text-gray-700 font-medium">Location</Label>
+                          {viewMode ? (
+                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                              {formData.location || "-"}
+                            </div>
+                          ) : (
+                            <Select value={formData.location} onValueChange={handleLocationChange} disabled={formLoading.locations}>
+                              <SelectTrigger className={`bg-gray-50/50 ${errors.location ? "border-red-500 focus:border-red-500" : ""}`}>
+                                {formLoading.locations ? (
+                                  <div className="flex items-center gap-2">
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                    <SelectValue placeholder="Loading..." />
+                                  </div>
+                                ) : (
+                                  <SelectValue placeholder="Select location" />
+                                )}
+                              </SelectTrigger>
+                              <SelectContent className="bg-white z-50 shadow-xl border-gray-200">
+                                {getOptions("location").length > 0 ? (
+                                  getOptions("location").map((opt) => (
+                                    <SelectItem key={opt.value} value={opt.value}>
+                                      {opt.label}
+                                    </SelectItem>
+                                  ))
+                                ) : (
+                                  <div className="px-2 py-1 text-sm text-gray-500 italic">
+                                    Locations not found
+                                  </div>
+                                )}
+                              </SelectContent>
+                            </Select>
+                          )}
+                          {errors.location && !viewMode && (
+                            <p className="text-red-500 text-sm flex items-center gap-1">
+                              <AlertCircle className="h-4 w-4" />
+                              {errors.location}
+                            </p>
+                          )}
+                        </div>
+                      )}
 
                       <div className="space-y-2">
                         <Label className="text-gray-700 font-medium">Zone</Label>
@@ -1686,24 +1694,27 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                         )}
                       </div>
 
-                      <div className="space-y-2">
-                        <Label>Source Category</Label>
-                        {viewMode ? (
-                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
-                            {formData.sourceCategory || "-"}
-                          </div>
-                        ) : (
-                          <Select value={formData.sourceCategory} onValueChange={(v) => handleChange("sourceCategory", v)}>
-                            <SelectTrigger className={errors.sourceCategory ? "border-red-500 focus:border-red-500" : ""}>
-                              <SelectValue placeholder="Select Category" />
-                            </SelectTrigger>
-                            <SelectContent className="bg-white z-50 shadow-lg">
-                              <SelectItem value="online">Online</SelectItem>
-                              <SelectItem value="reference">Reference</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        )}
-                      </div>
+                      {/* Source Category - Hidden for specific roles */}
+                      {!["feasibility_team", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
+                        <div className="space-y-2">
+                          <Label>Source Category</Label>
+                          {viewMode ? (
+                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
+                              {formData.sourceCategory || "-"}
+                            </div>
+                          ) : (
+                            <Select value={formData.sourceCategory} onValueChange={(v) => handleChange("sourceCategory", v)}>
+                              <SelectTrigger className={errors.sourceCategory ? "border-red-500 focus:border-red-500" : ""}>
+                                <SelectValue placeholder="Select Category" />
+                              </SelectTrigger>
+                              <SelectContent className="bg-white z-50 shadow-lg">
+                                <SelectItem value="online">Online</SelectItem>
+                                <SelectItem value="reference">Reference</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          )}
+                        </div>
+                      )}
 
                       <div className="space-y-2">
                         <Label>Lead Status</Label>
@@ -1721,25 +1732,28 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                         </Select>
                       </div>
 
-                      <div className="space-y-2">
-                        <Label>Source</Label>
-                        {viewMode ? (
-                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
-                            {formData.source || "-"}
-                          </div>
-                        ) : (
-                          <Select value={formData.source} onValueChange={(v) => handleChange("source", v)}>
-                            <SelectTrigger className={errors.source ? "border-red-500 focus:border-red-500" : ""}>
-                              <SelectValue placeholder="Select Source" />
-                            </SelectTrigger>
-                            <SelectContent className="bg-white z-50 shadow-lg">
-                              <SelectItem value="Facebook">Facebook</SelectItem>
-                              <SelectItem value="Google">Google</SelectItem>
-                              <SelectItem value="Referral">Referral</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        )}
-                      </div>
+                      {/* Source - Hidden for specific roles */}
+                      {!["feasibility_team", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
+                        <div className="space-y-2">
+                          <Label>Source</Label>
+                          {viewMode ? (
+                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
+                              {formData.source || "-"}
+                            </div>
+                          ) : (
+                            <Select value={formData.source} onValueChange={(v) => handleChange("source", v)}>
+                              <SelectTrigger className={errors.source ? "border-red-500 focus:border-red-500" : ""}>
+                                <SelectValue placeholder="Select Source" />
+                              </SelectTrigger>
+                              <SelectContent className="bg-white z-50 shadow-lg">
+                                <SelectItem value="Facebook">Facebook</SelectItem>
+                                <SelectItem value="Google">Google</SelectItem>
+                                <SelectItem value="Referral">Referral</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          )}
+                        </div>
+                      )}
 
                       {/* Row 3: Extent, Unit, Property Type */}
                       <div className="space-y-2">
@@ -1794,104 +1808,128 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                       </div>
 
 
-                      <div className="space-y-2">
-                        <Label className="text-gray-700 font-medium">Builder Share (%)</Label>
-                        {viewMode ? (
-                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                            {formData.builderShare || "-"}
-                          </div>
-                        ) : (
-                          <Input type="number" value={formData.builderShare} onChange={(e) => handleChange("builderShare", e.target.value)} className="bg-gray-50/50" />
-                        )}
-                      </div>
+                      {/* Builder Share - Hidden for specific roles */}
+                      {!["feasibility_team"].includes(getCurrentUserRole()) && (
+                        <div className="space-y-2">
+                          <Label className="text-gray-700 font-medium">Builder Share (%)</Label>
+                          {viewMode ? (
+                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                              {formData.builderShare || "-"}
+                            </div>
+                          ) : (
+                            <Input type="number" value={formData.builderShare} onChange={(e) => handleChange("builderShare", e.target.value)} className="bg-gray-50/50" />
+                          )}
+                        </div>
+                      )}
 
                       {/* Row 5: Transaction Type, Rate, Refundable, Non-Refundable */}
-                      <div className="space-y-2">
-                        <Label className="text-gray-700 font-medium">Transaction Type</Label>
-                        {viewMode ? (
-                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                            {formData.transactionType || "-"}
-                          </div>
-                        ) : (
-                          <Select value={formData.transactionType} onValueChange={(v) => handleChange("transactionType", v)}>
-                            <SelectTrigger className="bg-gray-50/50">
-                              <SelectValue placeholder="Select" />
-                            </SelectTrigger>
-                            <SelectContent className="bg-white z-50 shadow-lg">
-                              <SelectItem value="JV">JV</SelectItem>
-                              <SelectItem value="Sale">Sale</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        )}
-                      </div>
+                      {/* Transaction Type - Hidden for specific roles */}
+                      {!["feasibility_team", "legal", "liaison"].includes(getCurrentUserRole()) && (
+                        <div className="space-y-2">
+                          <Label className="text-gray-700 font-medium">Transaction Type</Label>
+                          {viewMode ? (
+                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                              {formData.transactionType || "-"}
+                            </div>
+                          ) : (
+                            <Select value={formData.transactionType} onValueChange={(v) => handleChange("transactionType", v)}>
+                              <SelectTrigger className="bg-gray-50/50">
+                                <SelectValue placeholder="Select" />
+                              </SelectTrigger>
+                              <SelectContent className="bg-white z-50 shadow-lg">
+                                <SelectItem value="JV">JV</SelectItem>
+                                <SelectItem value="Sale">Sale</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          )}
+                        </div>
+                      )}
 
-                      <div className="space-y-2">
-                        <Label className="text-gray-700 font-medium">Rate</Label>
-                        {viewMode ? (
-                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                            {formData.rate || "-"}
-                          </div>
-                        ) : (
-                          <Input type="number" value={formData.rate} onChange={(e) => handleChange("rate", e.target.value)} className="bg-gray-50/50" />
-                        )}
-                      </div>
+                      {/* Rate - Hidden for specific roles */}
+                      {!["feasibility_team", "legal", "liaison"].includes(getCurrentUserRole()) && (
+                        <div className="space-y-2">
+                          <Label className="text-gray-700 font-medium">Rate</Label>
+                          {viewMode ? (
+                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                              {formData.rate || "-"}
+                            </div>
+                          ) : (
+                            <Input type="number" value={formData.rate} onChange={(e) => handleChange("rate", e.target.value)} className="bg-gray-50/50" />
+                          )}
+                        </div>
+                      )}
 
                       {/* Row 6: Refundable, Non-Refundable, Landmark */}
-                      <div className="space-y-2">
-                        <Label className="text-gray-700 font-medium">Refundable Deposit</Label>
-                        {viewMode ? (
-                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                            {formData.refundable || "-"}
-                          </div>
-                        ) : (
-                          <Input type="number" value={formData.refundable} onChange={(e) => handleChange("refundable", e.target.value)} className="bg-gray-50/50" />
-                        )}
-                      </div>
+                      {/* Refundable Deposit - Hidden for specific roles */}
+                      {!["feasibility_team"].includes(getCurrentUserRole()) && (
+                        <div className="space-y-2">
+                          <Label className="text-gray-700 font-medium">Refundable Deposit</Label>
+                          {viewMode ? (
+                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                              {formData.refundable || "-"}
+                            </div>
+                          ) : (
+                            <Input type="number" value={formData.refundable} onChange={(e) => handleChange("refundable", e.target.value)} className="bg-gray-50/50" />
+                          )}
+                        </div>
+                      )}
 
-                      <div className="space-y-2">
-                        <Label className="text-gray-700 font-medium">Non-Refundable Deposit</Label>
-                        {viewMode ? (
-                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                            {formData.nonRefundable || "-"}
-                          </div>
-                        ) : (
-                          <Input type="number" value={formData.nonRefundable} onChange={(e) => handleChange("nonRefundable", e.target.value)} className="bg-gray-50/50" />
-                        )}
-                      </div>
+                      {/* Non-Refundable Deposit - Hidden for specific roles */}
+                      {!["feasibility_team"].includes(getCurrentUserRole()) && (
+                        <div className="space-y-2">
+                          <Label className="text-gray-700 font-medium">Non-Refundable Deposit</Label>
+                          {viewMode ? (
+                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                              {formData.nonRefundable || "-"}
+                            </div>
+                          ) : (
+                            <Input type="number" value={formData.nonRefundable} onChange={(e) => handleChange("nonRefundable", e.target.value)} className="bg-gray-50/50" />
+                          )}
+                        </div>
+                      )}
 
-                      <div className="space-y-2">
-                        <Label className="text-gray-700 font-medium">Landmark</Label>
-                        {viewMode ? (
-                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                            {formData.landmark || "-"}
-                          </div>
-                        ) : (
-                          <Input value={formData.landmark} onChange={(e) => handleChange("landmark", e.target.value)} className="bg-gray-50/50" />
-                        )}
-                      </div>
+                      {/* Landmark - Hidden for specific roles */}
+                      {!["legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
+                        <div className="space-y-2">
+                          <Label className="text-gray-700 font-medium">Landmark</Label>
+                          {viewMode ? (
+                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                              {formData.landmark || "-"}
+                            </div>
+                          ) : (
+                            <Input value={formData.landmark} onChange={(e) => handleChange("landmark", e.target.value)} className="bg-gray-50/50" />
+                          )}
+                        </div>
+                      )}
 
                       {/* Row 7: Frontage, Road Width, SSPDE */}
-                      <div className="space-y-2">
-                        <Label className="text-gray-700 font-medium">Frontage</Label>
-                        {viewMode ? (
-                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                            {formData.frontage || "-"}
-                          </div>
-                        ) : (
-                          <Input type="number" value={formData.frontage} onChange={(e) => handleChange("frontage", e.target.value)} className="bg-gray-50/50" />
-                        )}
-                      </div>
+                      {/* Frontage - Hidden for specific roles */}
+                      {!["finance"].includes(getCurrentUserRole()) && (
+                        <div className="space-y-2">
+                          <Label className="text-gray-700 font-medium">Frontage</Label>
+                          {viewMode ? (
+                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                              {formData.frontage || "-"}
+                            </div>
+                          ) : (
+                            <Input type="number" value={formData.frontage} onChange={(e) => handleChange("frontage", e.target.value)} className="bg-gray-50/50" />
+                          )}
+                        </div>
+                      )}
 
-                      <div className="space-y-2">
-                        <Label className="text-gray-700 font-medium">Road Width</Label>
-                        {viewMode ? (
-                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                            {formData.roadWidth || "-"}
-                          </div>
-                        ) : (
-                          <Input type="number" value={formData.roadWidth} onChange={(e) => handleChange("roadWidth", e.target.value)} className="bg-gray-50/50" />
-                        )}
-                      </div>
+                      {/* Road Width - Hidden for specific roles */}
+                      {!["finance"].includes(getCurrentUserRole()) && (
+                        <div className="space-y-2">
+                          <Label className="text-gray-700 font-medium">Road Width</Label>
+                          {viewMode ? (
+                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                              {formData.roadWidth || "-"}
+                            </div>
+                          ) : (
+                            <Input type="number" value={formData.roadWidth} onChange={(e) => handleChange("roadWidth", e.target.value)} className="bg-gray-50/50" />
+                          )}
+                        </div>
+                      )}
 
                       <div className="space-y-2">
                         <Label className="text-gray-700 font-medium">SSPDE</Label>
@@ -2582,115 +2620,119 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                       </div>
                     </div>
 
-                    <div>
-                      <SectionHeader title="Additional Details" icon={FileText} />
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <Label>Owner Name</Label>
-                          {viewMode ? (
-                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                              {formData.checkOwnerName || "-"}
-                            </div>
-                          ) : (
-                            <Input value={formData.checkOwnerName} onChange={(e) => handleChange("checkOwnerName", e.target.value)} />
-                          )}
-                        </div>
-                        <div className="space-y-2">
-                          <Label>Consultant Name</Label>
-                          {viewMode ? (
-                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                              {formData.checkConsultantName || "-"}
-                            </div>
-                          ) : (
-                            <Input value={formData.checkConsultantName} onChange={(e) => handleChange("checkConsultantName", e.target.value)} />
-                          )}
-                        </div>
-                        <div className="space-y-2">
-                          <Label>Projects</Label>
-                          {viewMode ? (
-                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                              {formData.checkProjects || "-"}
-                            </div>
-                          ) : (
-                            <Input value={formData.checkProjects} onChange={(e) => handleChange("checkProjects", e.target.value)} />
-                          )}
-                        </div>
-                        <div className="space-y-2">
-                          <Label>Google Location</Label>
-                          {viewMode ? (
-                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                              {formData.checkGoogleLocation || "-"}
-                            </div>
-                          ) : (
-                            <Input value={formData.checkGoogleLocation} onChange={(e) => handleChange("checkGoogleLocation", e.target.value)} />
-                          )}
+                    {/* Additional Details Section - Hidden for specific roles */}
+                    {!["tele_caller", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
+                      <div>
+                        <SectionHeader title="Additional Details" icon={FileText} />
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label>Owner Name</Label>
+                            {viewMode ? (
+                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                                {formData.checkOwnerName || "-"}
+                              </div>
+                            ) : (
+                              <Input value={formData.checkOwnerName} onChange={(e) => handleChange("checkOwnerName", e.target.value)} />
+                            )}
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Consultant Name</Label>
+                            {viewMode ? (
+                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                                {formData.checkConsultantName || "-"}
+                              </div>
+                            ) : (
+                              <Input value={formData.checkConsultantName} onChange={(e) => handleChange("checkConsultantName", e.target.value)} />
+                            )}
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Projects</Label>
+                            {viewMode ? (
+                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                                {formData.checkProjects || "-"}
+                              </div>
+                            ) : (
+                              <Input value={formData.checkProjects} onChange={(e) => handleChange("checkProjects", e.target.value)} />
+                            )}
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Google Location</Label>
+                            {viewMode ? (
+                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                                {formData.checkGoogleLocation || "-"}
+                              </div>
+                            ) : (
+                              <Input value={formData.checkGoogleLocation} onChange={(e) => handleChange("checkGoogleLocation", e.target.value)} />
+                            )}
+                          </div>
                         </div>
                       </div>
-                    </div>
+                    )}
                   </CardContent>
                 </Card>
-                {/* Notes & Calls - Full Width */}
-                <Card className="border-0 shadow-md bg-white mt-8 mb-8">
-                  <CardHeader>
-                    <CardTitle className="text-xl text-gray-800">Notes & Calls</CardTitle>
-                    <CardDescription>Additional notes and call history</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-6">
-                    {/* Calls Section */}
-                    <div className="space-y-4">
-                      <Label className="text-gray-700 font-medium">Calls</Label>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <Label className="text-gray-600">Call Date</Label>
-                          {viewMode ? (
-                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                              {formData.callDate ? String(formData.callDate).slice(0, 10) : "-"}
-                            </div>
-                          ) : (
-                            <Input
-                              type="date"
-                              value={formData.callDate ? String(formData.callDate).slice(0, 10) : ""}
-                              onChange={(e) => handleChange("callDate", e.target.value)}
-                              className="bg-gray-50/50"
-                            />
-                          )}
-                        </div>
-                        <div className="space-y-2">
-                          <Label className="text-gray-600">Call Time</Label>
-                          {viewMode ? (
-                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                              {formData.callTime || "-"}
-                            </div>
-                          ) : (
-                            <Input
-                              type="time"
-                              value={formData.callTime || ""}
-                              onChange={(e) => handleChange("callTime", e.target.value)}
-                              className="bg-gray-50/50"
-                            />
-                          )}
-                        </div>
-                      </div>
-                      <div className="space-y-2 mt-4">
-                        <Label className="text-gray-600">Call Notes</Label>
-                        {viewMode ? (
-                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                            {formData.callNotes || "-"}
+                {/* Notes & Calls - Full Width - Hidden for specific roles */}
+                {!["feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
+                  <Card className="border-0 shadow-md bg-white mt-8 mb-8">
+                    <CardHeader>
+                      <CardTitle className="text-xl text-gray-800">Notes & Calls</CardTitle>
+                      <CardDescription>Additional notes and call history</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-6">
+                      {/* Calls Section */}
+                      <div className="space-y-4">
+                        <Label className="text-gray-700 font-medium">Calls</Label>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label className="text-gray-600">Call Date</Label>
+                            {viewMode ? (
+                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                                {formData.callDate ? String(formData.callDate).slice(0, 10) : "-"}
+                              </div>
+                            ) : (
+                              <Input
+                                type="date"
+                                value={formData.callDate ? String(formData.callDate).slice(0, 10) : ""}
+                                onChange={(e) => handleChange("callDate", e.target.value)}
+                                className="bg-gray-50/50"
+                              />
+                            )}
                           </div>
-                        ) : (
-                          <Input
-                            type="text"
-                            value={formData.callNotes || ""}
-                            onChange={(e) => handleChange("callNotes", e.target.value)}
-                            placeholder="Enter call notes..."
-                            className="bg-gray-50/50"
-                          />
-                        )}
+                          <div className="space-y-2">
+                            <Label className="text-gray-600">Call Time</Label>
+                            {viewMode ? (
+                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                                {formData.callTime || "-"}
+                              </div>
+                            ) : (
+                              <Input
+                                type="time"
+                                value={formData.callTime || ""}
+                                onChange={(e) => handleChange("callTime", e.target.value)}
+                                className="bg-gray-50/50"
+                              />
+                            )}
+                          </div>
+                        </div>
+                        <div className="space-y-2 mt-4">
+                          <Label className="text-gray-600">Call Notes</Label>
+                          {viewMode ? (
+                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                              {formData.callNotes || "-"}
+                            </div>
+                          ) : (
+                            <Input
+                              type="text"
+                              value={formData.callNotes || ""}
+                              onChange={(e) => handleChange("callNotes", e.target.value)}
+                              placeholder="Enter call notes..."
+                              className="bg-gray-50/50"
+                            />
+                          )}
+                        </div>
                       </div>
-                    </div>
 
-                    {/* Call History Display */}
-                    {/* {calls?.length > 0 && (
+                      {/* Call History Display */}
+                      {/* {calls?.length > 0 && (
           <div className="space-y-4">
             <Label className="text-gray-700 font-medium">Call History</Label>
             <div className="space-y-3">
@@ -2724,24 +2766,25 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         )} */}
 
 
-                    <div className="space-y-2">
-                      <Label className="text-gray-700 font-medium">Remark</Label>
-                      {viewMode ? (
-                        <div className="p-3 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[100px] whitespace-pre-wrap">
-                          {formData.remark || "-"}
-                        </div>
-                      ) : (
-                        <Textarea
-                          value={formData.remark}
-                          onChange={(e) => handleChange("remark", e.target.value)}
-                          rows={4}
-                          placeholder="Add any additional context here..."
-                          className="bg-gray-50 resize-y"
-                        />
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
+                      <div className="space-y-2">
+                        <Label className="text-gray-700 font-medium">Remark</Label>
+                        {viewMode ? (
+                          <div className="p-3 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[100px] whitespace-pre-wrap">
+                            {formData.remark || "-"}
+                          </div>
+                        ) : (
+                          <Textarea
+                            value={formData.remark}
+                            onChange={(e) => handleChange("remark", e.target.value)}
+                            rows={4}
+                            placeholder="Add any additional context here..."
+                            className="bg-gray-50 resize-y"
+                          />
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
               </div>
               {/* RIGHT COLUMN – CALL HISTORY */}
               <div className="lg:col-span-4 space-y-6">
@@ -3418,8 +3461,9 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
               </div>
             )}
           </div>
-        </div>
-      )}
+        </div >
+      )
+      }
     </>
   );
 }
@@ -3481,4 +3525,4 @@ export function LeadsFullWidthCards({ data = null, viewMode = false, formData, h
       </Card>
     </>
   )
-}
+} 
