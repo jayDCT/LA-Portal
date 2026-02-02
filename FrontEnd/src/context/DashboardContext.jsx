@@ -61,7 +61,7 @@ export const DashboardProvider = ({ children }) => {
 
   // Auto-fetch data when filters change (but not on initial mount)
   useEffect(() => {
-    if (isInitialized && Object.keys(filters).length > 0) {
+    if (isInitialized) {
       fetchDashboardData(filters);
     }
   }, [filters, isInitialized]);
