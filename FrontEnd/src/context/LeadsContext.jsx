@@ -720,12 +720,12 @@ export const LeadsProvider = ({ children }) => {
     }
 
     // Handle lead_status from form lead_stage and lead_stage from form leadStatus
-    addIfChanged("lead_stage", String(formData.leadStatus).toLowerCase(), String(originalData?.lead_stage).toLowerCase())
+    addIfChanged("lead_stage", (formData.lead_stage), (originalData?.lead_stage))
     
     addIfChanged(
       "lead_status",
-      formData.lead_stage,
-      originalData?.lead_stage
+      formData.leadStatus,
+      originalData?.leadStatus
     )
     addIfChanged('notes', formData.callNotes, originalData?.callNotes)
 
