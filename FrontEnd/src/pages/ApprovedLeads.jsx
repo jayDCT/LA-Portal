@@ -60,7 +60,7 @@ export default function ApprovedLeads() {
   };
 
   const handleEditSubmit = async (leadPayload, files) => {
-    const editToast = toast.loading('Updating lead...');
+    // const editToast = toast.loading('Updating lead...');
     try {
       await updateLead(selectedLead._id, leadPayload, files);
       
