@@ -2721,7 +2721,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                 <Card className="border-0 shadow-md bg-white sticky top-3 mb-4">
                   <CardHeader>
                     <CardTitle className="text-lg text-gray-800">Call History</CardTitle>
-                    <CardDescription>Quick reference</CardDescription>
+                    {/* <CardDescription>Quick reference</CardDescription> */}
                   </CardHeader>
                   <CardContent className="space-y-6">
                     <div>
@@ -2768,10 +2768,10 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
 
                 {/* YIELD CARD */}
                 <Card className="border-0 shadow-md bg-white sticky top-[350px] mt-2 mb-4 max-h-[50vh] flex flex-col">
-                  <CardHeader className="flex-shrink-0">
+                  {/* <CardHeader className="flex-shrink-0">
                     <CardTitle className="text-lg text-gray-800">Yield</CardTitle>
                     <CardDescription>Quick reference</CardDescription>
-                  </CardHeader>
+                  </CardHeader> */}
                   <CardContent className="flex-1 overflow-y-auto">
                     <div className="space-y-4">
                       {/* <div className="space-y-2">
@@ -2920,7 +2920,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                               />
                             </div>
                             <div>
-                              <Label className="text-xs text-gray-600">Nearby Site Boundary (meters)</Label>
+                              <Label className="text-xs text-gray-600">Site Boundary (meters)</Label>
                               <Input
                                 type="number"
                                 value={formData.channelNearBoundary || ""}
@@ -2971,7 +2971,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                               />
                             </div>
                             <div>
-                              <Label className="text-xs text-gray-600">Nearby Site Boundary (meters)</Label>
+                              <Label className="text-xs text-gray-600">Site Boundary (meters)</Label>
                               <Input
                                 type="number"
                                 value={formData.gasLineNearBoundary || ""}
@@ -3022,7 +3022,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                               />
                             </div>
                             <div>
-                              <Label className="text-xs text-gray-600">Nearby Site Boundary (meters)</Label>
+                              <Label className="text-xs text-gray-600">Site Boundary (meters)</Label>
                               <Input
                                 type="number"
                                 value={formData.htTowerLineNearBoundary || ""}
@@ -3051,7 +3051,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                               />
                             </div>
                             <div>
-                              <Label className="text-xs text-gray-600">Nearby Site Boundary (meters)</Label>
+                              <Label className="text-xs text-gray-600">Site Boundary (meters)</Label>
                               <Input
                                 type="number"
                                 value={formData.riverNearBoundary || ""}
@@ -3080,7 +3080,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                               />
                             </div>
                             <div>
-                              <Label className="text-xs text-gray-600">Nearby Site Boundary (meters)</Label>
+                              <Label className="text-xs text-gray-600">Site Boundary (meters)</Label>
                               <Input
                                 type="number"
                                 value={formData.lakeNearBoundary || ""}
@@ -3109,7 +3109,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                               />
                             </div>
                             <div>
-                              <Label className="text-xs text-gray-600">Nearby Site Boundary (meters)</Label>
+                              <Label className="text-xs text-gray-600">Site Boundary (meters)</Label>
                               <Input
                                 type="number"
                                 value={formData.railwayBoundaryNearBoundary || ""}
@@ -3138,7 +3138,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                               />
                             </div>
                             <div>
-                              <Label className="text-xs text-gray-600">Nearby Site Boundary (meters)</Label>
+                              <Label className="text-xs text-gray-600"> Site Boundary (meters)</Label>
                               <Input
                                 type="number"
                                 value={formData.burialGroundNearBoundary || ""}
@@ -3167,7 +3167,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                               />
                             </div>
                             <div>
-                              <Label className="text-xs text-gray-600">Nearby Site Boundary (meters)</Label>
+                              <Label className="text-xs text-gray-600">Site Boundary (meters)</Label>
                               <Input
                                 type="number"
                                 value={formData.highwayNearBoundary || ""}
