@@ -499,7 +499,7 @@ export const LeadsProvider = ({ children }) => {
       }
 
       // ✅ Always send lead_stage (from form leadStatus)
-      payload.lead_stage = formData.leadStatus ? String(formData.leadStatus).toLowerCase() : "warm"
+      payload.lead_stage = formData.leadStatus || null
 
       // ✅ Always send lead_status separately (from form lead_stage)
       payload.lead_status = formData.lead_stage || "Enquired"
