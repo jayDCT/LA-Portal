@@ -105,25 +105,29 @@ const apiRequest = async (endpoint, options = {}, retryCount = 0) => {
  
     // Handle 401 - clear auth but don't redirect (let auth context handle it)
     if (response.status === 401) {
+      const errorData = await response.json().catch(() => ({}));
+      // Use the API response message if available, otherwise use default
+      const errorMessage = errorData.message || 'Your session has expired. Please log in again.';
       clearSession();
-      throw new Error('Your session has expired. Please log in again.');
+      throw new Error(errorMessage);
     }
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      const errorMessage = getErrorMessage(
-        { message: errorData.message },
+      // Use the API response message directly, or fall back to status-based message
+      const errorMessage = errorData.message || getErrorMessage(
+        { message: 'Request failed' },
         response.status
       );
       const error = new Error(errorMessage);
-      error.statusCode = response.status;
+     
       throw error;
     }
  
     return await response.json();
   } catch (error) {
     // Don't retry auth errors
-    if (error.statusCode === 401 || error.message.includes('session has expired')) {
+    if ( error.message.includes('session has expired')) {
       throw error;
     }
 
