@@ -18,10 +18,7 @@ const getStatusBadge = (status) => {
   switch (status?.toUpperCase()) {
     case 'PURCHASED':
       return 'bg-blue-100 text-blue-800';
-    case 'COMPLETED':
-      return 'bg-green-100 text-green-800';
-    case 'CANCELLED':
-      return 'bg-red-100 text-red-800';
+   
     default:
       return 'bg-gray-100 text-gray-800';
   }
@@ -101,7 +98,7 @@ const PurchasedLeads = () => {
                 />
               </div>
  
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="lg:col-span-2">
                   <Leads
                     data={selectedLead}
@@ -111,66 +108,7 @@ const PurchasedLeads = () => {
                 </div>
  
                 {/* Right-side calls and notes thread (show when viewing) */}
-                <div className="lg:col-span-1">
-                  <div className="h-full rounded-lg border bg-slate-50 sticky top-4">
-                    <div className="px-4 py-3 border-b bg-white rounded-t-lg">
-                      <div className="text-sm font-semibold text-slate-800">
-                        Communication History
-                      </div>
-                    </div>
- 
-                    <div className="p-4 space-y-3 max-h-[80vh] overflow-y-auto">
-                      {/* Display calls history if available */}
-                      {selectedLead?.calls && selectedLead.calls.length > 0 &&
-                        selectedLead.calls.map((call, index) => (
-                          <div
-                            key={call._id || index}
-                            className="w-full border bg-white px-3 py-2 rounded-md shadow-sm"
-                          >
-                            <div className="flex justify-between items-start mb-1">
-                              <div>
-                                <p className="text-sm font-medium text-slate-800">{call.name || 'Unknown User'}</p>
-                                <p className="text-xs text-slate-600">{call.role || 'No role'}</p>
-                              </div>
-                              <p className="text-xs text-slate-500">
-                                {new Date(call.created_at || call.createdAt).toLocaleDateString()}
-                              </p>
-                            </div>
-                            {call.note && (
-                              <p className="text-xs text-slate-700 mt-1">{call.note}</p>
-                            )}
-                          </div>
-                        ))
-                      }
- 
-                      {/* Display notes from different sources without headers */}
-                      {selectedLead?.remark && (
-                        <div className="w-full border bg-white px-3 py-2 text-sm text-slate-800 rounded-md shadow-sm">
-                          <p className="text-xs font-medium text-slate-600 mb-1">Remark:</p>
-                          {selectedLead.remark}
-                        </div>
-                      )}
-                      {selectedLead?.comment && (
-                        <div className="w-full border bg-white px-3 py-2 text-sm text-slate-800 rounded-md shadow-sm">
-                          <p className="text-xs font-medium text-slate-600 mb-1">Comment:</p>
-                          {selectedLead.comment}
-                        </div>
-                      )}
-                      {selectedLead?.checkNotes && (
-                        <div className="w-full border bg-white px-3 py-2 text-sm text-slate-800 rounded-md shadow-sm">
-                          <p className="text-xs font-medium text-slate-600 mb-1">Additional Notes:</p>
-                          {selectedLead.checkNotes}
-                        </div>
-                      )}
-                      {selectedLead?.checkListPage?.[0]?.notes && (
-                        <div className="w-full border bg-white px-3 py-2 text-sm text-slate-800 rounded-md shadow-sm">
-                          <p className="text-xs font-medium text-slate-600 mb-1">Site Visit Notes:</p>
-                          {selectedLead.checkListPage[0].notes}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
+                
               </div>
             </div>
           </div>
@@ -214,46 +152,7 @@ const PurchasedLeads = () => {
                   />
                 </div>
  
-                <div className="flex items-center gap-2">
-                  <Label className="text-sm text-gray-600 whitespace-nowrap">Status:</Label>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className="min-w-[140px] justify-between border-gray-300 capitalize"
-                      >
-                        {statusFilter === "all" ? "All Status" : statusFilter}
-                        <ChevronDown className="ml-2 h-4 w-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent className="bg-white border shadow-lg">
-                      <DropdownMenuItem
-                        onClick={() => setStatusFilter("all")}
-                        className="cursor-pointer"
-                      >
-                        All Status
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => setStatusFilter("purchased")}
-                        className="cursor-pointer"
-                      >
-                        Purchased
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => setStatusFilter("completed")}
-                        className="cursor-pointer"
-                      >
-                        Completed
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => setStatusFilter("cancelled")}
-                        className="cursor-pointer"
-                      >
-                        Cancelled
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
+               
  
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
@@ -299,7 +198,7 @@ const PurchasedLeads = () => {
                         Date
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Status
+                        Stage
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Action
@@ -353,8 +252,8 @@ const PurchasedLeads = () => {
                             {lead.date ? format(new Date(lead.date), 'MMM dd, yyyy') : 'N/A'}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
-                            <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${getStatusBadge(lead.lead_status || 'PURCHASED')}`}>
-                              {lead.lead_status || 'PURCHASED'}
+                            <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${getStatusBadge(lead.lead_stage)}`}>
+                              {lead.lead_stage }
                             </span>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
@@ -384,7 +283,7 @@ const PurchasedLeads = () => {
                 <div className="px-6 py-3 flex items-center justify-between border-t border-gray-200">
                   <div className="text-sm text-gray-700">
                     Showing <span className="font-medium">1</span> to <span className="font-medium">{filteredLeads.length}</span> of{' '}
-                    <span className="font-medium">{leads.length}</span> results
+                    {/* <span className="font-medium">{leads.length}</span> results */}
                   </div>
                   <div className="flex space-x-2">
                     <Button variant="outline" size="sm" disabled>

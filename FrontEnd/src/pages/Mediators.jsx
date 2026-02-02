@@ -925,46 +925,7 @@ function Mediators() {
                   />
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <Label className="text-sm text-gray-600 whitespace-nowrap">Executive:</Label>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className="min-w-[140px] justify-between border-gray-300"
-                      >
-                        {selectedExecutive || "All Executives"}
-                        <ChevronDown className="ml-2 h-4 w-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent className="bg-white border shadow-lg">
-                      <DropdownMenuItem
-                        onClick={() => setSelectedExecutive("")}
-                        className="cursor-pointer"
-                      >
-                        All Executives
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => setSelectedExecutive("Admin")}
-                        className="cursor-pointer"
-                      >
-                        Admin
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => setSelectedExecutive("Manager")}
-                        className="cursor-pointer"
-                      >
-                        Manager
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => setSelectedExecutive("Executive")}
-                        className="cursor-pointer"
-                      >
-                        Executive
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
+              
 
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>

@@ -24,7 +24,7 @@ export const LeadsProvider = ({ children }) => {
  
   const fetchLeads = async () => {
     try {
-      setLoading(true);
+      // setLoading(true);
       setError(null);
       const currentUserInfo = getCurrentUserInfo();
       const userId = isAdmin() ? null : currentUserInfo.user_id;
@@ -61,7 +61,7 @@ export const LeadsProvider = ({ children }) => {
     } catch (err) {
       setError(err.message);
     } finally {
-      setLoading(false);
+      // setLoading(false);
     }
   };
  
@@ -812,12 +812,12 @@ export const LeadsProvider = ({ children }) => {
     }
  
     // Handle lead_status from form lead_stage and lead_stage from form leadStatus
-    addIfChanged("lead_stage", String(formData.leadStatus).toLowerCase(), String(originalData?.lead_stage).toLowerCase())
-   
+    addIfChanged("lead_stage", (formData.lead_stage), (originalData?.lead_stage))
+    
     addIfChanged(
       "lead_status",
-      formData.lead_stage,
-      originalData?.lead_stage
+      formData.leadStatus,
+      originalData?.leadStatus
     )
     addIfChanged('notes', formData.callNotes, originalData?.callNotes)
  
@@ -901,7 +901,6 @@ export const LeadsProvider = ({ children }) => {
  
     // If any yield calculation fields changed, send all yield calculation data
     if (yieldCalculationChanged) {
-      console.log('🔄 Yield calculation fields changed, sending updated data')
      
       // Send yield calculation data as separate fields for backend processing
       payload.area = {
@@ -1021,7 +1020,7 @@ export const LeadsProvider = ({ children }) => {
  
     setFormLoading(prev => ({ ...prev, submit: true }))
     setFormError(null)
-    const submitToast = toast.loading(originalData ? 'Updating lead...' : 'Creating lead...')
+    // const submitToast = toast.loading(originalData ? 'Updating lead...' : 'Creating lead...')
  
     try {
       const leadPayload = transformLeadPayload(formData, originalData)
