@@ -353,8 +353,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
 
     // Then calculate yield
     const result = calculateYieldPercentage();
-    console.log('🎯 Calculation Result:', result);
-    console.log('🎯 Current yieldResult from context:', yieldResult);
+
   }, [
     formData, 
     isOSREligible, 
@@ -770,10 +769,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       checkFMBSketch: !!(firstChecklist?.fmbSketchPath),
       checkPattaChitta: !!(firstChecklist?.pattaChittaPath),
 
-      // Yield calculation input fields from yieldCalculation.inputs
-      // Note: areaValue and areaUnit are already mapped above
-      
-      // Channel fields
       channelWidth: (data.yieldCalculation?.inputs?.channel?.width ?? 0).toString(),
       channelLength: (data.yieldCalculation?.inputs?.channel?.mannualLength ?? data.yieldCalculation?.inputs?.channel?.length ?? 0).toString(),
       channelInBetween: (data.yieldCalculation?.inputs?.channel?.inBetweenSite ?? data.yieldCalculation?.inputs?.channel?.inBetween ?? 0).toString(),
@@ -901,7 +896,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         }
       });
       
-      console.log('✅ Site areas updated:', siteAreaUpdates);
       
       // Return the updates for immediate use
       return siteAreaUpdates;
@@ -1221,14 +1215,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       // Return updated form data with calculated site areas
       const updatedFormData = { ...formData, ...siteAreaUpdates };
       
-      console.log('✅ Updated form data for payload:', updatedFormData);
-      console.log('🔍 Site area values in updated data:', {
-        roadSiteArea: updatedFormData.roadSiteArea,
-        osrSiteArea: updatedFormData.osrSiteArea,
-        tnebSiteArea: updatedFormData.tnebSiteArea,
-        localBodySiteArea: updatedFormData.localBodySiteArea
-      });
-      
       return updatedFormData;
     }
     
@@ -1244,8 +1230,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       const updatedFormData = calculateSiteAreasForPayload();
       
       const leadPayload = transformLeadPayload(updatedFormData, data);
-
-      console.log('📤 Lead Payload being sent:', JSON.stringify(leadPayload, null, 2));
 
       const files = {
         ...(updatedFormData.checkFMBSketch && updatedFormData.fileFMBSketch ? { fmb_sketch: updatedFormData.fileFMBSketch } : {}),
@@ -1701,10 +1685,10 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                   </SelectTrigger>
                   <SelectContent className="bg-white z-50 shadow-lg">
                     {/* <SelectItem value="new">New</SelectItem> */}
-                    <SelectItem value="warm">Warm</SelectItem>
-                    <SelectItem value="hot">Hot</SelectItem>
-                    <SelectItem value="cold">Cold</SelectItem>
-                    <SelectItem value="management_hot">Management Hot</SelectItem>
+                    <SelectItem value="Warm">Warm</SelectItem>
+                    <SelectItem value="Hot">Hot</SelectItem>
+                    <SelectItem value="Cold">Cold</SelectItem>
+                    <SelectItem value="ManagementHot">Management Hot</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -1721,9 +1705,9 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                       <SelectValue placeholder="Select Source" />
                     </SelectTrigger>
                     <SelectContent className="bg-white z-50 shadow-lg">
-                      <SelectItem value="facebook">Facebook</SelectItem>
-                      <SelectItem value="google">Google</SelectItem>
-                      <SelectItem value="referral">Referral</SelectItem>
+                      <SelectItem value="Facebook">Facebook</SelectItem>
+                      <SelectItem value="Google">Google</SelectItem>
+                      <SelectItem value="Referral">Referral</SelectItem>
                     </SelectContent>
                   </Select>
                 )}
@@ -1773,9 +1757,9 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                       <SelectValue placeholder="Select Type" />
                     </SelectTrigger>
                     <SelectContent className="bg-white z-50 shadow-lg">
-                      <SelectItem value="residential">Residential</SelectItem>
-                      <SelectItem value="commercial">Commercial</SelectItem>
-                      <SelectItem value="mixed">Mixed Use</SelectItem>
+                      <SelectItem value="Residential">Residential</SelectItem>
+                      <SelectItem value="Commercial">Commercial</SelectItem>
+                      <SelectItem value="Mixed">Mixed Use</SelectItem>
                     </SelectContent>
                   </Select>
                 )}
@@ -2722,7 +2706,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
               {/* RIGHT COLUMN – CALL HISTORY */}
               <div className="lg:col-span-4 space-y-6">
                 {/* CALL HISTORY CARD */}
-                <Card className="border-0 shadow-md bg-white sticky top-4 mb-4">
+                <Card className="border-0 shadow-md bg-white sticky top-3 mb-4">
                   <CardHeader>
                     <CardTitle className="text-lg text-gray-800">Call History</CardTitle>
                     <CardDescription>Quick reference</CardDescription>
@@ -2771,7 +2755,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                 </Card>
 
                 {/* YIELD CARD */}
-                <Card className="border-0 shadow-md bg-white sticky top-60 mt-4 mb-4 max-h-[50vh] flex flex-col">
+                <Card className="border-0 shadow-md bg-white sticky top-[350px] mt-2 mb-4 max-h-[50vh] flex flex-col">
                   <CardHeader className="flex-shrink-0">
                     <CardTitle className="text-lg text-gray-800">Yield</CardTitle>
                     <CardDescription>Quick reference</CardDescription>
@@ -2847,17 +2831,24 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                             </div>
                             <div>
                               <Label className="text-xs text-gray-600">Unit</Label>
-                              <Select value={formData.areaUnit || "hectare"} onValueChange={(value) => handleChange("areaUnit", value)} disabled={viewMode}>
-                                <SelectTrigger className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}>
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                   <SelectItem value="hectare">Hectare</SelectItem>
-                                  <SelectItem value="cents">Cents</SelectItem>
-                                  <SelectItem value="acres">Acres</SelectItem>
-                                 
-                                </SelectContent>
-                              </Select>
+                              <Select
+  value={formData.areaUnit || "hectare"}
+  onValueChange={(value) => handleChange("areaUnit", value)}
+  disabled={viewMode}
+>
+  <SelectTrigger
+    className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
+  >
+    <SelectValue />
+  </SelectTrigger>
+
+  <SelectContent className="bg-white">
+    <SelectItem value="hectare">Hectare</SelectItem>
+    <SelectItem value="acres">Acres</SelectItem>
+    <SelectItem value="cents">Cents</SelectItem>
+  </SelectContent>
+</Select>
+
                             </div>
                           </div>
                         </div>
@@ -3189,7 +3180,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                                   value={formData.roadSiteArea || ""}
                                   onChange={(e) => handleChange("roadSiteArea", e.target.value)}
                                   placeholder="Site area in cents"
-                                  disabled={viewMode}
+                                  disabled={true}
                                   className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
                                 />
                               </div>
@@ -3316,7 +3307,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                               />
                             </div>
                             <div>
-                              <Label className="text-xs text-gray-600">Percentage</Label>
+                              <Label className="text-xs text-gray-600">Percentage(%)</Label>
                               <Input
                                 type="number"
                                 value={formData.localBodyPercentage || "0.5"}
@@ -3330,7 +3321,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                         
                         {/* YIELD RESULTS - Visible only after calculation */}
                         {(() => {
-                          console.log('🔍 UI Render Check - yieldResult:', yieldResult);
+                         
                           return yieldResult;
                         })() && (
                           <div className="space-y-3 p-4 bg-green-50 border border-green-200 rounded-md">

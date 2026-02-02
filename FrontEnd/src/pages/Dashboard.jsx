@@ -189,21 +189,16 @@ function Dashboard() {
   });
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
-  const [isMounted, setIsMounted] = useState(false);
 
-  // Update date range when fromDate or toDate changes (but not on initial mount)
+  // Update date range when fromDate, toDate, or location changes
   useEffect(() => {
-    if (isMounted && (fromDate || toDate || selectedLocation.name !== "All Locations")) {
-      const filters = {
-        fromDate,
-        toDate,
-        location: selectedLocation.name,
-      };
-      updateFilters(filters);
-    } else {
-      setIsMounted(true);
-      return;
-    }
+    const filters = {};
+    
+    if (fromDate) filters.fromDate = fromDate;
+    if (toDate) filters.toDate = toDate;
+    if (selectedLocation.name !== "All Locations") filters.location = selectedLocation.name;
+    
+    updateFilters(filters);
   }, [fromDate, toDate, selectedLocation]);
 
   // Fetch locations data
@@ -281,7 +276,7 @@ function Dashboard() {
 
   const donutCards = [
     {
-      title: "Leads Stages",
+      title: "Leads Status",
       dateRange: "2025-08-30 – 2025-11-30",
       total: Object.values(leadStatusCounts).reduce(
         (sum, count) => sum + (Number(count) || 0),
@@ -301,7 +296,7 @@ function Dashboard() {
       })),
     },
     {
-      title: "Leads Status",
+      title: "Leads Stages",
       dateRange: "2025-08-30 – 2025-11-30",
       total: Object.values(leadStageCounts).reduce(
         (sum, count) => sum + (Number(count) || 0),
