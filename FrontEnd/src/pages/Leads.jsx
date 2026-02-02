@@ -76,10 +76,11 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     const currentUserLevel = roleHierarchy[currentUserRole] || 1
 
     // Admin can see all roles except themselves
-    if (currentUserRole === 'admin') {
-      return STATIC_ROLES
+    if (currentUserRole?.toLowerCase() === 'admin') {
+      const adminRoles = STATIC_ROLES
         .filter(role => role !== 'admin') // Exclude admin from assigning to admin
         .sort((a, b) => (roleHierarchy[a] || 12) - (roleHierarchy[b] || 12)) // Sort by workflow order
+      return adminRoles
     }
 
     // For other users, show only the next 1 role in the workflow (higher numbers = next steps)
@@ -94,7 +95,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   // Check if a role can be selected (not same as current user's role)
   const canSelectRole = (role) => {
     const currentUserRole = getCurrentUserRole()
-    return role !== currentUserRole
+    const canSelect = role?.toLowerCase() !== currentUserRole?.toLowerCase()
+    return canSelect
   }
 
   const [formData, setFormData] = useState({
@@ -106,8 +108,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     location: "",
     zone: "",
     area: "",
-    // areaValue: "", // Added for area calculation
-    // areaUnit: "hectare", // Added for area calculation
+    areaValue: "", 
+    areaUnit: "hectare", 
     landName: "",
     sourceCategory: "",
     source: "",
@@ -126,7 +128,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     frontage: "",
     roadWidth: "",
     sspde: "No",
-    leadStatus: "warm",
+    leadStatus: "",
     remark: "",
     lead_stage: "Enquired",
 
@@ -241,15 +243,15 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   })
 
   // Calculate OSR eligibility based on area input
-  const isOSREligible = useCallback(() => {
-    if (!formData.areaValue || !formData.areaUnit) return false;
+  const isOSREligible = useCallback((areaValue, areaUnit) => {
+    if (!areaValue || !areaUnit) return false;
     
-    const value = parseFloat(formData.areaValue);
+    const value = parseFloat(areaValue);
     if (isNaN(value) || value <= 0) return false;
 
     // Convert area to cents
     let areaInCents;
-    switch (formData.areaUnit) {
+    switch (areaUnit) {
       case "cents":
         areaInCents = value;
         break;
@@ -263,15 +265,13 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         return false;
     }
 
-    // OSR eligible if area is >= 247 cents (with tolerance for rounding)
-    return Math.abs(areaInCents - 247) <= 0.5 || areaInCents > 247;
+    // OSR eligible if area > 247.11 cents (matching backend)
+    return areaInCents > 247.11;
   }, []);
 
   // Calculate yield with current form data
   const handleCalculateYield = useCallback(() => {
-    console.log('🔥 Calculate Yield Button Clicked!');
-    
-    // First update the context with current form data
+
     const yieldData = {
       area: {
         value: parseFloat(formData.areaValue) || 0,
@@ -279,47 +279,47 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       },
       channel: {
         width: parseFloat(formData.channelWidth) || 0,
-        length: parseFloat(formData.channelLength) || 0,
-        inBetween: parseFloat(formData.channelInBetween) || 0,
-        nearBoundary: parseFloat(formData.channelNearBoundary) || 0
+        manualLength: parseFloat(formData.channelLength) || 0,
+        inBetweenSite: parseFloat(formData.channelInBetween) || 0,
+        nearBySiteBoundary: parseFloat(formData.channelNearBoundary) || 0
       },
       gasLine: {
         width: parseFloat(formData.gasLineWidth) || 0,
         length: parseFloat(formData.gasLineLength) || 0,
-        inBetween: parseFloat(formData.gasLineInBetween) || 0,
-        nearBoundary: parseFloat(formData.gasLineNearBoundary) || 0
+        inBetweenSite: parseFloat(formData.gasLineInBetween) || 0,
+        nearBySiteBoundary: parseFloat(formData.gasLineNearBoundary) || 0
       },
       htTowerLine: {
         width: parseFloat(formData.htTowerLineWidth) || 0,
-        length: parseFloat(formData.htTowerLineLength) || 0,
-        inBetween: parseFloat(formData.htTowerLineInBetween) || 0,
-        nearBoundary: parseFloat(formData.htTowerLineNearBoundary) || 0
+        manualLength: parseFloat(formData.htTowerLineLength) || 0,
+        inBetweenSite: parseFloat(formData.htTowerLineInBetween) || 0,
+        nearBySiteBoundary: parseFloat(formData.htTowerLineNearBoundary) || 0
       },
       river: {
         length: parseFloat(formData.riverLength) || 0,
-        nearBoundary: parseFloat(formData.riverNearBoundary) || 0
+        nearBySiteBoundary: parseFloat(formData.riverNearBoundary) || 0
       },
       lake: {
         length: parseFloat(formData.lakeLength) || 0,
-        nearBoundary: parseFloat(formData.lakeNearBoundary) || 0
+        nearBySiteBoundary: parseFloat(formData.lakeNearBoundary) || 0
       },
       railwayBoundary: {
         length: parseFloat(formData.railwayBoundaryLength) || 0,
-        nearBoundary: parseFloat(formData.railwayBoundaryNearBoundary) || 0
+        nearBySiteBoundary: parseFloat(formData.railwayBoundaryNearBoundary) || 0
       },
       burialGround: {
         length: parseFloat(formData.burialGroundLength) || 0,
-        nearBoundary: parseFloat(formData.burialGroundNearBoundary) || 0
+        nearBySiteBoundary: parseFloat(formData.burialGroundNearBoundary) || 0
       },
       highway: {
         length: parseFloat(formData.highwayLength) || 0,
-        nearBoundary: parseFloat(formData.highwayNearBoundary) || 0
+        nearBySiteBoundary: parseFloat(formData.highwayNearBoundary) || 0
       },
       roadArea: {
         siteArea: parseFloat(formData.roadSiteArea) || 0,
         manualRoadArea: parseFloat(formData.manualRoadArea) || 0
       },
-      osr: isOSREligible() ? {
+      osr: isOSREligible(formData.areaValue, formData.areaUnit) ? {
         siteArea: parseFloat(formData.osrSiteArea) || 0,
         manualRoadArea: parseFloat(formData.osrManualRoadArea) || 0,
         percentage: parseFloat(formData.osrPercentage) || 0
@@ -336,9 +336,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       }
     };
 
-    console.log('📊 Yield Data:', yieldData);
-
-    // Update all context data
+    // Update context data (for persistence)
     Object.entries(yieldData).forEach(([key, value]) => {
       if (value !== null && value !== undefined) {
         if (typeof value === 'object' && !Array.isArray(value)) {
@@ -351,9 +349,9 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       }
     });
 
-    // Then calculate yield
-    const result = calculateYieldPercentage();
-
+    // Calculate yield directly with current data (no async issues)
+    const result = calculateYieldPercentage(yieldData);
+ 
   }, [
     formData, 
     isOSREligible, 
@@ -369,53 +367,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   const [loading, setLoading] = useState({ submit: false })
   const [errors, setErrors] = useState({})
 
-  // Form persistence functions
-  // const saveFormDraft = useCallback((formData) => {
-  //   if (!viewMode && !data) { // Only save drafts for new forms
-  //     try {
-  //       localStorage.setItem(FORM_STORAGE_KEY, JSON.stringify({
-  //         ...formData,
-  //         timestamp: Date.now()
-  //       }));
-  //     } catch (error) {
-  //       console.warn('Could not save form draft:', error);
-  //     }
-  //   }
-  // }, [viewMode, data]);
-
-  // const loadFormDraft = useCallback(() => {
-  //   if (!viewMode && !data) { // Only load drafts for new forms
-  //     try {
-  //       const saved = localStorage.getItem(FORM_STORAGE_KEY);
-  //       if (saved) {
-  //         const parsed = JSON.parse(saved);
-  //         // Check if draft is less than 24 hours old
-  //         if (Date.now() - parsed.timestamp < 24 * 60 * 60 * 1000) {
-  //           delete parsed.timestamp;
-  //           return parsed;
-  //         } else {
-  //           // Remove old draft
-  //           localStorage.removeItem(FORM_STORAGE_KEY);
-  //         }
-  //       }
-  //     } catch (error) {
-  //       console.warn('Could not load form draft:', error);
-  //       localStorage.removeItem(FORM_STORAGE_KEY);
-  //     }
-  //   }
-  //   return null;
-  // }, [viewMode, data]);
-
-  // const clearFormDraft = useCallback(() => {
-  //   try {
-  //     localStorage.removeItem(FORM_STORAGE_KEY);
-  //     setHasUnsavedChanges(false);
-  //   } catch (error) {
-  //     console.warn('Could not clear form draft:', error);
-  //   }
-  // }, []);
-
-  // Warn user about unsaved changes
   useEffect(() => {
     const handleBeforeUnload = (e) => {
       if (hasUnsavedChanges && !isSubmitting) {
@@ -444,12 +395,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     if (!dataToValidate.sourceCategory) nextErrors.sourceCategory = "Source category is required"
     if (!dataToValidate.source) nextErrors.source = "Source is required"
     
-    // Assign To (User) is required when Assigned To (Role) is selected
-    // if (dataToValidate.assignedTo && !dataToValidate.assignToUser?.trim()) {
-    //   nextErrors.assignToUser = "Please select a user when a role is assigned"
-    // }
 
-      // Numeric fields (soft validation)
       ;["extent", "fsi", "asp", "revenue", "rate", "builderShare"].forEach((k) => {
         const v = dataToValidate[k]
         if (v && isNaN(parseFloat(v))) nextErrors[k] = `${k} must be a number`
@@ -519,7 +465,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
           }
         }
       } catch (error) {
-        console.error('Initial data loading error:', error)
       }
     };
 
@@ -829,6 +774,21 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         }
         return "";
       })(),
+      currentRole: (() => {
+        console.log('🔍 Data hydration - data.currentRole:', data.currentRole);
+        console.log('🔍 Data hydration - data.assignedTo:', data.assignedTo);
+        
+        // For view/edit modes, currentRole should be the lead's current workflow stage (assignedTo)
+        if (data.assignedTo && Array.isArray(data.assignedTo) && data.assignedTo.length > 0) {
+          const leadCurrentRole = data.assignedTo[0].role;
+          console.log('🔍 Using assignedTo role as currentRole:', leadCurrentRole);
+          return leadCurrentRole || "";
+        }
+        
+        // Fallback to currentRole field if assignedTo is not available
+        console.log('🔍 Using data.currentRole as fallback:', data.currentRole);
+        return data.currentRole || "";
+      })(), // Use lead's current workflow stage for edit/view modes
     }
 
     setFormData((prev) => ({ ...prev, ...hydratedData }))
@@ -1355,7 +1315,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       </div>
     ) : (
       /* Full Form Mode */
-      <div className={`min-h-screen bg-slate-50/50 p-4 md:p-8 ${getFormWrapperClass()}`}>
+      <div className={`bg-slate-50/50 p-4 md:p-8 ${getFormWrapperClass()}`}>
         {/* Lead Stepper - Full Width (conditionally hidden) */}
         {!hideStepper && (
           <div className="w-full">
@@ -1685,10 +1645,10 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                   </SelectTrigger>
                   <SelectContent className="bg-white z-50 shadow-lg">
                     {/* <SelectItem value="new">New</SelectItem> */}
-                    <SelectItem value="warm">Warm</SelectItem>
-                    <SelectItem value="hot">Hot</SelectItem>
-                    <SelectItem value="cold">Cold</SelectItem>
-                    <SelectItem value="management_hot">Management Hot</SelectItem>
+                    <SelectItem value="Warm">Warm</SelectItem>
+                    <SelectItem value="Hot">Hot</SelectItem>
+                    <SelectItem value="Cold">Cold</SelectItem>
+                    <SelectItem value="ManagementHot">Management Hot</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -1705,9 +1665,9 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                       <SelectValue placeholder="Select Source" />
                     </SelectTrigger>
                     <SelectContent className="bg-white z-50 shadow-lg">
-                      <SelectItem value="facebook">Facebook</SelectItem>
-                      <SelectItem value="google">Google</SelectItem>
-                      <SelectItem value="referral">Referral</SelectItem>
+                      <SelectItem value="Facebook">Facebook</SelectItem>
+                      <SelectItem value="Google">Google</SelectItem>
+                      <SelectItem value="Referral">Referral</SelectItem>
                     </SelectContent>
                   </Select>
                 )}
@@ -1757,9 +1717,9 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                       <SelectValue placeholder="Select Type" />
                     </SelectTrigger>
                     <SelectContent className="bg-white z-50 shadow-lg">
-                      <SelectItem value="residential">Residential</SelectItem>
-                      <SelectItem value="commercial">Commercial</SelectItem>
-                      <SelectItem value="mixed">Mixed Use</SelectItem>
+                      <SelectItem value="Residential">Residential</SelectItem>
+                      <SelectItem value="Commercial">Commercial</SelectItem>
+                      <SelectItem value="Mixed">Mixed Use</SelectItem>
                     </SelectContent>
                   </Select>
                 )}
@@ -2706,10 +2666,10 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
               {/* RIGHT COLUMN – CALL HISTORY */}
               <div className="lg:col-span-4 space-y-6">
                 {/* CALL HISTORY CARD */}
-                <Card className="border-0 shadow-md bg-white sticky top-4 mb-4">
+                <Card className="border-0 shadow-md bg-white sticky top-3 mb-4">
                   <CardHeader>
                     <CardTitle className="text-lg text-gray-800">Call History</CardTitle>
-                    <CardDescription>Quick reference</CardDescription>
+                    {/* <CardDescription>Quick reference</CardDescription> */}
                   </CardHeader>
                   <CardContent className="space-y-6">
                     <div>
@@ -2755,11 +2715,11 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                 </Card>
 
                 {/* YIELD CARD */}
-                <Card className="border-0 shadow-md bg-white sticky top-[400px] mt-4 mb-4 max-h-[45vh] flex flex-col">
-                  <CardHeader className="flex-shrink-0">
+                <Card className="border-0 shadow-md bg-white sticky top-[350px] mt-2 mb-4 max-h-[50vh] flex flex-col">
+                  {/* <CardHeader className="flex-shrink-0">
                     <CardTitle className="text-lg text-gray-800">Yield</CardTitle>
                     <CardDescription>Quick reference</CardDescription>
-                  </CardHeader>
+                  </CardHeader> */}
                   <CardContent className="flex-1 overflow-y-auto">
                     <div className="space-y-4">
                       {/* <div className="space-y-2">
@@ -2908,7 +2868,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                               />
                             </div>
                             <div>
-                              <Label className="text-xs text-gray-600">Nearby Site Boundary (meters)</Label>
+                              <Label className="text-xs text-gray-600">Site Boundary (meters)</Label>
                               <Input
                                 type="number"
                                 value={formData.channelNearBoundary || ""}
@@ -2959,7 +2919,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                               />
                             </div>
                             <div>
-                              <Label className="text-xs text-gray-600">Nearby Site Boundary (meters)</Label>
+                              <Label className="text-xs text-gray-600">Site Boundary (meters)</Label>
                               <Input
                                 type="number"
                                 value={formData.gasLineNearBoundary || ""}
@@ -3010,7 +2970,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                               />
                             </div>
                             <div>
-                              <Label className="text-xs text-gray-600">Nearby Site Boundary (meters)</Label>
+                              <Label className="text-xs text-gray-600">Site Boundary (meters)</Label>
                               <Input
                                 type="number"
                                 value={formData.htTowerLineNearBoundary || ""}
@@ -3039,7 +2999,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                               />
                             </div>
                             <div>
-                              <Label className="text-xs text-gray-600">Nearby Site Boundary (meters)</Label>
+                              <Label className="text-xs text-gray-600">Site Boundary (meters)</Label>
                               <Input
                                 type="number"
                                 value={formData.riverNearBoundary || ""}
@@ -3068,7 +3028,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                               />
                             </div>
                             <div>
-                              <Label className="text-xs text-gray-600">Nearby Site Boundary (meters)</Label>
+                              <Label className="text-xs text-gray-600">Site Boundary (meters)</Label>
                               <Input
                                 type="number"
                                 value={formData.lakeNearBoundary || ""}
@@ -3097,7 +3057,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                               />
                             </div>
                             <div>
-                              <Label className="text-xs text-gray-600">Nearby Site Boundary (meters)</Label>
+                              <Label className="text-xs text-gray-600">Site Boundary (meters)</Label>
                               <Input
                                 type="number"
                                 value={formData.railwayBoundaryNearBoundary || ""}
@@ -3126,7 +3086,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                               />
                             </div>
                             <div>
-                              <Label className="text-xs text-gray-600">Nearby Site Boundary (meters)</Label>
+                              <Label className="text-xs text-gray-600"> Site Boundary (meters)</Label>
                               <Input
                                 type="number"
                                 value={formData.burialGroundNearBoundary || ""}
@@ -3155,7 +3115,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                               />
                             </div>
                             <div>
-                              <Label className="text-xs text-gray-600">Nearby Site Boundary (meters)</Label>
+                              <Label className="text-xs text-gray-600">Site Boundary (meters)</Label>
                               <Input
                                 type="number"
                                 value={formData.highwayNearBoundary || ""}
@@ -3320,10 +3280,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                         </div>
                         
                         {/* YIELD RESULTS - Visible only after calculation */}
-                        {(() => {
-                         
-                          return yieldResult;
-                        })() && (
+                        {yieldResult && yieldResult.yieldArea !== undefined && (
                           <div className="space-y-3 p-4 bg-green-50 border border-green-200 rounded-md">
                             <Label className="text-sm font-medium text-green-800">Yield Calculation Results</Label>
                             <div className="grid grid-cols-2 gap-4">
@@ -3344,7 +3301,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                         )} 
 
                          {/* CALCULATE YIELD BUTTON */}
-                    {/* {!viewMode && (
+                    {!viewMode && (
                       <div>
                         <Button 
                           onClick={handleCalculateYield}
@@ -3355,7 +3312,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                           Calculate Yield
                         </Button>
                       </div>
-                    )} */}
+                    )}
                       </div>
                     
                   </CardContent>

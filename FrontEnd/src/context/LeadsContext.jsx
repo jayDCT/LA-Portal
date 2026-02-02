@@ -187,11 +187,15 @@ export const LeadsProvider = ({ children }) => {
     if (userData) {
       try {
         const parsed = JSON.parse(userData)
-        return parsed.role || 'tele_caller'
+        
+        if (parsed.role) {
+          return parsed.role
+        }
       } catch (e) {
         console.error('❌ Error parsing user data for role:', e)
       }
     }
+    
     return 'tele_caller'
   }, []);
 
@@ -218,7 +222,6 @@ export const LeadsProvider = ({ children }) => {
       name: 'Unknown User',
       role: 'tele_caller'
     }
-    console.log('🔍 Using fallback user info:', fallbackUser)
     return fallbackUser
   }, []);
 
@@ -508,19 +511,19 @@ export const LeadsProvider = ({ children }) => {
       if (optionalFields && Array.isArray(optionalFields)) {
         optionalFields.forEach(field => {
           if (formData[field]) {
-            if (field === 'lead_stage') payload.lead_stage = formData[field]
-            else if (field === 'leadStatus') payload.lead_status = String(formData[field]).toLowerCase()
+            if (field === 'lead_stage') payload.lead_status = formData[field]
+            else if (field === 'leadStatus') payload.lead_stage = String(formData[field]).toLowerCase()
 
             else payload[field] = formData[field]
           }
         })
       }
 
-      // ✅ Always send lead_stage
-      payload.lead_stage = formData.lead_stage || "Enquired"
+      // ✅ Always send lead_stage (from form leadStatus)
+      payload.lead_stage = formData.leadStatus ? String(formData.leadStatus).toLowerCase() : "warm"
 
-      // ✅ Always send lead_status separately
-      payload.lead_status = formData.leadStatus ? String(formData.leadStatus).toLowerCase() : "warm"
+      // ✅ Always send lead_status separately (from form lead_stage)
+      payload.lead_status = formData.lead_stage || "Enquired"
 
       if (formData.callNotes) {
         payload.note = formData.callNotes
@@ -728,13 +731,13 @@ export const LeadsProvider = ({ children }) => {
       })
     }
 
-    // Handle lead_status from either lead_stage (user's selection) or leadStatus (default)
-    addIfChanged("lead_stage", formData.lead_stage, originalData?.lead_stage)
+    // Handle lead_status from form lead_stage and lead_stage from form leadStatus
+    addIfChanged("lead_stage", String(formData.leadStatus).toLowerCase(), String(originalData?.lead_stage).toLowerCase())
     
     addIfChanged(
       "lead_status",
-      String(formData.leadStatus).toLowerCase(),
-      String(originalData?.lead_status).toLowerCase()
+      formData.lead_stage,
+      originalData?.lead_stage
     )
     addIfChanged('notes', formData.callNotes, originalData?.callNotes)
 
@@ -957,10 +960,10 @@ export const LeadsProvider = ({ children }) => {
         result = await createLead(leadPayload, filesToUpload)
       }
 
-      toast.success(originalData ? 'Lead updated successfully!' : 'Lead created successfully!', {
-        id: submitToast,
-        duration: 3000
-      })
+      // toast.success(originalData ? 'Lead updated successfully!' : 'Lead created successfully!', {
+      //   id: submitToast,
+      //   duration: 3000
+      // })
 
       if (Object.keys(filesToUpload).length > 0) {
         toast.success('Files uploaded successfully', { duration: 2000 })
@@ -978,14 +981,14 @@ export const LeadsProvider = ({ children }) => {
       }
 
       setFormError(errorMessage)
-      toast.error(errorMessage, {
-        id: submitToast,
-        duration: 5000,
-        style: {
-          whiteSpace: 'pre-line',
-          maxWidth: '500px'
-        }
-      })
+      // toast.error(errorMessage, {
+      //   id: submitToast,
+      //   duration: 5000,
+      //   style: {
+      //     whiteSpace: 'pre-line',
+      //     maxWidth: '500px'
+      //   }
+      // })
       throw error
     } finally {
       setFormLoading(prev => ({ ...prev, submit: false }))

@@ -266,13 +266,7 @@ function Dashboard() {
   // Use workStageCounts directly from API
   const workStages = { ...workStageCounts };
 
-  // Debug log to see the actual API response structure
-  console.log("Dashboard API Response:", {
-    leadStatusCounts,
-    leadStageCounts,
-    workStageCounts,
-    totals,
-  });
+ 
 
   const donutCards = [
     {

@@ -321,7 +321,7 @@ export default function LeadsPage() {
                   variant="ghost" 
                   className="text-gray-700" 
                   onClick={async () => {
-                    const loadingToast = toast.loading('Refreshing leads...');
+                    // const loadingToast = toast.loading('Refreshing leads...');
                     try {
                       await fetchLeads();
                       // toast.success('Leads refreshed', { 
@@ -404,19 +404,16 @@ export default function LeadsPage() {
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-center">
                           <span className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${
                             String(lead.lead_status) == "Enquired" ? "bg-blue-100 text-blue-700" :
-                            String(lead.lead_status) == "Lead Allocated" ? "bg-purple-100 text-purple-700" :
-                            String(lead.lead_status) == "First Called" ? "bg-green-100 text-green-700" :
-                            String(lead.lead_status) == "Site Visit" ? "bg-emerald-100 text-emerald-700" :
+                            String(lead.lead_status) == "Lead allocated" ? "bg-purple-100 text-purple-700" :
+                            String(lead.lead_status) == "First called" ? "bg-green-100 text-green-700" :
+                            String(lead.lead_status) == "Site visit" ? "bg-emerald-100 text-emerald-700" :
                             String(lead.lead_status) == "lost" ? "bg-red-100 text-red-700" :
                             String(lead.lead_status) == "hold" ? "bg-amber-100 text-amber-700" :
                             String(lead.lead_status) == "pending" ? "bg-orange-100 text-orange-700" :
-                            // Handle old API values (warm, cold, hot)
-                            String(lead.lead_status) == "WARM" ? "bg-red-100 text-red-700" :
-                            String(lead.lead_status) == "COLD" ? "bg-blue-100 text-blue-700" :
-                            String(lead.lead_status) == "HOT" ? "bg-orange-100 text-orange-700" :
+                            
                             "bg-gray-100 text-gray-700"
                           }`}>
-                            {lead.lead_stage || "—"}</span>
+                            {lead.lead_status || "—"}</span>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm">
                           <DropdownMenu>
