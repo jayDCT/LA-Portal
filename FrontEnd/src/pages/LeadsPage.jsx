@@ -179,36 +179,24 @@ export default function LeadsPage() {
     if (!leadToDelete) return;
   
     try {
-      if (isUpdate) {
-        await updateLead(selectedLead._id || selectedLead.id, leadPayload, files);
-      } else {
-        await createLead(leadPayload, files);
-      }
+      const loadingToast = toast.loading('Deleting lead...');
       
-      // toast.success(
-      //   isUpdate ? 'Lead updated successfully' : 'Lead created successfully',
-      //   { 
-      //     id: loadingToast,
-      //     icon: <Check className="w-5 h-5 text-green-500" />,
-      //     duration: 3000
-      //   }
-      // );
+      await deleteLead(leadToDelete._id || leadToDelete.id);
       
-      if (Object.keys(files).length > 0) {
-        toast.success('Files uploaded successfully', { 
-          icon: '📎',
-          duration: 2000 
-        });
-      }
+      toast.success('Lead deleted successfully', { 
+        id: loadingToast,
+        icon: <Check className="w-5 h-5 text-green-500" />,
+        duration: 3000
+      });
       
-      setOpen(false);
+      setDeleteModalOpen(false);
+      setLeadToDelete(null);
       fetchLeads();
     } catch (err) {
-      console.error("Failed to submit lead:", err);
-      const errorMessage = err.response?.data?.message || 'Could not save lead. Please try again.';
+      console.error("Failed to delete lead:", err);
+      const errorMessage = err.response?.data?.message || 'Could not delete lead. Please try again.';
       
       toast.error(errorMessage, { 
-        id: loadingToast,
         icon: <X className="w-5 h-5 text-red-500" />,
         duration: 5000
       });
