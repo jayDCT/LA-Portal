@@ -106,8 +106,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     location: "",
     zone: "",
     area: "",
-    // areaValue: "", // Added for area calculation
-    // areaUnit: "hectare", // Added for area calculation
+    areaValue: "", 
+    areaUnit: "hectare", 
     landName: "",
     sourceCategory: "",
     source: "",
@@ -241,15 +241,15 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   })
 
   // Calculate OSR eligibility based on area input
-  const isOSREligible = useCallback(() => {
-    if (!formData.areaValue || !formData.areaUnit) return false;
+  const isOSREligible = useCallback((areaValue, areaUnit) => {
+    if (!areaValue || !areaUnit) return false;
     
-    const value = parseFloat(formData.areaValue);
+    const value = parseFloat(areaValue);
     if (isNaN(value) || value <= 0) return false;
 
     // Convert area to cents
     let areaInCents;
-    switch (formData.areaUnit) {
+    switch (areaUnit) {
       case "cents":
         areaInCents = value;
         break;
@@ -263,15 +263,27 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         return false;
     }
 
-    // OSR eligible if area is >= 247 cents (with tolerance for rounding)
-    return Math.abs(areaInCents - 247) <= 0.5 || areaInCents > 247;
+    // OSR eligible if area > 247.11 cents (matching backend)
+    return areaInCents > 247.11;
   }, []);
 
   // Calculate yield with current form data
   const handleCalculateYield = useCallback(() => {
     console.log('🔥 Calculate Yield Button Clicked!');
+    console.log('📝 Current formData:', {
+      areaValue: formData.areaValue,
+      areaUnit: formData.areaUnit,
+      channelWidth: formData.channelWidth,
+      channelLength: formData.channelLength,
+      channelNearBoundary: formData.channelNearBoundary,
+      htTowerLineWidth: formData.htTowerLineWidth,
+      htTowerLineLength: formData.htTowerLineLength,
+      manualRoadArea: formData.manualRoadArea,
+      osrManualRoadArea: formData.osrManualRoadArea,
+      osrPercentage: formData.osrPercentage
+    });
     
-    // First update the context with current form data
+    // Prepare yield data from current form data
     const yieldData = {
       area: {
         value: parseFloat(formData.areaValue) || 0,
@@ -279,47 +291,47 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       },
       channel: {
         width: parseFloat(formData.channelWidth) || 0,
-        length: parseFloat(formData.channelLength) || 0,
-        inBetween: parseFloat(formData.channelInBetween) || 0,
-        nearBoundary: parseFloat(formData.channelNearBoundary) || 0
+        manualLength: parseFloat(formData.channelLength) || 0,
+        inBetweenSite: parseFloat(formData.channelInBetween) || 0,
+        nearBySiteBoundary: parseFloat(formData.channelNearBoundary) || 0
       },
       gasLine: {
         width: parseFloat(formData.gasLineWidth) || 0,
         length: parseFloat(formData.gasLineLength) || 0,
-        inBetween: parseFloat(formData.gasLineInBetween) || 0,
-        nearBoundary: parseFloat(formData.gasLineNearBoundary) || 0
+        inBetweenSite: parseFloat(formData.gasLineInBetween) || 0,
+        nearBySiteBoundary: parseFloat(formData.gasLineNearBoundary) || 0
       },
       htTowerLine: {
         width: parseFloat(formData.htTowerLineWidth) || 0,
-        length: parseFloat(formData.htTowerLineLength) || 0,
-        inBetween: parseFloat(formData.htTowerLineInBetween) || 0,
-        nearBoundary: parseFloat(formData.htTowerLineNearBoundary) || 0
+        manualLength: parseFloat(formData.htTowerLineLength) || 0,
+        inBetweenSite: parseFloat(formData.htTowerLineInBetween) || 0,
+        nearBySiteBoundary: parseFloat(formData.htTowerLineNearBoundary) || 0
       },
       river: {
         length: parseFloat(formData.riverLength) || 0,
-        nearBoundary: parseFloat(formData.riverNearBoundary) || 0
+        nearBySiteBoundary: parseFloat(formData.riverNearBoundary) || 0
       },
       lake: {
         length: parseFloat(formData.lakeLength) || 0,
-        nearBoundary: parseFloat(formData.lakeNearBoundary) || 0
+        nearBySiteBoundary: parseFloat(formData.lakeNearBoundary) || 0
       },
       railwayBoundary: {
         length: parseFloat(formData.railwayBoundaryLength) || 0,
-        nearBoundary: parseFloat(formData.railwayBoundaryNearBoundary) || 0
+        nearBySiteBoundary: parseFloat(formData.railwayBoundaryNearBoundary) || 0
       },
       burialGround: {
         length: parseFloat(formData.burialGroundLength) || 0,
-        nearBoundary: parseFloat(formData.burialGroundNearBoundary) || 0
+        nearBySiteBoundary: parseFloat(formData.burialGroundNearBoundary) || 0
       },
       highway: {
         length: parseFloat(formData.highwayLength) || 0,
-        nearBoundary: parseFloat(formData.highwayNearBoundary) || 0
+        nearBySiteBoundary: parseFloat(formData.highwayNearBoundary) || 0
       },
       roadArea: {
         siteArea: parseFloat(formData.roadSiteArea) || 0,
         manualRoadArea: parseFloat(formData.manualRoadArea) || 0
       },
-      osr: isOSREligible() ? {
+      osr: isOSREligible(formData.areaValue, formData.areaUnit) ? {
         siteArea: parseFloat(formData.osrSiteArea) || 0,
         manualRoadArea: parseFloat(formData.osrManualRoadArea) || 0,
         percentage: parseFloat(formData.osrPercentage) || 0
@@ -338,7 +350,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
 
     console.log('📊 Yield Data:', yieldData);
 
-    // Update all context data
+    // Update context data (for persistence)
     Object.entries(yieldData).forEach(([key, value]) => {
       if (value !== null && value !== undefined) {
         if (typeof value === 'object' && !Array.isArray(value)) {
@@ -351,8 +363,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       }
     });
 
-    // Then calculate yield
-    const result = calculateYieldPercentage();
+    // Calculate yield directly with current data (no async issues)
+    const result = calculateYieldPercentage(yieldData);
     console.log('🎯 Calculation Result:', result);
     console.log('🎯 Current yieldResult from context:', yieldResult);
   }, [
@@ -3329,10 +3341,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                         </div>
                         
                         {/* YIELD RESULTS - Visible only after calculation */}
-                        {(() => {
-                          console.log('🔍 UI Render Check - yieldResult:', yieldResult);
-                          return yieldResult;
-                        })() && (
+                        {yieldResult && yieldResult.yieldArea !== undefined && (
                           <div className="space-y-3 p-4 bg-green-50 border border-green-200 rounded-md">
                             <Label className="text-sm font-medium text-green-800">Yield Calculation Results</Label>
                             <div className="grid grid-cols-2 gap-4">
