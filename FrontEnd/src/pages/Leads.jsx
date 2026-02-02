@@ -76,10 +76,11 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     const currentUserLevel = roleHierarchy[currentUserRole] || 1
 
     // Admin can see all roles except themselves
-    if (currentUserRole === 'admin') {
-      return STATIC_ROLES
+    if (currentUserRole?.toLowerCase() === 'admin') {
+      const adminRoles = STATIC_ROLES
         .filter(role => role !== 'admin') // Exclude admin from assigning to admin
         .sort((a, b) => (roleHierarchy[a] || 12) - (roleHierarchy[b] || 12)) // Sort by workflow order
+      return adminRoles
     }
 
     // For other users, show only the next 1 role in the workflow (higher numbers = next steps)
@@ -94,7 +95,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   // Check if a role can be selected (not same as current user's role)
   const canSelectRole = (role) => {
     const currentUserRole = getCurrentUserRole()
-    return role !== currentUserRole
+    const canSelect = role?.toLowerCase() !== currentUserRole?.toLowerCase()
+    return canSelect
   }
 
   const [formData, setFormData] = useState({
@@ -772,6 +774,21 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         }
         return "";
       })(),
+      currentRole: (() => {
+        console.log('🔍 Data hydration - data.currentRole:', data.currentRole);
+        console.log('🔍 Data hydration - data.assignedTo:', data.assignedTo);
+        
+        // For view/edit modes, currentRole should be the lead's current workflow stage (assignedTo)
+        if (data.assignedTo && Array.isArray(data.assignedTo) && data.assignedTo.length > 0) {
+          const leadCurrentRole = data.assignedTo[0].role;
+          console.log('🔍 Using assignedTo role as currentRole:', leadCurrentRole);
+          return leadCurrentRole || "";
+        }
+        
+        // Fallback to currentRole field if assignedTo is not available
+        console.log('🔍 Using data.currentRole as fallback:', data.currentRole);
+        return data.currentRole || "";
+      })(), // Use lead's current workflow stage for edit/view modes
     }
 
     setFormData((prev) => ({ ...prev, ...hydratedData }))
@@ -1298,7 +1315,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       </div>
     ) : (
       /* Full Form Mode */
-      <div className={`min-h-screen bg-slate-50/50 p-4 md:p-8 ${getFormWrapperClass()}`}>
+      <div className={`bg-slate-50/50 p-4 md:p-8 ${getFormWrapperClass()}`}>
         {/* Lead Stepper - Full Width (conditionally hidden) */}
         {!hideStepper && (
           <div className="w-full">

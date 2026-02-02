@@ -177,33 +177,44 @@ export const LeadsProvider = ({ children }) => {
 
   // Utility functions for user role management
   const getCurrentUserRole = useCallback(() => {
-    const directRole = localStorage.getItem('userRole')
-    if (directRole) return directRole
+    // Use authStorage utility to get role from proper storage (localStorage or sessionStorage)
+    const directRole = localStorage.getItem('userRole') || sessionStorage.getItem('userRole')
+    
+    if (directRole) {
+      return directRole
+    }
 
-    const userData = localStorage.getItem('user')
+    // Use authStorage utility to get user data from proper storage
+    const userData = localStorage.getItem('user') || sessionStorage.getItem('user')
+    
     if (userData) {
       try {
         const parsed = JSON.parse(userData)
-        return parsed.role || 'tele_caller'
+        
+        if (parsed.role) {
+          return parsed.role
+        }
       } catch (e) {
+        console.error('❌ getCurrentUserRole - error parsing userData:', e)
       }
     }
+    
     return 'tele_caller'
   }, []);
 
   const getCurrentUserInfo = useCallback(() => {
-    const userData = localStorage.getItem('user')
+    // Use authStorage utility to get user data from proper storage (localStorage or sessionStorage)
+    const userData = localStorage.getItem('user') || sessionStorage.getItem('user')
     if (userData) {
       try {
         const parsed = JSON.parse(userData)
-        console.log('🔍 Parsed user data from localStorage:', parsed)
         return {
           user_id: parsed._id || parsed.id || parsed.user_id || 'unknown_user',
           name: parsed.name || parsed.fullName || 'Unknown User',
           role: parsed.role || 'tele_caller'
         }
       } catch (e) {
-        console.error('❌ Error parsing user data from localStorage:', e)
+        console.error('❌ Error parsing user data from storage:', e)
       }
     }
     
@@ -213,7 +224,6 @@ export const LeadsProvider = ({ children }) => {
       name: 'Unknown User',
       role: 'tele_caller'
     }
-    console.log('🔍 Using fallback user info:', fallbackUser)
     return fallbackUser
   }, []);
 
