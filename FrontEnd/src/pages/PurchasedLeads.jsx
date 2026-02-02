@@ -18,10 +18,7 @@ const getStatusBadge = (status) => {
   switch (status?.toUpperCase()) {
     case 'PURCHASED':
       return 'bg-blue-100 text-blue-800';
-    case 'COMPLETED':
-      return 'bg-green-100 text-green-800';
-    case 'CANCELLED':
-      return 'bg-red-100 text-red-800';
+   
     default:
       return 'bg-gray-100 text-gray-800';
   }
@@ -214,46 +211,7 @@ const PurchasedLeads = () => {
                   />
                 </div>
  
-                <div className="flex items-center gap-2">
-                  <Label className="text-sm text-gray-600 whitespace-nowrap">Status:</Label>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className="min-w-[140px] justify-between border-gray-300 capitalize"
-                      >
-                        {statusFilter === "all" ? "All Status" : statusFilter}
-                        <ChevronDown className="ml-2 h-4 w-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent className="bg-white border shadow-lg">
-                      <DropdownMenuItem
-                        onClick={() => setStatusFilter("all")}
-                        className="cursor-pointer"
-                      >
-                        All Status
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => setStatusFilter("purchased")}
-                        className="cursor-pointer"
-                      >
-                        Purchased
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => setStatusFilter("completed")}
-                        className="cursor-pointer"
-                      >
-                        Completed
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => setStatusFilter("cancelled")}
-                        className="cursor-pointer"
-                      >
-                        Cancelled
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
+               
  
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
@@ -299,7 +257,7 @@ const PurchasedLeads = () => {
                         Date
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Status
+                        Stage
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Action
@@ -353,8 +311,8 @@ const PurchasedLeads = () => {
                             {lead.date ? format(new Date(lead.date), 'MMM dd, yyyy') : 'N/A'}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
-                            <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${getStatusBadge(lead.lead_status || 'PURCHASED')}`}>
-                              {lead.lead_status || 'PURCHASED'}
+                            <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${getStatusBadge(lead.lead_stage)}`}>
+                              {lead.lead_stage }
                             </span>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
@@ -384,7 +342,7 @@ const PurchasedLeads = () => {
                 <div className="px-6 py-3 flex items-center justify-between border-t border-gray-200">
                   <div className="text-sm text-gray-700">
                     Showing <span className="font-medium">1</span> to <span className="font-medium">{filteredLeads.length}</span> of{' '}
-                    <span className="font-medium">{leads.length}</span> results
+                    {/* <span className="font-medium">{leads.length}</span> results */}
                   </div>
                   <div className="flex space-x-2">
                     <Button variant="outline" size="sm" disabled>
