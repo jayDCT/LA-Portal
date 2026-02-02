@@ -462,9 +462,7 @@ export const LeadsProvider = ({ children }) => {
     if (!originalData) {
       const currentUserInfo = getCurrentUserInfo();
       const assignedUserInfo = getAssignedUserInfo(formData.assignedTo || currentRoleValue, formData.assignToUser);
-      
-      console.log('🔍 currentUserInfo:', currentUserInfo);
-      console.log('🔍 assignedUserInfo:', assignedUserInfo);
+ 
       
       const payload = {
         leadType: formData.leadType || "mediator",
@@ -489,6 +487,7 @@ export const LeadsProvider = ({ children }) => {
         checkListPage,
       }
 
+      console.log('payload:', payload);
       // Add optional fields
       const optionalFields = [
         'mediatorId', 'zone', 'unit', 'propertyType', 'fsi', 'asp', 'revenue',
@@ -512,7 +511,7 @@ export const LeadsProvider = ({ children }) => {
       payload.lead_stage = formData.lead_stage || null
 
       // ✅ Always send lead_status separately (from form lead_stage)
-      payload.lead_status = formData.lead_status || "Enquired"
+      payload.lead_status = formData.leadStatus || null
 
       if (formData.callNotes) {
         payload.note = formData.callNotes
