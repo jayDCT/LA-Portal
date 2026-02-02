@@ -472,10 +472,15 @@ export const LeadsProvider = ({ children }) => {
     // For new leads, send all fields
     if (!originalData) {
       const currentUserInfo = getCurrentUserInfo();
+<<<<<<< HEAD
       const assignedUserInfo = await getAssignedUserInfo(formData.assignedTo || currentRoleValue, formData.assignToUser);
       
       console.log('🔍 currentUserInfo:', currentUserInfo);
       console.log('🔍 assignedUserInfo:', assignedUserInfo);
+=======
+      const assignedUserInfo = getAssignedUserInfo(formData.assignedTo || currentRoleValue, formData.assignToUser);
+ 
+>>>>>>> ea6d768529d9a424af3a8649ccb5f17f38bd8850
       
       const payload = {
         leadType: formData.leadType || "mediator",
@@ -500,6 +505,7 @@ export const LeadsProvider = ({ children }) => {
         checkListPage,
       }
 
+      console.log('payload:', payload);
       // Add optional fields
       const optionalFields = [
         'mediatorId', 'zone', 'unit', 'propertyType', 'fsi', 'asp', 'revenue',
@@ -512,7 +518,7 @@ export const LeadsProvider = ({ children }) => {
         optionalFields.forEach(field => {
           if (formData[field]) {
             if (field === 'lead_stage') payload.lead_stage = formData[field]
-            else if (field === 'leadStatus') payload.lead_status = String(formData[field]).toLowerCase()
+            else if (field === 'leadStatus') payload.lead_status = formData[field]
 
             else payload[field] = formData[field]
           }
@@ -520,10 +526,10 @@ export const LeadsProvider = ({ children }) => {
       }
 
       // ✅ Always send lead_stage (from form leadStatus)
-      payload.lead_stage = formData.leadStatus || null
+      payload.lead_stage = formData.lead_stage || null
 
       // ✅ Always send lead_status separately (from form lead_stage)
-      payload.lead_status = formData.lead_stage || "Enquired"
+      payload.lead_status = formData.leadStatus || null
 
       if (formData.callNotes) {
         payload.note = formData.callNotes
