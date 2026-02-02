@@ -428,18 +428,13 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     return nextErrors
   }
 
-  const fetchLocations = useCallback(async () => {
-    // Locations are now handled by the masters context
-    // This function is kept for compatibility but doesn't need to do anything
-    console.log('Locations are handled by masters context');
-  }, [])
+  
 
   useEffect(() => {
     const loadData = async () => {
       try {
         // Fetch all masters data (locations, types, stages)
         await fetchStages()
-        console.log('Stages fetched:', masters.stages)
         
         // Only fetch mediators if they haven't been fetched yet
         if (!mediatorsFetched && !mediatorsLoading && !mediators.length) {
@@ -812,7 +807,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     const areaInCents = calculateAreaInCents();
     
     if (areaInCents > 0) {
-      console.log('🔄 Auto-mapping area to site fields:', areaInCents, 'cents');
       
       // Update all site area fields with the calculated area in cents
       const siteAreaUpdates = {
@@ -1121,7 +1115,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     const currentAreaValue = formData.areaValue;
     const currentAreaUnit = formData.areaUnit;
     
-    console.log('🔍 Current area values:', { currentAreaValue, currentAreaUnit });
     
     // Calculate area in cents directly
     let areaInCents = 0;
@@ -1144,7 +1137,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       }
     }
     
-    console.log('🔄 Calculated areaInCents:', areaInCents);
     
     if (areaInCents > 0) {
       // Create site area updates
@@ -1161,7 +1153,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       return updatedFormData;
     }
     
-    console.log('⚠️ No valid area calculated, returning original formData');
     return formData;
   }, [formData]);
 
@@ -2011,46 +2002,38 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                           <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                             {(() => {
                               const assignToUserId = formData.assignToUser;
-                              console.log('View mode - assignToUserId:', assignToUserId, 'type:', typeof assignToUserId);
                               if (!assignToUserId) return "-";
                               
                               // If it's already a string ID, find the user
                               if (typeof assignToUserId === 'string') {
                                 const user = users.find(u => (u._id || u.user_id || u.id) === assignToUserId);
-                                console.log('Found user for ID:', user);
                                 return user ? user.name : assignToUserId;
                               }
                               
                               // If it's an object, get the name
                               if (typeof assignToUserId === 'object') {
-                                console.log('assignToUserId is object, using name:', assignToUserId.name);
                                 return assignToUserId.name || String(assignToUserId._id || assignToUserId.user_id || assignToUserId.id || "-");
                               }
                               
-                              console.log('assignToUserId is unexpected type, converting to string');
                               return String(assignToUserId);
                             })()}
                           </div>
                         ) : (
                           <Select value={(() => {
                             const assignToUser = formData.assignToUser;
-                            console.log('Select value calculation - assignToUser:', assignToUser, 'type:', typeof assignToUser);
                             if (!assignToUser) return "";
                             
                             // If it's already a string, use it
                             if (typeof assignToUser === 'string') {
-                              console.log('Using string value:', assignToUser);
                               return assignToUser;
                             }
                             
                             // If it's an object, extract the ID
                             if (typeof assignToUser === 'object') {
                               const id = String(assignToUser._id || assignToUser.user_id || assignToUser.id || "");
-                              console.log('Extracted ID from object:', id);
                               return id;
                             }
                             
-                            console.log('Unexpected type, converting to string:', String(assignToUser));
                             return String(assignToUser);
                           })()} onValueChange={(v) => handleChange("assignToUser", v)}>
                             <SelectTrigger className="bg-gray-50/50">

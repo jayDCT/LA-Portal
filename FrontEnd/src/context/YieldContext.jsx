@@ -183,12 +183,10 @@ export function YieldProvider({ children }) {
   }, []);
 
   const calculateYieldPercentage = useCallback((currentYieldData) => {
-    console.log('🚀 YieldContext: calculateYieldPercentage called');
-    console.log('🚀 YieldContext: Current yieldData for calculation:', currentYieldData);
+  
     
     try {
       const result = calculateYield(currentYieldData);
-      console.log('✅ YieldContext: Calculation successful:', result);
       setYieldResult(result);
       return result;
     } catch (error) {

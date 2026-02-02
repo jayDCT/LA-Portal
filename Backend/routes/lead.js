@@ -9,9 +9,7 @@ router.post("/create",verifyToken,upload.fields([
     { name: "fmb_sketch", maxCount: 1 },
     { name: "patta_chitta", maxCount: 1 }
   ]), (req, res, next) => {
-    console.log("🚀 /create route hit!");
-    console.log("🚀 Request body:", JSON.stringify(req.body, null, 2));
-    console.log("🚀 Files:", req.files);
+   
     next();
   }, leadController.createLead);
 router.put("/update/:leadId",verifyToken, upload.fields([
