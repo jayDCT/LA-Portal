@@ -818,7 +818,7 @@ exports.getPendingLeads = async (req, res) => {
 
     let query = {
 
-      lead_status: { $nin: ["APPROVED", "PURCHASED", "Purchased", "Approved"] }
+      lead_stage: { $nin: ["APPROVED", "PURCHASED", "Purchased", "Approved"] }
 
     };
 
@@ -879,7 +879,7 @@ exports.getApprovedLeads = async (req, res) => {
     const { location, userId } = req.query;
 
     const query = {
-      lead_status: "Approved",
+      lead_stage: "Approved",
       status: "active"
 
     };
@@ -955,7 +955,7 @@ exports.getPurchasedLeads = async (req, res) => {
     const { location, userId } = req.query;
 
     const query = {
-      lead_status: "Purchased",
+      lead_stage: "Purchased",
       status: "active"
 
     };
