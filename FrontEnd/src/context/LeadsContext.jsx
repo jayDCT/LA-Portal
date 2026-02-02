@@ -500,7 +500,7 @@ export const LeadsProvider = ({ children }) => {
         optionalFields.forEach(field => {
           if (formData[field]) {
             if (field === 'lead_stage') payload.lead_stage = formData[field]
-            else if (field === 'leadStatus') payload.lead_status = String(formData[field]).toLowerCase()
+            else if (field === 'leadStatus') payload.lead_status = formData[field]
 
             else payload[field] = formData[field]
           }
