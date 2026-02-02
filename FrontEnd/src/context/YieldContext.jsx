@@ -20,7 +20,7 @@ function convertAreaToCents({ value, unit }) {
       throw new Error("Invalid area unit");
   }
 }
-
+ const totalAreaCents = convertAreaToCents(area);
 /**
  * (width + inBetween + nearBoundary) * length
  * Used for Channel, Gas Line, HT Tower Line
@@ -50,7 +50,7 @@ function boundaryDeduction({
  * Used for OSR, TNEB, Local Body
  */
 function percentageDeduction({
-  siteArea = 0,
+  siteArea = totalAreaCents,
   manualRoadArea = 0,
   percentage = 0
 }) {
@@ -97,7 +97,7 @@ function calculateYield({
   localBody
 }) {
   // Step 1: Convert area to cents
-  const totalAreaCents = convertAreaToCents(area);
+ 
 
   // Step 2: Deduction 1–3 (Linear)
   const deduction1 = linearDeduction(channel);
@@ -112,9 +112,7 @@ function calculateYield({
   const deduction8 = boundaryDeduction(highway);
 
   // Step 4: Deduction 9 (Road Area)
-  const deduction9 =
-    (roadArea?.siteArea || 0) -
-    (roadArea?.manualRoadArea || 0);
+  const deduction9 =roadArea?.manualRoadArea ;
 
   // Step 5: Deduction 10 (OSR – conditional)
   const deduction10 =

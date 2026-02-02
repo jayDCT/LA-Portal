@@ -3353,7 +3353,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                         )} 
 
                          {/* CALCULATE YIELD BUTTON */}
-                    {/* {!viewMode && (
+                    {!viewMode && (
                       <div>
                         <Button 
                           onClick={handleCalculateYield}
@@ -3364,7 +3364,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                           Calculate Yield
                         </Button>
                       </div>
-                    )} */}
+                    )}
                       </div>
                     
                   </CardContent>
