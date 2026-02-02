@@ -500,19 +500,19 @@ export const LeadsProvider = ({ children }) => {
       if (optionalFields && Array.isArray(optionalFields)) {
         optionalFields.forEach(field => {
           if (formData[field]) {
-            if (field === 'lead_stage') payload.lead_stage = formData[field]
-            else if (field === 'leadStatus') payload.lead_status = String(formData[field]).toLowerCase()
+            if (field === 'lead_stage') payload.lead_status = formData[field]
+            else if (field === 'leadStatus') payload.lead_stage = String(formData[field]).toLowerCase()
 
             else payload[field] = formData[field]
           }
         })
       }
 
-      // ✅ Always send lead_stage
-      payload.lead_stage = formData.lead_stage || "Enquired"
+      // ✅ Always send lead_stage (from form leadStatus)
+      payload.lead_stage = formData.leadStatus ? String(formData.leadStatus).toLowerCase() : "warm"
 
-      // ✅ Always send lead_status separately
-      payload.lead_status = formData.leadStatus ? String(formData.leadStatus).toLowerCase() : "warm"
+      // ✅ Always send lead_status separately (from form lead_stage)
+      payload.lead_status = formData.lead_stage || "Enquired"
 
       if (formData.callNotes) {
         payload.note = formData.callNotes
@@ -720,13 +720,13 @@ export const LeadsProvider = ({ children }) => {
       })
     }
 
-    // Handle lead_status from either lead_stage (user's selection) or leadStatus (default)
-    addIfChanged("lead_stage", formData.lead_stage, originalData?.lead_stage)
+    // Handle lead_status from form lead_stage and lead_stage from form leadStatus
+    addIfChanged("lead_stage", String(formData.leadStatus).toLowerCase(), String(originalData?.lead_stage).toLowerCase())
     
     addIfChanged(
       "lead_status",
-      String(formData.leadStatus).toLowerCase(),
-      String(originalData?.lead_status).toLowerCase()
+      formData.lead_stage,
+      originalData?.lead_stage
     )
     addIfChanged('notes', formData.callNotes, originalData?.callNotes)
 

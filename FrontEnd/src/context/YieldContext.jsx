@@ -28,10 +28,17 @@ function convertAreaToCents({ value, unit }) {
 function linearDeduction({
   width = 0,
   length = 0,
+  manualLength = 0,
+  inBetweenSite = 0,
+  nearBySiteBoundary = 0,
   inBetween = 0,
   nearBoundary = 0
 }) {
-  return (width + inBetween + nearBoundary) * length;
+  const w = width || 0;
+  const len = manualLength || length || 0;
+  const inBet = inBetweenSite || inBetween || 0;
+  const near = nearBySiteBoundary || nearBoundary || 0;
+  return (w + inBet + near) * len;
 }
 
 /**
@@ -40,9 +47,12 @@ function linearDeduction({
  */
 function boundaryDeduction({
   length = 0,
+  nearBySiteBoundary = 0,
   nearBoundary = 0
 }) {
-  return nearBoundary * length;
+  const len = length || 0;
+  const near = nearBySiteBoundary || nearBoundary || 0;
+  return near * len;
 }
 
 /**
@@ -54,7 +64,7 @@ function percentageDeduction({
   manualRoadArea = 0,
   percentage = 0
 }) {
-  return (siteArea - manualRoadArea) * percentage;
+  return Math.max(0, (siteArea - manualRoadArea) * (percentage / 100));
 }
 
 /**
@@ -71,90 +81,62 @@ function sqMeterToCents(value = 0) {
  * ≈ 247 cents
  */
 function isOSREligible(areaCents) {
-  const OSR_CENTS = 247;
-  const TOLERANCE = 0.5; // handles rounding issues
-
-  return Math.abs(areaCents - OSR_CENTS) <= TOLERANCE;
+  return areaCents > 247.11;
 }
 
-function calculateYield({
-  area,
-
-  channel,
-  gasLine,
-  htTowerLine,
-
-  river,
-  lake,
-  railwayBoundary,
-  burialGround,
-  highway,
-
-  roadArea,
-
-  osr,        // optional & conditional
-  tneb,
-  localBody
-}) {
+function calculateYield(yieldData) {
   // Step 1: Convert area to cents
-  const totalAreaCents = convertAreaToCents(area);
+  const totalAreaCents = convertAreaToCents(yieldData.area);
 
   // Step 2: Deduction 1–3 (Linear)
-  const deduction1 = linearDeduction(channel);
-  const deduction2 = linearDeduction(gasLine);
-  const deduction3 = linearDeduction(htTowerLine);
+  const deduction1 = linearDeduction(yieldData.channel);
+  const deduction2 = linearDeduction(yieldData.gasLine);
+  const deduction3 = linearDeduction(yieldData.htTowerLine);
 
   // Step 3: Deduction 4–8 (Boundary)
-  const deduction4 = boundaryDeduction(river);
-  const deduction5 = boundaryDeduction(lake);
-  const deduction6 = boundaryDeduction(railwayBoundary);
-  const deduction7 = boundaryDeduction(burialGround);
-  const deduction8 = boundaryDeduction(highway);
+  const deduction4 = boundaryDeduction(yieldData.river);
+  const deduction5 = boundaryDeduction(yieldData.lake);
+  const deduction6 = boundaryDeduction(yieldData.railwayBoundary);
+  const deduction7 = boundaryDeduction(yieldData.burialGround);
+  const deduction8 = boundaryDeduction(yieldData.highway);
 
-  // Step 4: Deduction 9 (Road Area)
-  const deduction9 =
-    (roadArea?.siteArea || 0) -
-    (roadArea?.manualRoadArea || 0);
+  // Step 4: Deduction 9 (Road Area) - manual road area is already in cents
+  const deduction9 = yieldData.roadArea?.manualRoadArea || 0;
 
   // Step 5: Deduction 10 (OSR – conditional)
   const deduction10 =
-    osr && isOSREligible(totalAreaCents)
-      ? percentageDeduction(osr)
+    yieldData.osr && isOSREligible(totalAreaCents)
+      ? percentageDeduction({ ...yieldData.osr, siteArea: totalAreaCents })
       : 0;
 
   // Step 6: Deduction 11 & 12
-  const deduction11 = tneb ? percentageDeduction(tneb) : 0;
-  const deduction12 = localBody ? percentageDeduction(localBody) : 0;
+  const deduction11 = yieldData.tneb ? percentageDeduction({ ...yieldData.tneb, siteArea: totalAreaCents }) : 0;
+  const deduction12 = yieldData.localBody ? percentageDeduction({ ...yieldData.localBody, siteArea: totalAreaCents }) : 0;
 
-  // Step 7: Total deductions (sq.m)
-  const totalDeductionSqMeter =
-    deduction1 +
-    deduction2 +
-    deduction3 +
-    deduction4 +
-    deduction5 +
-    deduction6 +
-    deduction7 +
-    deduction8 +
-    deduction9 +
-    deduction10 +
-    deduction11 +
-    deduction12;
+  // Step 7: Convert linear/boundary deductions to cents
+  const d1_c = sqMeterToCents(deduction1);
+  const d2_c = sqMeterToCents(deduction2);
+  const d3_c = sqMeterToCents(deduction3);
+  const d4_c = sqMeterToCents(deduction4);
+  const d5_c = sqMeterToCents(deduction5);
+  const d6_c = sqMeterToCents(deduction6);
+  const d7_c = sqMeterToCents(deduction7);
+  const d8_c = sqMeterToCents(deduction8);
 
-  // Step 8: Convert total deduction to cents
-  const Y = sqMeterToCents(totalDeductionSqMeter);
+  // Step 8: Total deductions in cents (matching backend logic)
+  const totalDeductionCents = d1_c + d2_c + d3_c + d4_c + d5_c + d6_c + d7_c + d8_c + deduction9 + deduction10 + deduction11 + deduction12;
 
-  // Step 9: Yield calculation
-  const yieldArea = totalAreaCents - Y;
-  const yieldPercentage = yieldArea / totalAreaCents;
+  // Step 9: Yield calculation (matching backend logic)
+  const yieldArea = Math.max(0, totalAreaCents - totalDeductionCents);
+  const yieldPercentage = totalAreaCents > 0 ? yieldArea / totalAreaCents : 0;
 
   return {
-    totalAreaCents,
+    totalAreaCents: Number(totalAreaCents.toFixed(4)),
     osrApplied: isOSREligible(totalAreaCents),
-    totalDeductionSqMeter,
-    totalDeductionCents: Y,
-    yieldArea,
-    yieldPercentage
+    totalDeductionSqMeter: Number((deduction1 + deduction2 + deduction3 + deduction4 + deduction5 + deduction6 + deduction7 + deduction8).toFixed(4)),
+    totalDeductionCents: Number(totalDeductionCents.toFixed(4)),
+    yieldArea: Number(yieldArea.toFixed(4)),
+    yieldPercentage: Number(yieldPercentage.toFixed(4))
   };
 }
 
@@ -200,12 +182,12 @@ export function YieldProvider({ children }) {
     }));
   }, []);
 
-  const calculateYieldPercentage = useCallback(() => {
+  const calculateYieldPercentage = useCallback((currentYieldData) => {
     console.log('🚀 YieldContext: calculateYieldPercentage called');
-    console.log('🚀 YieldContext: Current yieldData:', yieldData);
+    console.log('🚀 YieldContext: Current yieldData for calculation:', currentYieldData);
     
     try {
-      const result = calculateYield(yieldData);
+      const result = calculateYield(currentYieldData);
       console.log('✅ YieldContext: Calculation successful:', result);
       setYieldResult(result);
       return result;
@@ -213,7 +195,7 @@ export function YieldProvider({ children }) {
       console.error('❌ YieldContext: Error calculating yield:', error);
       return null;
     }
-  }, [yieldData]);
+  }, []);
 
   const resetYieldData = useCallback(() => {
     setYieldData(initialYieldData);

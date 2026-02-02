@@ -4,57 +4,18 @@ import { Check, Users, Calendar, FileText, ChevronRight } from "lucide-react"
 
 
 const STAGES = [
-
-
-
   { id: "tele_caller", label: "TeleCaller" },
-
-
-
   { id: "land_executive", label: "LandExecutive" },
-
-
-
   { id: "analytics_team", label: "AnalyticsTeam" },
-
-
-
   { id: "feasibility_team", label: "FeasibilityTeam" },
-
-
-
   { id: "field_study_product_team", label: "Fieldstudy / Product Team" },
-
-
-
-  { id: "management_md_1st_level", label: "Management (MD 1st Level)" },
-
-
-
   { id: "l1_md", label: "L1MD" },
-
-
-
   { id: "cmo_cro", label: "CMO / CRO" },
-
-
-
   { id: "legal", label: "Legal" },
-
-
-
   { id: "liaison", label: "Liaison" },
-
-
-
   { id: "finance", label: "Finance" },
-
-
-
+  { id: "management", label: "Management " },
   { id: "admin", label: "Admin" },
-
-
-
 ]
 
 
@@ -72,7 +33,6 @@ export default function LeadStepper({ stageName, currentStep = 1, onStepChange, 
 
 
   const findStepIndex = (name) => {
-
 
 
     if (!name) return 0
@@ -99,97 +59,31 @@ export default function LeadStepper({ stageName, currentStep = 1, onStepChange, 
 
 
 
-
-
-
-
     // Then try to match by label
-
 
 
     const indexByLabel = STAGES.findIndex(s => s.label.toLowerCase().replace(/[\s_/]/g, '') === normalized)
 
-
-
     if (indexByLabel !== -1) return indexByLabel + 1
-
-
-
-
-
-
 
     return 0 // Return 0 if no match found
 
-
-
   }
-
-
-
-
-
-
-
-  // For new leads, always show all steps as grey (activeStep = 0)
-
-
-
   // For existing leads, use the stage name or current step
-
-
-
   let activeStep = 0
-
-
-
-
-
-
 
   if (!isNewLead) {
 
-
-
     const stepFromStage = findStepIndex(stageName)
 
-
-
     activeStep = (currentStep === 1 && stepFromStage > 0) ? stepFromStage : (currentStep || stepFromStage)
-
-
-
   }
-
-
-
-
-
-
 
   const handleStepClick = (stepNumber) => {
-
-
-
     if (onStepChange) {
-
-
-
       onStepChange(stepNumber)
-
-
-
     }
-
-
-
   }
-
-
-
-
-
-
 
   return (
     <div className={`w-full relative ${className || ''}`}>
@@ -203,7 +97,6 @@ export default function LeadStepper({ stageName, currentStep = 1, onStepChange, 
                 const step = index + 1
                 const active = step <= activeStep
                 const isLast = index === STAGES.length - 1
-
                 return (
                   <div key={s.id} className="flex items-center flex-1">
                     <div className="flex flex-col items-center w-full">
@@ -229,16 +122,8 @@ export default function LeadStepper({ stageName, currentStep = 1, onStepChange, 
           </div>
         </div>
       </header>
-
-     
     </div>
-
-
-
   )
-
-
-
 }
 
 

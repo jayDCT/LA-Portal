@@ -266,17 +266,11 @@ function Dashboard() {
   // Use workStageCounts directly from API
   const workStages = { ...workStageCounts };
 
-  // Debug log to see the actual API response structure
-  console.log("Dashboard API Response:", {
-    leadStatusCounts,
-    leadStageCounts,
-    workStageCounts,
-    totals,
-  });
+ 
 
   const donutCards = [
     {
-      title: "Leads Status",
+      title: "Leads Stages",
       dateRange: "2025-08-30 – 2025-11-30",
       total: Object.values(leadStatusCounts).reduce(
         (sum, count) => sum + (Number(count) || 0),
@@ -296,7 +290,7 @@ function Dashboard() {
       })),
     },
     {
-      title: "Leads Stages",
+      title: "Leads Status",
       dateRange: "2025-08-30 – 2025-11-30",
       total: Object.values(leadStageCounts).reduce(
         (sum, count) => sum + (Number(count) || 0),
