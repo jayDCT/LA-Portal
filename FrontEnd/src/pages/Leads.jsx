@@ -1371,7 +1371,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       </div>
     ) : (
       /* Full Form Mode */
-      <div className={`min-h-screen bg-slate-50/50 p-4 md:p-8 ${getFormWrapperClass()}`}>
+      <div className={`bg-slate-50/50 p-4 md:p-8 ${getFormWrapperClass()}`}>
         {/* Lead Stepper - Full Width (conditionally hidden) */}
         {!hideStepper && (
           <div className="w-full">
@@ -2771,7 +2771,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                 </Card>
 
                 {/* YIELD CARD */}
-                <Card className="border-0 shadow-md bg-white sticky top-[400px] mt-4 mb-4 max-h-[45vh] flex flex-col">
+                <Card className="border-0 shadow-md bg-white sticky top-60 mt-4 mb-4 max-h-[50vh] flex flex-col">
                   <CardHeader className="flex-shrink-0">
                     <CardTitle className="text-lg text-gray-800">Yield</CardTitle>
                     <CardDescription>Quick reference</CardDescription>
