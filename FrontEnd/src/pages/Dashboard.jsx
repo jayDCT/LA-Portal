@@ -430,9 +430,9 @@ function Dashboard() {
               disabled={loading}
               className="gap-2"
             >
-              <RefreshCw
+              {/* <RefreshCw
                 className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
-              />
+              /> */}
               Refresh
             </Button>
           </div>
