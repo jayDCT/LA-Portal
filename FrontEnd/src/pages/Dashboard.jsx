@@ -276,7 +276,7 @@ function Dashboard() {
 
   const donutCards = [
     {
-      title: "Leads Stages",
+      title: "Leads Status",
       dateRange: "2025-08-30 – 2025-11-30",
       total: Object.values(leadStatusCounts).reduce(
         (sum, count) => sum + (Number(count) || 0),
@@ -296,7 +296,7 @@ function Dashboard() {
       })),
     },
     {
-      title: "Leads Status",
+      title: "Leads Stages",
       dateRange: "2025-08-30 – 2025-11-30",
       total: Object.values(leadStageCounts).reduce(
         (sum, count) => sum + (Number(count) || 0),

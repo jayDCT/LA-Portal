@@ -223,7 +223,7 @@ function Users() {
         name: "",
         email: "",
         password: "",
-        role: "telecaller",
+        role: "tele_caller",
         phone_number: "",
         status: "active",
       });
@@ -311,7 +311,7 @@ function Users() {
                           name: "",
                           email: "",
                           password: "",
-                          role: "telecaller",
+                          role: "tele_caller",
                           phone_number: "",
                           status: "active",
                         });
@@ -352,7 +352,7 @@ function Users() {
                   </Tooltip>
                 </div>
 
-                <div className="flex items-center gap-2">
+                {/* <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">Role:</Label>
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -403,7 +403,7 @@ function Users() {
                       Filter users by their role
                     </TooltipContent>
                   </Tooltip>
-                </div>
+                </div> */}
 
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
