@@ -128,7 +128,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     frontage: "",
     roadWidth: "",
     sspde: "No",
-    leadStatus: "warm",
+    leadStatus: "",
     remark: "",
     lead_stage: "Enquired",
 

@@ -949,10 +949,10 @@ export const LeadsProvider = ({ children }) => {
         result = await createLead(leadPayload, filesToUpload)
       }
 
-      toast.success(originalData ? 'Lead updated successfully!' : 'Lead created successfully!', {
-        id: submitToast,
-        duration: 3000
-      })
+      // toast.success(originalData ? 'Lead updated successfully!' : 'Lead created successfully!', {
+      //   id: submitToast,
+      //   duration: 3000
+      // })
 
       if (Object.keys(filesToUpload).length > 0) {
         toast.success('Files uploaded successfully', { duration: 2000 })
@@ -970,14 +970,14 @@ export const LeadsProvider = ({ children }) => {
       }
 
       setFormError(errorMessage)
-      toast.error(errorMessage, {
-        id: submitToast,
-        duration: 5000,
-        style: {
-          whiteSpace: 'pre-line',
-          maxWidth: '500px'
-        }
-      })
+      // toast.error(errorMessage, {
+      //   id: submitToast,
+      //   duration: 5000,
+      //   style: {
+      //     whiteSpace: 'pre-line',
+      //     maxWidth: '500px'
+      //   }
+      // })
       throw error
     } finally {
       setFormLoading(prev => ({ ...prev, submit: false }))
