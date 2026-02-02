@@ -27,7 +27,6 @@ export const LeadsProvider = ({ children }) => {
     try {
       setLoading(true);
       setError(null);
-      console.log('Fetching leads from API...');
       const response = await leadsAPI.getAll();
       setLeads(response.data ?? response);
       const leadsData = response.data || response;
@@ -205,7 +204,6 @@ export const LeadsProvider = ({ children }) => {
     if (userData) {
       try {
         const parsed = JSON.parse(userData)
-        console.log('🔍 Parsed user data from storage:', parsed)
         return {
           user_id: parsed._id || parsed.id || parsed.user_id || 'unknown_user',
           name: parsed.name || parsed.fullName || 'Unknown User',
@@ -227,7 +225,6 @@ export const LeadsProvider = ({ children }) => {
 
   const getAssignedUserInfo = useCallback(async (role, selectedUserId = null) => {
     // Debug logging to understand the input
-    console.log('🔍 getAssignedUserInfo input:', { role, selectedUserId, type: typeof role, isArray: Array.isArray(role) });
     
     // Handle different input types for role parameter
     let roleValue = role;
@@ -235,17 +232,14 @@ export const LeadsProvider = ({ children }) => {
     if (Array.isArray(role)) {
       // If it's an array, take the first element
       roleValue = role[0];
-      console.log('🔍 Extracted from array:', roleValue);
       
       // If the extracted element is an object with a role property, extract the role string
       if (roleValue && typeof roleValue === 'object' && roleValue.role) {
         roleValue = roleValue.role;
-        console.log('🔍 Extracted role string from object:', roleValue);
       }
     } else if (role && typeof role === 'object' && role.role) {
       // If it's a user object, extract the role string
       roleValue = role.role;
-      console.log('🔍 Extracted from object:', roleValue);
     }
     
     // If a specific user ID is provided, find that user's info
@@ -253,7 +247,6 @@ export const LeadsProvider = ({ children }) => {
       try {
         const user = await usersAPI.getById(selectedUserId);
         if (user) {
-          console.log('🔍 Found selected user:', user);
           return {
             user_id: selectedUserId,
             name: user.name || `User ${selectedUserId}`,
@@ -271,7 +264,6 @@ export const LeadsProvider = ({ children }) => {
       const userWithRole = allUsers.find(user => user.role === roleValue);
       
       if (userWithRole) {
-        console.log('🔍 Found user with matching role:', userWithRole);
         return {
           user_id: userWithRole._id || userWithRole.user_id || userWithRole.id,
           name: userWithRole.name,
@@ -289,7 +281,6 @@ export const LeadsProvider = ({ children }) => {
       role: roleValue
     };
     
-    console.log('🔍 getAssignedUserInfo fallback result:', result);
     return result;
   }, []);
 
@@ -472,15 +463,8 @@ export const LeadsProvider = ({ children }) => {
     // For new leads, send all fields
     if (!originalData) {
       const currentUserInfo = getCurrentUserInfo();
-<<<<<<< HEAD
       const assignedUserInfo = await getAssignedUserInfo(formData.assignedTo || currentRoleValue, formData.assignToUser);
-      
-      console.log('🔍 currentUserInfo:', currentUserInfo);
-      console.log('🔍 assignedUserInfo:', assignedUserInfo);
-=======
-      const assignedUserInfo = getAssignedUserInfo(formData.assignedTo || currentRoleValue, formData.assignToUser);
- 
->>>>>>> ea6d768529d9a424af3a8649ccb5f17f38bd8850
+
       
       const payload = {
         leadType: formData.leadType || "mediator",
@@ -505,7 +489,6 @@ export const LeadsProvider = ({ children }) => {
         checkListPage,
       }
 
-      console.log('payload:', payload);
       // Add optional fields
       const optionalFields = [
         'mediatorId', 'zone', 'unit', 'propertyType', 'fsi', 'asp', 'revenue',
@@ -518,7 +501,7 @@ export const LeadsProvider = ({ children }) => {
         optionalFields.forEach(field => {
           if (formData[field]) {
             if (field === 'lead_stage') payload.lead_stage = formData[field]
-            else if (field === 'leadStatus') payload.lead_status = formData[field]
+            else if (field === 'leadStatus') payload.lead_status = String(formData[field]).toLowerCase()
 
             else payload[field] = formData[field]
           }
@@ -526,10 +509,10 @@ export const LeadsProvider = ({ children }) => {
       }
 
       // ✅ Always send lead_stage (from form leadStatus)
-      payload.lead_stage = formData.lead_stage || null
+      payload.lead_stage = formData.leadStatus || null
 
       // ✅ Always send lead_status separately (from form lead_stage)
-      payload.lead_status = formData.leadStatus || null
+      payload.lead_status = formData.lead_stage || "Enquired"
 
       if (formData.callNotes) {
         payload.note = formData.callNotes
@@ -623,20 +606,11 @@ export const LeadsProvider = ({ children }) => {
         manualRoadArea: parseFloat(formData.manualRoadArea) || 0
       }
 
-      console.log('🔍 transformLeadPayload - roadArea values:', {
-        roadSiteArea_from_form: formData.roadSiteArea,
-        parsed_roadSiteArea: parseFloat(formData.roadSiteArea),
-        final_roadSiteArea: parseFloat(formData.roadSiteArea) || 0
-      });
 
       // OSR data - use calculated areaInCents instead of form value
       const osrPercentage = parseFloat(formData.osrPercentage) || 0;
       
-      console.log('🔍 transformLeadPayload - OSR values:', {
-        osrSiteArea_from_form: formData.osrSiteArea,
-        calculated_areaInCents: areaInCents,
-        final_osrSiteArea: areaInCents
-      });
+    
       
       payload.osr = {
         siteArea: areaInCents,
@@ -647,11 +621,7 @@ export const LeadsProvider = ({ children }) => {
       // TNEB data - use calculated areaInCents instead of form value
       const tnebPercentage = parseFloat(formData.tnebPercentage) || 0;
       
-      console.log('🔍 transformLeadPayload - TNEB values:', {
-        tnebSiteArea_from_form: formData.tnebSiteArea,
-        calculated_areaInCents: areaInCents,
-        final_tnebSiteArea: areaInCents
-      });
+
       
       payload.tneb = {
         siteArea: areaInCents,
@@ -662,11 +632,7 @@ export const LeadsProvider = ({ children }) => {
       // Local Body data - use calculated areaInCents instead of form value
       const localBodyPercentage = parseFloat(formData.localBodyPercentage) || 0;
       
-      console.log('🔍 transformLeadPayload - Local Body values:', {
-        localBodySiteArea_from_form: formData.localBodySiteArea,
-        calculated_areaInCents: areaInCents,
-        final_localBodySiteArea: areaInCents
-      });
+
       
       payload.localBody = {
         siteArea: areaInCents,
@@ -802,7 +768,6 @@ export const LeadsProvider = ({ children }) => {
       
       if (currentValue !== originalValue.toString()) {
         yieldCalculationChanged = true
-        console.log(`📝 Yield field changed: ${field}, current="${currentValue}", original="${originalValue}"`)
       }
     })
 
