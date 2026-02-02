@@ -1685,10 +1685,10 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                   </SelectTrigger>
                   <SelectContent className="bg-white z-50 shadow-lg">
                     {/* <SelectItem value="new">New</SelectItem> */}
-                    <SelectItem value="warm">Warm</SelectItem>
-                    <SelectItem value="hot">Hot</SelectItem>
-                    <SelectItem value="cold">Cold</SelectItem>
-                    <SelectItem value="management_hot">Management Hot</SelectItem>
+                    <SelectItem value="Warm">Warm</SelectItem>
+                    <SelectItem value="Hot">Hot</SelectItem>
+                    <SelectItem value="Cold">Cold</SelectItem>
+                    <SelectItem value="ManagementHot">Management Hot</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -1705,9 +1705,9 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                       <SelectValue placeholder="Select Source" />
                     </SelectTrigger>
                     <SelectContent className="bg-white z-50 shadow-lg">
-                      <SelectItem value="facebook">Facebook</SelectItem>
-                      <SelectItem value="google">Google</SelectItem>
-                      <SelectItem value="referral">Referral</SelectItem>
+                      <SelectItem value="Facebook">Facebook</SelectItem>
+                      <SelectItem value="Google">Google</SelectItem>
+                      <SelectItem value="Referral">Referral</SelectItem>
                     </SelectContent>
                   </Select>
                 )}
