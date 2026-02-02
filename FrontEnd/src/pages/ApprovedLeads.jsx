@@ -60,7 +60,7 @@ export default function ApprovedLeads() {
   };
 
   const handleEditSubmit = async (leadPayload, files) => {
-    const editToast = toast.loading('Updating lead...');
+    // const editToast = toast.loading('Updating lead...');
     try {
       await updateLead(selectedLead._id, leadPayload, files);
       
@@ -70,7 +70,7 @@ export default function ApprovedLeads() {
       fetchApprovedLeads(); // Refresh the list
     } catch (err) {
       const errorMessage = err.response?.data?.message || err.message || 'Failed to update lead. Please try again.';
-      toast.error(errorMessage, { id: editToast });
+      // toast.error(errorMessage, { id: editToast });
     }
   };
 
