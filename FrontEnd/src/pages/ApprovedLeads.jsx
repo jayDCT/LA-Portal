@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
 import { format } from "date-fns";
-import { Search, MoreVertical, RefreshCw, Eye, ChevronDown, AlertCircle } from "lucide-react";
+import { Search, MoreVertical, RefreshCw, Eye, Edit, ChevronDown, AlertCircle } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { formatCallDate } from "@/utils/dateUtils";
 import { useLeads } from "../context/LeadsContext";
@@ -29,11 +29,12 @@ const getStatusBadge = (status) => {
 };
  
 export default function ApprovedLeads() {
-  const { approvedLeads, loading, error, fetchApprovedLeads, updateLead } = useLeads();
+  const { approvedLeads, loading, error, fetchApprovedLeads, fetchPurchasedLeads, updateLead } = useLeads();
   const [open, setOpen] = useState(false);
   const [selectedLead, setSelectedLead] = useState(null);
   const [viewLead, setViewLead] = useState(null);
   const [isViewMode, setIsViewMode] = useState(false);
+  const [isEditMode, setIsEditMode] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
@@ -64,10 +65,23 @@ export default function ApprovedLeads() {
     try {
       await updateLead(selectedLead._id, leadPayload, files);
       
-      toast.success('Lead updated successfully!', { id: editToast });
+      // Check if lead stage was changed to "Purchased"
+      const wasMovedToPurchased = leadPayload.lead_stage === "Purchased";
+      
+      if (wasMovedToPurchased) {
+        toast.success('Lead moved to Purchased successfully!', { id: editToast });
+        // Refresh both approved and purchased leads lists
+        await Promise.all([
+          fetchApprovedLeads(),
+          fetchPurchasedLeads()
+        ]);
+      } else {
+        toast.success('Lead updated successfully!', { id: editToast });
+        fetchApprovedLeads(); // Refresh the list
+      }
+      
       setIsEditMode(false);
       setSelectedLead(null);
-      fetchApprovedLeads(); // Refresh the list
     } catch (err) {
       const errorMessage = err.response?.data?.message || err.message || 'Failed to update lead. Please try again.';
       toast.error(errorMessage, { id: editToast });
@@ -133,6 +147,40 @@ export default function ApprovedLeads() {
  
                 {/* Right-side calls and notes thread (show when viewing) */}
             
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : isEditMode ? (
+        /* EDIT MODE - Use the Leads component with editMode */
+        <div className="min-h-screen bg-gray-50 p-4">
+          <div className="w-full">
+            <div className="bg-white rounded-lg shadow-md p-6">
+              {/* LeadStepper - Full width */}
+              <div className="mb-6">
+                <LeadStepper
+                  stageName={
+                    selectedLead?.leadStatus ||
+                    selectedLead?.stageName ||
+                    selectedLead?.lead_stage ||
+                    "Tele Caller"
+                  }
+                  currentStep={currentStep}
+                  onStepChange={setCurrentStep}
+                  className="w-full"
+                />
+              </div>
+             
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="lg:col-span-2">
+                  <Leads
+                    data={selectedLead}
+                    editMode={true}
+                    editableFields={["lead_stage"]}
+                    onClose={() => setIsEditMode(false)}
+                    onSubmit={handleEditSubmit}
+                  />
+                </div>
               </div>
             </div>
           </div>
@@ -332,6 +380,10 @@ export default function ApprovedLeads() {
                                 <DropdownMenuItem onClick={() => handleView(lead)}>
                                   <Eye className="mr-2 h-4 w-4" />
                                   <span>View</span>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleEdit(lead)}>
+                                  <Edit className="mr-2 h-4 w-4" />
+                                  <span>Edit</span>
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>

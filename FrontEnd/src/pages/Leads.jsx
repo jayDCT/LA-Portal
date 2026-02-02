@@ -1975,7 +1975,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                             <SelectContent className="bg-white z-50 shadow-lg">
                               {/* Show only "Purchased" option when in restricted edit mode (Approved Leads page) */}
                               {editableFields && editableFields.length > 0 && editableFields.includes('lead_stage') ? (
-                                <SelectItem value="Approved">Purchased</SelectItem>
+                                <SelectItem value="Purchased">Purchased</SelectItem>
                               ) : (
                                 <>
 
