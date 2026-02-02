@@ -1,7 +1,8 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
-import { leadsAPI } from '../services/api';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { leadsAPI, usersAPI } from '../services/api';
+import { getUserData, getUserRole } from '../utils/authStorage';
 import toast from 'react-hot-toast';
-import { Check } from 'lucide-react';
+import { Check, AlertTriangle, X } from 'lucide-react';
 const LeadsContext = createContext(null);
 
 export const useLeads = () => {
@@ -177,33 +178,37 @@ export const LeadsProvider = ({ children }) => {
 
   // Utility functions for user role management
   const getCurrentUserRole = useCallback(() => {
-    const directRole = localStorage.getItem('userRole')
-    if (directRole) return directRole
+    // Try to get user role from both localStorage and sessionStorage using authStorage
+    const role = getUserRole();
+    if (role) return role;
 
-    const userData = localStorage.getItem('user')
+    // Fallback: try to get role from user data
+    const userData = getUserData();
     if (userData) {
       try {
         const parsed = JSON.parse(userData)
         return parsed.role || 'tele_caller'
       } catch (e) {
+        console.error('❌ Error parsing user data for role:', e)
       }
     }
     return 'tele_caller'
   }, []);
 
   const getCurrentUserInfo = useCallback(() => {
-    const userData = localStorage.getItem('user')
+    // Try to get user data from both localStorage and sessionStorage using authStorage
+    const userData = getUserData();
     if (userData) {
       try {
         const parsed = JSON.parse(userData)
-        console.log('🔍 Parsed user data from localStorage:', parsed)
+        console.log('🔍 Parsed user data from storage:', parsed)
         return {
           user_id: parsed._id || parsed.id || parsed.user_id || 'unknown_user',
           name: parsed.name || parsed.fullName || 'Unknown User',
           role: parsed.role || 'tele_caller'
         }
       } catch (e) {
-        console.error('❌ Error parsing user data from localStorage:', e)
+        console.error('❌ Error parsing user data from storage:', e)
       }
     }
     
@@ -217,9 +222,9 @@ export const LeadsProvider = ({ children }) => {
     return fallbackUser
   }, []);
 
-  const getAssignedUserInfo = useCallback((role, selectedUserId = null, users = []) => {
+  const getAssignedUserInfo = useCallback(async (role, selectedUserId = null) => {
     // Debug logging to understand the input
-    console.log('🔍 getAssignedUserInfo input:', { role, selectedUserId, usersLength: users.length, type: typeof role, isArray: Array.isArray(role) });
+    console.log('🔍 getAssignedUserInfo input:', { role, selectedUserId, type: typeof role, isArray: Array.isArray(role) });
     
     // Handle different input types for role parameter
     let roleValue = role;
@@ -240,37 +245,50 @@ export const LeadsProvider = ({ children }) => {
       console.log('🔍 Extracted from object:', roleValue);
     }
     
-    if (!roleValue || roleValue === getCurrentUserRole()) {
-      return getCurrentUserInfo()
-    }
-    
     // If a specific user ID is provided, find that user's info
-    if (selectedUserId && users.length > 0) {
-      const selectedUser = users.find(user => 
-        (user._id || user.user_id || user.id) === selectedUserId
-      );
-      
-      if (selectedUser) {
-        console.log('🔍 Found selected user:', selectedUser);
-        return {
-          user_id: selectedUserId,
-          name: selectedUser.name || `User ${selectedUserId}`,
-          role: roleValue
-        };
+    if (selectedUserId) {
+      try {
+        const user = await usersAPI.getById(selectedUserId);
+        if (user) {
+          console.log('🔍 Found selected user:', user);
+          return {
+            user_id: selectedUserId,
+            name: user.name || `User ${selectedUserId}`,
+            role: roleValue
+          };
+        }
+      } catch (error) {
+        console.error('❌ Error fetching user by ID:', error);
       }
     }
     
-    // Default: create a user object for the role
-    const currentUserInfo = getCurrentUserInfo();
+    // Fetch all users to find someone with the matching role
+    try {
+      const allUsers = await usersAPI.getAll();
+      const userWithRole = allUsers.find(user => user.role === roleValue);
+      
+      if (userWithRole) {
+        console.log('🔍 Found user with matching role:', userWithRole);
+        return {
+          user_id: userWithRole._id || userWithRole.user_id || userWithRole.id,
+          name: userWithRole.name,
+          role: roleValue
+        };
+      }
+    } catch (error) {
+      console.error('❌ Error fetching users:', error);
+    }
+    
+    // Fallback: create a user object for the assigned role (not the current user)
     const result = {
-      user_id: currentUserInfo.user_id || 'unknown_user',
-      name: `${roleValue && typeof roleValue === 'string' ? roleValue.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'Unknown Role'}`,
+      user_id: `${roleValue}_user_id`, // Generate a placeholder ID based on role
+      name: `${roleValue.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())} User`, // Generate a name based on role
       role: roleValue
     };
     
-    console.log('🔍 getAssignedUserInfo result:', result);
+    console.log('🔍 getAssignedUserInfo fallback result:', result);
     return result;
-  }, [getCurrentUserRole]);
+  }, []);
 
   // Form validation
   const validateLeadForm = useCallback((formData) => {
@@ -386,7 +404,7 @@ export const LeadsProvider = ({ children }) => {
   }, []);
 
   // Transform form data to API payload
-  const transformLeadPayload = useCallback((formData, originalData = null) => {
+  const transformLeadPayload = useCallback(async (formData, originalData = null) => {
     const yesNo = (v) => (v ? "Yes" : "No")
     const currentRoleValue = getCurrentUserRole()
 
@@ -451,7 +469,7 @@ export const LeadsProvider = ({ children }) => {
     // For new leads, send all fields
     if (!originalData) {
       const currentUserInfo = getCurrentUserInfo();
-      const assignedUserInfo = getAssignedUserInfo(formData.assignedTo || currentRoleValue, formData.assignToUser);
+      const assignedUserInfo = await getAssignedUserInfo(formData.assignedTo || currentRoleValue, formData.assignToUser);
       
       console.log('🔍 currentUserInfo:', currentUserInfo);
       console.log('🔍 assignedUserInfo:', assignedUserInfo);
@@ -682,7 +700,7 @@ export const LeadsProvider = ({ children }) => {
     
     // Handle role assignments
     const currentUserInfo = getCurrentUserInfo();
-    const assignedUserInfo = getAssignedUserInfo(formData.assignedTo || currentRoleValue, formData.assignToUser);
+    const assignedUserInfo = await getAssignedUserInfo(formData.assignedTo || currentRoleValue, formData.assignToUser);
     
     // Ensure we're comparing role strings properly
     const originalCurrentRole = Array.isArray(originalData?.currentRole) ? originalData.currentRole[0]?.role : originalData?.currentRole;
@@ -923,7 +941,7 @@ export const LeadsProvider = ({ children }) => {
     const submitToast = toast.loading(originalData ? 'Updating lead...' : 'Creating lead...')
 
     try {
-      const leadPayload = transformLeadPayload(formData, originalData)
+      const leadPayload = await transformLeadPayload(formData, originalData)
       
       const filesToUpload = {
         ...(formData.checkFMBSketch && formData.fileFMBSketch ? { fmb_sketch: formData.fileFMBSketch } : {}),
