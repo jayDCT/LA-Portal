@@ -191,7 +191,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     filePattaChitta: null,
 
     currentRole: "",
-    assignedTo: "",
+    assignedTo: "tele_caller",
     assignToUser: "", // New field for specific user assignment
     inquiredBy: "", // New field for inquiry status (only enabled when leadStatus is "Pending"/Enquired)
     L1_Qualification: "", // L1 Qualification status
@@ -2600,8 +2600,9 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
               {/* RIGHT COLUMN – CALL HISTORY */}
               <div className="lg:col-span-4 space-y-6">
                 <Card className="border-0 shadow-md bg-white sticky top-3 mb-4">
+                  
                   <CardHeader>
-                    <CardTitle className="text-lg text-gray-800">Call History</CardTitle>
+                    <CardTitle className="text-md text-blue-800">Call History</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-6">
                     <div>
@@ -2647,15 +2648,9 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                 </Card>
 
                 {/* YIELD CARD */}
-                <Card className="border-0 shadow-md bg-white sticky top-[350px] mt-2 mb-4 max-h-[50vh] flex flex-col">
-                  {/* <CardHeader className="flex-shrink-0">
-                    <CardTitle className="text-lg text-gray-800">Yield</CardTitle>
-                    <CardDescription>Quick reference</CardDescription>
-                  </CardHeader> */}
+                <Card className="border-0 shadow-md bg-white sticky top-[350px] mt-2 mb-4 max-h-[50vh] flex flex-col">           
                   <CardContent className="flex-1 overflow-y-auto">
-                   
 
-                    {/* YIELD */}
                     {data && (
                       <div>
                       <Label className="text-sm font-medium text-gray-700">Yield (%)</Label>
@@ -2672,7 +2667,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
 
                     {/* YIELD CALCULATION INPUTS */}
                     <div className="space-y-6 border-t pt-6">
-                        <Label className="text-sm font-medium text-gray-700">Yield Calculation Fields</Label>
+                        <Label className="text-md font-medium text-blue-800">Yield Calculation Fields</Label>
                         
                         {/* 1️⃣ Site Area */}
                         <div className="space-y-3">
