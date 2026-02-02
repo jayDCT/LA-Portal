@@ -3110,8 +3110,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                           </div>
                         </div>
 
-                        {/* YIELD RESULTS - Visible only after calculation */}
-                        {yieldResult && yieldResult.yieldArea !== undefined && (
+                        {/* YIELD RESULTS - Visible only after calculation and not in view mode */}
+                        {yieldResult && yieldResult.yieldArea !== undefined && !viewMode && (
                           <div className="space-y-3 p-4 bg-green-50 border border-green-200 rounded-md">
                             <Label className="text-sm font-medium text-green-800">Yield Calculation Results</Label>
                             <div className="grid grid-cols-2 gap-4">
