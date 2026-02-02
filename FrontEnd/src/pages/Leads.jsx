@@ -1757,9 +1757,9 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                       <SelectValue placeholder="Select Type" />
                     </SelectTrigger>
                     <SelectContent className="bg-white z-50 shadow-lg">
-                      <SelectItem value="residential">Residential</SelectItem>
-                      <SelectItem value="commercial">Commercial</SelectItem>
-                      <SelectItem value="mixed">Mixed Use</SelectItem>
+                      <SelectItem value="Residential">Residential</SelectItem>
+                      <SelectItem value="Commercial">Commercial</SelectItem>
+                      <SelectItem value="Mixed">Mixed Use</SelectItem>
                     </SelectContent>
                   </Select>
                 )}
