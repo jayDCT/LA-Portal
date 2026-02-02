@@ -1215,14 +1215,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       // Return updated form data with calculated site areas
       const updatedFormData = { ...formData, ...siteAreaUpdates };
       
-      console.log('✅ Updated form data for payload:', updatedFormData);
-      console.log('🔍 Site area values in updated data:', {
-        roadSiteArea: updatedFormData.roadSiteArea,
-        osrSiteArea: updatedFormData.osrSiteArea,
-        tnebSiteArea: updatedFormData.tnebSiteArea,
-        localBodySiteArea: updatedFormData.localBodySiteArea
-      });
-      
       return updatedFormData;
     }
     
@@ -1238,8 +1230,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       const updatedFormData = calculateSiteAreasForPayload();
       
       const leadPayload = transformLeadPayload(updatedFormData, data);
-
-      console.log('📤 Lead Payload being sent:', JSON.stringify(leadPayload, null, 2));
 
       const files = {
         ...(updatedFormData.checkFMBSketch && updatedFormData.fileFMBSketch ? { fmb_sketch: updatedFormData.fileFMBSketch } : {}),
@@ -3190,7 +3180,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                                   value={formData.roadSiteArea || ""}
                                   onChange={(e) => handleChange("roadSiteArea", e.target.value)}
                                   placeholder="Site area in cents"
-                                  disabled={viewMode}
+                                  disabled={true}
                                   className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
                                 />
                               </div>
@@ -3317,7 +3307,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                               />
                             </div>
                             <div>
-                              <Label className="text-xs text-gray-600">Percentage</Label>
+                              <Label className="text-xs text-gray-600">Percentage(%)</Label>
                               <Input
                                 type="number"
                                 value={formData.localBodyPercentage || "0.5"}
