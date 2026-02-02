@@ -33,7 +33,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
 
   // Form persistence key
   // const FORM_STORAGE_KEY = 'leads_form_draft';
-  
+
   // Track if form has unsaved changes
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -41,7 +41,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   // Static roles for assignment (matching LeadStepper)
   const STATIC_ROLES = [
     "tele_caller",
-    "land_executive", 
+    "land_executive",
     "analytics_team",
     "feasibility_team",
     "field_study_product_team",
@@ -49,7 +49,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     "l1_md",
     "cmo_cro",
     "legal",
-    "liaison", 
+    "liaison",
     "finance",
     "admin"
   ]
@@ -87,7 +87,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       .filter(role => (roleHierarchy[role] || 12) > currentUserLevel) // Only next steps in workflow (higher numbers)
       .sort((a, b) => (roleHierarchy[a] || 12) - (roleHierarchy[b] || 12)) // Sort by workflow order
       .slice(0, 1) // Take only the first 1 (next in hierarchy)
-    
+
     return filteredRoles
   }
 
@@ -106,8 +106,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     location: "",
     zone: "",
     area: "",
-    areaValue: "", 
-    areaUnit: "hectare", 
+    areaValue: "",
+    areaUnit: "hectare",
     landName: "",
     sourceCategory: "",
     source: "",
@@ -243,7 +243,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   // Calculate OSR eligibility based on area input
   const isOSREligible = useCallback((areaValue, areaUnit) => {
     if (!areaValue || !areaUnit) return false;
-    
+
     const value = parseFloat(areaValue);
     if (isNaN(value) || value <= 0) return false;
 
@@ -269,7 +269,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
 
   // Calculate yield with current form data
   const handleCalculateYield = useCallback(() => {
-
     const yieldData = {
       area: {
         value: parseFloat(formData.areaValue) || 0,
@@ -349,12 +348,12 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
 
     // Calculate yield directly with current data (no async issues)
     const result = calculateYieldPercentage(yieldData);
- 
+
   }, [
-    formData, 
-    isOSREligible, 
-    updateYieldData, 
-    updateNestedYieldData, 
+    formData,
+    isOSREligible,
+    updateYieldData,
+    updateNestedYieldData,
     calculateYieldPercentage,
     yieldResult
   ]);
@@ -467,149 +466,149 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   useEffect(() => {
     if (!data) {
       const userRole = getCurrentUserRole()
-      
- 
-        setFormData({
-          leadType: "mediator",
-          contactNumber: "",
-          mediatorName: "",
-          mediatorId: "",
-          location: "",
-          zone: "",
-          area: "",
-          areaValue: "", // Added for area calculation
-          areaUnit: "hectare", // Added for area calculation
-          landName: "",
-          sourceCategory: "",
-          source: "",
-          extent: "",
-          unit: "",
-          propertyType: "",
-          fsi: "",
-          asp: "",
-          revenue: "",
-          transactionType: " ",
-          rate: "",
-          builderShare: "",
-          refundable: "",
-          nonRefundable: "",
-          landmark: "",
-          frontage: "",
-          roadWidth: "",
-          sspde: "No",
-          leadStatus: "warm",
-          remark: "",
-          lead_stage: "Enquired",
 
-          // Yield Calculation
-          yield: "",
 
-          competitorDeveloperName: "",
-          competitorProjectName: "",
-          competitorProductType: "",
-          competitorLocation: "",
-          competitorPlotSize: "",
-          competitorLandExtent: "",
-          competitorPriceRange: "",
-          competitorApproxPrice: "",
-          competitorApproxPriceCent: "",
-          competitorTotalUnits: "",
-          competitorKeyAmenities: "",
-          competitorUSP: "",
+      setFormData({
+        leadType: "mediator",
+        contactNumber: "",
+        mediatorName: "",
+        mediatorId: "",
+        location: "",
+        zone: "",
+        area: "",
+        areaValue: "", // Added for area calculation
+        areaUnit: "hectare", // Added for area calculation
+        landName: "",
+        sourceCategory: "",
+        source: "",
+        extent: "",
+        unit: "",
+        propertyType: "",
+        fsi: "",
+        asp: "",
+        revenue: "",
+        transactionType: " ",
+        rate: "",
+        builderShare: "",
+        refundable: "",
+        nonRefundable: "",
+        landmark: "",
+        frontage: "",
+        roadWidth: "",
+        sspde: "No",
+        leadStatus: "warm",
+        remark: "",
+        lead_stage: "Enquired",
 
-          // Site Visit Checklist
-          checkLandLocation: "",
-          checkLandExtent: "",
-          checkLandZone: "",
-          checkLandClassification: "",
-          checkGooglePin: "",
-          checkApproachRoadWidth: "",
-          checkSoilType: "",
-          checkSellingPrice: "",
-          checkGuidelineValue: "",
-          checkLocationSellingPrice: "",
-          checkMarketingPrice: "",
-          checkRoadWidth: "",
-          checkTotalSaleableArea: "",
-          checkOwnerName: "",
-          checkConsultantName: "",
-          checkNotes: "",
-          checkProjects: "",
-          checkGoogleLocation: "",
+        // Yield Calculation
+        yield: "",
 
-          // Checkboxes
-          checkEBLine: false,
-          checkQuarryCrusher: false,
-          checkGovtLandAcquisition: false,
-          checkRailwayTrackNOC: false,
-          checkBankIssues: false,
-          checkDumpyardQuarry: false,
-          checkWaterbodyNearby: false,
-          checkNearbyHTLine: false,
-          checkTempleLand: false,
-          checkFutureGovtProjects: false,
-          checkFarmLand: false,
-          checkLandCleaning: false,
-          checkSubDivision: false,
-          checkSoilTest: false,
-          checkWaterList: false,
+        competitorDeveloperName: "",
+        competitorProjectName: "",
+        competitorProductType: "",
+        competitorLocation: "",
+        competitorPlotSize: "",
+        competitorLandExtent: "",
+        competitorPriceRange: "",
+        competitorApproxPrice: "",
+        competitorApproxPriceCent: "",
+        competitorTotalUnits: "",
+        competitorKeyAmenities: "",
+        competitorUSP: "",
 
-          checkFMBSketch: false,
-          fileFMBSketch: null,
-          checkPattaChitta: false,
-          filePattaChitta: null,
+        // Site Visit Checklist
+        checkLandLocation: "",
+        checkLandExtent: "",
+        checkLandZone: "",
+        checkLandClassification: "",
+        checkGooglePin: "",
+        checkApproachRoadWidth: "",
+        checkSoilType: "",
+        checkSellingPrice: "",
+        checkGuidelineValue: "",
+        checkLocationSellingPrice: "",
+        checkMarketingPrice: "",
+        checkRoadWidth: "",
+        checkTotalSaleableArea: "",
+        checkOwnerName: "",
+        checkConsultantName: "",
+        checkNotes: "",
+        checkProjects: "",
+        checkGoogleLocation: "",
 
-          currentRole: userRole,
-          assignedTo: "",
-          assignToUser: "",
-          inquiredBy: "",
-          L1_Qualification: "",
-          directorSVStatus: "",
-          callDate: "",
-          callTime: "",
-          callNotes: "",
+        // Checkboxes
+        checkEBLine: false,
+        checkQuarryCrusher: false,
+        checkGovtLandAcquisition: false,
+        checkRailwayTrackNOC: false,
+        checkBankIssues: false,
+        checkDumpyardQuarry: false,
+        checkWaterbodyNearby: false,
+        checkNearbyHTLine: false,
+        checkTempleLand: false,
+        checkFutureGovtProjects: false,
+        checkFarmLand: false,
+        checkLandCleaning: false,
+        checkSubDivision: false,
+        checkSoilTest: false,
+        checkWaterList: false,
 
-          // Site area fields for yield calculation
-          roadSiteArea: "",
-          osrSiteArea: "",
-          tnebSiteArea: "",
-          localBodySiteArea: "",
-          manualRoadArea: "",
-          osrManualRoadArea: "",
-          tnebManualRoadArea: "",
-          localBodyManualRoadArea: "",
-          osrPercentage: "10",
-          tnebPercentage: "0.5",
-          localBodyPercentage: "0.5",
+        checkFMBSketch: false,
+        fileFMBSketch: null,
+        checkPattaChitta: false,
+        filePattaChitta: null,
 
-          // Channel, gas line, HT tower line fields
-          channelWidth: "",
-          channelLength: "",
-          channelInBetween: "",
-          channelNearBoundary: "",
-          gasLineWidth: "",
-          gasLineLength: "",
-          gasLineInBetween: "",
-          gasLineNearBoundary: "",
-          htTowerLineWidth: "",
-          htTowerLineLength: "",
-          htTowerLineInBetween: "",
-          htTowerLineNearBoundary: "",
+        currentRole: userRole,
+        assignedTo: "",
+        assignToUser: "",
+        inquiredBy: "",
+        L1_Qualification: "",
+        directorSVStatus: "",
+        callDate: "",
+        callTime: "",
+        callNotes: "",
 
-          // River, lake, railway, burial, highway fields
-          riverLength: "",
-          riverNearBoundary: "",
-          lakeLength: "",
-          lakeNearBoundary: "",
-          railwayBoundaryLength: "",
-          railwayBoundaryNearBoundary: "",
-          burialGroundLength: "",
-          burialGroundNearBoundary: "",
-          highwayLength: "",
-          highwayNearBoundary: "",
-        })
-        setOriginalData(null)
-        setHasUnsavedChanges(false)
+        // Site area fields for yield calculation
+        roadSiteArea: "",
+        osrSiteArea: "",
+        tnebSiteArea: "",
+        localBodySiteArea: "",
+        manualRoadArea: "",
+        osrManualRoadArea: "",
+        tnebManualRoadArea: "",
+        localBodyManualRoadArea: "",
+        osrPercentage: "10",
+        tnebPercentage: "0.5",
+        localBodyPercentage: "0.5",
+
+        // Channel, gas line, HT tower line fields
+        channelWidth: "",
+        channelLength: "",
+        channelInBetween: "",
+        channelNearBoundary: "",
+        gasLineWidth: "",
+        gasLineLength: "",
+        gasLineInBetween: "",
+        gasLineNearBoundary: "",
+        htTowerLineWidth: "",
+        htTowerLineLength: "",
+        htTowerLineInBetween: "",
+        htTowerLineNearBoundary: "",
+
+        // River, lake, railway, burial, highway fields
+        riverLength: "",
+        riverNearBoundary: "",
+        lakeLength: "",
+        lakeNearBoundary: "",
+        railwayBoundaryLength: "",
+        railwayBoundaryNearBoundary: "",
+        burialGroundLength: "",
+        burialGroundNearBoundary: "",
+        highwayLength: "",
+        highwayNearBoundary: "",
+      })
+      setOriginalData(null)
+      setHasUnsavedChanges(false)
     }
   }, [data])
 
@@ -702,7 +701,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       checkSubDivision: (firstChecklist?.subDivision || "").toLowerCase() === "yes",
       checkSoilTest: (firstChecklist?.soilTest || "").toLowerCase() === "yes",
       checkWaterList: (firstChecklist?.waterList || "").toLowerCase() === "yes",
-      
+
       // Document upload fields
       checkFMBSketch: !!(firstChecklist?.fmbSketchPath),
       checkPattaChitta: !!(firstChecklist?.pattaChittaPath),
@@ -711,19 +710,19 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       channelLength: (data.yieldCalculation?.inputs?.channel?.mannualLength ?? data.yieldCalculation?.inputs?.channel?.length ?? 0).toString(),
       channelInBetween: (data.yieldCalculation?.inputs?.channel?.inBetweenSite ?? data.yieldCalculation?.inputs?.channel?.inBetween ?? 0).toString(),
       channelNearBoundary: (data.yieldCalculation?.inputs?.channel?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.channel?.nearBoundary ?? 0).toString(),
-      
+
       // Gas line fields
       gasLineWidth: (data.yieldCalculation?.inputs?.gasLine?.width ?? 0).toString(),
       gasLineLength: (data.yieldCalculation?.inputs?.gasLine?.length ?? 0).toString(),
       gasLineInBetween: (data.yieldCalculation?.inputs?.gasLine?.inBetweenSite ?? data.yieldCalculation?.inputs?.gasLine?.inBetween ?? 0).toString(),
       gasLineNearBoundary: (data.yieldCalculation?.inputs?.gasLine?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.gasLine?.nearBoundary ?? 0).toString(),
-      
+
       // HT tower line fields
       htTowerLineWidth: (data.yieldCalculation?.inputs?.htTowerLine?.width ?? 0).toString(),
       htTowerLineLength: (data.yieldCalculation?.inputs?.htTowerLine?.manualLength ?? data.yieldCalculation?.inputs?.htTowerLine?.length ?? 0).toString(),
       htTowerLineInBetween: (data.yieldCalculation?.inputs?.htTowerLine?.inBetweenSite ?? data.yieldCalculation?.inputs?.htTowerLine?.inBetween ?? 0).toString(),
       htTowerLineNearBoundary: (data.yieldCalculation?.inputs?.htTowerLine?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.htTowerLine?.nearBoundary ?? 0).toString(),
-      
+
       // River, lake, railway, burial, highway fields
       riverLength: (data.yieldCalculation?.inputs?.river?.length ?? 0).toString(),
       riverNearBoundary: (data.yieldCalculation?.inputs?.river?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.river?.nearBoundary ?? 0).toString(),
@@ -735,7 +734,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       burialGroundNearBoundary: (data.yieldCalculation?.inputs?.burialGround?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.burialGround?.nearBoundary ?? 0).toString(),
       highwayLength: (data.yieldCalculation?.inputs?.highway?.length ?? 0).toString(),
       highwayNearBoundary: (data.yieldCalculation?.inputs?.highway?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.highway?.nearBoundary ?? 0).toString(),
-      
+
       // Site area fields for yield calculation
       roadSiteArea: (data.yieldCalculation?.inputs?.roadArea?.siteArea ?? 0).toString(),
       manualRoadArea: (data.yieldCalculation?.inputs?.roadArea?.manualRoadArea ?? 0).toString(),
@@ -767,13 +766,27 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         }
         return "";
       })(),
+      currentRole: (() => {
+        
+
+        // For view/edit modes, currentRole should be the lead's current workflow stage (assignedTo)
+        if (data.assignedTo && Array.isArray(data.assignedTo) && data.assignedTo.length > 0) {
+          const leadCurrentRole = data.assignedTo[0].role;
+       
+          return leadCurrentRole || "";
+        }
+
+        // Fallback to currentRole field if assignedTo is not available
+      
+        return data.currentRole || "";
+      })(), // Use lead's current workflow stage for edit/view modes
     }
 
     setFormData((prev) => ({ ...prev, ...hydratedData }))
-    
+
     // Store original data for change tracking (deep clone to avoid reference issues)
     setOriginalData(JSON.parse(JSON.stringify(hydratedData)))
-    
+
     // Populate site areas after data is hydrated
     setTimeout(() => {
       populateSiteAreas();
@@ -784,9 +797,9 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   const calculateAreaInCents = useCallback(() => {
     const areaValue = formData.areaValue;
     const areaUnit = formData.areaUnit;
-    
+
     if (!areaValue || !areaUnit) return 0;
-    
+
     const value = parseFloat(areaValue);
     if (isNaN(value) || value <= 0) return 0;
 
@@ -805,7 +818,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   // Auto-populate site area fields when area changes
   const populateSiteAreas = useCallback(() => {
     const areaInCents = calculateAreaInCents();
-    
+
     if (areaInCents > 0) {
       
       // Update all site area fields with the calculated area in cents
@@ -815,9 +828,9 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         tnebSiteArea: areaInCents.toString(),
         localBodySiteArea: areaInCents.toString()
       };
-      
+
       setFormData(prev => ({ ...prev, ...siteAreaUpdates }));
-      
+
       // Also update the yield context with the new site areas
       Object.entries(siteAreaUpdates).forEach(([field, value]) => {
         const contextField = field.replace('SiteArea', 'siteArea');
@@ -832,8 +845,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
           updateNestedYieldData('localBody', 'siteArea', parseFloat(value) || 0);
         }
       });
-      
-      
+
+
       // Return the updates for immediate use
       return siteAreaUpdates;
     }
@@ -842,7 +855,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
 
   const handleChange = useCallback((key, value) => {
     setFormData(prev => ({ ...prev, [key]: value }))
-    
+
     // Clear error for this field when user starts typing
     if (errors[key]) {
       setErrors(prev => {
@@ -865,7 +878,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     const newFormData = { ...formData, ...changes };
     setFormData(newFormData);
     setHasUnsavedChanges(true);
-    
+
     // Auto-save draft (debounced)
     if (!viewMode && !data) {
       clearTimeout(window.formDraftTimeout);
@@ -874,12 +887,12 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       }, 1000);
     }
   };
-  
+
   const handleCheckboxChange = (key, checked) => {
     const newFormData = { ...formData, [key]: checked };
     setFormData(newFormData);
     setHasUnsavedChanges(true);
-    
+
     // Auto-save draft (debounced)
     if (!viewMode && !data) {
       clearTimeout(window.formDraftTimeout);
@@ -915,135 +928,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     }
   }, [formData.assignedTo, onStepChange])
 
-  // Calculate yield when relevant form data changes - DISABLED to prevent infinite loops
-  // useEffect(() => {
-  //   // Only calculate if we have the necessary data
-  //   if (formData.area && formData.areaValue) {
-  //     const yieldData = {
-  //       area: {
-  //         value: parseFloat(formData.areaValue) || 0,
-  //         unit: formData.areaUnit || 'cents'
-  //       },
-  //       channel: {
-  //         width: parseFloat(formData.channelWidth) || 0,
-  //         length: parseFloat(formData.channelLength) || 0,
-  //         inBetween: parseFloat(formData.channelInBetween) || 0,
-  //         nearBoundary: parseFloat(formData.channelNearBoundary) || 0
-  //       },
-  //       gasLine: {
-  //         width: parseFloat(formData.gasLineWidth) || 0,
-  //         length: parseFloat(formData.gasLineLength) || 0,
-  //         inBetween: parseFloat(formData.gasLineInBetween) || 0,
-  //         nearBoundary: parseFloat(formData.gasLineNearBoundary) || 0
-  //       },
-  //       htTowerLine: {
-  //         width: parseFloat(formData.htTowerLineWidth) || 0,
-  //         length: parseFloat(formData.htTowerLineLength) || 0,
-  //         inBetween: parseFloat(formData.htTowerLineInBetween) || 0,
-  //         nearBoundary: parseFloat(formData.htTowerLineNearBoundary) || 0
-  //       },
-  //       river: {
-  //         length: parseFloat(formData.riverLength) || 0,
-  //         nearBoundary: parseFloat(formData.riverNearBoundary) || 0
-  //       },
-  //       lake: {
-  //         length: parseFloat(formData.lakeLength) || 0,
-  //         nearBoundary: parseFloat(formData.lakeNearBoundary) || 0
-  //       },
-  //       railwayBoundary: {
-  //         length: parseFloat(formData.railwayBoundaryLength) || 0,
-  //         nearBoundary: parseFloat(formData.railwayBoundaryNearBoundary) || 0
-  //       },
-  //       burialGround: {
-  //         length: parseFloat(formData.burialGroundLength) || 0,
-  //         nearBoundary: parseFloat(formData.burialGroundNearBoundary) || 0
-  //       },
-  //       highway: {
-  //         length: parseFloat(formData.highwayLength) || 0,
-  //         nearBoundary: parseFloat(formData.highwayNearBoundary) || 0
-  //       },
-  //       roadArea: {
-  //         siteArea: parseFloat(formData.roadSiteArea) || 0,
-  //         manualRoadArea: parseFloat(formData.manualRoadArea) || 0
-  //       },
-  //       osr: isOSREligible() ? {
-  //         siteArea: parseFloat(formData.osrSiteArea) || 0,
-  //         manualRoadArea: parseFloat(formData.osrManualRoadArea) || 0,
-  //         percentage: parseFloat(formData.osrPercentage) || 0
-  //       } : null,
-  //       tneb: {
-  //         siteArea: parseFloat(formData.tnebSiteArea) || 0,
-  //         manualRoadArea: parseFloat(formData.tnebManualRoadArea) || 0,
-  //         percentage: parseFloat(formData.tnebPercentage) || 0
-  //       },
-  //       localBody: {
-  //         siteArea: parseFloat(formData.localBodySiteArea) || 0,
-  //         manualRoadArea: parseFloat(formData.localBodyManualRoadArea) || 0,
-  //         percentage: parseFloat(formData.localBodyPercentage) || 0
-  //       }
-  //     };
-
-  //     // Update the yield context data
-  //     Object.entries(yieldData).forEach(([key, value]) => {
-  //       if (value !== null && value !== undefined) {
-  //         if (typeof value === 'object' && !Array.isArray(value)) {
-  //           Object.entries(value).forEach(([subKey, subValue]) => {
-  //             // Update nested data in context
-  //             updateNestedYieldData(key, subKey, subValue);
-  //           });
-  //         } else {
-  //           // Update simple data in context
-  //           updateYieldData(key, value);
-  //         }
-  //       }
-  //     });
-
-  //     // Calculate yield percentage
-  //     calculateYieldPercentage();
-  //   }
-  // }, [
-  //   formData.area, 
-  //   formData.areaValue, 
-  //   formData.areaUnit,
-  //   formData.channelWidth, 
-  //   formData.channelLength, 
-  //   formData.channelInBetween, 
-  //   formData.channelNearBoundary,
-  //   formData.gasLineWidth, 
-  //   formData.gasLineLength, 
-  //   formData.gasLineInBetween, 
-  //   formData.gasLineNearBoundary,
-  //   formData.htTowerLineWidth, 
-  //   formData.htTowerLineLength, 
-  //   formData.htTowerLineInBetween, 
-  //   formData.htTowerLineNearBoundary,
-  //   formData.riverLength, 
-  //   formData.riverNearBoundary,
-  //   formData.lakeLength, 
-  //   formData.lakeNearBoundary,
-  //   formData.railwayBoundaryLength, 
-  //   formData.railwayBoundaryNearBoundary,
-  //   formData.burialGroundLength, 
-  //   formData.burialGroundNearBoundary,
-  //   formData.highwayLength, 
-  //   formData.highwayNearBoundary,
-  //   formData.roadSiteArea, 
-  //   formData.manualRoadArea,
-  //   formData.osrSiteArea, 
-  //   formData.osrManualRoadArea, 
-  //   formData.osrPercentage,
-  //   formData.tnebSiteArea, 
-  //   formData.tnebManualRoadArea, 
-  //   formData.tnebPercentage,
-  //   formData.localBodySiteArea, 
-  //   formData.localBodyManualRoadArea, 
-  //   formData.localBodyPercentage,
-  //   calculateYieldPercentage,
-  //   updateYieldData,
-  //   updateNestedYieldData,
-  //   isOSREligible
-  // ])
-
+  
   const handleFileChange = (key, file) => {
     if (file) {
       // Validate file type
@@ -1146,10 +1031,10 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         tnebSiteArea: areaInCents.toString(),
         localBodySiteArea: areaInCents.toString()
       };
-      
+
       // Return updated form data with calculated site areas
       const updatedFormData = { ...formData, ...siteAreaUpdates };
-      
+
       return updatedFormData;
     }
     
@@ -1159,10 +1044,10 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   const handleSubmit = async () => {
     try {
       setIsSubmitting(true);
-      
+
       // Calculate site areas and get updated form data immediately
       const updatedFormData = calculateSiteAreasForPayload();
-      
+
       const leadPayload = transformLeadPayload(updatedFormData, data);
 
       const files = {
@@ -1170,9 +1055,9 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         ...(updatedFormData.checkPattaChitta && updatedFormData.filePattaChitta ? { patta_chitta: updatedFormData.filePattaChitta } : {}),
         ...(formData.checkPattaChitta && formData.filePattaChitta ? { patta_chitta: formData.filePattaChitta } : {}),
       }
-      
+
       const result = await submitLeadForm(formData, data, files);
-      
+
       // Call onSubmit if provided (for backward compatibility)
       if (onSubmit) {
         try {
@@ -1184,7 +1069,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         } catch (onSubmitError) {
           throw onSubmitError // Re-throw to be caught by outer catch
         }
-      } 
+      }
     } catch (error) {
       // Set validation errors if they exist
       if (error.validationErrors) {
@@ -1242,7 +1127,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
 
   return (
     <>
-    <style>{`
+      <style>{`
       .restricted-edit-mode input:not([data-editable="true"]),
       .restricted-edit-mode select:not([data-editable="true"]),
       .restricted-edit-mode textarea:not([data-editable="true"]),
@@ -1289,7 +1174,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       </div>
     ) : (
       /* Full Form Mode */
-      <div className={`min-h-screen bg-slate-50/50 p-4 md:p-8 ${getFormWrapperClass()}`}>
+      <div className={`min-h-screen bg-slate-50/50 p-2 md:p-2 ${getFormWrapperClass()}`}>
         {/* Lead Stepper - Full Width (conditionally hidden) */}
         {!hideStepper && (
           <div className="w-full">
@@ -1306,7 +1191,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
           </div>
         )}
 
-          <div className="w-full">
+          <div>
 
             <div className="flex items-center justify-between mb-8">
               <div className="flex items-center gap-4">
@@ -1351,704 +1236,752 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                     <CardDescription>Primary contact and property details.</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-6">
-                {/* 3x3 Grid Layout for Basic Information */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  <div className="space-y-2">
-                    <Label className="text-gray-700">Lead Type</Label>
-                    {viewMode || !isFieldEditable('leadType') ? (
-                      <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
-                        {formData.leadType || "-"}
-                      </div>
-                    ) : (
-                      <div className="flex gap-2 p-1 bg-gray-100 rounded-lg w-fit">
-                        {["mediator", "owner"].map((type) => (
-                          <button
-                            key={type}
-                            type="button"
-                            onClick={() => {
-                              // Update both leadType and clear mediatorName in a single state update
-                              const changes = { leadType: type };
-                              if (formData.leadType !== type) {
-                                changes.mediatorName = "";
-                              }
-                              handleMultipleChanges(changes);
-                            }}
-                            className={`px-4 py-2 rounded-md text-sm font-medium transition-all cursor-pointer ${
-                              formData.leadType === type
-                                ? "bg-indigo-600 text-white shadow-sm"
-                                : "bg-transparent text-gray-600 hover:bg-gray-200"
-                            }`}
-                          >
-                            {type.charAt(0).toUpperCase() + type.slice(1)}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label>Contact Number</Label>
-                    {viewMode ? (
-                      <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                        {formData.contactNumber || "-"}
-                      </div>
-                    ) : (
-                      <Input
-                        type="number"
-                        value={formData.contactNumber}
-                        onChange={(e) => handleChange("contactNumber", e.target.value)}
-                        className={errors.contactNumber ? "border-red-500 focus:border-red-500" : ""}
-                        placeholder="+91 XXXXX XXXXX"
-                      />
-                    )}
-                    {errors.contactNumber && !viewMode && (
-                      <p className="text-red-500 text-sm flex items-center gap-1">
-                        <AlertCircle className="h-4 w-4" />
-                        {errors.contactNumber}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label>{formData.leadType === "owner" ? "Owner Name" : "Mediator Name"}</Label>
-                    {viewMode ? (
-                      <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                        {formData.mediatorName || "-"}
-                      </div>
-                    ) : formData.leadType === "owner" ? (
-                      // Show text input when owner is selected
-                      <Input
-                        value={formData.mediatorName}
-                        onChange={(e) => handleChange("mediatorName", e.target.value)}
-                        className={errors.mediatorName ? "border-red-500 focus:border-red-500" : ""}
-                        placeholder="Enter owner name"
-                      />
-                    ) : (
-                      // Show dropdown when mediator is selected
-                      <Select value={formData.mediatorName} onValueChange={(v) => handleChange("mediatorName", v)}>
-                        <SelectTrigger className={errors.mediatorName ? "border-red-500 focus:border-red-500" : ""}>
-                          {mediatorsLoading ? (
-                            <div className="flex items-center gap-2">
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                              <SelectValue placeholder="Loading..." />
-                            </div>
-                          ) : (
-                            <SelectValue placeholder="Select Mediator" />
-                          )}
-                        </SelectTrigger>
-                        <SelectContent className="bg-white z-50 shadow-lg">
-                          {mediators.map((m) => (
-                            <SelectItem key={m._id || m.id} value={m.name}>
-                              {m.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                    {errors.mediatorName && !viewMode && (
-                      <p className="text-red-500 text-sm flex items-center gap-1">
-                        <AlertCircle className="h-4 w-4" />
-                        {errors.mediatorName}
-                      </p>
-                    )}
-                  </div>
-
-
-              <div className="space-y-2 hidden">
-                <Label>Mediator ID (optional)</Label>
-                {viewMode ? (
-                  <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                    {formData.mediatorId || "-"}
-                  </div>
-                ) : (
-                  <Input value={formData.mediatorId} onChange={(e) => handleChange("mediatorId", e.target.value)} className="bg-gray-50/50" placeholder="Enter mediator ID if applicable" />
-                )}
-              </div>
-
-
-              {/* Row 1: Location, Zone, Area */}
-              <div className="space-y-2">
-                <Label className="text-gray-700 font-medium">Location</Label>
-                {viewMode ? (
-                  <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                    {formData.location || "-"}
-                  </div>
-                ) : (
-                  <Select value={formData.location} onValueChange={handleLocationChange} disabled={formLoading.locations}>
-                    <SelectTrigger className={`bg-gray-50/50 ${errors.location ? "border-red-500 focus:border-red-500" : ""}`}>
-                      {formLoading.locations ? (
-                        <div className="flex items-center gap-2">
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                          <SelectValue placeholder="Loading..." />
-                        </div>
-                      ) : (
-                        <SelectValue placeholder="Select location" />
-                      )}
-                    </SelectTrigger>
-                    <SelectContent className="bg-white z-50 shadow-xl border-gray-200">
-                      {getOptions("location").length > 0 ? (
-                        getOptions("location").map((opt) => (
-                          <SelectItem key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </SelectItem>
-                        ))
-                      ) : (
-                        <div className="px-2 py-1 text-sm text-gray-500 italic">
-                          Locations not found
-                        </div>
-                      )}
-                    </SelectContent>
-                  </Select>
-                )}
-                {errors.location && !viewMode && (
-                  <p className="text-red-500 text-sm flex items-center gap-1">
-                    <AlertCircle className="h-4 w-4" />
-                    {errors.location}
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <Label className="text-gray-700 font-medium">Zone</Label>
-                {viewMode ? (
-                  <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                    {formData.zone || "-"}
-                  </div>
-                ) : (
-                  <Select value={formData.zone} onValueChange={handleZoneChange} disabled={!formData.location || formLoading.regions}>
-                    <SelectTrigger className={`bg-gray-50/50 ${errors.zone ? "border-red-500 focus:border-red-500" : ""}`}>
-                      {formLoading.regions ? (
-                        <div className="flex items-center gap-2">
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                          <SelectValue placeholder="Loading..." />
-                        </div>
-                      ) : (
-                        <SelectValue placeholder="Select zone" />
-                      )}
-                    </SelectTrigger>
-                    <SelectContent className="bg-white z-50 shadow-xl border-gray-200">
-                      {getOptions("region").length > 0 ? (
-                        getOptions("region").map((opt) => (
-                          <SelectItem key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </SelectItem>
-                        ))
-                      ) : (
-                        <div className="px-2 py-1 text-sm text-gray-500 italic">
-                          Zones not found
-                        </div>
-                      )}
-                    </SelectContent>
-                  </Select>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <Label className="text-gray-700 font-medium">Area</Label>
-                {viewMode ? (
-                  <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                    {formData.area && typeof formData.area === 'object' 
-                      ? `${formData.area.value || 0} ${formData.area.unit || 'cents'}` 
-                      : formData.area || "-"
-                    }
-                  </div>
-                ) : (
-                  <Select value={formData.area} onValueChange={(val) => handleChange("area", val)} disabled={!formData.zone || formLoading.zones}>
-                    <SelectTrigger className={`bg-gray-50/50 ${errors.area ? "border-red-500 focus:border-red-500" : ""}`}>
-                      {formLoading.zones ? (
-                        <div className="flex items-center gap-2">
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                          <SelectValue placeholder="Loading..." />
-                        </div>
-                      ) : (
-                        <SelectValue placeholder="Select area" />
-                      )}
-                    </SelectTrigger>
-                    <SelectContent className="bg-white z-50 shadow-xl border-gray-200">
-                      {getOptions("zone").length > 0 ? (
-                        getOptions("zone").map((opt) => (
-                          <SelectItem key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </SelectItem>
-                        ))
-                      ) : (
-                        <div className="px-2 py-1 text-sm text-gray-500 italic">
-                          Areas not found
-                        </div>
-                      )}
-                    </SelectContent>
-                  </Select>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <Label>Land Name</Label>
-                {viewMode ? (
-                  <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                    {formData.landName || "-"}
-                  </div>
-                ) : (
-                  <Input value={formData.landName} onChange={(e) => handleChange("landName", e.target.value)} className={errors.landName ? "border-red-500 focus:border-red-500" : ""} />
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <Label>Source Category</Label>
-                {viewMode ? (
-                  <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
-                    {formData.sourceCategory || "-"}
-                  </div>
-                ) : (
-                  <Select value={formData.sourceCategory} onValueChange={(v) => handleChange("sourceCategory", v)}>
-                    <SelectTrigger className={errors.sourceCategory ? "border-red-500 focus:border-red-500" : ""}>
-                      <SelectValue placeholder="Select Category" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-white z-50 shadow-lg">
-                      <SelectItem value="online">Online</SelectItem>
-                      <SelectItem value="reference">Reference</SelectItem>
-                    </SelectContent>
-                  </Select>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <Label>Lead Status</Label>
-                <Select value={formData.leadStatus} onValueChange={(v) => handleChange("leadStatus", v)}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select status" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-white z-50 shadow-lg">
-                    {/* <SelectItem value="new">New</SelectItem> */}
-                    <SelectItem value="Warm">Warm</SelectItem>
-                    <SelectItem value="Hot">Hot</SelectItem>
-                    <SelectItem value="Cold">Cold</SelectItem>
-                    <SelectItem value="ManagementHot">Management Hot</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label>Source</Label>
-                {viewMode ? (
-                  <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
-                    {formData.source || "-"}
-                  </div>
-                ) : (
-                  <Select value={formData.source} onValueChange={(v) => handleChange("source", v)}>
-                    <SelectTrigger className={errors.source ? "border-red-500 focus:border-red-500" : ""}>
-                      <SelectValue placeholder="Select Source" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-white z-50 shadow-lg">
-                      <SelectItem value="Facebook">Facebook</SelectItem>
-                      <SelectItem value="Google">Google</SelectItem>
-                      <SelectItem value="Referral">Referral</SelectItem>
-                    </SelectContent>
-                  </Select>
-                )}
-              </div>
-
-              {/* Row 3: Extent, Unit, Property Type */}
-              <div className="space-y-2">
-                <Label className="text-gray-700 font-medium">Extent</Label>
-                {viewMode ? (
-                  <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                    {formData.extent || "-"}
-                  </div>
-                ) : (
-                  <Input value={formData.extent} onChange={(e) => handleChange("extent", e.target.value)} className="bg-gray-50/50" />
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <Label className="text-gray-700 font-medium">Unit</Label>
-                {viewMode ? (
-                  <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                    {formData.unit || "-"}
-                  </div>
-                ) : (
-                  <Select value={formData.unit} onValueChange={(v) => handleChange("unit", v)}>
-                    <SelectTrigger className="bg-gray-50/50">
-                      <SelectValue placeholder="Unit" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-white z-50 shadow-lg">
-                      <SelectItem value="Acre">Acre</SelectItem>
-                      <SelectItem value="Sqft">Sqft</SelectItem>
-                      <SelectItem value="Ground">Ground</SelectItem>
-                    </SelectContent>
-                  </Select>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <Label className="text-gray-700 font-medium">Property Type</Label>
-                {viewMode ? (
-                  <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
-                    {formData.propertyType || "-"}
-                  </div>
-                ) : (
-                  <Select value={formData.propertyType} onValueChange={(v) => handleChange("propertyType", v)}>
-                    <SelectTrigger className="bg-gray-50/50">
-                      <SelectValue placeholder="Select Type" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-white z-50 shadow-lg">
-                      <SelectItem value="Residential">Residential</SelectItem>
-                      <SelectItem value="Commercial">Commercial</SelectItem>
-                      <SelectItem value="Mixed">Mixed Use</SelectItem>
-                    </SelectContent>
-                  </Select>
-                )}
-              </div>
-
-
-              <div className="space-y-2">
-                <Label className="text-gray-700 font-medium">Builder Share (%)</Label>
-                {viewMode ? (
-                  <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                    {formData.builderShare || "-"}
-                  </div>
-                ) : (
-                  <Input type="number" value={formData.builderShare} onChange={(e) => handleChange("builderShare", e.target.value)} className="bg-gray-50/50" />
-                )}
-              </div>
-
-              {/* Row 5: Transaction Type, Rate, Refundable, Non-Refundable */}
-              <div className="space-y-2">
-                <Label className="text-gray-700 font-medium">Transaction Type</Label>
-                {viewMode ? (
-                  <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                    {formData.transactionType || "-"}
-                  </div>
-                ) : (
-                  <Select value={formData.transactionType} onValueChange={(v) => handleChange("transactionType", v)}>
-                    <SelectTrigger className="bg-gray-50/50">
-                      <SelectValue placeholder="Select" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-white z-50 shadow-lg">
-                      <SelectItem value="JV">JV</SelectItem>
-                      <SelectItem value="Sale">Sale</SelectItem>
-                    </SelectContent>
-                  </Select>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <Label className="text-gray-700 font-medium">Rate</Label>
-                {viewMode ? (
-                  <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                    {formData.rate || "-"}
-                  </div>
-                ) : (
-                  <Input type="number" value={formData.rate} onChange={(e) => handleChange("rate", e.target.value)} className="bg-gray-50/50" />
-                )}
-              </div>
-
-              {/* Row 6: Refundable, Non-Refundable, Landmark */}
-              <div className="space-y-2">
-                <Label className="text-gray-700 font-medium">Refundable Deposit</Label>
-                {viewMode ? (
-                  <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                    {formData.refundable || "-"}
-                  </div>
-                ) : (
-                  <Input type="number" value={formData.refundable} onChange={(e) => handleChange("refundable", e.target.value)} className="bg-gray-50/50" />
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <Label className="text-gray-700 font-medium">Non-Refundable Deposit</Label>
-                {viewMode ? (
-                  <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                    {formData.nonRefundable || "-"}
-                  </div>
-                ) : (
-                  <Input type="number" value={formData.nonRefundable} onChange={(e) => handleChange("nonRefundable", e.target.value)} className="bg-gray-50/50" />
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <Label className="text-gray-700 font-medium">Landmark</Label>
-                {viewMode ? (
-                  <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                    {formData.landmark || "-"}
-                  </div>
-                ) : (
-                  <Input value={formData.landmark} onChange={(e) => handleChange("landmark", e.target.value)} className="bg-gray-50/50" />
-                )}
-              </div>
-
-              {/* Row 7: Frontage, Road Width, SSPDE */}
-              <div className="space-y-2">
-                <Label className="text-gray-700 font-medium">Frontage</Label>
-                {viewMode ? (
-                  <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                    {formData.frontage || "-"}
-                  </div>
-                ) : (
-                  <Input type="number" value={formData.frontage} onChange={(e) => handleChange("frontage", e.target.value)} className="bg-gray-50/50" />
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <Label className="text-gray-700 font-medium">Road Width</Label>
-                {viewMode ? (
-                  <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                    {formData.roadWidth || "-"}
-                  </div>
-                ) : (
-                  <Input type="number" value={formData.roadWidth} onChange={(e) => handleChange("roadWidth", e.target.value)} className="bg-gray-50/50" />
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <Label className="text-gray-700 font-medium">SSPDE</Label>
-                {viewMode ? (
-                  <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                    {formData.sspde || "-"}
-                  </div>
-                ) : (
-                  <Select value={formData.sspde} onValueChange={(v) => handleChange("sspde", v)}>
-                    <SelectTrigger className="bg-gray-50/50">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="bg-white z-50 shadow-lg">
-                      <SelectItem value="Yes">Yes</SelectItem>
-                      <SelectItem value="No">No</SelectItem>
-                    </SelectContent>
-                  </Select>
-                )}
-              </div>
-
-              {/* Row 8: Yield, Lead Stage, Inquired By */}
-              <div className="space-y-2 hidden">
-                <Label className="text-gray-700 font-medium">Yield (%)</Label>
-                {viewMode ? (
-                  <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                    {formData.yield || "-"}
-                  </div>
-                ) : (
-                  <Input value={formData.yield} onChange={(e) => handleChange("yield", e.target.value)} className="bg-gray-50/50" />
-                )}
-              </div>
-              <div className="space-y-2">
-                <Label className="text-gray-700 font-medium">Lead Stage <span className="text-red-500">*</span></Label>
-                {!isFieldEditable('lead_stage') ? (
-                  <div className="p-2 bg-white border border-gray-300 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
-                    {formData.lead_stage || "-"}
-                  </div>
-                ) : (
-                  <Select value={formData.lead_stage} onValueChange={(v) => handleChange("lead_stage", v)}>
-                    <SelectTrigger className="bg-white border-gray-300" data-editable="true">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="bg-white z-50 shadow-lg">
-                      {/* Show only "Purchased" option when in restricted edit mode (Approved Leads page) */}
-                      {editableFields && editableFields.length > 0 && editableFields.includes('lead_stage') ? (
-                        <SelectItem value="Approved">Purchased</SelectItem>
-                      ) : (
-                        <>
-                        
-                          {/* Show stages from API */}
-                          {masters.stages && masters.stages.length > 0 ? (
-                            <>
-                              {masters.stages.map((stage) => (
-                                <SelectItem key={stage.id || stage.stage_id} value={stage.name}>
-                                  {stage.name}
-                                </SelectItem>
-                              ))}
-                            </>
-                          ) : (
-                          null
-                          )}
-                        </>
-                      )}
-                    </SelectContent>
-                  </Select>
-                )}
-              </div>
-
-              {/* Inquired By field - only show when Lead Stage is "Enquired" (Pending) */}
-              {formData.lead_stage === "Enquired" && (
-                <div className="space-y-2">
-                  <Label className="text-gray-700 font-medium">Inquired By</Label>
-                  {!isFieldEditable('inquiredBy') ? (
-                    <div className="p-2 bg-white border border-gray-300 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
-                      {formData.inquiredBy || "-"}
-                    </div>
-                  ) : (
-                    <Select value={formData.inquiredBy} onValueChange={(v) => handleChange("inquiredBy", v)}>
-                      <SelectTrigger className="bg-white border-gray-300" data-editable="true">
-                        <SelectValue placeholder="Select inquiry status" />
-                      </SelectTrigger>
-                      <SelectContent className="bg-white z-50 shadow-lg">
-                        <SelectItem value="qualified_by_land_team">Qualified by Land Team</SelectItem>
-                        <SelectItem value="rejected_by_land_team">Rejected by Land Team</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  )}
-                </div>
-              )}
-          </div>
-          {/* Lead Qualification */}
-          {formData.lead_stage === "L1_Qualification" && (
-            <div className="space-y-2">
-              <Label className="text-gray-700">L1_Qualification</Label>
-              {!isFieldEditable('L1_Qualification') ? (
-                <div className="p-2 bg-white border border-gray-300 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
-                  {formData.L1_Qualification || "-"}
-                </div>
-              ) : (
-                <Select value={formData.L1_Qualification} onValueChange={(v) => handleChange("L1_Qualification", v)}>
-                  <SelectTrigger className="bg-white border-gray-300" data-editable="true">
-                    <SelectValue placeholder="Select L1_Qualification status" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-white z-50 shadow-lg">
-                    <SelectItem value="eligible_for_sv">eligible for SV</SelectItem>
-                    <SelectItem value="rejected_for_sv">eligible for sv</SelectItem>
-                  </SelectContent>
-                </Select>
-              )}
-            </div>
-          )}
-
-          {/* Director SV Status */}
-          {formData.lead_stage === "director_sv" && (
-            <div className="space-y-2">
-              <Label className="text-gray-700">Director SV Status</Label>
-              {!isFieldEditable('directorSVStatus') ? (
-                <div className="p-2 bg-white border border-gray-300 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
-                  {formData.directorSVStatus || "-"}
-                </div>
-              ) : (
-                <Select value={formData.directorSVStatus} onValueChange={(v) => handleChange("directorSVStatus", v)}>
-                  <SelectTrigger className="bg-white border-gray-300" data-editable="true">
-                    <SelectValue placeholder="Select Director SV status" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-white z-50 shadow-lg">
-                    <SelectItem value="sv_pending">SV Pending</SelectItem>
-                    <SelectItem value="sv_rejected">SV Rejected</SelectItem>
-                    <SelectItem value="sv_done">SV Done</SelectItem>
-                  </SelectContent>
-                </Select>
-              )}
-            </div>
-          )}
-
-                  {/* ===== NEW FIELDS: Current Role, Assigned To, Assign To ===== */}
-                  {/* 3x3 Grid Layout for Role Assignment Fields */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    {/* Current Role - Visible field (auto-fetched from localStorage) */}
-                    <div className="space-y-2">
-                      <Label className="text-gray-700 font-medium">Current Role</Label>
-                      {viewMode ? (
-                        <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
-                          {(() => {
-                            const roleValue = Array.isArray(formData.currentRole) ? formData.currentRole[0]?.role : formData.currentRole;
-                            return roleValue && typeof roleValue === 'string' ? roleValue.replace(/_/g, ' ') : roleValue || "-";
-                          })()}
-                        </div>
-                      ) : (
-                        <Input 
-                          value={formData.currentRole && typeof formData.currentRole === 'string' ? formData.currentRole.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : ""} 
-                          onChange={(e) => handleChange("currentRole", e.target.value)} 
-                          disabled 
-                          className="bg-gray-50/50" 
-                          placeholder="Current role (auto-fetched)"
-                        />
-                      )}
-                    </div>
-
-                    {/* Assigned To - Role Dropdown */}
-                    <div className="space-y-2">
-                      <Label className="text-gray-700 font-medium">Assigned To (Role)</Label>
-                      {viewMode ? (
-                        <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
-                          {(() => {
-                            const roleValue = Array.isArray(formData.assignedTo) ? formData.assignedTo[0]?.role : formData.assignedTo;
-                            return roleValue ? (typeof roleValue === 'string' ? roleValue.replace(/_/g, ' ') : String(roleValue)) : "-";
-                          })()}
-                        </div>
-                      ) : (
-                        <Select value={formData.assignedTo} onValueChange={(v) => handleChange("assignedTo", v)}>
-                          <SelectTrigger className="bg-gray-50/50">
-                            <SelectValue placeholder="Select Role" />
-                          </SelectTrigger>
-                          <SelectContent className="bg-white z-50 shadow-lg">
-                            {getFilteredStaticRoles().map((role) => {
-                              const isSameRole = !canSelectRole(role)
-                              return (
-                                <SelectItem 
-                                  key={role} 
-                                  value={role}
-                                  disabled={isSameRole}
-                                  className={isSameRole ? "opacity-50 cursor-not-allowed" : ""}
-                                >
-                                  {isSameRole 
-                                    ? `${role && typeof role === 'string' ? role.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'Unknown Role'} (Can't select - same role)`
-                                    : role && typeof role === 'string' ? role.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'Unknown Role'
-                                  }
-                                </SelectItem>
-                              )
-                            })}
-                          </SelectContent>
-                        </Select>
-                      )}
-                    </div>
-
-                    {/* Assign To - User Dropdown based on selected role */}
-                    {formData.assignedTo && (
+                    {/* 3x3 Grid Layout for Basic Information */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                       <div className="space-y-2">
-                        <Label className="text-gray-700 font-medium">Assign To (User)</Label>
+                        <Label className="text-gray-700">Lead Type</Label>
+                        {viewMode || !isFieldEditable('leadType') ? (
+                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
+                            {formData.leadType || "-"}
+                          </div>
+                        ) : (
+                          <div className="flex gap-2 p-1 bg-gray-100 rounded-lg w-fit">
+                            {["mediator", "owner"].map((type) => (
+                              <button
+                                key={type}
+                                type="button"
+                                onClick={() => {
+                                  // Update both leadType and clear mediatorName in a single state update
+                                  const changes = { leadType: type };
+                                  if (formData.leadType !== type) {
+                                    changes.mediatorName = "";
+                                  }
+                                  handleMultipleChanges(changes);
+                                }}
+                                className={`px-4 py-2 rounded-md text-sm font-medium transition-all cursor-pointer ${formData.leadType === type
+                                  ? "bg-indigo-600 text-white shadow-sm"
+                                  : "bg-transparent text-gray-600 hover:bg-gray-200"
+                                  }`}
+                              >
+                                {type.charAt(0).toUpperCase() + type.slice(1)}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Contact & Mediator - Hidden for specific roles */}
+                      {!["feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
+                        <div>
+                          <div className="space-y-2">
+                            <Label>Contact Number</Label>
+                            {viewMode ? (
+                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                                {formData.contactNumber || "-"}
+                              </div>
+                            ) : (
+                              <Input
+                                type="number"
+                                value={formData.contactNumber}
+                                onChange={(e) => handleChange("contactNumber", e.target.value)}
+                                className={errors.contactNumber ? "border-red-500 focus:border-red-500" : ""}
+                                placeholder="+91 XXXXX XXXXX"
+                              />
+                            )}
+                            {errors.contactNumber && !viewMode && (
+                              <p className="text-red-500 text-sm flex items-center gap-1">
+                                <AlertCircle className="h-4 w-4" />
+                                {errors.contactNumber}
+                              </p>
+                            )}
+                          </div>
+
+                         
+                        </div>
+                      )}
+                      <div>
+                      {/* <div className="space-y-2"> */}
+                            <Label>{formData.leadType === "owner" ? "Owner Name" : "Mediator Name"}</Label>
+                            {viewMode ? (
+                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                                {formData.mediatorName || "-"}
+                              </div>
+                            ) : formData.leadType === "owner" ? (
+                              // Show text input when owner is selected
+                              <Input
+                                value={formData.mediatorName}
+                                onChange={(e) => handleChange("mediatorName", e.target.value)}
+                                className={errors.mediatorName ? "border-red-500 focus:border-red-500" : ""}
+                                placeholder="Enter owner name"
+                              />
+                            ) : (
+                              // Show dropdown when mediator is selected
+                              <Select value={formData.mediatorName} onValueChange={(v) => handleChange("mediatorName", v)}>
+                                <SelectTrigger className={errors.mediatorName ? "border-red-500 focus:border-red-500" : ""}>
+                                  {mediatorsLoading ? (
+                                    <div className="flex items-center gap-2">
+                                      <Loader2 className="h-4 w-4 animate-spin" />
+                                      <SelectValue placeholder="Loading..." />
+                                    </div>
+                                  ) : (
+                                    <SelectValue placeholder="Select Mediator" />
+                                  )}
+                                </SelectTrigger>
+                                <SelectContent className="bg-white z-50 shadow-lg">
+                                  {mediators.map((m) => (
+                                    <SelectItem key={m._id || m.id} value={m.name}>
+                                      {m.name}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            )}
+                            {errors.mediatorName && !viewMode && (
+                              <p className="text-red-500 text-sm flex items-center gap-1">
+                                <AlertCircle className="h-4 w-4" />
+                                {errors.mediatorName}
+                              </p>
+                            )}
+                          
+                      </div>
+
+
+                      <div className="space-y-2 hidden">
+                        <Label>Mediator ID (optional)</Label>
                         {viewMode ? (
                           <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                            {formData.mediatorId || "-"}
+                          </div>
+                        ) : (
+                          <Input value={formData.mediatorId} onChange={(e) => handleChange("mediatorId", e.target.value)} className="bg-gray-50/50" placeholder="Enter mediator ID if applicable" />
+                        )}
+                      </div>
+
+
+                      {/* Row 1: Location, Zone, Area */}
+                      {/* Location - Hidden for specific roles */}
+                      {!["finance"].includes(getCurrentUserRole()) && (
+                        <div className="space-y-2">
+                          <Label className="text-gray-700 font-medium">Location</Label>
+                          {viewMode ? (
+                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                              {formData.location || "-"}
+                            </div>
+                          ) : (
+                            <Select value={formData.location} onValueChange={handleLocationChange} disabled={formLoading.locations}>
+                              <SelectTrigger className={`bg-gray-50/50 ${errors.location ? "border-red-500 focus:border-red-500" : ""}`}>
+                                {formLoading.locations ? (
+                                  <div className="flex items-center gap-2">
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                    <SelectValue placeholder="Loading..." />
+                                  </div>
+                                ) : (
+                                  <SelectValue placeholder="Select location" />
+                                )}
+                              </SelectTrigger>
+                              <SelectContent className="bg-white z-50 shadow-xl border-gray-200">
+                                {getOptions("location").length > 0 ? (
+                                  getOptions("location").map((opt) => (
+                                    <SelectItem key={opt.value} value={opt.value}>
+                                      {opt.label}
+                                    </SelectItem>
+                                  ))
+                                ) : (
+                                  <div className="px-2 py-1 text-sm text-gray-500 italic">
+                                    Locations not found
+                                  </div>
+                                )}
+                              </SelectContent>
+                            </Select>
+                          )}
+                          {errors.location && !viewMode && (
+                            <p className="text-red-500 text-sm flex items-center gap-1">
+                              <AlertCircle className="h-4 w-4" />
+                              {errors.location}
+                            </p>
+                          )}
+                        </div>
+                      )}
+
+                      <div className="space-y-2">
+                        <Label className="text-gray-700 font-medium">Zone</Label>
+                        {viewMode ? (
+                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                            {formData.zone || "-"}
+                          </div>
+                        ) : (
+                          <Select value={formData.zone} onValueChange={handleZoneChange} disabled={!formData.location || formLoading.regions}>
+                            <SelectTrigger className={`bg-gray-50/50 ${errors.zone ? "border-red-500 focus:border-red-500" : ""}`}>
+                              {formLoading.regions ? (
+                                <div className="flex items-center gap-2">
+                                  <Loader2 className="h-4 w-4 animate-spin" />
+                                  <SelectValue placeholder="Loading..." />
+                                </div>
+                              ) : (
+                                <SelectValue placeholder="Select zone" />
+                              )}
+                            </SelectTrigger>
+                            <SelectContent className="bg-white z-50 shadow-xl border-gray-200">
+                              {getOptions("region").length > 0 ? (
+                                getOptions("region").map((opt) => (
+                                  <SelectItem key={opt.value} value={opt.value}>
+                                    {opt.label}
+                                  </SelectItem>
+                                ))
+                              ) : (
+                                <div className="px-2 py-1 text-sm text-gray-500 italic">
+                                  Zones not found
+                                </div>
+                              )}
+                            </SelectContent>
+                          </Select>
+                        )}
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label className="text-gray-700 font-medium">Area</Label>
+                        {viewMode ? (
+                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                            {formData.area && typeof formData.area === 'object'
+                              ? `${formData.area.value || 0} ${formData.area.unit || 'cents'}`
+                              : formData.area || "-"
+                            }
+                          </div>
+                        ) : (
+                          <Select value={formData.area} onValueChange={(val) => handleChange("area", val)} disabled={!formData.zone || formLoading.zones}>
+                            <SelectTrigger className={`bg-gray-50/50 ${errors.area ? "border-red-500 focus:border-red-500" : ""}`}>
+                              {formLoading.zones ? (
+                                <div className="flex items-center gap-2">
+                                  <Loader2 className="h-4 w-4 animate-spin" />
+                                  <SelectValue placeholder="Loading..." />
+                                </div>
+                              ) : (
+                                <SelectValue placeholder="Select area" />
+                              )}
+                            </SelectTrigger>
+                            <SelectContent className="bg-white z-50 shadow-xl border-gray-200">
+                              {getOptions("zone").length > 0 ? (
+                                getOptions("zone").map((opt) => (
+                                  <SelectItem key={opt.value} value={opt.value}>
+                                    {opt.label}
+                                  </SelectItem>
+                                ))
+                              ) : (
+                                <div className="px-2 py-1 text-sm text-gray-500 italic">
+                                  Areas not found
+                                </div>
+                              )}
+                            </SelectContent>
+                          </Select>
+                        )}
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label>Land Name</Label>
+                        {viewMode ? (
+                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                            {formData.landName || "-"}
+                          </div>
+                        ) : (
+                          <Input value={formData.landName} onChange={(e) => handleChange("landName", e.target.value)} className={errors.landName ? "border-red-500 focus:border-red-500" : ""} />
+                        )}
+                      </div>
+
+                      {/* Source Category - Hidden for specific roles */}
+                      {!["feasibility_team", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
+                        <div className="space-y-2">
+                          <Label>Source Category</Label>
+                          {viewMode ? (
+                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
+                              {formData.sourceCategory || "-"}
+                            </div>
+                          ) : (
+                            <Select value={formData.sourceCategory} onValueChange={(v) => handleChange("sourceCategory", v)}>
+                              <SelectTrigger className={errors.sourceCategory ? "border-red-500 focus:border-red-500" : ""}>
+                                <SelectValue placeholder="Select Category" />
+                              </SelectTrigger>
+                              <SelectContent className="bg-white z-50 shadow-lg">
+                                <SelectItem value="online">Online</SelectItem>
+                                <SelectItem value="reference">Reference</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          )}
+                        </div>
+                      )}
+
+                      <div className="space-y-2">
+                        <Label>Lead Status</Label>
+                        <Select value={formData.leadStatus} onValueChange={(v) => handleChange("leadStatus", v)}>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select status" />
+                          </SelectTrigger>
+                          <SelectContent className="bg-white z-50 shadow-lg">
+                            {/* <SelectItem value="new">New</SelectItem> */}
+                            <SelectItem value="Warm">Warm</SelectItem>
+                            <SelectItem value="Hot">Hot</SelectItem>
+                            <SelectItem value="Cold">Cold</SelectItem>
+                            <SelectItem value="ManagementHot">Management Hot</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      {/* Source - Hidden for specific roles */}
+                      {!["feasibility_team", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
+                        <div className="space-y-2">
+                          <Label>Source</Label>
+                          {viewMode ? (
+                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
+                              {formData.source || "-"}
+                            </div>
+                          ) : (
+                            <Select value={formData.source} onValueChange={(v) => handleChange("source", v)}>
+                              <SelectTrigger className={errors.source ? "border-red-500 focus:border-red-500" : ""}>
+                                <SelectValue placeholder="Select Source" />
+                              </SelectTrigger>
+                              <SelectContent className="bg-white z-50 shadow-lg">
+                                <SelectItem value="Facebook">Facebook</SelectItem>
+                                <SelectItem value="Google">Google</SelectItem>
+                                <SelectItem value="Referral">Referral</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Row 3: Extent, Unit, Property Type */}
+                      <div className="space-y-2">
+                        <Label className="text-gray-700 font-medium">Extent</Label>
+                        {viewMode ? (
+                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                            {formData.extent || "-"}
+                          </div>
+                        ) : (
+                          <Input value={formData.extent} onChange={(e) => handleChange("extent", e.target.value)} className="bg-gray-50/50" />
+                        )}
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label className="text-gray-700 font-medium">Unit</Label>
+                        {viewMode ? (
+                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                            {formData.unit || "-"}
+                          </div>
+                        ) : (
+                          <Select value={formData.unit} onValueChange={(v) => handleChange("unit", v)}>
+                            <SelectTrigger className="bg-gray-50/50">
+                              <SelectValue placeholder="Unit" />
+                            </SelectTrigger>
+                            <SelectContent className="bg-white z-50 shadow-lg">
+                              <SelectItem value="Acre">Acre</SelectItem>
+                              <SelectItem value="Sqft">Sqft</SelectItem>
+                              <SelectItem value="Ground">Ground</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        )}
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label className="text-gray-700 font-medium">Property Type</Label>
+                        {viewMode ? (
+                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
+                            {formData.propertyType || "-"}
+                          </div>
+                        ) : (
+                          <Select value={formData.propertyType} onValueChange={(v) => handleChange("propertyType", v)}>
+                            <SelectTrigger className="bg-gray-50/50">
+                              <SelectValue placeholder="Select Type" />
+                            </SelectTrigger>
+                            <SelectContent className="bg-white z-50 shadow-lg">
+                              <SelectItem value="Residential">Residential</SelectItem>
+                              <SelectItem value="Commercial">Commercial</SelectItem>
+                              <SelectItem value="Mixed">Mixed Use</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        )}
+                      </div>
+
+
+                      {/* Builder Share - Hidden for specific roles */}
+                      {!["feasibility_team"].includes(getCurrentUserRole()) && (
+                        <div className="space-y-2">
+                          <Label className="text-gray-700 font-medium">Builder Share (%)</Label>
+                          {viewMode ? (
+                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                              {formData.builderShare || "-"}
+                            </div>
+                          ) : (
+                            <Input type="number" value={formData.builderShare} onChange={(e) => handleChange("builderShare", e.target.value)} className="bg-gray-50/50" />
+                          )}
+                        </div>
+                      )}
+
+                      {/* Row 5: Transaction Type, Rate, Refundable, Non-Refundable */}
+                      {/* Transaction Type - Hidden for specific roles */}
+                      {!["feasibility_team", "legal", "liaison"].includes(getCurrentUserRole()) && (
+                        <div className="space-y-2">
+                          <Label className="text-gray-700 font-medium">Transaction Type</Label>
+                          {viewMode ? (
+                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                              {formData.transactionType || "-"}
+                            </div>
+                          ) : (
+                            <Select value={formData.transactionType} onValueChange={(v) => handleChange("transactionType", v)}>
+                              <SelectTrigger className="bg-gray-50/50">
+                                <SelectValue placeholder="Select" />
+                              </SelectTrigger>
+                              <SelectContent className="bg-white z-50 shadow-lg">
+                                <SelectItem value="JV">JV</SelectItem>
+                                <SelectItem value="Sale">Sale</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Rate - Hidden for specific roles */}
+                      {!["feasibility_team", "legal", "liaison"].includes(getCurrentUserRole()) && (
+                        <div className="space-y-2">
+                          <Label className="text-gray-700 font-medium">Rate</Label>
+                          {viewMode ? (
+                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                              {formData.rate || "-"}
+                            </div>
+                          ) : (
+                            <Input type="number" value={formData.rate} onChange={(e) => handleChange("rate", e.target.value)} className="bg-gray-50/50" />
+                          )}
+                        </div>
+                      )}
+
+                      {/* Row 6: Refundable, Non-Refundable, Landmark */}
+                      {/* Refundable Deposit - Hidden for specific roles */}
+                      {!["feasibility_team"].includes(getCurrentUserRole()) && (
+                        <div className="space-y-2">
+                          <Label className="text-gray-700 font-medium">Refundable Deposit</Label>
+                          {viewMode ? (
+                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                              {formData.refundable || "-"}
+                            </div>
+                          ) : (
+                            <Input type="number" value={formData.refundable} onChange={(e) => handleChange("refundable", e.target.value)} className="bg-gray-50/50" />
+                          )}
+                        </div>
+                      )}
+
+                      {/* Non-Refundable Deposit - Hidden for specific roles */}
+                      {!["feasibility_team"].includes(getCurrentUserRole()) && (
+                        <div className="space-y-2">
+                          <Label className="text-gray-700 font-medium">Non-Refundable Deposit</Label>
+                          {viewMode ? (
+                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                              {formData.nonRefundable || "-"}
+                            </div>
+                          ) : (
+                            <Input type="number" value={formData.nonRefundable} onChange={(e) => handleChange("nonRefundable", e.target.value)} className="bg-gray-50/50" />
+                          )}
+                        </div>
+                      )}
+
+                      {/* Landmark - Hidden for specific roles */}
+                      {!["legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
+                        <div className="space-y-2">
+                          <Label className="text-gray-700 font-medium">Landmark</Label>
+                          {viewMode ? (
+                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                              {formData.landmark || "-"}
+                            </div>
+                          ) : (
+                            <Input value={formData.landmark} onChange={(e) => handleChange("landmark", e.target.value)} className="bg-gray-50/50" />
+                          )}
+                        </div>
+                      )}
+
+                      {/* Row 7: Frontage, Road Width, SSPDE */}
+                      {/* Frontage - Hidden for specific roles */}
+                      {!["finance"].includes(getCurrentUserRole()) && (
+                        <div className="space-y-2">
+                          <Label className="text-gray-700 font-medium">Frontage</Label>
+                          {viewMode ? (
+                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                              {formData.frontage || "-"}
+                            </div>
+                          ) : (
+                            <Input type="number" value={formData.frontage} onChange={(e) => handleChange("frontage", e.target.value)} className="bg-gray-50/50" />
+                          )}
+                        </div>
+                      )}
+
+                      {/* Road Width - Hidden for specific roles */}
+                      {!["finance"].includes(getCurrentUserRole()) && (
+                        <div className="space-y-2">
+                          <Label className="text-gray-700 font-medium">Road Width</Label>
+                          {viewMode ? (
+                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                              {formData.roadWidth || "-"}
+                            </div>
+                          ) : (
+                            <Input type="number" value={formData.roadWidth} onChange={(e) => handleChange("roadWidth", e.target.value)} className="bg-gray-50/50" />
+                          )}
+                        </div>
+                      )}
+
+                      <div className="space-y-2">
+                        <Label className="text-gray-700 font-medium">SSPDE</Label>
+                        {viewMode ? (
+                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                            {formData.sspde || "-"}
+                          </div>
+                        ) : (
+                          <Select value={formData.sspde} onValueChange={(v) => handleChange("sspde", v)}>
+                            <SelectTrigger className="bg-gray-50/50">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent className="bg-white z-50 shadow-lg">
+                              <SelectItem value="Yes">Yes</SelectItem>
+                              <SelectItem value="No">No</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        )}
+                      </div>
+
+                      {/* Row 8: Yield, Lead Stage, Inquired By */}
+                      <div className="space-y-2 hidden">
+                        <Label className="text-gray-700 font-medium">Yield (%)</Label>
+                        {viewMode ? (
+                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                            {formData.yield || "-"}
+                          </div>
+                        ) : (
+                          <Input value={formData.yield} onChange={(e) => handleChange("yield", e.target.value)} className="bg-gray-50/50" />
+                        )}
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-gray-700 font-medium">Lead Stage <span className="text-red-500">*</span></Label>
+                        {!isFieldEditable('lead_stage') ? (
+                          <div className="p-2 bg-white border border-gray-300 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
+                            {formData.lead_stage || "-"}
+                          </div>
+                        ) : (
+                          <Select value={formData.lead_stage} onValueChange={(v) => handleChange("lead_stage", v)}>
+                            <SelectTrigger className="bg-white border-gray-300" data-editable="true">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent className="bg-white z-50 shadow-lg">
+                              {/* Show only "Purchased" option when in restricted edit mode (Approved Leads page) */}
+                              {editableFields && editableFields.length > 0 && editableFields.includes('lead_stage') ? (
+                                <SelectItem value="Approved">Purchased</SelectItem>
+                              ) : (
+                                <>
+
+                                  {/* Show stages from API */}
+                                  {masters.stages && masters.stages.length > 0 ? (
+                                    <>
+                                      {masters.stages.map((stage) => (
+                                        <SelectItem key={stage.id || stage.stage_id} value={stage.name}>
+                                          {stage.name}
+                                        </SelectItem>
+                                      ))}
+                                    </>
+                                  ) : (
+                                    null
+                                  )}
+                                </>
+                              )}
+                            </SelectContent>
+                          </Select>
+                        )}
+                      </div>
+
+                      {/* Inquired By field - only show when Lead Stage is "Enquired" (Pending) */}
+                      {formData.lead_stage === "Enquired" && (
+                        <div className="space-y-2">
+                          <Label className="text-gray-700 font-medium">Inquired By</Label>
+                          {!isFieldEditable('inquiredBy') ? (
+                            <div className="p-2 bg-white border border-gray-300 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
+                              {formData.inquiredBy || "-"}
+                            </div>
+                          ) : (
+                            <Select value={formData.inquiredBy} onValueChange={(v) => handleChange("inquiredBy", v)}>
+                              <SelectTrigger className="bg-white border-gray-300" data-editable="true">
+                                <SelectValue placeholder="Select inquiry status" />
+                              </SelectTrigger>
+                              <SelectContent className="bg-white z-50 shadow-lg">
+                                <SelectItem value="qualified_by_land_team">Qualified by Land Team</SelectItem>
+                                <SelectItem value="rejected_by_land_team">Rejected by Land Team</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                    {/* Lead Qualification */}
+                    {formData.lead_stage === "L1_Qualification" && (
+                      <div className="space-y-2">
+                        <Label className="text-gray-700">L1_Qualification</Label>
+                        {!isFieldEditable('L1_Qualification') ? (
+                          <div className="p-2 bg-white border border-gray-300 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
+                            {formData.L1_Qualification || "-"}
+                          </div>
+                        ) : (
+                          <Select value={formData.L1_Qualification} onValueChange={(v) => handleChange("L1_Qualification", v)}>
+                            <SelectTrigger className="bg-white border-gray-300" data-editable="true">
+                              <SelectValue placeholder="Select L1_Qualification status" />
+                            </SelectTrigger>
+                            <SelectContent className="bg-white z-50 shadow-lg">
+                              <SelectItem value="eligible_for_sv">eligible for SV</SelectItem>
+                              <SelectItem value="rejected_for_sv">eligible for sv</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Director SV Status */}
+                    {formData.lead_stage === "director_sv" && (
+                      <div className="space-y-2">
+                        <Label className="text-gray-700">Director SV Status</Label>
+                        {!isFieldEditable('directorSVStatus') ? (
+                          <div className="p-2 bg-white border border-gray-300 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
+                            {formData.directorSVStatus || "-"}
+                          </div>
+                        ) : (
+                          <Select value={formData.directorSVStatus} onValueChange={(v) => handleChange("directorSVStatus", v)}>
+                            <SelectTrigger className="bg-white border-gray-300" data-editable="true">
+                              <SelectValue placeholder="Select Director SV status" />
+                            </SelectTrigger>
+                            <SelectContent className="bg-white z-50 shadow-lg">
+                              <SelectItem value="sv_pending">SV Pending</SelectItem>
+                              <SelectItem value="sv_rejected">SV Rejected</SelectItem>
+                              <SelectItem value="sv_done">SV Done</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        )}
+                      </div>
+                    )}
+
+                    {/* ===== NEW FIELDS: Current Role, Assigned To, Assign To ===== */}
+                    {/* 3x3 Grid Layout for Role Assignment Fields */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                      {/* Current Role - Visible field (auto-fetched from localStorage) */}
+                      <div className="space-y-2">
+                        <Label className="text-gray-700 font-medium">Current Role</Label>
+                        {viewMode ? (
+                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
                             {(() => {
-                              const assignToUserId = formData.assignToUser;
-                              if (!assignToUserId) return "-";
-                              
-                              // If it's already a string ID, find the user
-                              if (typeof assignToUserId === 'string') {
-                                const user = users.find(u => (u._id || u.user_id || u.id) === assignToUserId);
-                                return user ? user.name : assignToUserId;
-                              }
-                              
-                              // If it's an object, get the name
-                              if (typeof assignToUserId === 'object') {
-                                return assignToUserId.name || String(assignToUserId._id || assignToUserId.user_id || assignToUserId.id || "-");
-                              }
-                              
-                              return String(assignToUserId);
+                              const roleValue = Array.isArray(formData.currentRole) ? formData.currentRole[0]?.role : formData.currentRole;
+                              return roleValue && typeof roleValue === 'string' ? roleValue.replace(/_/g, ' ') : roleValue || "-";
                             })()}
                           </div>
                         ) : (
-                          <Select value={(() => {
-                            const assignToUser = formData.assignToUser;
-                            if (!assignToUser) return "";
-                            
-                            // If it's already a string, use it
-                            if (typeof assignToUser === 'string') {
-                              return assignToUser;
-                            }
-                            
-                            // If it's an object, extract the ID
-                            if (typeof assignToUser === 'object') {
-                              const id = String(assignToUser._id || assignToUser.user_id || assignToUser.id || "");
-                              return id;
-                            }
-                            
-                            return String(assignToUser);
-                          })()} onValueChange={(v) => handleChange("assignToUser", v)}>
+                          <Input
+                            value={formData.currentRole && typeof formData.currentRole === 'string' ? formData.currentRole.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : ""}
+                            onChange={(e) => handleChange("currentRole", e.target.value)}
+                            disabled
+                            className="bg-gray-50/50"
+                            placeholder="Current role (auto-fetched)"
+                          />
+                        )}
+                      </div>
+
+                      {/* Assigned To - Role Dropdown */}
+                      <div className="space-y-2">
+                        <Label className="text-gray-700 font-medium">Assigned To (Role)</Label>
+                        {viewMode ? (
+                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
+                            {(() => {
+                              const roleValue = Array.isArray(formData.assignedTo) ? formData.assignedTo[0]?.role : formData.assignedTo;
+                              return roleValue ? (typeof roleValue === 'string' ? roleValue.replace(/_/g, ' ') : String(roleValue)) : "-";
+                            })()}
+                          </div>
+                        ) : (
+                          <Select value={formData.assignedTo} onValueChange={(v) => handleChange("assignedTo", v)}>
                             <SelectTrigger className="bg-gray-50/50">
-                              {usersLoading ? (
-                                <div className="flex items-center gap-2">
-                                  <Loader2 className="h-4 w-4 animate-spin" />
-                                  <SelectValue placeholder="Loading users..." />
-                                </div>
-                              ) : (
-                                <SelectValue placeholder="Select User" />
-                              )}
+                              <SelectValue placeholder="Select Role" />
                             </SelectTrigger>
                             <SelectContent className="bg-white z-50 shadow-lg">
-                              {users
-                                .filter(user => user.role === formData.assignedTo).length > 0 ? (
+                              {getFilteredStaticRoles().map((role) => {
+                                const isSameRole = !canSelectRole(role)
+                                return (
+                                  <SelectItem
+                                    key={role}
+                                    value={role}
+                                    disabled={isSameRole}
+                                    className={isSameRole ? "opacity-50 cursor-not-allowed" : ""}
+                                  >
+                                    {isSameRole
+                                      ? `${role && typeof role === 'string' ? role.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'Unknown Role'} (Can't select - same role)`
+                                      : role && typeof role === 'string' ? role.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'Unknown Role'
+                                    }
+                                  </SelectItem>
+                                )
+                              })}
+                            </SelectContent>
+                          </Select>
+                        )}
+                      </div>
+
+                      {/* Assign To - User Dropdown based on selected role */}
+                      {formData.assignedTo && (
+                        <div className="space-y-2">
+                          <Label className="text-gray-700 font-medium">Assign To (User)</Label>
+                          {viewMode ? (
+                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                              {(() => {
+                                const assignToUserId = formData.assignToUser;
+                                console.log('View mode - assignToUserId:', assignToUserId, 'type:', typeof assignToUserId);
+                                if (!assignToUserId) return "-";
+
+                                // If it's already a string ID, find the user
+                                if (typeof assignToUserId === 'string') {
+                                  const user = users.find(u => (u._id || u.user_id || u.id) === assignToUserId);
+                                  console.log('Found user for ID:', user);
+                                  return user ? user.name : assignToUserId;
+                                }
+
+                                // If it's an object, get the name
+                                if (typeof assignToUserId === 'object') {
+                                  console.log('assignToUserId is object, using name:', assignToUserId.name);
+                                  return assignToUserId.name || String(assignToUserId._id || assignToUserId.user_id || assignToUserId.id || "-");
+                                }
+
+                                console.log('assignToUserId is unexpected type, converting to string');
+                                return String(assignToUserId);
+                              })()}
+                            </div>
+                          ) : (
+                            <Select value={(() => {
+                              const assignToUser = formData.assignToUser;
+                              console.log('Select value calculation - assignToUser:', assignToUser, 'type:', typeof assignToUser);
+                              if (!assignToUser) return "";
+
+                              // If it's already a string, use it
+                              if (typeof assignToUser === 'string') {
+                                console.log('Using string value:', assignToUser);
+                                return assignToUser;
+                              }
+
+                              // If it's an object, extract the ID
+                              if (typeof assignToUser === 'object') {
+                                const id = String(assignToUser._id || assignToUser.user_id || assignToUser.id || "");
+                                console.log('Extracted ID from object:', id);
+                                return id;
+                              }
+
+                              console.log('Unexpected type, converting to string:', String(assignToUser));
+                              return String(assignToUser);
+                            })()} onValueChange={(v) => handleChange("assignToUser", v)}>
+                              <SelectTrigger className="bg-gray-50/50">
+                                {usersLoading ? (
+                                  <div className="flex items-center gap-2">
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                    <SelectValue placeholder="Loading users..." />
+                                  </div>
+                                ) : (
+                                  <SelectValue placeholder="Select User" />
+                                )}
+                              </SelectTrigger>
+                              <SelectContent className="bg-white z-50 shadow-lg">
+                                {users
+                                  .filter(user => user.role === formData.assignedTo).length > 0 ? (
                                   users
                                     .filter(user => user.role === formData.assignedTo)
                                     .map((user) => {
@@ -2064,551 +1997,567 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                                     No users found for role: {typeof formData.assignedTo === 'string' ? formData.assignedTo : String(formData.assignedTo)}
                                   </div>
                                 )}
-                            </SelectContent>
-                          </Select>
-                        )}
-                        {errors.assignToUser && !viewMode && (
-                          <p className="text-red-500 text-sm flex items-center gap-1">
-                            <AlertCircle className="h-4 w-4" />
-                            {errors.assignToUser}
-                          </p>
-                        )}
-                      </div>
-                    )}
-                  </div>
+                              </SelectContent>
+                            </Select>
+                          )}
+                          {errors.assignToUser && !viewMode && (
+                            <p className="text-red-500 text-sm flex items-center gap-1">
+                              <AlertCircle className="h-4 w-4" />
+                              {errors.assignToUser}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </div>
 
                   </CardContent>
                 </Card>
                 {/* test1  */}
-                <Card className="border-0  mt-4 shadow-md bg-white">
-      <CardHeader>
-        <CardTitle className="text-xl text-gray-800">Competitor Analysis</CardTitle>
-      </CardHeader>
-      <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="space-y-2">
-          <Label>Developer Name</Label>
-          {viewMode ? (
-            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-              {formData.competitorDeveloperName || "-"}
-            </div>
-          ) : (
-            <Input value={formData.competitorDeveloperName} onChange={(e) => handleChange("competitorDeveloperName", e.target.value)} />
-          )}
-        </div>
-        <div className="space-y-2">
-          <Label>Project Name</Label>
-          {viewMode ? (
-            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-              {formData.competitorProjectName || "-"}
-            </div>
-          ) : (
-            <Input value={formData.competitorProjectName} onChange={(e) => handleChange("competitorProjectName", e.target.value)} />
-          )}
-        </div>
-        <div className="space-y-2">
-          <Label>Product Type</Label>
-          {viewMode ? (
-            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-              {formData.competitorProductType || "-"}
-            </div>
-          ) : (
-            <Input value={formData.competitorProductType} onChange={(e) => handleChange("competitorProductType", e.target.value)} />
-          )}
-        </div>
-        <div className="space-y-2">
-          <Label>Location</Label>
-          {viewMode ? (
-            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-              {formData.competitorLocation || "-"}
-            </div>
-          ) : (
-            <Input value={formData.competitorLocation} onChange={(e) => handleChange("competitorLocation", e.target.value)} />
-          )}
-        </div>
-        <div className="space-y-2">
-          <Label>Plot / Unit Size</Label>
-          {viewMode ? (
-            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-              {formData.competitorPlotSize || "-"}
-            </div>
-          ) : (
-            <Input value={formData.competitorPlotSize} onChange={(e) => handleChange("competitorPlotSize", e.target.value)} />
-          )}
-        </div>
-        <div className="space-y-2">
-          <Label>Land Extent</Label>
-          {viewMode ? (
-            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-              {formData.competitorLandExtent || "-"}
-            </div>
-          ) : (
-            <Input value={formData.competitorLandExtent} onChange={(e) => handleChange("competitorLandExtent", e.target.value)} />
-          )}
-        </div>
-        <div className="space-y-2">
-          <Label>Price Range</Label>
-          {viewMode ? (
-            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-              {formData.competitorPriceRange || "-"}
-            </div>
-          ) : (
-            <Input value={formData.competitorPriceRange} onChange={(e) => handleChange("competitorPriceRange", e.target.value)} />
-          )}
-        </div>
-        <div className="space-y-2">
-          <Label>Approx Price</Label>
-          {viewMode ? (
-            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-              {formData.competitorApproxPrice || "-"}
-            </div>
-          ) : (
-            <Input value={formData.competitorApproxPrice} onChange={(e) => handleChange("competitorApproxPrice", e.target.value)} />
-          )}
-        </div>
-        <div className="space-y-2">
-          <Label>Approx Price Cent</Label>
-          {viewMode ? (
-            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-              {formData.competitorApproxPriceCent || "-"}
-            </div>
-          ) : (
-            <Input value={formData.competitorApproxPriceCent} onChange={(e) => handleChange("competitorApproxPriceCent", e.target.value)} />
-          )}
-        </div>
-        <div className="space-y-2">
-          <Label>Total Plots / Units</Label>
-          {viewMode ? (
-            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-              {formData.competitorTotalUnits || "-"}
-            </div>
-          ) : (
-            <Input value={formData.competitorTotalUnits} onChange={(e) => handleChange("competitorTotalUnits", e.target.value)} />
-          )}
-        </div>
-        <div className="md:col-span-2 space-y-2">
-          <Label>Key Amenities (comma separated)</Label>
-          {viewMode ? (
-            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-              {formData.competitorKeyAmenities || "-"}
-            </div>
-          ) : (
-            <Input value={formData.competitorKeyAmenities} onChange={(e) => handleChange("competitorKeyAmenities", e.target.value)} />
-          )}
-        </div>
-        <div className="md:col-span-3 space-y-2">
-          <Label>USP / Positioning</Label>
-          {viewMode ? (
-            <div className="p-3 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[80px]">
-              {formData.competitorUSP || "-"}
-            </div>
-          ) : (
-            <Textarea value={formData.competitorUSP} onChange={(e) => handleChange("competitorUSP", e.target.value)} rows={2} />
-          )}
-        </div>
-      </CardContent>
-    </Card>
-    {/* Site Visit Checklist - Full Width */}
-    <Card className="border-0 shadow-md bg-white mt-8">
-      <CardHeader className="pb-4 border-b">
-        <CardTitle className="flex items-center gap-2 text-xl text-gray-800">
-          <CheckCircle2 className="text-green-600" />
-          Site Visit Checklist
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-8 pt-6">
-        <div>
-          <SectionHeader title="Land Details" icon={FileText} />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div className="space-y-2">
-              <Label>Land Location</Label>
-              {viewMode ? (
-                <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                  {formData.checkLandLocation || "-"}
-                </div>
-              ) : (
-                <Input value={formData.checkLandLocation} onChange={(e) => handleChange("checkLandLocation", e.target.value)} />
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label>Land Extent</Label>
-              {viewMode ? (
-                <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                  {formData.checkLandExtent || "-"}
-                </div>
-              ) : (
-                <Input value={formData.checkLandExtent} onChange={(e) => handleChange("checkLandExtent", e.target.value)} />
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label>Land Zone</Label>
-              {viewMode ? (
-                <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                  {formData.checkLandZone || "-"}
-                </div>
-              ) : (
-                <Input value={formData.checkLandZone} onChange={(e) => handleChange("checkLandZone", e.target.value)} />
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label>Classification of Land</Label>
-              {viewMode ? (
-                <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                  {formData.checkLandClassification || "-"}
-                </div>
-              ) : (
-                <Input value={formData.checkLandClassification} onChange={(e) => handleChange("checkLandClassification", e.target.value)} />
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label>Google Pin</Label>
-              {viewMode ? (
-                <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                  {formData.checkGooglePin || "-"}
-                </div>
-              ) : (
-                <Input value={formData.checkGooglePin} onChange={(e) => handleChange("checkGooglePin", e.target.value)} />
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label>Approach Road Width</Label>
-              {viewMode ? (
-                <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                  {formData.checkApproachRoadWidth || "-"}
-                </div>
-              ) : (
-                <Input value={formData.checkApproachRoadWidth} onChange={(e) => handleChange("checkApproachRoadWidth", e.target.value)} />
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label>Road Width</Label>
-              {viewMode ? (
-                <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                  {formData.checkRoadWidth || "-"}
-                </div>
-              ) : (
-                <Input value={formData.checkRoadWidth} onChange={(e) => handleChange("checkRoadWidth", e.target.value)} />
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label>Soil Type</Label>
-              {viewMode ? (
-                <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                  {formData.checkSoilType || "-"}
-                </div>
-              ) : (
-                <Input value={formData.checkSoilType} onChange={(e) => handleChange("checkSoilType", e.target.value)} />
-              )}
-            </div>
-          </div>
-        </div>
+                {/* Competitor Analysis - Hidden for specific roles */}
+                {!["tele_caller", "land_executive", "feasibility_team", "l1_md", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
+                  <Card className="border-0  mt-4 shadow-md bg-white">
+                    <CardHeader>
+                      <CardTitle className="text-xl text-gray-800">Competitor Analysis</CardTitle>
+                    </CardHeader>
+                    <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="space-y-2">
+                        <Label>Developer Name</Label>
+                        {viewMode ? (
+                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                            {formData.competitorDeveloperName || "-"}
+                          </div>
+                        ) : (
+                          <Input value={formData.competitorDeveloperName} onChange={(e) => handleChange("competitorDeveloperName", e.target.value)} />
+                        )}
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Project Name</Label>
+                        {viewMode ? (
+                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                            {formData.competitorProjectName || "-"}
+                          </div>
+                        ) : (
+                          <Input value={formData.competitorProjectName} onChange={(e) => handleChange("competitorProjectName", e.target.value)} />
+                        )}
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Product Type</Label>
+                        {viewMode ? (
+                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                            {formData.competitorProductType || "-"}
+                          </div>
+                        ) : (
+                          <Input value={formData.competitorProductType} onChange={(e) => handleChange("competitorProductType", e.target.value)} />
+                        )}
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Location</Label>
+                        {viewMode ? (
+                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                            {formData.competitorLocation || "-"}
+                          </div>
+                        ) : (
+                          <Input value={formData.competitorLocation} onChange={(e) => handleChange("competitorLocation", e.target.value)} />
+                        )}
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Plot / Unit Size</Label>
+                        {viewMode ? (
+                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                            {formData.competitorPlotSize || "-"}
+                          </div>
+                        ) : (
+                          <Input value={formData.competitorPlotSize} onChange={(e) => handleChange("competitorPlotSize", e.target.value)} />
+                        )}
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Land Extent</Label>
+                        {viewMode ? (
+                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                            {formData.competitorLandExtent || "-"}
+                          </div>
+                        ) : (
+                          <Input value={formData.competitorLandExtent} onChange={(e) => handleChange("competitorLandExtent", e.target.value)} />
+                        )}
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Price Range</Label>
+                        {viewMode ? (
+                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                            {formData.competitorPriceRange || "-"}
+                          </div>
+                        ) : (
+                          <Input value={formData.competitorPriceRange} onChange={(e) => handleChange("competitorPriceRange", e.target.value)} />
+                        )}
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Approx Price</Label>
+                        {viewMode ? (
+                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                            {formData.competitorApproxPrice || "-"}
+                          </div>
+                        ) : (
+                          <Input value={formData.competitorApproxPrice} onChange={(e) => handleChange("competitorApproxPrice", e.target.value)} />
+                        )}
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Approx Price Cent</Label>
+                        {viewMode ? (
+                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                            {formData.competitorApproxPriceCent || "-"}
+                          </div>
+                        ) : (
+                          <Input value={formData.competitorApproxPriceCent} onChange={(e) => handleChange("competitorApproxPriceCent", e.target.value)} />
+                        )}
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Total Plots / Units</Label>
+                        {viewMode ? (
+                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                            {formData.competitorTotalUnits || "-"}
+                          </div>
+                        ) : (
+                          <Input value={formData.competitorTotalUnits} onChange={(e) => handleChange("competitorTotalUnits", e.target.value)} />
+                        )}
+                      </div>
+                      <div className="md:col-span-2 space-y-2">
+                        <Label>Key Amenities (comma separated)</Label>
+                        {viewMode ? (
+                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                            {formData.competitorKeyAmenities || "-"}
+                          </div>
+                        ) : (
+                          <Input value={formData.competitorKeyAmenities} onChange={(e) => handleChange("competitorKeyAmenities", e.target.value)} />
+                        )}
+                      </div>
+                      <div className="md:col-span-3 space-y-2">
+                        <Label>USP / Positioning</Label>
+                        {viewMode ? (
+                          <div className="p-3 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[80px]">
+                            {formData.competitorUSP || "-"}
+                          </div>
+                        ) : (
+                          <Textarea value={formData.competitorUSP} onChange={(e) => handleChange("competitorUSP", e.target.value)} rows={2} />
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+                {/* Site Visit Checklist - Full Width */}
+                <Card className="border-0 shadow-md bg-white mt-8">
+                  <CardHeader className="pb-4 border-b">
+                    <CardTitle className="flex items-center gap-2 text-xl text-gray-800">
+                      <CheckCircle2 className="text-green-600" />
+                      Site Visit Checklist
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-8 pt-6">
+                    {/* Land Details Section - Hidden for specific roles */}
+                    {!["finance", "legal", "tele_caller"].includes(getCurrentUserRole()) && (
+                      <div>
+                        <SectionHeader title="Land Details" icon={FileText} />
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                          <div className="space-y-2">
+                            <Label>Land Location</Label>
+                            {viewMode ? (
+                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                                {formData.checkLandLocation || "-"}
+                              </div>
+                            ) : (
+                              <Input value={formData.checkLandLocation} onChange={(e) => handleChange("checkLandLocation", e.target.value)} />
+                            )}
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Land Extent</Label>
+                            {viewMode ? (
+                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                                {formData.checkLandExtent || "-"}
+                              </div>
+                            ) : (
+                              <Input value={formData.checkLandExtent} onChange={(e) => handleChange("checkLandExtent", e.target.value)} />
+                            )}
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Land Zone</Label>
+                            {viewMode ? (
+                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                                {formData.checkLandZone || "-"}
+                              </div>
+                            ) : (
+                              <Input value={formData.checkLandZone} onChange={(e) => handleChange("checkLandZone", e.target.value)} />
+                            )}
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Classification of Land</Label>
+                            {viewMode ? (
+                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                                {formData.checkLandClassification || "-"}
+                              </div>
+                            ) : (
+                              <Input value={formData.checkLandClassification} onChange={(e) => handleChange("checkLandClassification", e.target.value)} />
+                            )}
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Google Pin</Label>
+                            {viewMode ? (
+                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                                {formData.checkGooglePin || "-"}
+                              </div>
+                            ) : (
+                              <Input value={formData.checkGooglePin} onChange={(e) => handleChange("checkGooglePin", e.target.value)} />
+                            )}
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Approach Road Width</Label>
+                            {viewMode ? (
+                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                                {formData.checkApproachRoadWidth || "-"}
+                              </div>
+                            ) : (
+                              <Input value={formData.checkApproachRoadWidth} onChange={(e) => handleChange("checkApproachRoadWidth", e.target.value)} />
+                            )}
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Road Width</Label>
+                            {viewMode ? (
+                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                                {formData.checkRoadWidth || "-"}
+                              </div>
+                            ) : (
+                              <Input value={formData.checkRoadWidth} onChange={(e) => handleChange("checkRoadWidth", e.target.value)} />
+                            )}
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Soil Type</Label>
+                            {viewMode ? (
+                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                                {formData.checkSoilType || "-"}
+                              </div>
+                            ) : (
+                              <Input value={formData.checkSoilType} onChange={(e) => handleChange("checkSoilType", e.target.value)} />
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    )}
 
-        <div>
-          <SectionHeader title="Valuation & Pricing" icon={FileText} />
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            <div className="space-y-2">
-              <Label>Selling Price</Label>
-              {viewMode ? (
-                <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                  {formData.checkSellingPrice || "-"}
-                </div>
-              ) : (
-                <Input value={formData.checkSellingPrice} onChange={(e) => handleChange("checkSellingPrice", e.target.value)} />
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label>Guideline Value</Label>
-              {viewMode ? (
-                <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                  {formData.checkGuidelineValue || "-"}
-                </div>
-              ) : (
-                <Input value={formData.checkGuidelineValue} onChange={(e) => handleChange("checkGuidelineValue", e.target.value)} />
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label>Location Selling Price</Label>
-              {viewMode ? (
-                <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                  {formData.checkLocationSellingPrice || "-"}
-                </div>
-              ) : (
-                <Input value={formData.checkLocationSellingPrice} onChange={(e) => handleChange("checkLocationSellingPrice", e.target.value)} />
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label>Marketing Price</Label>
-              {viewMode ? (
-                <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                  {formData.checkMarketingPrice || "-"}
-                </div>
-              ) : (
-                <Input value={formData.checkMarketingPrice} onChange={(e) => handleChange("checkMarketingPrice", e.target.value)} />
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label>Total Saleable Area</Label>
-              {viewMode ? (
-                <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                  {formData.checkTotalSaleableArea || "-"}
-                </div>
-              ) : (
-                <Input value={formData.checkTotalSaleableArea} onChange={(e) => handleChange("checkTotalSaleableArea", e.target.value)} />
-              )}
-            </div>
-          </div>
-        </div>
+                    {/* Valuation & Pricing Section - Hidden for specific roles */}
+                    {!["finance", "legal", "tele_caller"].includes(getCurrentUserRole()) && (
+                      <div>
+                        <SectionHeader title="Valuation & Pricing" icon={FileText} />
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                          <div className="space-y-2">
+                            <Label>Selling Price</Label>
+                            {viewMode ? (
+                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                                {formData.checkSellingPrice || "-"}
+                              </div>
+                            ) : (
+                              <Input value={formData.checkSellingPrice} onChange={(e) => handleChange("checkSellingPrice", e.target.value)} />
+                            )}
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Guideline Value</Label>
+                            {viewMode ? (
+                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                                {formData.checkGuidelineValue || "-"}
+                              </div>
+                            ) : (
+                              <Input value={formData.checkGuidelineValue} onChange={(e) => handleChange("checkGuidelineValue", e.target.value)} />
+                            )}
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Location Selling Price</Label>
+                            {viewMode ? (
+                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                                {formData.checkLocationSellingPrice || "-"}
+                              </div>
+                            ) : (
+                              <Input value={formData.checkLocationSellingPrice} onChange={(e) => handleChange("checkLocationSellingPrice", e.target.value)} />
+                            )}
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Marketing Price</Label>
+                            {viewMode ? (
+                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                                {formData.checkMarketingPrice || "-"}
+                              </div>
+                            ) : (
+                              <Input value={formData.checkMarketingPrice} onChange={(e) => handleChange("checkMarketingPrice", e.target.value)} />
+                            )}
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Total Saleable Area</Label>
+                            {viewMode ? (
+                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                                {formData.checkTotalSaleableArea || "-"}
+                              </div>
+                            ) : (
+                              <Input value={formData.checkTotalSaleableArea} onChange={(e) => handleChange("checkTotalSaleableArea", e.target.value)} />
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    )}
 
-        <div>
-          <SectionHeader title="Features & Constraints" icon={CheckCircle2} />
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <CheckboxTile label="EB Line" checked={formData.checkEBLine} onChange={(c) => handleCheckboxChange("checkEBLine", c)} />
-            <CheckboxTile label="Quarry / Crusher" checked={formData.checkQuarryCrusher} onChange={(c) => handleCheckboxChange("checkQuarryCrusher", c)} />
-            <CheckboxTile label="Govt. Land Acquisition" checked={formData.checkGovtLandAcquisition} onChange={(c) => handleCheckboxChange("checkGovtLandAcquisition", c)} />
-            <CheckboxTile label="Railway Track NOC" checked={formData.checkRailwayTrackNOC} onChange={(c) => handleCheckboxChange("checkRailwayTrackNOC", c)} />
-            <CheckboxTile label="Bank Issues" checked={formData.checkBankIssues} onChange={(c) => handleCheckboxChange("checkBankIssues", c)} />
-            <CheckboxTile label="Dumpyard / Quarry" checked={formData.checkDumpyardQuarry} onChange={(c) => handleCheckboxChange("checkDumpyardQuarry", c)} />
-            <CheckboxTile label="Waterbody Nearby" checked={formData.checkWaterbodyNearby} onChange={(c) => handleCheckboxChange("checkWaterbodyNearby", c)} />
-            <CheckboxTile label="Nearby HT Line" checked={formData.checkNearbyHTLine} onChange={(c) => handleCheckboxChange("checkNearbyHTLine", c)} />
-            <CheckboxTile label="Temple Land" checked={formData.checkTempleLand} onChange={(c) => handleCheckboxChange("checkTempleLand", c)} />
-            <CheckboxTile label="Future Govt Projects" checked={formData.checkFutureGovtProjects} onChange={(c) => handleCheckboxChange("checkFutureGovtProjects", c)} />
-            <CheckboxTile label="Farm Land" checked={formData.checkFarmLand} onChange={(c) => handleCheckboxChange("checkFarmLand", c)} />
-            <CheckboxTile label="Land Cleaning" checked={formData.checkLandCleaning} onChange={(c) => handleCheckboxChange("checkLandCleaning", c)} />
-            <CheckboxTile label="Sub Division" checked={formData.checkSubDivision} onChange={(c) => handleCheckboxChange("checkSubDivision", c)} />
-            <CheckboxTile label="Soil Test" checked={formData.checkSoilTest} onChange={(c) => handleCheckboxChange("checkSoilTest", c)} />
-            <CheckboxTile label="Water List" checked={formData.checkWaterList} onChange={(c) => handleCheckboxChange("checkWaterList", c)} />
-          </div>
-        </div>
+                    {/* Features & Constraints Section - Hidden for specific roles */}
+                    {!["tele_caller", "legal", "finance"].includes(getCurrentUserRole()) && (
+                      <div>
+                        <SectionHeader title="Features & Constraints" icon={CheckCircle2} />
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                          <CheckboxTile label="EB Line" checked={formData.checkEBLine} onChange={(c) => handleCheckboxChange("checkEBLine", c)} />
+                          <CheckboxTile label="Quarry / Crusher" checked={formData.checkQuarryCrusher} onChange={(c) => handleCheckboxChange("checkQuarryCrusher", c)} />
+                          <CheckboxTile label="Govt. Land Acquisition" checked={formData.checkGovtLandAcquisition} onChange={(c) => handleCheckboxChange("checkGovtLandAcquisition", c)} />
+                          <CheckboxTile label="Railway Track NOC" checked={formData.checkRailwayTrackNOC} onChange={(c) => handleCheckboxChange("checkRailwayTrackNOC", c)} />
+                          <CheckboxTile label="Bank Issues" checked={formData.checkBankIssues} onChange={(c) => handleCheckboxChange("checkBankIssues", c)} />
+                          <CheckboxTile label="Dumpyard / Quarry" checked={formData.checkDumpyardQuarry} onChange={(c) => handleCheckboxChange("checkDumpyardQuarry", c)} />
+                          <CheckboxTile label="Waterbody Nearby" checked={formData.checkWaterbodyNearby} onChange={(c) => handleCheckboxChange("checkWaterbodyNearby", c)} />
+                          <CheckboxTile label="Nearby HT Line" checked={formData.checkNearbyHTLine} onChange={(c) => handleCheckboxChange("checkNearbyHTLine", c)} />
+                          <CheckboxTile label="Temple Land" checked={formData.checkTempleLand} onChange={(c) => handleCheckboxChange("checkTempleLand", c)} />
+                          <CheckboxTile label="Future Govt Projects" checked={formData.checkFutureGovtProjects} onChange={(c) => handleCheckboxChange("checkFutureGovtProjects", c)} />
+                          <CheckboxTile label="Farm Land" checked={formData.checkFarmLand} onChange={(c) => handleCheckboxChange("checkFarmLand", c)} />
+                          <CheckboxTile label="Land Cleaning" checked={formData.checkLandCleaning} onChange={(c) => handleCheckboxChange("checkLandCleaning", c)} />
+                          <CheckboxTile label="Sub Division" checked={formData.checkSubDivision} onChange={(c) => handleCheckboxChange("checkSubDivision", c)} />
+                          <CheckboxTile label="Soil Test" checked={formData.checkSoilTest} onChange={(c) => handleCheckboxChange("checkSoilTest", c)} />
+                          <CheckboxTile label="Water List" checked={formData.checkWaterList} onChange={(c) => handleCheckboxChange("checkWaterList", c)} />
+                        </div>
+                      </div>
+                    )}
 
-        <div>
-          <SectionHeader title="Documents" icon={Upload} />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className={`border-2 border-dashed rounded-xl p-6 transition-all ${formData.checkFMBSketch ? "border-indigo-400 bg-indigo-50/30" : "border-gray-200 bg-gray-50"}`}>
-              <div className="flex items-center gap-3 mb-3">
-                <input
-                  type="checkbox"
-                  checked={formData.checkFMBSketch}
-                  onChange={(e) => handleCheckboxChange("checkFMBSketch", e.target.checked)}
-                  className="w-5 h-5 text-indigo-600 rounded"
-                  disabled={viewMode}
-                />
-                <span className="font-semibold text-gray-700">FMB Sketch Available</span>
-              </div>
-              {formData.checkFMBSketch && (
-                <div className="mt-4 animate-in fade-in slide-in-from-top-2">
-                  {viewMode && data?.checkListPage?.[0]?.fmbSketchPath ? (
-                    <div className="space-y-2">
-                      <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">FMB Sketch Document</Label>
-                      <div className="p-3 bg-white border border-gray-200 rounded-md">
-                        <p className="text-sm text-gray-600 truncate">{data.checkListPage[0].fmbSketchPath}</p>
-                        <button
-                          className="mt-2 text-xs text-indigo-600 hover:text-indigo-800 underline"
-                          onClick={() => window.open(`/${data.checkListPage[0].fmbSketchPath.replace(/\\/g, '/')}`, '_blank')}
-                        >
-                          View Document
-                        </button>
+                    <div>
+                      <SectionHeader title="Documents" icon={Upload} />
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className={`border-2 border-dashed rounded-xl p-6 transition-all ${formData.checkFMBSketch ? "border-indigo-400 bg-indigo-50/30" : "border-gray-200 bg-gray-50"}`}>
+                          <div className="flex items-center gap-3 mb-3">
+                            <input
+                              type="checkbox"
+                              checked={formData.checkFMBSketch}
+                              onChange={(e) => handleCheckboxChange("checkFMBSketch", e.target.checked)}
+                              className="w-5 h-5 text-indigo-600 rounded"
+                              disabled={viewMode}
+                            />
+                            <span className="font-semibold text-gray-700">FMB Sketch Available</span>
+                          </div>
+                          {formData.checkFMBSketch && (
+                            <div className="mt-4 animate-in fade-in slide-in-from-top-2">
+                              {viewMode && data?.checkListPage?.[0]?.fmbSketchPath ? (
+                                <div className="space-y-2">
+                                  <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">FMB Sketch Document</Label>
+                                  <div className="p-3 bg-white border border-gray-200 rounded-md">
+                                    <p className="text-sm text-gray-600 truncate">{data.checkListPage[0].fmbSketchPath}</p>
+                                    <button
+                                      className="mt-2 text-xs text-indigo-600 hover:text-indigo-800 underline"
+                                      onClick={() => window.open(`/${data.checkListPage[0].fmbSketchPath.replace(/\\/g, '/')}`, '_blank')}
+                                    >
+                                      View Document
+                                    </button>
+                                  </div>
+                                </div>
+                              ) : (
+                                <>
+                                  <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 block">Upload File (JPG/PNG, ≤2MB)</Label>
+                                  <Input type="file" accept="image/png,image/jpeg,image/jpg" onChange={(e) => handleFileChange("fileFMBSketch", e.target.files?.[0])} className={`bg-white ${errors.fileFMBSketch ? "border-red-500 focus:border-red-500" : ""}`} />
+                                  {errors.fileFMBSketch && (
+                                    <p className="text-red-500 text-sm flex items-center gap-1 mt-2">
+                                      <AlertCircle className="h-4 w-4" />
+                                      {errors.fileFMBSketch}
+                                    </p>
+                                  )}
+                                </>
+                              )}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className={`border-2 border-dashed rounded-xl p-6 transition-all ${formData.checkPattaChitta ? "border-indigo-400 bg-indigo-50/30" : "border-gray-200 bg-gray-50"}`}>
+                          <div className="flex items-center gap-3 mb-3">
+                            <input
+                              type="checkbox"
+                              checked={formData.checkPattaChitta}
+                              onChange={(e) => handleCheckboxChange("checkPattaChitta", e.target.checked)}
+                              className="w-5 h-5 text-indigo-600 rounded"
+                              disabled={viewMode}
+                            />
+                            <span className="font-semibold text-gray-700">Patta / Chitta Available</span>
+                          </div>
+                          {formData.checkPattaChitta && (
+                            <div className="mt-4 animate-in fade-in slide-in-from-top-2">
+                              {viewMode && data?.checkListPage?.[0]?.pattaChittaPath ? (
+                                <div className="space-y-2">
+                                  <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Patta / Chitta Document</Label>
+                                  <div className="p-3 bg-white border border-gray-200 rounded-md">
+                                    <p className="text-sm text-gray-600 truncate">{data.checkListPage[0].pattaChittaPath}</p>
+                                    <button
+                                      className="mt-2 text-xs text-indigo-600 hover:text-indigo-800 underline"
+                                      onClick={() => window.open(`/${data.checkListPage[0].pattaChittaPath.replace(/\\/g, '/')}`, '_blank')}
+                                    >
+                                      View Document
+                                    </button>
+                                  </div>
+                                </div>
+                              ) : (
+                                <>
+                                  <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 block">Upload File (JPG/PNG, ≤2MB)</Label>
+                                  <Input type="file" accept="image/png,image/jpeg,image/jpg" onChange={(e) => handleFileChange("filePattaChitta", e.target.files?.[0])} className={`bg-white ${errors.filePattaChitta ? "border-red-500 focus:border-red-500" : ""}`} />
+                                  {errors.filePattaChitta && (
+                                    <p className="text-red-500 text-sm flex items-center gap-1 mt-2">
+                                      <AlertCircle className="h-4 w-4" />
+                                      {errors.filePattaChitta}
+                                    </p>
+                                  )}
+                                </>
+                              )}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  ) : (
-                    <>
-                      <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 block">Upload File (JPG/PNG, ≤2MB)</Label>
-                      <Input type="file" accept="image/png,image/jpeg,image/jpg" onChange={(e) => handleFileChange("fileFMBSketch", e.target.files?.[0])} className={`bg-white ${errors.fileFMBSketch ? "border-red-500 focus:border-red-500" : ""}`} />
-                      {errors.fileFMBSketch && (
-                        <p className="text-red-500 text-sm flex items-center gap-1 mt-2">
-                          <AlertCircle className="h-4 w-4" />
-                          {errors.fileFMBSketch}
-                        </p>
-                      )}
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
 
-            <div className={`border-2 border-dashed rounded-xl p-6 transition-all ${formData.checkPattaChitta ? "border-indigo-400 bg-indigo-50/30" : "border-gray-200 bg-gray-50"}`}>
-              <div className="flex items-center gap-3 mb-3">
-                <input
-                  type="checkbox"
-                  checked={formData.checkPattaChitta}
-                  onChange={(e) => handleCheckboxChange("checkPattaChitta", e.target.checked)}
-                  className="w-5 h-5 text-indigo-600 rounded"
-                  disabled={viewMode}
-                />
-                <span className="font-semibold text-gray-700">Patta / Chitta Available</span>
-              </div>
-              {formData.checkPattaChitta && (
-                <div className="mt-4 animate-in fade-in slide-in-from-top-2">
-                  {viewMode && data?.checkListPage?.[0]?.pattaChittaPath ? (
-                    <div className="space-y-2">
-                      <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Patta / Chitta Document</Label>
-                      <div className="p-3 bg-white border border-gray-200 rounded-md">
-                        <p className="text-sm text-gray-600 truncate">{data.checkListPage[0].pattaChittaPath}</p>
-                        <button
-                          className="mt-2 text-xs text-indigo-600 hover:text-indigo-800 underline"
-                          onClick={() => window.open(`/${data.checkListPage[0].pattaChittaPath.replace(/\\/g, '/')}`, '_blank')}
-                        >
-                          View Document
-                        </button>
+                    {/* Additional Details Section - Hidden for specific roles */}
+                    {!["tele_caller", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
+                      <div>
+                        <SectionHeader title="Additional Details" icon={FileText} />
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label>Owner Name</Label>
+                            {viewMode ? (
+                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                                {formData.checkOwnerName || "-"}
+                              </div>
+                            ) : (
+                              <Input value={formData.checkOwnerName} onChange={(e) => handleChange("checkOwnerName", e.target.value)} />
+                            )}
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Consultant Name</Label>
+                            {viewMode ? (
+                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                                {formData.checkConsultantName || "-"}
+                              </div>
+                            ) : (
+                              <Input value={formData.checkConsultantName} onChange={(e) => handleChange("checkConsultantName", e.target.value)} />
+                            )}
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Projects</Label>
+                            {viewMode ? (
+                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                                {formData.checkProjects || "-"}
+                              </div>
+                            ) : (
+                              <Input value={formData.checkProjects} onChange={(e) => handleChange("checkProjects", e.target.value)} />
+                            )}
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Google Location</Label>
+                            {viewMode ? (
+                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                                {formData.checkGoogleLocation || "-"}
+                              </div>
+                            ) : (
+                              <Input value={formData.checkGoogleLocation} onChange={(e) => handleChange("checkGoogleLocation", e.target.value)} />
+                            )}
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  ) : (
-                    <>
-                      <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 block">Upload File (JPG/PNG, ≤2MB)</Label>
-                      <Input type="file" accept="image/png,image/jpeg,image/jpg" onChange={(e) => handleFileChange("filePattaChitta", e.target.files?.[0])} className={`bg-white ${errors.filePattaChitta ? "border-red-500 focus:border-red-500" : ""}`} />
-                      {errors.filePattaChitta && (
-                        <p className="text-red-500 text-sm flex items-center gap-1 mt-2">
-                          <AlertCircle className="h-4 w-4" />
-                          {errors.filePattaChitta}
-                        </p>
-                      )}
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+                    )}
+                  </CardContent>
+                </Card>
+                {/* Notes & Calls - Full Width - Hidden for specific roles */}
+                {!["feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
+                  <Card className="border-0 shadow-md bg-white mt-8 mb-8">
+                    <CardHeader>
+                      <CardTitle className="text-xl text-gray-800">Notes & Calls</CardTitle>
+                      <CardDescription>Additional notes and call history</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-6">
+                      {/* Calls Section */}
+                      <div className="space-y-4">
+                        <Label className="text-gray-700 font-medium">Calls</Label>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label className="text-gray-600">Call Date</Label>
+                            {viewMode ? (
+                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                                {formData.callDate ? String(formData.callDate).slice(0, 10) : "-"}
+                              </div>
+                            ) : (
+                              <Input
+                                type="date"
+                                value={formData.callDate ? String(formData.callDate).slice(0, 10) : ""}
+                                onChange={(e) => handleChange("callDate", e.target.value)}
+                                className="bg-gray-50/50"
+                              />
+                            )}
+                          </div>
+                          <div className="space-y-2">
+                            <Label className="text-gray-600">Call Time</Label>
+                            {viewMode ? (
+                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                                {formData.callTime || "-"}
+                              </div>
+                            ) : (
+                              <Input
+                                type="time"
+                                value={formData.callTime || ""}
+                                onChange={(e) => handleChange("callTime", e.target.value)}
+                                className="bg-gray-50/50"
+                              />
+                            )}
+                          </div>
+                        </div>
+                        <div className="space-y-2 mt-4">
+                          <Label className="text-gray-600">Call Notes</Label>
+                          {viewMode ? (
+                            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                              {formData.callNotes || "-"}
+                            </div>
+                          ) : (
+                            <Input
+                              type="text"
+                              value={formData.callNotes || ""}
+                              onChange={(e) => handleChange("callNotes", e.target.value)}
+                              placeholder="Enter call notes..."
+                              className="bg-gray-50/50"
+                            />
+                          )}
+                        </div>
+                      </div>
 
-        <div>
-          <SectionHeader title="Additional Details" icon={FileText} />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>Owner Name</Label>
-              {viewMode ? (
-                <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                  {formData.checkOwnerName || "-"}
-                </div>
-              ) : (
-                <Input value={formData.checkOwnerName} onChange={(e) => handleChange("checkOwnerName", e.target.value)} />
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label>Consultant Name</Label>
-              {viewMode ? (
-                <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                  {formData.checkConsultantName || "-"}
-                </div>
-              ) : (
-                <Input value={formData.checkConsultantName} onChange={(e) => handleChange("checkConsultantName", e.target.value)} />
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label>Projects</Label>
-              {viewMode ? (
-                <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                  {formData.checkProjects || "-"}
-                </div>
-              ) : (
-                <Input value={formData.checkProjects} onChange={(e) => handleChange("checkProjects", e.target.value)} />
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label>Google Location</Label>
-              {viewMode ? (
-                <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                  {formData.checkGoogleLocation || "-"}
-                </div>
-              ) : (
-                <Input value={formData.checkGoogleLocation} onChange={(e) => handleChange("checkGoogleLocation", e.target.value)} />
-              )}
-            </div>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-     {/* Notes & Calls - Full Width */}
-    <Card className="border-0 shadow-md bg-white mt-8 mb-8">
-      <CardHeader>
-        <CardTitle className="text-xl text-gray-800">Notes & Calls</CardTitle>
-        <CardDescription>Additional notes and call history</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        {/* Calls Section */}
-        <div className="space-y-4">
-          {/* <Label className="text-gray-700 font-medium">Calls</Label> */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label className="text-gray-600">Call Date</Label>
-              {viewMode ? (
-                <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                  {formData.callDate ? String(formData.callDate).slice(0, 10) : "-"}
-                </div>
-              ) : (
-                <Input
-                  type="date"
-                  value={formData.callDate ? String(formData.callDate).slice(0, 10) : ""}
-                  onChange={(e) => handleChange("callDate", e.target.value)}
-                  className="bg-gray-50/50"
-                />
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label className="text-gray-600">Call Time</Label>
-              {viewMode ? (
-                <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                  {formData.callTime || "-"}
-                </div>
-              ) : (
-                <Input
-                  type="time"
-                  value={formData.callTime || ""}
-                  onChange={(e) => handleChange("callTime", e.target.value)}
-                  className="bg-gray-50/50"
-                />
-              )}
-            </div>
-          </div>
-          <div className="space-y-2 mt-4">
-            <Label className="text-gray-600">Call Notes</Label>
-            {viewMode ? (
-              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                {formData.callNotes || "-"}
-              </div>
-            ) : (
-              <Input
-                type="text"
-                value={formData.callNotes || ""}
-                onChange={(e) => handleChange("callNotes", e.target.value)}
-                placeholder="Enter call notes..."
-                className="bg-gray-50/50"
-              />
-            )}
-          </div>
-        </div>
+                  
 
-      
 
-    
-      <div className="space-y-2">
-        <Label className="text-gray-700 font-medium">Remark</Label>
-        {viewMode ? (
-          <div className="p-3 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[100px] whitespace-pre-wrap">
-            {formData.remark || "-"}
-          </div>
-        ) : (
-          <Textarea
-            value={formData.remark}
-            onChange={(e) => handleChange("remark", e.target.value)}
-            rows={4}
-            placeholder="Add any additional context here..."
-            className="bg-gray-50 resize-y"
-          />
-        )}
-      </div>
-    </CardContent>
-  </Card>
+                      <div className="space-y-2">
+                        <Label className="text-gray-700 font-medium">Remark</Label>
+                        {viewMode ? (
+                          <div className="p-3 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[100px] whitespace-pre-wrap">
+                            {formData.remark || "-"}
+                          </div>
+                        ) : (
+                          <Textarea
+                            value={formData.remark}
+                            onChange={(e) => handleChange("remark", e.target.value)}
+                            rows={4}
+                            placeholder="Add any additional context here..."
+                            className="bg-gray-50 resize-y"
+                          />
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
               </div>
               {/* RIGHT COLUMN – CALL HISTORY */}
-              <div className="lg:col-span-4 space-y-6">
-                <Card className="border-0 shadow-md bg-white sticky top-3 mb-4">
-                  
-                  <CardHeader>
+              <div className="lg:col-span-4 space-y-3">
+              <Card className="border-0 shadow-md bg-white sticky top-[5px] z-20 mb-2">
+                                  <CardHeader>
                     <CardTitle className="text-md text-blue-800">Call History</CardTitle>
                   </CardHeader>
-                  <CardContent className="space-y-6">
+                  <CardContent className="space-y-3">
                     <div>
                       <div className="h-[25vh] overflow-y-auto border border-gray-200 rounded-lg bg-gray-50/50 p-3 mb-2">
                         {calls?.length > 0 ? (
-                          <div className="space-y-3">
+                          <div className="space-y-2">
                             {calls.map((call, idx) => (
                               <div key={idx} className="p-3 border rounded-lg bg-white text-sm shadow-sm">
                                 <div className="flex justify-between items-start mb-2">
@@ -2629,46 +2578,48 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                                 )}
                               </div>
                             ))}
-                            </div>
-                          ) : (
-                            <div className="flex flex-col items-center justify-center h-full text-gray-500">
-                              <div className="text-center">
-                                <div className="text-lg font-medium mb-2">
-                                  {data ? "No call history available" : "New lead - No calls yet"}
-                                </div>
-                                <div className="text-sm">
-                                  {data ? "This lead has no recorded calls" : "Start making calls to see them here"}
-                                </div>
+                          </div>
+                        ) : (
+                          <div className="flex flex-col items-center justify-center h-full text-gray-500">
+                            <div className="text-center">
+                              <div className="text-lg font-medium mb-2">
+                                {data ? "No call history available" : "New lead - No calls yet"}
+                              </div>
+                              <div className="text-sm">
+                                {data ? "This lead has no recorded calls" : "Start making calls to see them here"}
                               </div>
                             </div>
-                          )}
+                          </div>
+                        )}
                       </div>
                     </div>
                   </CardContent>
                 </Card>
 
                 {/* YIELD CARD */}
-                <Card className="border-0 shadow-md bg-white sticky top-[350px] mt-2 mb-4 max-h-[50vh] flex flex-col">           
+                <Card className="border-0 shadow-md bg-white sticky top-[330px] mt-2 mb-4 max-h-[45vh] flex flex-col">           
                   <CardContent className="flex-1 overflow-y-auto">
-
-                    {data && (
-                      <div>
-                      <Label className="text-sm font-medium text-gray-700">Yield (%)</Label>
-                      <div className="p-2 bg-gray-50 border rounded-md mt-1">
-                        {yieldResult ? 
-                          `${(yieldResult.yieldPercentage).toFixed(2)}%` : 
-                          formData.yield || "-"
-                        }
-                      </div>
-                    </div>
-                    )}
-
                    
 
-                    {/* YIELD CALCULATION INPUTS */}
-                    <div className="space-y-6 border-t pt-6">
+                    {/* YIELD - Hidden for specific roles */}
+                    {data && !["tele_caller", "land_executive", "feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
+                      <div>
+                        <Label className="text-sm font-medium text-gray-700">Yield (%)</Label>
+                        <div className="p-2 bg-gray-50 border rounded-md mt-1">
+                          {yieldResult ?
+                            `${(yieldResult.yieldPercentage).toFixed(2)}%` :
+                            formData.yield || "-"
+                          }
+                        </div>
+                      </div>
+                    )}
+
+
+               
+                    {!["tele_caller", "land_executive", "feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
+                      <div className="space-y-6 border-t pt-2">
                         <Label className="text-md font-medium text-blue-800">Yield Calculation Fields</Label>
-                        
+
                         {/* 1️⃣ Site Area */}
                         <div className="space-y-3">
                           <Label className="text-sm font-medium text-gray-700"> Site Area </Label>
@@ -2687,22 +2638,22 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                             <div>
                               <Label className="text-xs text-gray-600">Unit</Label>
                               <Select
-  value={formData.areaUnit || "hectare"}
-  onValueChange={(value) => handleChange("areaUnit", value)}
-  disabled={viewMode}
->
-  <SelectTrigger
-    className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
-  >
-    <SelectValue />
-  </SelectTrigger>
+                                value={formData.areaUnit || "hectare"}
+                                onValueChange={(value) => handleChange("areaUnit", value)}
+                                disabled={viewMode}
+                              >
+                                <SelectTrigger
+                                  className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
+                                >
+                                  <SelectValue />
+                                </SelectTrigger>
 
-  <SelectContent className="bg-white">
-    <SelectItem value="hectare">Hectare</SelectItem>
-    <SelectItem value="acres">Acres</SelectItem>
-    <SelectItem value="cents">Cents</SelectItem>
-  </SelectContent>
-</Select>
+                                <SelectContent className="bg-white">
+                                  <SelectItem value="hectare">Hectare</SelectItem>
+                                  <SelectItem value="acres">Acres</SelectItem>
+                                  <SelectItem value="cents">Cents</SelectItem>
+                                </SelectContent>
+                              </Select>
 
                             </div>
                           </div>
@@ -2865,7 +2816,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
 
                         {/* 5️⃣ River */}
                         <div className="space-y-3">
-                          <Label className="text-sm font-medium text-gray-700"> River</Label>
+                          <Label className="text-sm font-medium text-gray-700"> River </Label>
                           <div className="grid grid-cols-2 gap-2">
                             <div>
                               <Label className="text-xs text-gray-600">Length (meters)</Label>
@@ -2966,7 +2917,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                               />
                             </div>
                             <div>
-                              <Label className="text-xs text-gray-600"> Site Boundary (meters)</Label>
+                              <Label className="text-xs text-gray-600">Site Boundary (meters)</Label>
                               <Input
                                 type="number"
                                 value={formData.burialGroundNearBoundary || ""}
@@ -3158,7 +3109,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                             </div>
                           </div>
                         </div>
-                        
+
                         {/* YIELD RESULTS - Visible only after calculation */}
                         {yieldResult && yieldResult.yieldArea !== undefined && (
                           <div className="space-y-3 p-4 bg-green-50 border border-green-200 rounded-md">
@@ -3178,48 +3129,48 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                               </div>
                             </div>
                           </div>
-                        )} 
+                        )}
 
-                         {/* CALCULATE YIELD BUTTON */}
-                    {!viewMode && (
-                      <div>
-                        <Button 
-                          onClick={handleCalculateYield}
-                          variant="outline" 
-                          size="sm"
-                          className="w-full bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-100"
-                        >
-                          Calculate Yield
-                        </Button>
+                        {/* CALCULATE YIELD BUTTON */}
+                        {!viewMode && (
+                          <div>
+                            <Button
+                              onClick={handleCalculateYield}
+                              variant="outline"
+                              size="sm"
+                              className="w-full bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-100"
+                            >
+                              Calculate Yield
+                            </Button>
+                          </div>
+                        )}
                       </div>
-                    )}
-                      </div>
-                    
-                  </CardContent>
+                    )}</CardContent>
                 </Card>
               </div>
             </div>
             {/* ===== TWO COLUMN ROW END ===== */}
-    {!viewMode && (
-      <div className="flex justify-start gap-4 pb-8">
-        <Button variant="outline" size="lg" onClick={onClose} className="bg-white border-gray-300" disabled={formLoading.submit}>
-          Cancel
-        </Button>
-        <Button size="lg" onClick={handleSubmit} className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 shadow-lg" disabled={formLoading.submit}>
-          {formLoading.submit ? (
-            <div className="flex items-center gap-2">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              {data ? "Updating..." : "Submitting..."}
-            </div>
-          ) : (
-            <>{data ? "Update Lead" : "Submit Lead"}</>
-          )}
-        </Button>
-      </div>
-    )}
-      </div>
-    </div>
-      )}
+            {!viewMode && (
+              <div className="flex justify-start gap-4 pb-2">
+                <Button variant="outline" size="lg" onClick={onClose} className="bg-white border-gray-300" disabled={formLoading.submit}>
+                  Cancel
+                </Button>
+                <Button size="lg" onClick={handleSubmit} className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 shadow-lg" disabled={formLoading.submit}>
+                  {formLoading.submit ? (
+                    <div className="flex items-center gap-2">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      {data ? "Updating..." : "Submitting..."}
+                    </div>
+                  ) : (
+                    <>{data ? "Update Lead" : "Submit Lead"}</>
+                  )}
+                </Button>
+              </div>
+            )}
+          </div>
+        </div >
+      )
+      }
     </>
   );
 }
@@ -3281,4 +3232,4 @@ export function LeadsFullWidthCards({ data = null, viewMode = false, formData, h
       </Card>
     </>
   )
-}
+} 

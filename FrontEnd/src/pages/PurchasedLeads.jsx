@@ -98,7 +98,7 @@ const PurchasedLeads = () => {
                 />
               </div>
  
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="lg:col-span-2">
                   <Leads
                     data={selectedLead}
@@ -108,66 +108,7 @@ const PurchasedLeads = () => {
                 </div>
  
                 {/* Right-side calls and notes thread (show when viewing) */}
-                <div className="lg:col-span-1">
-                  <div className="h-full rounded-lg border bg-slate-50 sticky top-4">
-                    <div className="px-4 py-3 border-b bg-white rounded-t-lg">
-                      <div className="text-sm font-semibold text-slate-800">
-                        Communication History
-                      </div>
-                    </div>
- 
-                    <div className="p-4 space-y-3 max-h-[80vh] overflow-y-auto">
-                      {/* Display calls history if available */}
-                      {selectedLead?.calls && selectedLead.calls.length > 0 &&
-                        selectedLead.calls.map((call, index) => (
-                          <div
-                            key={call._id || index}
-                            className="w-full border bg-white px-3 py-2 rounded-md shadow-sm"
-                          >
-                            <div className="flex justify-between items-start mb-1">
-                              <div>
-                                <p className="text-sm font-medium text-slate-800">{call.name || 'Unknown User'}</p>
-                                <p className="text-xs text-slate-600">{call.role || 'No role'}</p>
-                              </div>
-                              <p className="text-xs text-slate-500">
-                                {new Date(call.created_at || call.createdAt).toLocaleDateString()}
-                              </p>
-                            </div>
-                            {call.note && (
-                              <p className="text-xs text-slate-700 mt-1">{call.note}</p>
-                            )}
-                          </div>
-                        ))
-                      }
- 
-                      {/* Display notes from different sources without headers */}
-                      {selectedLead?.remark && (
-                        <div className="w-full border bg-white px-3 py-2 text-sm text-slate-800 rounded-md shadow-sm">
-                          <p className="text-xs font-medium text-slate-600 mb-1">Remark:</p>
-                          {selectedLead.remark}
-                        </div>
-                      )}
-                      {selectedLead?.comment && (
-                        <div className="w-full border bg-white px-3 py-2 text-sm text-slate-800 rounded-md shadow-sm">
-                          <p className="text-xs font-medium text-slate-600 mb-1">Comment:</p>
-                          {selectedLead.comment}
-                        </div>
-                      )}
-                      {selectedLead?.checkNotes && (
-                        <div className="w-full border bg-white px-3 py-2 text-sm text-slate-800 rounded-md shadow-sm">
-                          <p className="text-xs font-medium text-slate-600 mb-1">Additional Notes:</p>
-                          {selectedLead.checkNotes}
-                        </div>
-                      )}
-                      {selectedLead?.checkListPage?.[0]?.notes && (
-                        <div className="w-full border bg-white px-3 py-2 text-sm text-slate-800 rounded-md shadow-sm">
-                          <p className="text-xs font-medium text-slate-600 mb-1">Site Visit Notes:</p>
-                          {selectedLead.checkListPage[0].notes}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
+                
               </div>
             </div>
           </div>

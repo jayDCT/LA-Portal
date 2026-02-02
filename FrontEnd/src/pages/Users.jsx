@@ -340,6 +340,7 @@ function Users() {
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <Input
+                       style={{width:"800px"}}
                         placeholder="Search users..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
@@ -439,7 +440,7 @@ function Users() {
                   </Tooltip>
                 </div>
 
-                <Tooltip>
+                {/* <Tooltip>
                   <TooltipTrigger asChild>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
@@ -472,7 +473,7 @@ function Users() {
                   <TooltipContent>
                     Filter users by their status
                   </TooltipContent>
-                </Tooltip>
+                </Tooltip> */}
               </div>
 
               {/* Table */}

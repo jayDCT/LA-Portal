@@ -809,7 +809,6 @@ export const LeadsProvider = ({ children }) => {
  
     // If any yield calculation fields changed, send all yield calculation data
     if (yieldCalculationChanged) {
-      console.log('🔄 Yield calculation fields changed, sending updated data')
      
       // Send yield calculation data as separate fields for backend processing
       payload.area = {
