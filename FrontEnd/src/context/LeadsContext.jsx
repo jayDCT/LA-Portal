@@ -24,9 +24,9 @@ export const LeadsProvider = ({ children }) => {
  
   const fetchLeads = async () => {
     try {
-      setLoading(true);
+      // setLoading(true);
       setError(null);
-      console.log('Fetching leads from API...');
+
       const response = await leadsAPI.getAll();
       setLeads(response.data ?? response);
       const leadsData = response.data || response;
@@ -34,7 +34,7 @@ export const LeadsProvider = ({ children }) => {
     } catch (err) {
       setError(err.message);
     } finally {
-      setLoading(false);
+      // setLoading(false);
     }
   };
  
@@ -929,7 +929,7 @@ export const LeadsProvider = ({ children }) => {
  
     setFormLoading(prev => ({ ...prev, submit: true }))
     setFormError(null)
-    const submitToast = toast.loading(originalData ? 'Updating lead...' : 'Creating lead...')
+    // const submitToast = toast.loading(originalData ? 'Updating lead...' : 'Creating lead...')
  
     try {
       const leadPayload = transformLeadPayload(formData, originalData)
