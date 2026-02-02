@@ -703,160 +703,18 @@ function Users() {
       )}
 
       {mode === "add" && (
-        <div className="min-h-screen bg-gray-50 p-6">
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <Button
+        // <div className="min-h-screen bg-gray-50 p-6">
+          <div className="rounded-lg shadow-md p-6">
+            {/* <Button
               variant="outline"
               onClick={() => setMode("list")}
               className="mb-4"
             >
               ← Back to Users
-            </Button>
-            <h2 className="text-xl font-semibold mb-1">Add New User</h2>
+            </Button> */}
+            {/* <h2 className="text-xl font-semibold mb-1">Add New User</h2> */}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-4">
-              <div className="space-y-2">
-                <Label htmlFor="name">Name</Label>
-                <Input
-                  id="name"
-                  value={formData.name}
-                  onChange={(e) =>
-                    setFormData({ ...formData, name: e.target.value })
-                  }
-                  placeholder="Enter user name"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={formData.email}
-                  onChange={(e) =>
-                    setFormData({ ...formData, email: e.target.value })
-                  }
-                  placeholder="Enter email address"
-                />
-              </div>
-              {/* <div className="grid gap-2">
-                <Label htmlFor="password">Password</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  value={formData.password}
-                  onChange={(e) =>
-                    setFormData({ ...formData, password: e.target.value })
-                  }
-                  placeholder="Enter password"
-                />
-              </div> */}
-              <div className="grid gap-2">
-                <Label htmlFor="phone">Phone</Label>
-                <Input
-                  id="phone"
-                  value={formData.phone_number}
-                  onChange={(e) =>
-                    setFormData({ ...formData, phone_number: e.target.value })
-                  }
-                  placeholder="Enter phone number"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label>Role</Label>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="outline" className="w-full justify-between capitalize">
-                      {formData.role || "Select role"}
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width] bg-white border shadow-lg">
-                    <DropdownMenuItem
-                      onClick={() =>
-                        setFormData({ ...formData, role: "tele_caller" })
-                      }
-                      className="cursor-pointer"
-                    >
-                      Telecaller
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() =>
-                        setFormData({ ...formData, role: "land_executive" })
-                      }
-                      className="cursor-pointer"
-                    >
-                      LandExecutive
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() =>
-                        setFormData({ ...formData, role: "feasibility_team" })
-                      }
-                      className="cursor-pointer"
-                    >
-                      Feasibility
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() =>
-                        setFormData({ ...formData, role: "l1_md" })
-                      }
-                      className="cursor-pointer"
-                    >
-                      Management
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() =>
-                        setFormData({ ...formData, role: "cmo_cro" })
-                      }
-                      className="cursor-pointer"
-                    >
-                      Market Analysis 
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() =>
-                        setFormData({ ...formData, role: "legal" })
-                      }
-                      className="cursor-pointer"
-                    >
-                      Legal
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() =>
-                        setFormData({ ...formData, role: "liaison" })
-                      }
-                      className="cursor-pointer"
-                    >
-                      Liaison
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() =>
-                        setFormData({ ...formData, role: "finance" })
-                      }
-                      className="cursor-pointer"
-                    >
-                      Finance
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() =>
-                        setFormData({ ...formData, role: "management" })
-                      }
-                      className="cursor-pointer"
-                    >
-                      Management
-                    </DropdownMenuItem>
-                  
-
-                    <DropdownMenuItem
-                      onClick={() =>
-                        setFormData({ ...formData, role: "all_team" })
-                      }
-                      className="cursor-pointer"
-                    >
-                      AllTeam
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-             
-            </div>
+          
 
             <Card className="border-0 shadow-md bg-white overflow-hidden">
               <div className="h-2 bg-indigo-500 w-full" />
@@ -894,6 +752,7 @@ function Users() {
                 </div>
                 <div className="space-y-2">
                   <PhoneInput
+                  
                     label="Phone"
                     value={formData.phone_number}
                     onChange={(value) => handleInputChange('phone_number', value)}
@@ -1021,7 +880,7 @@ function Users() {
               </div>
             </Card>
           </div>
-        </div>
+        // </div>
       )}
 
       {mode === "edit" && (

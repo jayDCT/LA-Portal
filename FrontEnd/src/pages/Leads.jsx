@@ -353,8 +353,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
 
     // Then calculate yield
     const result = calculateYieldPercentage();
-    console.log('🎯 Calculation Result:', result);
-    console.log('🎯 Current yieldResult from context:', yieldResult);
+
   }, [
     formData, 
     isOSREligible, 
@@ -770,10 +769,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       checkFMBSketch: !!(firstChecklist?.fmbSketchPath),
       checkPattaChitta: !!(firstChecklist?.pattaChittaPath),
 
-      // Yield calculation input fields from yieldCalculation.inputs
-      // Note: areaValue and areaUnit are already mapped above
-      
-      // Channel fields
       channelWidth: (data.yieldCalculation?.inputs?.channel?.width ?? 0).toString(),
       channelLength: (data.yieldCalculation?.inputs?.channel?.mannualLength ?? data.yieldCalculation?.inputs?.channel?.length ?? 0).toString(),
       channelInBetween: (data.yieldCalculation?.inputs?.channel?.inBetweenSite ?? data.yieldCalculation?.inputs?.channel?.inBetween ?? 0).toString(),
@@ -901,7 +896,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         }
       });
       
-      console.log('✅ Site areas updated:', siteAreaUpdates);
       
       // Return the updates for immediate use
       return siteAreaUpdates;
@@ -2847,17 +2841,24 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                             </div>
                             <div>
                               <Label className="text-xs text-gray-600">Unit</Label>
-                              <Select value={formData.areaUnit || "hectare"} onValueChange={(value) => handleChange("areaUnit", value)} disabled={viewMode}>
-                                <SelectTrigger className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}>
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                   <SelectItem value="hectare">Hectare</SelectItem>
-                                  <SelectItem value="cents">Cents</SelectItem>
-                                  <SelectItem value="acres">Acres</SelectItem>
-                                 
-                                </SelectContent>
-                              </Select>
+                              <Select
+  value={formData.areaUnit || "hectare"}
+  onValueChange={(value) => handleChange("areaUnit", value)}
+  disabled={viewMode}
+>
+  <SelectTrigger
+    className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
+  >
+    <SelectValue />
+  </SelectTrigger>
+
+  <SelectContent className="bg-white">
+    <SelectItem value="hectare">Hectare</SelectItem>
+    <SelectItem value="acres">Acres</SelectItem>
+    <SelectItem value="cents">Cents</SelectItem>
+  </SelectContent>
+</Select>
+
                             </div>
                           </div>
                         </div>
@@ -3330,7 +3331,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                         
                         {/* YIELD RESULTS - Visible only after calculation */}
                         {(() => {
-                          console.log('🔍 UI Render Check - yieldResult:', yieldResult);
+                         
                           return yieldResult;
                         })() && (
                           <div className="space-y-3 p-4 bg-green-50 border border-green-200 rounded-md">
