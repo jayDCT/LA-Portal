@@ -174,15 +174,15 @@ export default function Calls() {
                                 disabled={loading}
                                 className="bg-white hover:bg-slate-50 border-slate-200"
                             >
-                                <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
+                                {/* <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} /> */}
                                 Refresh
                             </Button>
                     </div>
                 </div>
 
                 {/* Filters Card */}
-                <Card className="border-none shadow-sm bg-white p-6">
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <Card className="border-none shadow-sm bg-white p-3">
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                         <div className="space-y-2">
                             <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500">Search</Label>
                             <div className="relative">
@@ -304,7 +304,7 @@ export default function Calls() {
                                         </TableCell>
                                     </TableRow>
                                 ) : filteredCalls.length > 0 ? (
-                                    filteredCalls.map((call) => (
+                                    filteredCalls.slice(0,10).map((call) => (
                                         <TableRow
                                             key={call._id}
                                             className="hover:bg-slate-50/80 transition-colors border-slate-100"
