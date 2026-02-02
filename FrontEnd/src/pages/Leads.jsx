@@ -2549,13 +2549,13 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
               </div>
               {/* RIGHT COLUMN – CALL HISTORY */}
               <div className="lg:col-span-4 space-y-3">
-              <Card className="border-0 shadow-md bg-white sticky top-[5px] z-20 mb-2">
+              <Card className="max-h-[30vh] border-0 shadow-md bg-white sticky top-[5px] z-20 mb-2">
                                   <CardHeader>
                     <CardTitle className="text-md text-blue-800">Call History</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     <div>
-                      <div className="h-[25vh] overflow-y-auto border border-gray-200 rounded-lg bg-gray-50/50 p-3 mb-2">
+                      <div className="h-[20vh] overflow-y-auto border border-gray-200 rounded-lg bg-gray-50/50 p-3 mb-2">
                         {calls?.length > 0 ? (
                           <div className="space-y-2">
                             {calls.map((call, idx) => (
@@ -2580,7 +2580,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                             ))}
                           </div>
                         ) : (
-                          <div className="flex flex-col items-center justify-center h-full text-gray-500">
+                          <div className="flex flex-col items-center justify-center max-h-[30vh] text-gray-500">
                             <div className="text-center">
                               <div className="text-lg font-medium mb-2">
                                 {data ? "No call history available" : "New lead - No calls yet"}
@@ -2597,7 +2597,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                 </Card>
 
                 {/* YIELD CARD */}
-                <Card className="border-0 shadow-md bg-white sticky top-[330px] mt-2 mb-4 max-h-[45vh] flex flex-col">           
+                <Card className="border-0 shadow-md bg-white sticky top-[330px] mt-2 mb-4 max-h-[40vh] flex flex-col">           
                   <CardContent className="flex-1 overflow-y-auto">
                    
 
