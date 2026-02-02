@@ -2760,39 +2760,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                 {/* YIELD CARD */}
                 <Card className="border-0 shadow-md bg-white sticky top-[350px] mt-2 mb-4 max-h-[50vh] flex flex-col">           
                   <CardContent className="flex-1 overflow-y-auto">
-                    <div className="space-y-4">
-                      {/* <div className="space-y-2">
-                        <Label className="text-gray-700 font-medium">Yield (%)</Label>
-                        {viewMode ? (
-                          <div className="p-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-800 min-h-[40px] flex items-center">
-                            {formData.yield ? `${formData.yield}%` : "-"}
-                          </div>
-                        ) : (
-                          <div className="relative">
-                            <Input 
-                              value={formData.yield} 
-                              onChange={(e) => handleChange("yield", e.target.value)} 
-                              className="bg-gray-50/50 pr-8" 
-                              placeholder="Enter yield percentage"
-                            />
-                            <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm">%</span>
-                          </div>
-                        )}
-                      </div> */}
-
-                      {/* {formData.yield && (
-                        <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                          <div className="flex items-center space-x-2">
-                            <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
-                            <p className="text-sm text-blue-700">
-                              Current yield: <span className="font-semibold">{formData.yield}%</span>
-                            </p>
-                          </div>
-                        </div>
-                      ) : (
-                        <p className="text-sm text-gray-400 italic mt-2">No call history</p>
-                      )} */}
-                    </div>
+                   
 
                     {/* YIELD - Hidden for specific roles */}
                     {data && !["tele_caller", "land_executive", "feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
@@ -2808,8 +2776,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                     )}
 
 
-
-                    {/* YIELD CALCULATION INPUTS - Hidden for specific roles */}
+               
                     {!["tele_caller", "land_executive", "feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
                       <div className="space-y-6 border-t pt-6">
                         <Label className="text-md font-medium text-blue-800">Yield Calculation Fields</Label>
