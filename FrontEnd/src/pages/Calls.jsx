@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
-import { Search, RefreshCw, Calendar as CalendarIcon, Phone, User, Hash, FileText, MessageSquare, ChevronDown, ChevronUp } from "lucide-react"
+import { Search, RefreshCw, Calendar as CalendarIcon, Phone, User, Hash, FileText, MessageSquare, ChevronDown, ChevronUp, X } from "lucide-react"
 import { useCalls } from "@/context/CallsContext"
 import {
     Table,
@@ -96,11 +96,49 @@ export default function Calls() {
 
             const matchesUser = userFilter === "all" || (call.userId === userFilter) || (call.created_by?._id === userFilter)
 
-            const callDate = new Date(call.created_at || call.createdAt)
-            const matchesFromDate = !fromDate || callDate >= new Date(fromDate)
-            const matchesToDate = !toDate || callDate <= new Date(toDate + "T23:59:59")
+            // Enhanced date filtering with better error handling
+            let matchesDateFrom = true;
+            let matchesDateTo = true;
+            
+            if (fromDate || toDate) {
+                const callDateStr = call.created_at || call.createdAt;
+                
+                if (callDateStr) {
+                    try {
+                        const callDate = new Date(callDateStr);
+                        
+                        // Check if the date is valid
+                        if (!isNaN(callDate.getTime())) {
+                            if (fromDate) {
+                                const fromDateObj = new Date(fromDate);
+                                fromDateObj.setHours(0, 0, 0, 0); // Start of From date
+                                matchesDateFrom = callDate >= fromDateObj;
+                            }
+                            
+                            if (toDate) {
+                                const toDateObj = new Date(toDate);
+                                toDateObj.setHours(23, 59, 59, 999); // End of To date
+                                matchesDateTo = callDate <= toDateObj;
+                            }
+                        } else {
+                            // If call date is invalid, exclude it from date-filtered results
+                            matchesDateFrom = false;
+                            matchesDateTo = false;
+                        }
+                    } catch (error) {
+                        console.error('Date parsing error:', error);
+                        // If there's an error parsing dates, exclude the call
+                        matchesDateFrom = false;
+                        matchesDateTo = false;
+                    }
+                } else {
+                    // If call has no date, exclude it from date-filtered results
+                    matchesDateFrom = false;
+                    matchesDateTo = false;
+                }
+            }
 
-            return matchesSearch && matchesUser && matchesFromDate && matchesToDate
+            return matchesSearch && matchesUser && matchesDateFrom && matchesDateTo
         })
     }, [calls, searchTerm, userFilter, fromDate, toDate])
 
@@ -184,6 +222,7 @@ export default function Calls() {
                                     value={fromDate}
                                     onChange={(e) => setFromDate(e.target.value)}
                                     className="pl-10 border-slate-200 focus:ring-indigo-500"
+                                    max={toDate || new Date().toISOString().split('T')[0]} // Prevent future dates and ensure From <= To
                                 />
                             </div>
                         </div>
@@ -197,8 +236,29 @@ export default function Calls() {
                                     value={toDate}
                                     onChange={(e) => setToDate(e.target.value)}
                                     className="pl-10 border-slate-200 focus:ring-indigo-500"
+                                    min={fromDate} // Ensure To >= From
+                                    max={new Date().toISOString().split('T')[0]} // Prevent future dates
                                 />
                             </div>
+                        </div>
+
+                        {/* Clear Date Filters Button */}
+                        <div className="space-y-2">
+                            <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500 invisible">Actions</Label>
+                            {(fromDate || toDate) && (
+                                <Button 
+                                    variant="outline" 
+                                    size="sm" 
+                                    onClick={() => {
+                                        setFromDate("");
+                                        setToDate("");
+                                    }}
+                                    className="w-full border-slate-200 text-slate-600 hover:bg-slate-50"
+                                >
+                                    <X className="h-4 w-4 mr-1" />
+                                    Clear Dates
+                                </Button>
+                            )}
                         </div>
                     </div>
                 </Card>

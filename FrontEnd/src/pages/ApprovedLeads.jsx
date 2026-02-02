@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
 import { format } from "date-fns";
-import { Search, MoreVertical, RefreshCw, Eye, ChevronDown, AlertCircle } from "lucide-react";
+import { Search, MoreVertical, RefreshCw, Eye, ChevronDown, AlertCircle, X } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { formatCallDate } from "@/utils/dateUtils";
 import { useLeads } from "../context/LeadsContext";
@@ -84,40 +84,53 @@ export default function ApprovedLeads() {
       (lead.lead_id && lead.lead_id.toLowerCase().includes(searchLower)) ||
       (lead.location && lead.location.toLowerCase().includes(searchLower));
      
-      const matchesDate = (() => {
-        if (!dateFrom && !dateTo) return true;
+      let matchesDateFrom = true;
+      let matchesDateTo = true;
       
-        const leadDate = new Date(
-          lead.date || lead.created_at || lead.updated_at
-        );
-      
-        if (isNaN(leadDate)) return false;
-      
-        let from = null;
-        let to = null;
-      
-        if (dateFrom) {
-          from = new Date(dateFrom);
-          from.setHours(0, 0, 0, 0); // start of day
+      if (dateFrom || dateTo) {
+        const leadDateStr = lead.date || lead.created_at || lead.updated_at || lead.createdAt;
+        
+        if (leadDateStr) {
+          try {
+            const leadDate = new Date(leadDateStr);
+            
+            // Check if the date is valid
+            if (!isNaN(leadDate.getTime())) {
+              if (dateFrom) {
+                const fromDate = new Date(dateFrom);
+                fromDate.setHours(0, 0, 0, 0); // Start of From date
+                matchesDateFrom = leadDate >= fromDate;
+              }
+              
+              if (dateTo) {
+                const toDate = new Date(dateTo);
+                toDate.setHours(23, 59, 59, 999); // End of To date
+                matchesDateTo = leadDate <= toDate;
+              }
+            } else {
+              // If lead date is invalid, exclude it from date-filtered results
+              matchesDateFrom = false;
+              matchesDateTo = false;
+            }
+          } catch (error) {
+            console.error('Date parsing error:', error);
+            // If there's an error parsing dates, exclude the lead
+            matchesDateFrom = false;
+            matchesDateTo = false;
+          }
+        } else {
+          // If lead has no date, exclude it from date-filtered results
+          matchesDateFrom = false;
+          matchesDateTo = false;
         }
-      
-        if (dateTo) {
-          to = new Date(dateTo);
-          to.setHours(23, 59, 59, 999); // end of day
-        }
-      
-        if (from && to) return leadDate >= from && leadDate <= to;
-        if (from) return leadDate >= from;
-        if (to) return leadDate <= to;
-      
-        return true;
-      })();
+      }
       
    
     const matchesStatus = statusFilter === "all" ||
-      (lead.lead_status && lead.lead_status.toLowerCase() === statusFilter.toLowerCase());
+      (lead.lead_status && lead.lead_status.toLowerCase() === statusFilter.toLowerCase()) ||
+      (lead.lead_stage && lead.lead_stage.toLowerCase() === statusFilter.toLowerCase());
  
-    return matchesSearch && matchesDate && matchesStatus;
+    return matchesSearch && matchesDateFrom && matchesDateTo && matchesStatus;
   });
  
   return (
@@ -200,23 +213,45 @@ export default function ApprovedLeads() {
  
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
-                  <Input
-                    type="date"
-                    value={dateFrom}
-                    onChange={(e) => setFromDate(e.target.value)}
-                    className="w-[150px] border-gray-300"
+                  <Input 
+                    type="date" 
+                    value={dateFrom} 
+                    onChange={(e) => {
+                      setDateFrom(e.target.value);
+                    }} 
+                    className="w-[150px] border-gray-300" 
+                    max={dateTo || new Date().toISOString().split('T')[0]} // Prevent future dates and ensure From <= To
                   />
                 </div>
- 
+
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">To:</Label>
-                  <Input
-                    type="date"
-                    value={dateTo}
-                    onChange={(e) => setToDate(e.target.value)}
-                    className="w-[150px] border-gray-300"
+                  <Input 
+                    type="date" 
+                    value={dateTo} 
+                    onChange={(e) => {
+                      setDateTo(e.target.value);
+                    }} 
+                    className="w-[150px] border-gray-300" 
+                    min={dateFrom} // Ensure To >= From
+                    max={new Date().toISOString().split('T')[0]} // Prevent future dates
                   />
                 </div>
+
+                {(dateFrom || dateTo) && (
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => {
+                      setDateFrom("");
+                      setDateTo("");
+                    }}
+                    className="text-gray-600 border-gray-300"
+                  >
+                    <X className="h-4 w-4 mr-1" />
+                    Clear Dates
+                  </Button>
+                )}
               </div>
  
               {/* Table */}
