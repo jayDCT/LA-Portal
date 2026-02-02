@@ -84,12 +84,35 @@ export default function ApprovedLeads() {
       (lead.lead_id && lead.lead_id.toLowerCase().includes(searchLower)) ||
       (lead.location && lead.location.toLowerCase().includes(searchLower));
      
-    const matchesDate = !dateFrom && !dateTo ? true : (() => {
-      const leadDate = new Date(lead.date || lead.createdAt || lead.updatedAt);
-      const fromDateObj = dateFrom ? new Date(dateFrom) : new Date("1900-01-01");
-      const toDateObj = dateTo ? new Date(dateTo) : new Date("2100-12-31");
-      return leadDate >= fromDateObj && leadDate <= toDateObj;
-    })();
+      const matchesDate = (() => {
+        if (!dateFrom && !dateTo) return true;
+      
+        const leadDate = new Date(
+          lead.date || lead.created_at || lead.updated_at
+        );
+      
+        if (isNaN(leadDate)) return false;
+      
+        let from = null;
+        let to = null;
+      
+        if (dateFrom) {
+          from = new Date(dateFrom);
+          from.setHours(0, 0, 0, 0); // start of day
+        }
+      
+        if (dateTo) {
+          to = new Date(dateTo);
+          to.setHours(23, 59, 59, 999); // end of day
+        }
+      
+        if (from && to) return leadDate >= from && leadDate <= to;
+        if (from) return leadDate >= from;
+        if (to) return leadDate <= to;
+      
+        return true;
+      })();
+      
    
     const matchesStatus = statusFilter === "all" ||
       (lead.lead_status && lead.lead_status.toLowerCase() === statusFilter.toLowerCase());
