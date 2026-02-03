@@ -2,10 +2,27 @@ import Lead from "../models/Lead.js";
 
 export const getDashboardStats = async (req, res) => {
   try {
-    const { location } = req.query;
+    const { location, fromDate, toDate } = req.query;
     
     // Create a base match stage that will be used in all aggregations
-    const matchStage = location ? { location } : {};
+    let matchStage = {};
+    
+    // Add location filter if provided
+    if (location) {
+      matchStage.location = location;
+    }
+    
+    // Add date range filter if provided
+    if (fromDate || toDate) {
+      const dateFilter = {};
+      if (fromDate) {
+        dateFilter.$gte = new Date(fromDate);
+      }
+      if (toDate) {
+        dateFilter.$lte = new Date(toDate + 'T23:59:59.999Z'); // Include end date
+      }
+      matchStage.date = dateFilter;
+    }
     
     const dashboardData = await Lead.aggregate([
       // Add a $match stage at the beginning to filter by location if provided

@@ -83,19 +83,18 @@ const PhoneInput = React.forwardRef(({
   const hasError = showValidation && touched && error;
 
   return (
-    <div className="space-y-2 w-full">
+    <div className="space-y-2  w-full">
       {label && (
         <Label className="text-gray-700 font-medium">
           {label}
-          {/* {required && <span className="text-red-500 ml-1">*</span>} */}
         </Label>
       )}
       
-      <div className="relative">
+      <div className="relative mt-1">
         <Tooltip>
           <TooltipTrigger asChild>
             <Input
-            style ={{width: width}}
+            style ={{width:"580px"}}
               ref={ref}
               type="tel"
               value={inputValue}
@@ -117,7 +116,7 @@ const PhoneInput = React.forwardRef(({
         </Tooltip>
         
         {/* Phone icon */}
-        <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+        {/* <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
           <svg
             className={cn(
               "h-4 w-4",
@@ -134,7 +133,7 @@ const PhoneInput = React.forwardRef(({
               d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
             />
           </svg>
-        </div>
+        </div> */}
       </div>
       
       {/* Error message */}

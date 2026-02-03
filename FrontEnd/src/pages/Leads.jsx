@@ -15,7 +15,6 @@ import { ChevronLeft, Upload, FileText, CheckCircle2, AlertCircle, Loader2 } fro
 import LeadStepper from "@/components/ui/LeadStepper"
 import toast from "react-hot-toast"
 
-const yesNo = (v) => (v ? "Yes" : "No")
 
 export default function Leads({ data = null, onSubmit, onClose, viewMode = false, currentStep, onStepChange, editableFields = null, stepperOnly = false, hideStepper = false, calls = [] }) {
   const { mediators, loading: mediatorsLoading, fetched: mediatorsFetched, fetchMediators } = useMediators()
@@ -31,14 +30,10 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     return editableFields.includes(fieldName);
   };
 
-  // Form persistence key
-  // const FORM_STORAGE_KEY = 'leads_form_draft';
-
-  // Track if form has unsaved changes
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Static roles for assignment (matching LeadStepper)
+
   const STATIC_ROLES = [
     "tele_caller",
     "land_executive",
@@ -130,10 +125,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     remark: "",
     lead_stage: "Enquired",
 
-    // Yield Calculation (UI-only for now; backend schema doesn't store these fields yet)
     yield: "",
 
-    // Competitor Analysis (mapped to competitorAnalysis[] on submit)
     competitorDeveloperName: "",
     competitorProjectName: "",
     competitorProductType: "",

@@ -108,7 +108,10 @@ function Profile() {
       <div className="bg-white border-b">
         <div className="max-w-7xl mx-auto px-6 py-6">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Profile Settings</h1>
+            
+            <h1 className="text-2xl font-bold text-indigo-600 tracking-tight">
+            Profile Settings
+                  </h1>
             <p className="text-gray-600 mt-1">Manage your account information and security settings</p>
           </div>
         </div>
@@ -118,7 +121,7 @@ function Profile() {
       <div className="max-w-7xl mx-auto px-6 py-8">
         {/* Profile Header Card */}
         <Card className="bg-white shadow-sm mb-6 overflow-hidden">
-          <div className="bg-gradient-to-r from-indigo-500 to-purple-600 h-32"></div>
+          <div className="bg-indigo-500 h-32"></div>
           <div className="px-8 pb-8">
             <div className="flex flex-col md:flex-row md:items-end md:justify-between -mt-16">
               <div className="flex flex-col sm:flex-row items-start sm:items-end gap-6">
@@ -132,13 +135,13 @@ function Profile() {
                       </span>
                     )}
                   </div>
-                  <button className="absolute bottom-2 right-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full p-2 shadow-lg transition-colors">
+                  {/* <button className="absolute bottom-2 right-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full p-2 shadow-lg transition-colors">
                     <Camera className="h-4 w-4" />
-                  </button>
+                  </button> */}
                 </div>
-                <div className="pb-2">
-                  <h2 className="text-2xl font-bold text-gray-900">{profile.name || 'Unknown User'}</h2>
-                  <p className="text-gray-600 mt-1">{profile.email || 'No email available'}</p>
+                <div className="pb-2 mb-5">
+                  <h2 className="text-2xl font-bold text-white-900">{profile.name.toUpperCase()  || 'Unknown User'}</h2>
+                  {/* <p className="text-gray-600 mt-1">{profile.email || 'No email available'}</p> */}
                   <div className="flex flex-wrap gap-2 mt-3">
                     <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border ${getRoleColor(profile.role)}`}>
                       <Shield className="h-3 w-3 mr-1" />
@@ -168,7 +171,7 @@ function Profile() {
                       Edit Profile
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="bg-white sm:max-w-[500px]">
+                  <DialogContent className="bg-white sm:max-w-160">
                     <DialogHeader>
                       <DialogTitle className="text-xl font-semibold">Edit Profile Information</DialogTitle>
                     </DialogHeader>
@@ -255,7 +258,7 @@ function Profile() {
                   <p className="text-sm text-gray-900 mt-1">{profile.phone_number || 'No phone number'}</p>
                 </div>
               </div>
-              <div className="flex items-start gap-4">
+              {/* <div className="flex items-start gap-4">
                 <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-purple-100">
                   <Calendar className="h-5 w-5 text-purple-600" />
                 </div>
@@ -263,7 +266,7 @@ function Profile() {
                   <p className="text-sm font-medium text-gray-500">Joined Date</p>
                   <p className="text-sm text-gray-900 mt-1">{profile.created_at ? new Date(profile.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : 'Unknown join date'}</p>
                 </div>
-              </div>
+              </div> */}
             </div>
           </Card>
 
@@ -307,12 +310,12 @@ function Profile() {
                 <div className="flex-1">
                   <p className="text-sm font-medium text-gray-500">Password</p>
                   <p className="text-sm text-gray-900 mt-1">••••••••</p>
-                  <button
+                  {/* <button
                     onClick={() => navigate('/pages/change-password')}
                     className="text-xs text-indigo-600 hover:text-indigo-700 font-medium mt-1"
                   >
                     Change password
-                  </button>
+                  </button> */}
                 </div>
               </div>
             </div>
@@ -330,7 +333,7 @@ function Profile() {
                 <h4 className="font-semibold text-gray-900">Security Tip</h4>
                 <p className="text-sm text-gray-600 mt-1">
                   Keep your account secure by using a strong password and never sharing your credentials with others.
-                  Consider enabling two-factor authentication for added security.
+                 
                 </p>
               </div>
             </div>

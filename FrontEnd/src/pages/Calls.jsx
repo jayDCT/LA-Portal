@@ -75,9 +75,7 @@ export default function Calls() {
         const loadCalls = async () => {
             try {
                 await fetchCalls()
-                if (apiCalls.length > 0) {
-                    toast.success(`Loaded ${apiCalls.length} calls`)
-                }
+               
             } catch (err) {
                 toast.error('Failed to load calls. Please try again.')
                 console.error('Error loading calls:', err)
