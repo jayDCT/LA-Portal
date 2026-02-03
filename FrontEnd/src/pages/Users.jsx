@@ -803,11 +803,27 @@ function Users() {
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         onClick={() =>
+                          setFormData({ ...formData, role: "analytics_team" })
+                        }
+                        className="cursor-pointer"
+                      >
+                        Analytics Team
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() =>
                           setFormData({ ...formData, role: "feasibility_team" })
                         }
                         className="cursor-pointer"
                       >
                         Feasibility Team
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() =>
+                          setFormData({ ...formData, role: "field_study" })
+                        }
+                        className="cursor-pointer"
+                      >
+                        Field Study
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         onClick={() =>
@@ -856,6 +872,14 @@ function Users() {
                         className="cursor-pointer"
                       >
                         Admin
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() =>
+                          setFormData({ ...formData, role: "management_md_1st_level" })
+                        }
+                        className="cursor-pointer"
+                      >
+                        Management MD 1st Level
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
