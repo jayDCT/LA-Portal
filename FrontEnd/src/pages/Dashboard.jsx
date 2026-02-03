@@ -180,6 +180,16 @@ function Dashboard() {
     refreshDashboard,
     updateFilters,
   } = useDashboard();
+  
+  // Refresh dashboard data with current filters
+  const handleRefreshDashboard = () => {
+    fetchDashboardData({
+      fromDate,
+      toDate,
+      location: selectedLocation.name !== "All Locations" ? selectedLocation.name : undefined
+    });
+  };
+
   const [locations, setLocations] = useState([
     { label: "All Locations", value: "all" },
   ]);
@@ -380,32 +390,30 @@ function Dashboard() {
 
             {/* From Date */}
             <div className="flex items-center gap-2">
-              <Label className="text-sm text-gray-600 whitespace-nowrap">
-                From
-              </Label>
-              <Input
-                type="date"
-                value={fromDate}
-                onChange={(e) => setFromDate(e.target.value)}
-                className="w-full"
-                max={toDate || new Date().toISOString().split("T")[0]}
-                disabled={loading}
+              <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
+              <Input 
+                type="date" 
+                value={fromDate} 
+                onChange={(e) => {
+                  setFromDate(e.target.value);
+                }} 
+                className="w-[150px] border-gray-300" 
+                max={toDate || new Date().toISOString().split('T')[0]} // Prevent future dates and ensure From <= To
               />
             </div>
 
             {/* To Date */}
             <div className="flex items-center gap-2">
-              <Label className="text-sm text-gray-600 whitespace-nowrap">
-                To
-              </Label>
-              <Input
-                type="date"
-                value={toDate}
-                onChange={(e) => setToDate(e.target.value)}
-                className="w-[150px]"
-                min={fromDate}
-                max={new Date().toISOString().split("T")[0]}
-                disabled={loading}
+              <Label className="text-sm text-gray-600 whitespace-nowrap">To:</Label>
+              <Input 
+                type="date" 
+                value={toDate} 
+                onChange={(e) => {
+                  setToDate(e.target.value);
+                }} 
+                className="w-[150px] border-gray-300" 
+                min={fromDate} // Ensure To >= From
+                max={new Date().toISOString().split('T')[0]} // Prevent future dates
               />
             </div>
 
@@ -437,7 +445,7 @@ function Dashboard() {
               size="sm"
               onClick={async () => {
                 try {
-                  await refreshDashboard();
+                  await handleRefreshDashboard();
                   toast.success("Dashboard data refreshed");
                 } catch (error) {
                   console.error("Error refreshing data:", error);
