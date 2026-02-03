@@ -41,16 +41,16 @@ export const LeadsProvider = ({ children }) => {
             return true;
           }
           
-          // User can see lead if it's currently assigned to their role
+          // User can see lead if it's currently assigned to them specifically (by user_id)
           if (lead.assignedTo && Array.isArray(lead.assignedTo)) {
             return lead.assignedTo.some(assignment => 
-              assignment.role === currentUserRole
+              assignment.user_id === currentUserInfo.user_id
             );
           }
           
           // Handle case where assignedTo is a single object
           if (lead.assignedTo && typeof lead.assignedTo === 'object') {
-            return lead.assignedTo.role === currentUserRole;
+            return lead.assignedTo.user_id === currentUserInfo.user_id;
           }
           
           return false;
@@ -85,16 +85,16 @@ export const LeadsProvider = ({ children }) => {
             return true;
           }
           
-          // User can see lead if it's currently assigned to their role
+          // User can see lead if it's currently assigned to them specifically (by user_id)
           if (lead.assignedTo && Array.isArray(lead.assignedTo)) {
             return lead.assignedTo.some(assignment => 
-              assignment.role === currentUserRole
+              assignment.user_id === currentUserInfo.user_id
             );
           }
           
           // Handle case where assignedTo is a single object
           if (lead.assignedTo && typeof lead.assignedTo === 'object') {
-            return lead.assignedTo.role === currentUserRole;
+            return lead.assignedTo.user_id === currentUserInfo.user_id;
           }
           
           return false;
@@ -128,16 +128,16 @@ export const LeadsProvider = ({ children }) => {
             return true;
           }
           
-          // User can see lead if it's currently assigned to their role
+          // User can see lead if it's currently assigned to them specifically (by user_id)
           if (lead.assignedTo && Array.isArray(lead.assignedTo)) {
             return lead.assignedTo.some(assignment => 
-              assignment.role === currentUserRole
+              assignment.user_id === currentUserInfo.user_id
             );
           }
           
           // Handle case where assignedTo is a single object
           if (lead.assignedTo && typeof lead.assignedTo === 'object') {
-            return lead.assignedTo.role === currentUserRole;
+            return lead.assignedTo.user_id === currentUserInfo.user_id;
           }
           
           return false;
@@ -342,10 +342,6 @@ export const LeadsProvider = ({ children }) => {
       console.log('🔍 Extracted from object:', roleValue);
     }
    
-    if (!roleValue || roleValue === getCurrentUserRole()) {
-      return getCurrentUserInfo()
-    }
-   
     // If a specific user ID is provided, find that user's info
     if (selectedUserId && users.length > 0) {
       const selectedUser = users.find(user =>
@@ -357,9 +353,14 @@ export const LeadsProvider = ({ children }) => {
         return {
           user_id: selectedUserId,
           name: selectedUser.name || `User ${selectedUserId}`,
-          role: roleValue
+          role: roleValue || selectedUser.role
         };
       }
+    }
+   
+    // If no specific user found or no selectedUserId, use current user info for same role or create role-based user
+    if (!roleValue || roleValue === getCurrentUserRole()) {
+      return getCurrentUserInfo()
     }
    
     // Default: create a user object for the role
@@ -489,7 +490,7 @@ export const LeadsProvider = ({ children }) => {
   }, []);
  
   // Transform form data to API payload
-  const transformLeadPayload = useCallback((formData, originalData = null) => {
+  const transformLeadPayload = useCallback((formData, originalData = null, users = []) => {
     const yesNo = (v) => (v ? "Yes" : "No")
     const currentRoleValue = getCurrentUserRole()
  
@@ -554,7 +555,7 @@ export const LeadsProvider = ({ children }) => {
     // For new leads, send all fields
     if (!originalData) {
       const currentUserInfo = getCurrentUserInfo();
-      const assignedUserInfo = getAssignedUserInfo(formData.assignedTo || currentRoleValue, formData.assignToUser);
+      const assignedUserInfo = getAssignedUserInfo(formData.assignedTo || currentRoleValue, formData.assignToUser, users);
  
      
       const payload = {
@@ -784,7 +785,7 @@ export const LeadsProvider = ({ children }) => {
    
     // Handle role assignments
     const currentUserInfo = getCurrentUserInfo();
-    const assignedUserInfo = getAssignedUserInfo(formData.assignedTo || currentRoleValue, formData.assignToUser);
+    const assignedUserInfo = getAssignedUserInfo(formData.assignedTo || currentRoleValue, formData.assignToUser, users);
    
     // Ensure we're comparing role strings properly
     const originalCurrentRole = Array.isArray(originalData?.currentRole) ? originalData.currentRole[0]?.role : originalData?.currentRole;
@@ -1005,7 +1006,7 @@ export const LeadsProvider = ({ children }) => {
   }, []);
  
   // Submit lead form
-  const submitLeadForm = useCallback(async (formData, originalData = null, files = {}) => {
+  const submitLeadForm = useCallback(async (formData, originalData = null, files = {}, users = []) => {
     const validationErrors = validateLeadForm(formData)
     if (Object.keys(validationErrors).length > 0) {
       const errorMessages = Object.values(validationErrors).join('\n')
@@ -1024,7 +1025,7 @@ export const LeadsProvider = ({ children }) => {
     // const submitToast = toast.loading(originalData ? 'Updating lead...' : 'Creating lead...')
  
     try {
-      const leadPayload = transformLeadPayload(formData, originalData)
+      const leadPayload = transformLeadPayload(formData, originalData, users)
      
       const filesToUpload = {
         ...(formData.checkFMBSketch && formData.fileFMBSketch ? { fmb_sketch: formData.fileFMBSketch } : {}),
