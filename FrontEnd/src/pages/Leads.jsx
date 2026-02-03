@@ -121,7 +121,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     frontage: "",
     roadWidth: "",
     sspde: "No",
-    leadStatus: "warm",
+    leadStatus: "Warm",
     remark: "",
     lead_stage: "Enquired",
 
@@ -489,7 +489,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         frontage: "",
         roadWidth: "",
         sspde: "No",
-        leadStatus: "warm",
+        leadStatus: "Warm",
         remark: "",
         lead_stage: "Enquired",
 
