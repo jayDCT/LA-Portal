@@ -1079,7 +1079,11 @@ function Mediators() {
                             {mediator.email || 'N/A'}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                            {formatDisplayDate(mediator.created_at)}
+                            {mediator.created_at ? new Date(mediator.created_at).toLocaleDateString('en-US', { 
+                              month: 'short', 
+                              day: '2-digit', 
+                              year: 'numeric' 
+                            }) : '-'}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                             {mediator.linked_executive || 'N/A'}
