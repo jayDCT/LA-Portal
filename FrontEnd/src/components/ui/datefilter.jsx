@@ -27,7 +27,6 @@ const DateFilter = ({
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
 
   const handleDateSelect = (newRange) => {
-    console.log('Date selected:', newRange);
     setDateRange(newRange);
     if (onDateChange && newRange) {
       const formattedDates = {

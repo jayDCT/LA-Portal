@@ -16,7 +16,7 @@ router.post(
 );
 
 router.put("/update/:mediatorId", verifyToken, mediatorController.updateMediator);
-router.delete("/delete/:mediatorId", verifyToken, mediatorController.deleteMediator);
+router.delete("/delete/:mediatorId", verifyToken, mediatorController.softDeleteMediator);
 router.get("/all", verifyToken, mediatorController.getAllMediators);
 
 module.exports = router;

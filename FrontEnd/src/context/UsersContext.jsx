@@ -1,8 +1,11 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { usersAPI } from '../services/api';
- 
+import { getUserId } from '../utils/authStorage';
+import toast from 'react-hot-toast';
+import { Check, AlertTriangle } from 'lucide-react';
+
 const UsersContext = createContext(null);
- 
+
 export const useUsers = () => {
   const context = useContext(UsersContext);
   if (!context) {
@@ -23,9 +26,7 @@ export const UsersProvider = ({ children }) => {
       const response = await usersAPI.getAll();
       setUsers(response);
     } catch (err) {
-      console.error('Error fetching users:', err);
       setError(err.message);
-      // Don't throw - let UI handle the error state
     } finally {
       setLoading(false);
     }
@@ -38,7 +39,6 @@ export const UsersProvider = ({ children }) => {
       const response = await usersAPI.getById(id);
       return response;
     } catch (err) {
-      console.error('Error fetching user:', err);
       setError(err.message);
       throw err;
     } finally {
@@ -51,8 +51,8 @@ export const UsersProvider = ({ children }) => {
       setLoading(true);
       setError(null);
      
-      // Add created_by field from localStorage or use a default value
-      const createdBy = localStorage.getItem('userId') || userData.created_by || '65a9c4e7f1b2d12345678900';
+      // Add created_by field from authStorage or use a default value
+      const createdBy = getUserId() || userData.created_by;
       const userDataWithCreator = { ...userData, created_by: createdBy };
      
       const response = await usersAPI.create(userDataWithCreator);
@@ -69,7 +69,6 @@ export const UsersProvider = ({ children }) => {
         return response;
       }
     } catch (err) {
-      console.error('Error creating user:', err);
       setError(err.message);
       throw err;
     } finally {
@@ -120,7 +119,6 @@ export const UsersProvider = ({ children }) => {
         prev.filter(user => user.user_id !== id)
       );
     } catch (err) {
-      console.error('Error deleting user:', err);
       setError(err.message);
       throw err;
     } finally {

@@ -21,14 +21,14 @@ exports.createMediator = async (req, res) => {
 
     if (!req.files?.pan_upload || !req.files?.aadhar_upload) {
       return res.status(400).json({
-        message: "Please upload both PAN and Aadhaar documents"
+        message: "PAN and Aadhar images are required"
       });
     }
 
     const existingMediator = await Mediator.findOne({ email });
     if (existingMediator) {
       return res.status(409).json({
-        message: "This email is already registered"
+        message: "Mediator with this email already exists"
       });
     }
 
@@ -55,7 +55,7 @@ exports.createMediator = async (req, res) => {
     });
   } catch (error) {
     return res.status(500).json({
-      message: "Could not create mediator. Please try again.",
+      message: "Server error",
       error: error.message
     });
   }
@@ -130,45 +130,13 @@ exports.updateMediator = async (req, res) => {
     });
   } catch (error) {
     return res.status(500).json({
-      message: "Could not update mediator. Please try again.",
+      message: "Server error",
       error: error.message
     });
   }
 };
 
-// exports.softDeleteMediator = async (req, res) => {
-//   try {
-//     const { mediatorId } = req.params;
-
-//     const mediator = await Mediator.findById(mediatorId);
-//     if (!mediator) {
-//       return res.status(404).json({
-//         message: "Mediator not found"
-//       });
-//     }
-
-//     if (mediator.status === "inactive") {
-//       return res.status(400).json({
-//         message: "Mediator already inactive"
-//       });
-//     }
-
-//     mediator.status = "inactive";
-//     await mediator.save();
-
-//     return res.status(200).json({
-//       message: "Mediator soft deleted successfully",
-//       data: mediator
-//     });
-//   } catch (error) {
-//     return res.status(500).json({
-//       message: "Server error",
-//       error: error.message
-//     });
-//   }
-// };
-
-exports.deleteMediator = async (req, res) => {
+exports.softDeleteMediator = async (req, res) => {
   try {
     const { mediatorId } = req.params;
 
@@ -191,18 +159,16 @@ exports.deleteMediator = async (req, res) => {
     await Mediator.findByIdAndDelete(mediatorId);
 
     return res.status(200).json({
-      message: "Mediator deleted successfully",
+      message: "Mediator soft deleted successfully",
       data: mediator
     });
-
   } catch (error) {
     return res.status(500).json({
-      message: "Could not delete mediator. Please try again.",
+      message: "Server error",
       error: error.message
     });
   }
 };
-
 
 exports.getAllMediators = async (req, res) => {
   try {
@@ -224,7 +190,7 @@ exports.getAllMediators = async (req, res) => {
     });
   } catch (error) {
     return res.status(500).json({
-      message: "Could not load mediators. Please try again.",
+      message: "Server error",
       error: error.message
     });
   }

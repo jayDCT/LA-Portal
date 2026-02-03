@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
 import { format } from "date-fns";
-import { Search, MoreVertical, RefreshCw, Eye, ChevronDown, AlertCircle } from "lucide-react";
+import { Search, MoreVertical, RefreshCw, Eye, ChevronDown, AlertCircle, X } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { formatCallDate } from "@/utils/dateUtils";
 import { useLeads } from "../context/LeadsContext";
@@ -18,15 +18,12 @@ const getStatusBadge = (status) => {
   switch (status?.toUpperCase()) {
     case 'PURCHASED':
       return 'bg-blue-100 text-blue-800';
-    case 'COMPLETED':
-      return 'bg-green-100 text-green-800';
-    case 'CANCELLED':
-      return 'bg-red-100 text-red-800';
+   
     default:
       return 'bg-gray-100 text-gray-800';
   }
 };
-
+ 
 const PurchasedLeads = () => {
   const { purchasedLeads, loading, error, fetchPurchasedLeads } = useLeads();
   const [searchTerm, setSearchTerm] = useState("");
@@ -38,16 +35,14 @@ const PurchasedLeads = () => {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [currentStep, setCurrentStep] = useState(1);
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
-
+ 
   const leadComments = [
     selectedLead?.remark,
     selectedLead?.comment,
   ]
     .map((v) => (typeof v === "string" ? v.trim() : ""))
     .filter((text) => Boolean(text));
-
+ 
   useEffect(() => {
     fetchPurchasedLeads()
   }, [])
@@ -67,31 +62,54 @@ const PurchasedLeads = () => {
       (lead.lead_id && lead.lead_id.toLowerCase().includes(searchLower)) ||
       (lead.location && lead.location.toLowerCase().includes(searchLower)) ||
       (lead.leadType && lead.leadType.toLowerCase().includes(searchLower));
-
-    const matchesDate = !dateFrom && !dateTo ? true : (() => {
-      const leadDate = new Date(lead.date || lead.purchaseDate || lead.createdAt || lead.updatedAt);
-      const fromDateObj = dateFrom ? new Date(dateFrom) : new Date("1900-01-01");
-      const toDateObj = dateTo ? new Date(dateTo) : new Date("2100-12-31");
-      return leadDate >= fromDateObj && leadDate <= toDateObj;
-    })();
-
+ 
+    let matchesDateFrom = true;
+    let matchesDateTo = true;
+    
+    if (dateFrom || dateTo) {
+      const leadDateStr = lead.date || lead.purchaseDate || lead.createdAt || lead.updatedAt || lead.created_at;
+      
+      if (leadDateStr) {
+        try {
+          const leadDate = new Date(leadDateStr);
+          
+          // Check if the date is valid
+          if (!isNaN(leadDate.getTime())) {
+            if (dateFrom) {
+              const fromDate = new Date(dateFrom);
+              fromDate.setHours(0, 0, 0, 0); // Start of From date
+              matchesDateFrom = leadDate >= fromDate;
+            }
+            
+            if (dateTo) {
+              const toDate = new Date(dateTo);
+              toDate.setHours(23, 59, 59, 999); // End of To date
+              matchesDateTo = leadDate <= toDate;
+            }
+          } else {
+            // If lead date is invalid, exclude it from date-filtered results
+            matchesDateFrom = false;
+            matchesDateTo = false;
+          }
+        } catch (error) {
+          console.error('Date parsing error:', error);
+          // If there's an error parsing dates, exclude the lead
+          matchesDateFrom = false;
+          matchesDateTo = false;
+        }
+      } else {
+        // If lead has no date, exclude it from date-filtered results
+        matchesDateFrom = false;
+        matchesDateTo = false;
+      }
+    }
+ 
     const matchesStatus = statusFilter === "all" ||
       (lead.lead_status && lead.lead_status.toLowerCase() === statusFilter.toLowerCase());
-
-    return matchesSearch && matchesDate && matchesStatus;
+ 
+    return matchesSearch && matchesDateFrom && matchesDateTo && matchesStatus;
   });
-
-  // Reset to page 1 when filters change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm, dateFrom, dateTo, statusFilter]);
-
-  // Calculate pagination
-  const totalPages = Math.ceil(filteredLeads.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const paginatedLeads = filteredLeads.slice(startIndex, endIndex);
-
+ 
   return (
     <div className="flex-1 space-y-6 p-0">
       {isViewMode ? (
@@ -103,8 +121,6 @@ const PurchasedLeads = () => {
               <div className="mb-6">
                 <LeadStepper
                   stageName={
-                    selectedLead?.assignedTo ||
-                    selectedLead?.currentRole ||
                     selectedLead?.leadStatus ||
                     selectedLead?.stageName ||
                     selectedLead?.lead_stage ||
@@ -115,8 +131,8 @@ const PurchasedLeads = () => {
                   className="w-full"
                 />
               </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+ 
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="lg:col-span-2">
                   <Leads
                     data={selectedLead}
@@ -124,68 +140,9 @@ const PurchasedLeads = () => {
                     onClose={() => setIsViewMode(false)}
                   />
                 </div>
-
+ 
                 {/* Right-side calls and notes thread (show when viewing) */}
-                <div className="lg:col-span-1">
-                  <div className="h-full rounded-lg border bg-slate-50 sticky top-4">
-                    <div className="px-4 py-3 border-b bg-white rounded-t-lg">
-                      <div className="text-sm font-semibold text-slate-800">
-                      Calls History
-                      </div>
-                    </div>
-
-                    <div className="p-4 space-y-3 max-h-[80vh] overflow-y-auto">
-                      {/* Display calls history if available */}
-                      {selectedLead?.calls && selectedLead.calls.length > 0 &&
-                        selectedLead.calls.map((call, index) => (
-                          <div
-                            key={call._id || index}
-                            className="w-full border bg-white px-3 py-2 rounded-md shadow-sm"
-                          >
-                            <div className="flex justify-between items-start mb-1">
-                              <div>
-                                <p className="text-sm font-medium text-slate-800">{call.name || 'Unknown User'}</p>
-                                <p className="text-xs text-slate-600">{call.role || 'No role'}</p>
-                              </div>
-                              <p className="text-xs text-slate-500">
-                                {formatCallDate(call)}
-                              </p>
-                            </div>
-                            {call.note && (
-                              <p className="text-xs text-slate-700 mt-1">{call.note}</p>
-                            )}
-                          </div>
-                        ))
-                      }
-
-                      {/* Display notes from different sources without headers */}
-                      {selectedLead?.remark && (
-                        <div className="w-full border bg-white px-3 py-2 text-sm text-slate-800 rounded-md shadow-sm">
-                          <p className="text-xs font-medium text-slate-600 mb-1">Remark:</p>
-                          {selectedLead.remark}
-                        </div>
-                      )}
-                      {selectedLead?.comment && (
-                        <div className="w-full border bg-white px-3 py-2 text-sm text-slate-800 rounded-md shadow-sm">
-                          <p className="text-xs font-medium text-slate-600 mb-1">Comment:</p>
-                          {selectedLead.comment}
-                        </div>
-                      )}
-                      {selectedLead?.checkNotes && (
-                        <div className="w-full border bg-white px-3 py-2 text-sm text-slate-800 rounded-md shadow-sm">
-                          <p className="text-xs font-medium text-slate-600 mb-1">Additional Notes:</p>
-                          {selectedLead.checkNotes}
-                        </div>
-                      )}
-                      {selectedLead?.checkListPage?.[0]?.notes && (
-                        <div className="w-full border bg-white px-3 py-2 text-sm text-slate-800 rounded-md shadow-sm">
-                          <p className="text-xs font-medium text-slate-600 mb-1">Site Visit Notes:</p>
-                          {selectedLead.checkListPage[0].notes}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
+                
               </div>
             </div>
           </div>
@@ -213,7 +170,7 @@ const PurchasedLeads = () => {
               </div>
             </div>
           </div>
-
+ 
           {/* Main Content */}
           <div className="max-w-[1600px] mx-auto px-8 py-6">
             <Card className="bg-white shadow-sm">
@@ -228,67 +185,48 @@ const PurchasedLeads = () => {
                     className="pl-10 border-gray-300"
                   />
                 </div>
-
-                <div className="flex items-center gap-2">
-                  <Label className="text-sm text-gray-600 whitespace-nowrap">Status:</Label>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className="min-w-[140px] justify-between border-gray-300 capitalize"
-                      >
-                        {statusFilter === "all" ? "All Status" : statusFilter}
-                        <ChevronDown className="ml-2 h-4 w-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent className="bg-white border shadow-lg">
-                      <DropdownMenuItem
-                        onClick={() => setStatusFilter("all")}
-                        className="cursor-pointer"
-                      >
-                        All Status
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => setStatusFilter("purchased")}
-                        className="cursor-pointer"
-                      >
-                        Purchased
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => setStatusFilter("completed")}
-                        className="cursor-pointer"
-                      >
-                        Completed
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => setStatusFilter("cancelled")}
-                        className="cursor-pointer"
-                      >
-                        Cancelled
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-
+ 
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
-                  <Input
-                    type="date"
-                    value={dateFrom}
-                    onChange={(e) => setDateFrom(e.target.value)}
-                    className="w-[150px] border-gray-300"
+                  <Input 
+                    type="date" 
+                    value={dateFrom} 
+                    onChange={(e) => {
+                      setDateFrom(e.target.value);
+                    }} 
+                    className="w-[150px] border-gray-300" 
+                    max={dateTo || new Date().toISOString().split('T')[0]} // Prevent future dates and ensure From <= To
                   />
                 </div>
 
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">To:</Label>
-                  <Input
-                    type="date"
-                    value={dateTo}
-                    onChange={(e) => setDateTo(e.target.value)}
-                    className="w-[150px] border-gray-300"
+                  <Input 
+                    type="date" 
+                    value={dateTo} 
+                    onChange={(e) => {
+                      setDateTo(e.target.value);
+                    }} 
+                    className="w-[150px] border-gray-300" 
+                    min={dateFrom} // Ensure To >= From
+                    max={new Date().toISOString().split('T')[0]} // Prevent future dates
                   />
                 </div>
+
+                {(dateFrom || dateTo) && (
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => {
+                      setDateFrom("");
+                      setDateTo("");
+                    }}
+                    className="text-gray-600 border-gray-300"
+                  >
+                    <X className="h-4 w-4 mr-1" />
+                    Clear Dates
+                  </Button>
+                )}
               </div>
               {/* Table */}
               <div className="overflow-x-auto">
@@ -314,7 +252,7 @@ const PurchasedLeads = () => {
                         Date
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Status
+                        Stage
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Action
@@ -347,7 +285,7 @@ const PurchasedLeads = () => {
                         </td>
                       </tr>
                     ) : (
-                      paginatedLeads.map((lead) => (
+                      filteredLeads.map((lead) => (
                         <tr key={lead._id} className="hover:bg-gray-50">
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                             {lead.lead_id || 'N/A'}
@@ -368,8 +306,8 @@ const PurchasedLeads = () => {
                             {lead.date ? format(new Date(lead.date), 'MMM dd, yyyy') : 'N/A'}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
-                            <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${getStatusBadge(lead.lead_status || 'PURCHASED')}`}>
-                              {lead.lead_status || 'PURCHASED'}
+                            <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${getStatusBadge(lead.lead_stage)}`}>
+                              {lead.lead_stage }
                             </span>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
@@ -398,27 +336,14 @@ const PurchasedLeads = () => {
               {filteredLeads.length > 0 && (
                 <div className="px-6 py-3 flex items-center justify-between border-t border-gray-200">
                   <div className="text-sm text-gray-700">
-                    Showing <span className="font-medium">{startIndex + 1}</span> to <span className="font-medium">{Math.min(endIndex, filteredLeads.length)}</span> of{' '}
-                    <span className="font-medium">{filteredLeads.length}</span> results
+                    Showing <span className="font-medium">1</span> to <span className="font-medium">{filteredLeads.length}</span> of{' '}
+                    {/* <span className="font-medium">{leads.length}</span> results */}
                   </div>
                   <div className="flex space-x-2">
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      disabled={currentPage === 1}
-                      onClick={() => setCurrentPage(currentPage - 1)}
-                    >
+                    <Button variant="outline" size="sm" disabled>
                       Previous
                     </Button>
-                    <span className="px-3 py-1 text-sm text-gray-600 flex items-center">
-                      Page {currentPage} of {totalPages}
-                    </span>
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      disabled={currentPage === totalPages}
-                      onClick={() => setCurrentPage(currentPage + 1)}
-                    >
+                    <Button variant="outline" size="sm">
                       Next
                     </Button>
                   </div>
@@ -426,7 +351,7 @@ const PurchasedLeads = () => {
               )}
             </Card>
           </div>
-
+ 
           {/* Modal - Only show when not in view mode */}
           {!isViewMode && open && (
             <Modal open={open} onClose={() => setOpen(false)} size="7xl">
@@ -434,8 +359,6 @@ const PurchasedLeads = () => {
                 <div className="p-6">
                   <LeadStepper
                     stageName={
-                      selectedLead?.assignedTo ||
-                      selectedLead?.currentRole ||
                       selectedLead?.leadStatus ||
                       selectedLead?.stageName ||
                       selectedLead?.lead_stage ||
@@ -450,7 +373,7 @@ const PurchasedLeads = () => {
                   <Leads
                     data={selectedLead}
                     viewMode={true}
-                    onSubmit={() => { }}
+                    onSubmit={() => {}}
                     onClose={() => setOpen(false)}
                   />
                 </div>
@@ -463,3 +386,4 @@ const PurchasedLeads = () => {
   );
 }
 export default PurchasedLeads;
+ 

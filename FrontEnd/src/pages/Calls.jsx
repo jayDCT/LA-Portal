@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
-import { Search, RefreshCw, Calendar as CalendarIcon, Phone, User, Hash, FileText, MessageSquare, ChevronDown, ChevronUp } from "lucide-react"
+import { Search, RefreshCw, Calendar as CalendarIcon, Phone, User, Hash, FileText, MessageSquare, ChevronDown, ChevronUp, X } from "lucide-react"
 import { useCalls } from "@/context/CallsContext"
 import {
     Table,
@@ -26,8 +26,6 @@ import { toast } from "react-hot-toast"
 export default function Calls() {
     const { calls: apiCalls, loading, error, fetchCalls } = useCalls()
     const [expandedNotes, setExpandedNotes] = useState(new Set())
-    const [currentPage, setCurrentPage] = useState(1)
-    const itemsPerPage = 10
 
     const calls = useMemo(() => apiCalls, [apiCalls])
 
@@ -76,10 +74,10 @@ export default function Calls() {
             try {
                 await fetchCalls()
                 if (apiCalls.length > 0) {
-                    toast.success(`${apiCalls.length} calls loaded`)
+                    toast.success(`Loaded ${apiCalls.length} calls`)
                 }
             } catch (err) {
-                toast.error('Could not load calls. Please try again.')
+                toast.error('Failed to load calls. Please try again.')
                 console.error('Error loading calls:', err)
             }
         }
@@ -98,24 +96,51 @@ export default function Calls() {
 
             const matchesUser = userFilter === "all" || (call.userId === userFilter) || (call.created_by?._id === userFilter)
 
-            const callDate = new Date(call.created_at || call.createdAt)
-            const matchesFromDate = !fromDate || callDate >= new Date(fromDate)
-            const matchesToDate = !toDate || callDate <= new Date(toDate + "T23:59:59")
+            // Enhanced date filtering with better error handling
+            let matchesDateFrom = true;
+            let matchesDateTo = true;
+            
+            if (fromDate || toDate) {
+                const callDateStr = call.created_at || call.createdAt;
+                
+                if (callDateStr) {
+                    try {
+                        const callDate = new Date(callDateStr);
+                        
+                        // Check if the date is valid
+                        if (!isNaN(callDate.getTime())) {
+                            if (fromDate) {
+                                const fromDateObj = new Date(fromDate);
+                                fromDateObj.setHours(0, 0, 0, 0); // Start of From date
+                                matchesDateFrom = callDate >= fromDateObj;
+                            }
+                            
+                            if (toDate) {
+                                const toDateObj = new Date(toDate);
+                                toDateObj.setHours(23, 59, 59, 999); // End of To date
+                                matchesDateTo = callDate <= toDateObj;
+                            }
+                        } else {
+                            // If call date is invalid, exclude it from date-filtered results
+                            matchesDateFrom = false;
+                            matchesDateTo = false;
+                        }
+                    } catch (error) {
+                        console.error('Date parsing error:', error);
+                        // If there's an error parsing dates, exclude the call
+                        matchesDateFrom = false;
+                        matchesDateTo = false;
+                    }
+                } else {
+                    // If call has no date, exclude it from date-filtered results
+                    matchesDateFrom = false;
+                    matchesDateTo = false;
+                }
+            }
 
-            return matchesSearch && matchesUser && matchesFromDate && matchesToDate
+            return matchesSearch && matchesUser && matchesDateFrom && matchesDateTo
         })
     }, [calls, searchTerm, userFilter, fromDate, toDate])
-
-    // Reset to page 1 when filters change
-    useEffect(() => {
-        setCurrentPage(1)
-    }, [searchTerm, userFilter, fromDate, toDate])
-
-    // Calculate pagination
-    const totalPages = Math.ceil(filteredCalls.length / itemsPerPage)
-    const startIndex = (currentPage - 1) * itemsPerPage
-    const endIndex = startIndex + itemsPerPage
-    const paginatedCalls = filteredCalls.slice(startIndex, endIndex)
 
     return (
         <div className="min-h-screen bg-slate-50/50 p-4 md:p-8">
@@ -125,7 +150,7 @@ export default function Calls() {
                 {/* Header */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
-                        <h1 className="text-1xl font-bold text-indigo-600 tracking-tight flex items-center gap-3">
+                        <h1 className="text-1xl font-bold text-gray-900 tracking-tight flex items-center gap-3">
                             <Phone className="h-8 w-8 text-indigo-600" />
                             Call History
                         </h1>
@@ -140,24 +165,24 @@ export default function Calls() {
                                 onClick={async () => {
                                     try {
                                         await fetchCalls()
-                                        toast.success(`${apiCalls.length} calls refreshed`)
+                                        toast.success(`Refreshed ${apiCalls.length} calls`)
                                     } catch (err) {
-                                        toast.error('Could not refresh calls. Please try again.')
+                                        toast.error('Failed to refresh calls')
                                         console.error('Error refreshing calls:', err)
                                     }
                                 }}
                                 disabled={loading}
                                 className="bg-white hover:bg-slate-50 border-slate-200"
                             >
-                                <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
+                                {/* <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} /> */}
                                 Refresh
                             </Button>
                     </div>
                 </div>
 
                 {/* Filters Card */}
-                <Card className="border-none shadow-sm bg-white p-6">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <Card className="border-none shadow-sm bg-white p-3">
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                         <div className="space-y-2">
                             <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500">Search</Label>
                             <div className="relative">
@@ -171,7 +196,7 @@ export default function Calls() {
                             </div>
                         </div>
 
-                        {/* <div className="space-y-2">
+                        <div className="space-y-2">
                             <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500">User</Label>
                             <Select value={userFilter} onValueChange={setUserFilter}>
                                 <SelectTrigger className="border-slate-200 focus:ring-indigo-500">
@@ -186,7 +211,7 @@ export default function Calls() {
                                     ))}
                                 </SelectContent>
                             </Select>
-                        </div> */}
+                        </div>
 
                         <div className="space-y-2">
                             <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500">From Date</Label>
@@ -197,6 +222,7 @@ export default function Calls() {
                                     value={fromDate}
                                     onChange={(e) => setFromDate(e.target.value)}
                                     className="pl-10 border-slate-200 focus:ring-indigo-500"
+                                    max={toDate || new Date().toISOString().split('T')[0]} // Prevent future dates and ensure From <= To
                                 />
                             </div>
                         </div>
@@ -210,8 +236,29 @@ export default function Calls() {
                                     value={toDate}
                                     onChange={(e) => setToDate(e.target.value)}
                                     className="pl-10 border-slate-200 focus:ring-indigo-500"
+                                    min={fromDate} // Ensure To >= From
+                                    max={new Date().toISOString().split('T')[0]} // Prevent future dates
                                 />
                             </div>
+                        </div>
+
+                        {/* Clear Date Filters Button */}
+                        <div className="space-y-2">
+                            <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500 invisible">Actions</Label>
+                            {(fromDate || toDate) && (
+                                <Button 
+                                    variant="outline" 
+                                    size="sm" 
+                                    onClick={() => {
+                                        setFromDate("");
+                                        setToDate("");
+                                    }}
+                                    className="w-full border-slate-200 text-slate-600 hover:bg-slate-50"
+                                >
+                                    <X className="h-4 w-4 mr-1" />
+                                    Clear Dates
+                                </Button>
+                            )}
                         </div>
                     </div>
                 </Card>
@@ -257,7 +304,7 @@ export default function Calls() {
                                         </TableCell>
                                     </TableRow>
                                 ) : filteredCalls.length > 0 ? (
-                                    paginatedCalls.map((call) => (
+                                    filteredCalls.slice(0,10).map((call) => (
                                         <TableRow
                                             key={call._id}
                                             className="hover:bg-slate-50/80 transition-colors border-slate-100"
@@ -353,29 +400,10 @@ export default function Calls() {
                     {/* Footer */}
                     {!loading && filteredCalls.length > 0 && (
                         <div className="p-4 bg-slate-50 border-t border-slate-100 flex justify-between items-center text-xs text-slate-500 font-medium">
-                            <span>Showing {startIndex + 1} to {Math.min(endIndex, filteredCalls.length)} of {filteredCalls.length} logs</span>
+                            <span>Showing {filteredCalls.length} of {calls.length} logs</span>
                             <div className="flex gap-1">
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    disabled={currentPage === 1}
-                                    onClick={() => setCurrentPage(currentPage - 1)}
-                                    className="px-2 py-1 text-xs"
-                                >
-                                    Prev
-                                </Button>
-                                <span className="px-2 py-1 text-xs text-slate-600">
-                                    Page {currentPage} of {totalPages}
-                                </span>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    disabled={currentPage === totalPages}
-                                    onClick={() => setCurrentPage(currentPage + 1)}
-                                    className="px-2 py-1 text-xs"
-                                >
-                                    Next
-                                </Button>
+                                <span className="px-2 py-1 bg-white border border-slate-200 rounded text-slate-400 cursor-not-allowed">Prev</span>
+                                <span className="px-2 py-1 bg-white border border-slate-200 rounded text-slate-400 cursor-not-allowed">Next</span>
                             </div>
                         </div>
                     )}

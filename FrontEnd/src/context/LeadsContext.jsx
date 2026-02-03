@@ -3,7 +3,7 @@ import { leadsAPI } from '../services/api';
 import toast from 'react-hot-toast';
 import { Check } from 'lucide-react';
 const LeadsContext = createContext(null);
-
+ 
 export const useLeads = () => {
   const context = useContext(LeadsContext);
   if (!context) {
@@ -11,7 +11,7 @@ export const useLeads = () => {
   }
   return context;
 };
-
+ 
 export const LeadsProvider = ({ children }) => {
   const [leads, setLeads] = useState([]);
   const [approvedLeads, setApprovedLeads] = useState([]);
@@ -21,50 +21,137 @@ export const LeadsProvider = ({ children }) => {
   const [formLoading, setFormLoading] = useState({ submit: false, locations: false, regions: false, zones: false });
   const [formError, setFormError] = useState(null);
   const [masters, setMasters] = useState({ locations: [], regions: [], zones: [] });
-
+ 
   const fetchLeads = async () => {
     try {
-      setLoading(true);
+      // setLoading(true);
       setError(null);
-      const response = await leadsAPI.getAll();
-      setLeads(response.data ?? response);
-      const leadsData = response.data || response;
+      const currentUserInfo = getCurrentUserInfo();
+      const userId = isAdmin() ? null : currentUserInfo.user_id;
+      const response = await leadsAPI.getAll(userId);
+      let leadsData = response.data || response;
+      
+      // Apply frontend filtering for non-admin users
+      if (!isAdmin() && Array.isArray(leadsData)) {
+        const currentUserRole = getCurrentUserRole();
+        
+        leadsData = leadsData.filter(lead => {
+          // User can see lead if they created it
+          if (lead.created_by === currentUserInfo.user_id) {
+            return true;
+          }
+          
+          // User can see lead if it's currently assigned to their role
+          if (lead.assignedTo && Array.isArray(lead.assignedTo)) {
+            return lead.assignedTo.some(assignment => 
+              assignment.role === currentUserRole
+            );
+          }
+          
+          // Handle case where assignedTo is a single object
+          if (lead.assignedTo && typeof lead.assignedTo === 'object') {
+            return lead.assignedTo.role === currentUserRole;
+          }
+          
+          return false;
+        });
+      }
+      
       setLeads(Array.isArray(leadsData) ? leadsData : []);
     } catch (err) {
       setError(err.message);
     } finally {
-      setLoading(false);
+      // setLoading(false);
     }
   };
-  
-
+ 
+ 
   const fetchApprovedLeads = async () => {
     try {
       setLoading(true);
       setError(null);
-      const response = await leadsAPI.getApproved();
-      setApprovedLeads(response.data ?? response);
+      const currentUserInfo = getCurrentUserInfo();
+      const userId = isAdmin() ? null : currentUserInfo.user_id;
+      const response = await leadsAPI.getApproved(userId);
+      let approvedLeadsData = response.data || response;
+      
+      // Apply frontend filtering for non-admin users
+      if (!isAdmin() && Array.isArray(approvedLeadsData)) {
+        const currentUserRole = getCurrentUserRole();
+        
+        approvedLeadsData = approvedLeadsData.filter(lead => {
+          // User can see lead if they created it
+          if (lead.created_by === currentUserInfo.user_id) {
+            return true;
+          }
+          
+          // User can see lead if it's currently assigned to their role
+          if (lead.assignedTo && Array.isArray(lead.assignedTo)) {
+            return lead.assignedTo.some(assignment => 
+              assignment.role === currentUserRole
+            );
+          }
+          
+          // Handle case where assignedTo is a single object
+          if (lead.assignedTo && typeof lead.assignedTo === 'object') {
+            return lead.assignedTo.role === currentUserRole;
+          }
+          
+          return false;
+        });
+      }
+      
+      setApprovedLeads(Array.isArray(approvedLeadsData) ? approvedLeadsData : []);
     } catch (err) {
-      console.error('Error fetching approved leads:', err);
       setError(err.message);
     } finally {
       setLoading(false);
     }
   };
-
+ 
   const fetchPurchasedLeads = async () => {
     try {
       setLoading(true);
       setError(null);
-      const response = await leadsAPI.getPurchased();
-      setPurchasedLeads(response.data ?? response);
+      const currentUserInfo = getCurrentUserInfo();
+      const userId = isAdmin() ? null : currentUserInfo.user_id;
+      const response = await leadsAPI.getPurchased(userId);
+      let purchasedLeadsData = response.data || response;
+      
+      // Apply frontend filtering for non-admin users
+      if (!isAdmin() && Array.isArray(purchasedLeadsData)) {
+        const currentUserRole = getCurrentUserRole();
+        
+        purchasedLeadsData = purchasedLeadsData.filter(lead => {
+          // User can see lead if they created it
+          if (lead.created_by === currentUserInfo.user_id) {
+            return true;
+          }
+          
+          // User can see lead if it's currently assigned to their role
+          if (lead.assignedTo && Array.isArray(lead.assignedTo)) {
+            return lead.assignedTo.some(assignment => 
+              assignment.role === currentUserRole
+            );
+          }
+          
+          // Handle case where assignedTo is a single object
+          if (lead.assignedTo && typeof lead.assignedTo === 'object') {
+            return lead.assignedTo.role === currentUserRole;
+          }
+          
+          return false;
+        });
+      }
+      
+      setPurchasedLeads(Array.isArray(purchasedLeadsData) ? purchasedLeadsData : []);
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
     }
   };
-
+ 
   const fetchAllLeadStatuses = async () => {
     try {
       setLoading(true);
@@ -80,26 +167,26 @@ export const LeadsProvider = ({ children }) => {
       setLoading(false);
     }
   };
-
+ 
   const getLeadById = async (id) => {
     try {
       setLoading(true);
       setError(null);
       const response = await leadsAPI.getById(id);
       let leadData = response.data ?? response;
-      
+     
       // Extract the latest assignedTo from history array
       if (leadData.history && Array.isArray(leadData.history) && leadData.history.length > 0) {
-        const sortedHistory = leadData.history.sort((a, b) => 
+        const sortedHistory = leadData.history.sort((a, b) =>
           new Date(b.createdAt || b.created_at) - new Date(a.createdAt || a.created_at)
         );
-        
+       
         const latestAssignment = sortedHistory[0];
         if (latestAssignment && latestAssignment.assignedTo) {
           leadData.assignedTo = latestAssignment.assignedTo;
         }
       }
-      
+     
       return leadData;
     } catch (err) {
       setError(err.message);
@@ -108,7 +195,7 @@ export const LeadsProvider = ({ children }) => {
       setLoading(false);
     }
   };
-
+ 
   const createLead = async (leadData) => {
     try {
       setLoading(true);
@@ -127,26 +214,26 @@ export const LeadsProvider = ({ children }) => {
       setLoading(false);
     }
   };
-
+ 
   const updateLead = async (id, leadData, files = {}) => {
     try {
       setLoading(true);
       setError(null);
  
-      
+     
       const response = await leadsAPI.update(id, leadData, files);
       const updated = response.data ?? response;
-      
-  
-
-      setLeads(prev =>
+     
+ 
+ 
+      setLeads(prev =>  
         prev.map(lead =>
           lead._id === id || lead.id === id
             ? { ...lead, ...updated }
             : lead
         )
       );
-
+ 
       return response;
     } catch (err) {
       setError(err.message);
@@ -155,7 +242,7 @@ export const LeadsProvider = ({ children }) => {
       setLoading(false);
     }
   };
-
+ 
   const deleteLead = async (id) => {
     try {
       setLoading(true);
@@ -171,58 +258,79 @@ export const LeadsProvider = ({ children }) => {
       setLoading(false);
     }
   };
-
+ 
   const clearError = useCallback(() => setError(null), []);
   const clearFormError = useCallback(() => setFormError(null), []);
-
+ 
   // Utility functions for user role management
   const getCurrentUserRole = useCallback(() => {
-    const directRole = localStorage.getItem('userRole')
-    if (directRole) return directRole
-
-    const userData = localStorage.getItem('user')
+    // Use authStorage utility to get role from proper storage (localStorage or sessionStorage)
+    const directRole = localStorage.getItem('userRole') || sessionStorage.getItem('userRole')
+   
+    if (directRole) {
+      return directRole
+    }
+ 
+    // Use authStorage utility to get user data from proper storage
+    const userData = localStorage.getItem('user') || sessionStorage.getItem('user')
+   
     if (userData) {
       try {
         const parsed = JSON.parse(userData)
-        return parsed.role || 'tele_caller'
+       
+        if (parsed.role) {
+          return parsed.role
+        }
       } catch (e) {
+        console.error('❌ getCurrentUserRole - error parsing userData:', e)
       }
     }
+   
     return 'tele_caller'
   }, []);
 
+  const isAdmin = useCallback(() => {
+    const role = getCurrentUserRole();
+    return role === 'admin' || role === 'super_admin';
+  }, [getCurrentUserRole]);
+
   const getCurrentUserInfo = useCallback(() => {
-    const userData = localStorage.getItem('user')
+    // Use authStorage utility to get user data from proper storage (localStorage or sessionStorage)
+    const userData = localStorage.getItem('user') || sessionStorage.getItem('user')
     if (userData) {
       try {
         const parsed = JSON.parse(userData)
         return {
-          user_id: parsed._id || parsed.id || '',
-          name: parsed.name || '',
+          user_id: parsed._id || parsed.id || parsed.user_id || 'unknown_user',
+          name: parsed.name || parsed.fullName || 'Unknown User',
           role: parsed.role || 'tele_caller'
         }
       } catch (e) {
+        console.error('❌ Error parsing user data from storage:', e)
       }
     }
-    return {
-      user_id: '',
-      name: '',
+   
+    // Fallback values when no user data is found
+    const fallbackUser = {
+      user_id: 'unknown_user',
+      name: 'Unknown User',
       role: 'tele_caller'
     }
+    return fallbackUser
   }, []);
-
-  const getAssignedUserInfo = useCallback((role) => {
+ 
+  const getAssignedUserInfo = useCallback((role, selectedUserId = null, users = []) => {
     // Debug logging to understand the input
-    console.log('🔍 getAssignedUserInfo input:', { role, type: typeof role, isArray: Array.isArray(role) });
-    
+    console.log('🔍 getAssignedUserInfo input:', { role, selectedUserId, usersLength: users.length, type: typeof role, isArray: Array.isArray(role) });
+   
     // Handle different input types for role parameter
     let roleValue = role;
-    
+   
     if (Array.isArray(role)) {
       // If it's an array, take the first element
       roleValue = role[0];
       console.log('🔍 Extracted from array:', roleValue);
-      
+     
       // If the extracted element is an object with a role property, extract the role string
       if (roleValue && typeof roleValue === 'object' && roleValue.role) {
         roleValue = roleValue.role;
@@ -233,38 +341,55 @@ export const LeadsProvider = ({ children }) => {
       roleValue = role.role;
       console.log('🔍 Extracted from object:', roleValue);
     }
-    
+   
     if (!roleValue || roleValue === getCurrentUserRole()) {
       return getCurrentUserInfo()
     }
-    
+   
+    // If a specific user ID is provided, find that user's info
+    if (selectedUserId && users.length > 0) {
+      const selectedUser = users.find(user =>
+        (user._id || user.user_id || user.id) === selectedUserId
+      );
+     
+      if (selectedUser) {
+        console.log('🔍 Found selected user:', selectedUser);
+        return {
+          user_id: selectedUserId,
+          name: selectedUser.name || `User ${selectedUserId}`,
+          role: roleValue
+        };
+      }
+    }
+   
+    // Default: create a user object for the role
     const currentUserInfo = getCurrentUserInfo();
     const result = {
-      user_id: currentUserInfo.user_id,
+      user_id: currentUserInfo.user_id || 'unknown_user',
       name: `${roleValue && typeof roleValue === 'string' ? roleValue.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'Unknown Role'}`,
       role: roleValue
     };
-    
+   
     console.log('🔍 getAssignedUserInfo result:', result);
     return result;
-  }, [getCurrentUserRole, getCurrentUserInfo]);
-
+  }, [getCurrentUserRole]);
+ 
   // Form validation
   const validateLeadForm = useCallback((formData) => {
     const nextErrors = {}
-
+ 
     if (!formData.contactNumber?.trim()) {
       nextErrors.contactNumber = "Contact number is required"
     } else if (!/^[+]?[0-9]{10,15}$/.test(formData.contactNumber.replace(/\s/g, ""))) {
       nextErrors.contactNumber = "Invalid contact number format"
     }
-
+ 
     if (!formData.mediatorName?.trim()) nextErrors.mediatorName = "Mediator/Owner name is required"
     if (!formData.location) nextErrors.location = "Location is required"
     if (!formData.landName?.trim()) nextErrors.landName = "Land name is required"
     if (!formData.sourceCategory) nextErrors.sourceCategory = "Source category is required"
     if (!formData.source) nextErrors.source = "Source is required"
-
+ 
     // Numeric fields validation
     const numericFields = ["extent", "fsi", "asp", "revenue", "rate", "builderShare"]
     if (numericFields && Array.isArray(numericFields)) {
@@ -273,7 +398,7 @@ export const LeadsProvider = ({ children }) => {
         if (v && isNaN(parseFloat(v))) nextErrors[k] = `${k} must be a number`
       })
     }
-
+ 
     // File validation
     const validateFile = (fileKey, file) => {
       if (!file) return ""
@@ -283,7 +408,7 @@ export const LeadsProvider = ({ children }) => {
       if (!allowed.includes(file.type)) return "Invalid file type. Only JPG/PNG images are allowed"
       return ""
     }
-
+ 
     if (formData.checkFMBSketch) {
       if (!formData.fileFMBSketch) nextErrors.fileFMBSketch = "FMB Sketch file is required when checkbox is checked"
       else {
@@ -291,7 +416,7 @@ export const LeadsProvider = ({ children }) => {
         if (msg) nextErrors.fileFMBSketch = msg
       }
     }
-
+ 
     if (formData.checkPattaChitta) {
       if (!formData.filePattaChitta) nextErrors.filePattaChitta = "Patta/Chitta file is required when checkbox is checked"
       else {
@@ -299,15 +424,15 @@ export const LeadsProvider = ({ children }) => {
         if (msg) nextErrors.filePattaChitta = msg
       }
     }
-
+ 
     return nextErrors
   }, []);
-
+ 
   // Fetch locations data
   const fetchLocations = useCallback(async () => {
     setFormLoading(prev => ({ ...prev, locations: true, regions: true, zones: true }))
     setFormError(null)
-
+ 
     try {
       const locationsData = await locationsAPI.getAll()
       const transformedLocations = locationsData.map((loc) => ({
@@ -315,10 +440,10 @@ export const LeadsProvider = ({ children }) => {
         name: loc.location,
         regions: loc.regions || [],
       }))
-
+ 
       const transformedRegions = []
       const transformedZones = []
-
+ 
       if (locationsData && Array.isArray(locationsData)) {
         locationsData.forEach((location) => {
           if (location.regions?.length > 0) {
@@ -331,7 +456,7 @@ export const LeadsProvider = ({ children }) => {
                   region: region.region,
                   zones: region.zones || [],
                 })
-
+ 
                 if (region.zones?.length > 0) {
                   const zones = region.zones || []
                   if (Array.isArray(zones)) {
@@ -350,7 +475,7 @@ export const LeadsProvider = ({ children }) => {
           }
         })
       }
-
+ 
       setMasters({ locations: transformedLocations, regions: transformedRegions, zones: transformedZones })
     } catch (err) {
       console.error("Failed to fetch locations:", err)
@@ -361,12 +486,12 @@ export const LeadsProvider = ({ children }) => {
       setFormLoading(prev => ({ ...prev, locations: false, regions: false, zones: false }))
     }
   }, []);
-
+ 
   // Transform form data to API payload
   const transformLeadPayload = useCallback((formData, originalData = null) => {
     const yesNo = (v) => (v ? "Yes" : "No")
     const currentRoleValue = getCurrentUserRole()
-
+ 
     const competitorAnalysis = [
       {
         developerName: formData.competitorDeveloperName || "",
@@ -386,7 +511,7 @@ export const LeadsProvider = ({ children }) => {
         uspPositioning: formData.competitorUSP || "",
       },
     ]
-
+ 
     const checkListPage = [
       {
         landLocation: formData.checkLandLocation || "",
@@ -424,12 +549,13 @@ export const LeadsProvider = ({ children }) => {
         googleLocation: formData.checkGoogleLocation || "",
       },
     ]
-
+ 
     // For new leads, send all fields
     if (!originalData) {
       const currentUserInfo = getCurrentUserInfo();
-      const assignedUserInfo = getAssignedUserInfo(formData.assignedTo || currentRoleValue);
-      
+      const assignedUserInfo = getAssignedUserInfo(formData.assignedTo || currentRoleValue, formData.assignToUser);
+ 
+     
       const payload = {
         leadType: formData.leadType || "mediator",
         contactNumber: formData.contactNumber || "",
@@ -439,13 +565,21 @@ export const LeadsProvider = ({ children }) => {
         landName: formData.landName || "",
         sourceCategory: formData.sourceCategory || "",
         source: formData.source || "",
-        currentRole: [currentUserInfo],
-        assignedTo: [assignedUserInfo],
-        assignToUser: formData.assignToUser,
+        currentRole: [{
+          user_id: currentUserInfo.user_id,
+          name: currentUserInfo.name,
+          role: currentUserInfo.role
+        }],
+        assignedTo: [{
+          user_id: assignedUserInfo.user_id,
+          name: assignedUserInfo.name,
+          role: assignedUserInfo.role
+        }],
         competitorAnalysis,
         checkListPage,
       }
-
+ 
+      console.log('payload:', payload);
       // Add optional fields
       const optionalFields = [
         'mediatorId', 'zone', 'unit', 'propertyType', 'fsi', 'asp', 'revenue',
@@ -453,24 +587,24 @@ export const LeadsProvider = ({ children }) => {
         'landmark', 'frontage', 'roadWidth', 'sspde', 'remark', 'lead_stage',
         'inquiredBy', 'L1_Qualification', 'directorSVStatus', 'callDate', 'callTime'
       ]
-
+ 
       if (optionalFields && Array.isArray(optionalFields)) {
         optionalFields.forEach(field => {
           if (formData[field]) {
             if (field === 'lead_stage') payload.lead_stage = formData[field]
-            else if (field === 'leadStatus') payload.lead_status = String(formData[field]).toUpperCase()
-
+            else if (field === 'leadStatus') payload.lead_status = formData[field]
+ 
             else payload[field] = formData[field]
           }
         })
       }
-
-      // ✅ Always send lead_stage
-      payload.lead_stage = formData.lead_stage || "Enquired"
-
-      // ✅ Always send lead_status separately
-      payload.lead_status = formData.leadStatus ? String(formData.leadStatus).toUpperCase() : "WARM"
-
+ 
+      // ✅ Always send lead_stage (from form leadStatus)
+      payload.lead_stage = formData.lead_stage || null
+ 
+      // ✅ Always send lead_status separately (from form lead_stage)
+      payload.lead_status = formData.leadStatus || null
+ 
       if (formData.callNotes) {
         payload.note = formData.callNotes
         const currentUser = getCurrentUserInfo()
@@ -480,22 +614,155 @@ export const LeadsProvider = ({ children }) => {
         payload.callDate = formData.callDate
         payload.callTime = formData.callTime
       }
-
+ 
+      // Yield calculation data - send area with proper structure
+      const calculateAreaInCents = () => {
+        const areaValue = formData.areaValue;
+        const areaUnit = formData.areaUnit;
+       
+        if (!areaValue || !areaUnit) return 0;
+       
+        const value = parseFloat(areaValue);
+        if (isNaN(value) || value <= 0) return 0;
+ 
+        switch (areaUnit) {
+          case "cents":
+            return value;
+          case "acres":
+            return value * 100;
+          case "hectare":
+            return value * 247.105;
+          default:
+            return 0;
+        }
+      };
+     
+      const areaInCents = calculateAreaInCents();
+      payload.area = {
+        value: parseFloat(formData.areaValue) || 0,
+        unit: formData.areaUnit || "hectare",
+        areaInCents: areaInCents
+      }
+ 
+      payload.channel = {
+        width: parseFloat(formData.channelWidth) || 0,
+        mannualLength: parseFloat(formData.channelLength) || 0,
+        inBetweenSite: parseFloat(formData.channelInBetween) || 0,
+        nearBySiteBoundary: parseFloat(formData.channelNearBoundary) || 0
+      }
+ 
+      payload.gasLine = {
+        width: parseFloat(formData.gasLineWidth) || 0,
+        length: parseFloat(formData.gasLineLength) || 0,
+        inBetweenSite: parseFloat(formData.gasLineInBetween) || 0,
+        nearBySiteBoundary: parseFloat(formData.gasLineNearBoundary) || 0
+      }
+ 
+ 
+      payload.htTowerLine = {
+        width: parseFloat(formData.htTowerLineWidth) || 0,
+        manualLength: parseFloat(formData.htTowerLineLength) || 0,
+        inBetweenSite: parseFloat(formData.htTowerLineInBetween) || 0,
+        nearBySiteBoundary: parseFloat(formData.htTowerLineNearBoundary) || 0
+      }
+ 
+ 
+      payload.river = {
+        length: parseFloat(formData.riverLength) || 0,
+        nearBySiteBoundary: parseFloat(formData.riverNearBoundary) || 0
+      }
+ 
+      payload.lake = {
+        length: parseFloat(formData.lakeLength) || 0,
+        nearBySiteBoundary: parseFloat(formData.lakeNearBoundary) || 0
+      }
+ 
+      payload.railwayBoundary = {
+        length: parseFloat(formData.railwayLength) || 0,
+        nearBySiteBoundary: parseFloat(formData.railwayNearBoundary) || 0
+      }
+ 
+      payload.burialGround = {
+        length: parseFloat(formData.burialGroundLength) || 0,
+        nearBySiteBoundary: parseFloat(formData.burialGroundNearBoundary) || 0
+      }
+ 
+      payload.highway = {
+        length: parseFloat(formData.highwayLength) || 0,
+        nearBySiteBoundary: parseFloat(formData.highwayNearBoundary) || 0
+      }
+ 
+      payload.roadArea = {
+        siteArea: parseFloat(formData.roadSiteArea) || 0,
+        manualRoadArea: parseFloat(formData.manualRoadArea) || 0
+      }
+ 
+      console.log('🔍 transformLeadPayload - roadArea values:', {
+        roadSiteArea_from_form: formData.roadSiteArea,
+        parsed_roadSiteArea: parseFloat(formData.roadSiteArea),
+        final_roadSiteArea: parseFloat(formData.roadSiteArea) || 0
+      });
+ 
+      // OSR data - use calculated areaInCents instead of form value
+      const osrPercentage = parseFloat(formData.osrPercentage) || 0;
+     
+      console.log('🔍 transformLeadPayload - OSR values:', {
+        osrSiteArea_from_form: formData.osrSiteArea,
+        calculated_areaInCents: areaInCents,
+        final_osrSiteArea: areaInCents
+      });
+     
+      payload.osr = {
+        siteArea: areaInCents,
+        manualRoadArea: parseFloat(formData.osrManualRoadArea) || 0,
+        percentage: osrPercentage
+      }
+ 
+      // TNEB data - use calculated areaInCents instead of form value
+      const tnebPercentage = parseFloat(formData.tnebPercentage) || 0;
+     
+      console.log('🔍 transformLeadPayload - TNEB values:', {
+        tnebSiteArea_from_form: formData.tnebSiteArea,
+        calculated_areaInCents: areaInCents,
+        final_tnebSiteArea: areaInCents
+      });
+     
+      payload.tneb = {
+        siteArea: areaInCents,
+        manualRoadArea: parseFloat(formData.tnebManualRoadArea) || 0,
+        percentage: tnebPercentage
+      }
+ 
+      // Local Body data - use calculated areaInCents instead of form value
+      const localBodyPercentage = parseFloat(formData.localBodyPercentage) || 0;
+     
+      console.log('🔍 transformLeadPayload - Local Body values:', {
+        localBodySiteArea_from_form: formData.localBodySiteArea,
+        calculated_areaInCents: areaInCents,
+        final_localBodySiteArea: areaInCents
+      });
+     
+      payload.localBody = {
+        siteArea: areaInCents,
+        manualRoadArea: parseFloat(formData.localBodyManualRoadArea) || 0,
+        percentage: localBodyPercentage
+      }
+ 
       return payload
     }
-
+ 
     // For existing leads, send only changed fields
     const payload = {}
-    
+   
     const addIfChanged = (fieldName, currentValue, originalValue) => {
       // Handle undefined/null values by treating them as empty strings for comparison
       const normalizedCurrent = currentValue === undefined || currentValue === null ? "" : currentValue;
       const normalizedOriginal = originalValue === undefined || originalValue === null ? "" : originalValue;
-      
+     
       const currentStr = JSON.stringify(normalizedCurrent)
       const originalStr = JSON.stringify(normalizedOriginal)
       const hasChanged = currentStr !== originalStr
-      
+     
       // Only add to payload if the value is not empty or if it actually changed
       if (hasChanged && normalizedCurrent !== "") {
         payload[fieldName] = normalizedCurrent
@@ -504,7 +771,7 @@ export const LeadsProvider = ({ children }) => {
         console.log(`⏭️ Skipping ${fieldName}: current="${normalizedCurrent}", original="${normalizedOriginal}", changed=${hasChanged}`)
       }
     }
-
+ 
     // Check base fields
     addIfChanged('leadType', formData.leadType || "mediator", originalData?.leadType || "mediator")
     addIfChanged('contactNumber', formData.contactNumber || "", originalData?.contactNumber || "")
@@ -513,24 +780,23 @@ export const LeadsProvider = ({ children }) => {
     addIfChanged('landName', formData.landName || "", originalData?.landName || "")
     addIfChanged('sourceCategory', formData.sourceCategory || "", originalData?.sourceCategory || "")
     addIfChanged('source', formData.source || "", originalData?.source || "")
-    
+   
     // Handle role assignments
     const currentUserInfo = getCurrentUserInfo();
-    const assignedUserInfo = getAssignedUserInfo(formData.assignedTo || currentRoleValue);
-    
+    const assignedUserInfo = getAssignedUserInfo(formData.assignedTo || currentRoleValue, formData.assignToUser);
+   
     // Ensure we're comparing role strings properly
     const originalCurrentRole = Array.isArray(originalData?.currentRole) ? originalData.currentRole[0]?.role : originalData?.currentRole;
     const originalAssignedRole = Array.isArray(originalData?.assignedTo) ? originalData.assignedTo[0]?.role : originalData?.assignedTo;
-    
+   
     if (!originalCurrentRole || originalCurrentRole !== currentUserInfo.role) {
       payload.currentRole = [currentUserInfo];
     }
     if (!originalAssignedRole || originalAssignedRole !== assignedUserInfo.role) {
       payload.assignedTo = [assignedUserInfo];
     }
-    
-    addIfChanged('assignToUser', formData.assignToUser, originalData?.assignToUser)
-
+   
+ 
     // Check other fields
     const fieldsToCheck = [
       'mediatorId', 'zone', 'extent', 'unit', 'propertyType', 'fsi', 'asp', 'revenue',
@@ -538,28 +804,28 @@ export const LeadsProvider = ({ children }) => {
       'landmark', 'frontage', 'roadWidth', 'sspde', 'remark', 'lead_stage',
       'inquiredBy', 'L1_Qualification', 'directorSVStatus', 'callDate', 'callTime'
     ]
-
+ 
     if (fieldsToCheck && Array.isArray(fieldsToCheck)) {
       fieldsToCheck.forEach(field => {
         addIfChanged(field, formData[field], originalData?.[field])
       })
     }
-
-    // Handle lead_status from either lead_stage (user's selection) or leadStatus (default)
-    addIfChanged("lead_stage", formData.lead_stage, originalData?.lead_stage)
+ 
+    // Handle lead_status from form lead_stage and lead_stage from form leadStatus
+    addIfChanged("lead_stage", (formData.lead_stage), (originalData?.lead_stage))
     
     addIfChanged(
       "lead_status",
-      String(formData.leadStatus).toUpperCase(),
-      String(originalData?.lead_status).toUpperCase()
+      formData.leadStatus,
+      originalData?.leadStatus
     )
     addIfChanged('notes', formData.callNotes, originalData?.callNotes)
-
+ 
     // Check structured data
     const originalCompetitor = originalData?.competitorAnalysis?.[0] || {}
     const currentCompetitor = competitorAnalysis[0]
     let competitorChanged = false
-    
+   
     if (currentCompetitor && typeof currentCompetitor === 'object') {
       Object.keys(currentCompetitor).forEach(key => {
         if (JSON.stringify(currentCompetitor[key]) !== JSON.stringify(originalCompetitor[key])) {
@@ -567,15 +833,15 @@ export const LeadsProvider = ({ children }) => {
         }
       })
     }
-    
+   
     if (competitorChanged) {
       payload.competitorAnalysis = competitorAnalysis
     }
-
+ 
     const originalChecklist = originalData?.checkListPage?.[0] || {}
     const currentChecklist = checkListPage[0]
     let checklistChanged = false
-    
+   
     if (currentChecklist && typeof currentChecklist === 'object') {
       Object.keys(currentChecklist).forEach(key => {
         if (JSON.stringify(currentChecklist[key]) !== JSON.stringify(originalChecklist[key])) {
@@ -583,14 +849,149 @@ export const LeadsProvider = ({ children }) => {
         }
       })
     }
-    
+   
     if (checklistChanged) {
       payload.checkListPage = checkListPage
     }
-
+ 
+    // Check yield calculation fields for changes
+    const yieldCalculationFields = [
+      'areaValue', 'areaUnit', 'channelWidth', 'channelLength', 'channelInBetween', 'channelNearBoundary',
+      'gasLineWidth', 'gasLineLength', 'gasLineInBetween', 'gasLineNearBoundary',
+      'htTowerLineWidth', 'htTowerLineLength', 'htTowerLineInBetween', 'htTowerLineNearBoundary',
+      'riverLength', 'riverNearBoundary', 'lakeLength', 'lakeNearBoundary',
+      'railwayBoundaryLength', 'railwayBoundaryNearBoundary', 'burialGroundLength', 'burialGroundNearBoundary',
+      'highwayLength', 'highwayNearBoundary', 'roadSiteArea', 'manualRoadArea',
+      'osrSiteArea', 'osrManualRoadArea', 'osrPercentage', 'tnebSiteArea', 'tnebManualRoadArea',
+      'tnebPercentage', 'localBodySiteArea', 'localBodyManualRoadArea', 'localBodyPercentage'
+    ]
+ 
+    let yieldCalculationChanged = false
+    const yieldCalculationData = {}
+ 
+    // Check each yield calculation field for changes
+    yieldCalculationFields.forEach(field => {
+      const currentValue = formData[field] || ""
+      const originalValue = originalData?.yieldCalculation?.inputs?.[getFieldMapping(field)] || ""
+     
+      if (currentValue !== originalValue.toString()) {
+        yieldCalculationChanged = true
+        console.log(`📝 Yield field changed: ${field}, current="${currentValue}", original="${originalValue}"`)
+      }
+    })
+ 
+    // Helper function to map form field names to yieldCalculation input structure
+    function getFieldMapping(formField) {
+      const mapping = {
+        'channelWidth': 'channel.width', 'channelLength': 'channel.length', 'channelInBetween': 'channel.inBetween', 'channelNearBoundary': 'channel.nearBoundary',
+        'gasLineWidth': 'gasLine.width', 'gasLineLength': 'gasLine.length', 'gasLineInBetween': 'gasLine.inBetween', 'gasLineNearBoundary': 'gasLine.nearBoundary',
+        'htTowerLineWidth': 'htTowerLine.width', 'htTowerLineLength': 'htTowerLine.length', 'htTowerLineInBetween': 'htTowerLine.inBetween', 'htTowerLineNearBoundary': 'htTowerLine.nearBoundary',
+        'riverLength': 'river.length', 'riverNearBoundary': 'river.nearBoundary',
+        'lakeLength': 'lake.length', 'lakeNearBoundary': 'lake.nearBoundary',
+        'railwayBoundaryLength': 'railwayBoundary.length', 'railwayBoundaryNearBoundary': 'railwayBoundary.nearBoundary',
+        'burialGroundLength': 'burialGround.length', 'burialGroundNearBoundary': 'burialGround.nearBoundary',
+        'highwayLength': 'highway.length', 'highwayNearBoundary': 'highway.nearBoundary',
+        'roadSiteArea': 'roadArea.siteArea', 'manualRoadArea': 'roadArea.manualRoadArea',
+        'osrSiteArea': 'osr.siteArea', 'osrManualRoadArea': 'osr.manualRoadArea', 'osrPercentage': 'osr.percentage',
+        'tnebSiteArea': 'tneb.siteArea', 'tnebManualRoadArea': 'tneb.manualRoadArea', 'tnebPercentage': 'tneb.percentage',
+        'localBodySiteArea': 'localBody.siteArea', 'localBodyManualRoadArea': 'localBody.manualRoadArea', 'localBodyPercentage': 'localBody.percentage'
+      }
+      return mapping[formField] || formField
+    }
+ 
+    // If any yield calculation fields changed, send all yield calculation data
+    if (yieldCalculationChanged) {
+     
+      // Send yield calculation data as separate fields for backend processing
+      payload.area = {
+        value: parseFloat(formData.areaValue) || 0,
+        unit: formData.areaUnit || "hectare"
+      }
+ 
+      payload.channel = {
+        width: parseFloat(formData.channelWidth) || 0,
+        mannualLength: parseFloat(formData.channelLength) || 0,
+        inBetweenSite: parseFloat(formData.channelInBetween) || 0,
+        nearBySiteBoundary: parseFloat(formData.channelNearBoundary) || 0
+      }
+ 
+      payload.gasLine = {
+        width: parseFloat(formData.gasLineWidth) || 0,
+        length: parseFloat(formData.gasLineLength) || 0,
+        inBetweenSite: parseFloat(formData.gasLineInBetween) || 0,
+        nearBySiteBoundary: parseFloat(formData.gasLineNearBoundary) || 0
+      }
+ 
+      payload.htTowerLine = {
+        width: parseFloat(formData.htTowerLineWidth) || 0,
+        manualLength: parseFloat(formData.htTowerLineLength) || 0,
+        inBetweenSite: parseFloat(formData.htTowerLineInBetween) || 0,
+        nearBySiteBoundary: parseFloat(formData.htTowerLineNearBoundary) || 0
+      }
+ 
+      payload.river = {
+        length: parseFloat(formData.riverLength) || 0,
+        nearBySiteBoundary: parseFloat(formData.riverNearBoundary) || 0
+      }
+ 
+      payload.lake = {
+        length: parseFloat(formData.lakeLength) || 0,
+        nearBySiteBoundary: parseFloat(formData.lakeNearBoundary) || 0
+      }
+ 
+      payload.railwayBoundary = {
+        length: parseFloat(formData.railwayBoundaryLength) || 0,
+        nearBySiteBoundary: parseFloat(formData.railwayBoundaryNearBoundary) || 0
+      }
+ 
+      payload.burialGround = {
+        length: parseFloat(formData.burialGroundLength) || 0,
+        nearBySiteBoundary: parseFloat(formData.burialGroundNearBoundary) || 0
+      }
+ 
+      payload.highway = {
+        length: parseFloat(formData.highwayLength) || 0,
+        nearBySiteBoundary: parseFloat(formData.highwayNearBoundary) || 0
+      }
+ 
+      // Calculate areaInCents for OSR, TNEB, and Local Body
+      const areaValue = parseFloat(formData.areaValue) || 0;
+      const areaUnit = formData.areaUnit || "hectare";
+      let areaInCents = areaValue;
+     
+      if (areaUnit === "acres") {
+        areaInCents = areaValue * 100;
+      } else if (areaUnit === "hectare" || areaUnit === "hectares") {
+        areaInCents = areaValue * 247.105;
+      }
+ 
+      payload.roadArea = {
+        siteArea: parseFloat(formData.roadSiteArea) || 0,
+        manualRoadArea: parseFloat(formData.manualRoadArea) || 0
+      }
+ 
+      payload.osr = {
+        siteArea: areaInCents,
+        manualRoadArea: parseFloat(formData.osrManualRoadArea) || 0,
+        percentage: parseFloat(formData.osrPercentage) || 0
+      }
+ 
+      payload.tneb = {
+        siteArea: areaInCents,
+        manualRoadArea: parseFloat(formData.tnebManualRoadArea) || 0,
+        percentage: parseFloat(formData.tnebPercentage) || 0
+      }
+ 
+      payload.localBody = {
+        siteArea: areaInCents,
+        manualRoadArea: parseFloat(formData.localBodyManualRoadArea) || 0,
+        percentage: parseFloat(formData.localBodyPercentage) || 0
+      }
+    }
+ 
     // Only include currentRole and assignedTo if they actually changed
     // Don't force include them for updates to avoid validation issues
-
+ 
     // Ensure required fields are included for updates
     if (!payload.contactNumber && originalData?.contactNumber) {
       payload.contactNumber = originalData.contactNumber;
@@ -598,10 +999,10 @@ export const LeadsProvider = ({ children }) => {
     if (!payload.date && originalData?.date) {
       payload.date = originalData.date;
     }
-
+ 
     return payload
-  }, [getCurrentUserRole, getCurrentUserInfo, getAssignedUserInfo]);
-
+  }, []);
+ 
   // Submit lead form
   const submitLeadForm = useCallback(async (formData, originalData = null, files = {}) => {
     const validationErrors = validateLeadForm(formData)
@@ -616,19 +1017,19 @@ export const LeadsProvider = ({ children }) => {
       })
       throw { validationErrors }
     }
-
+ 
     setFormLoading(prev => ({ ...prev, submit: true }))
     setFormError(null)
-    const submitToast = toast.loading(originalData ? 'Updating lead...' : 'Creating lead...')
-
+    // const submitToast = toast.loading(originalData ? 'Updating lead...' : 'Creating lead...')
+ 
     try {
       const leadPayload = transformLeadPayload(formData, originalData)
-      
+     
       const filesToUpload = {
         ...(formData.checkFMBSketch && formData.fileFMBSketch ? { fmb_sketch: formData.fileFMBSketch } : {}),
         ...(formData.checkPattaChitta && formData.filePattaChitta ? { patta_chitta: formData.filePattaChitta } : {}),
       }
-
+ 
       let result;
       if (originalData) {
         // Update existing lead
@@ -637,42 +1038,42 @@ export const LeadsProvider = ({ children }) => {
         // Create new lead
         result = await createLead(leadPayload, filesToUpload)
       }
-
-      toast.success(originalData ? 'Lead updated successfully!' : 'Lead created successfully!', {
-        id: submitToast,
-        duration: 3000
-      })
-
+ 
+      // toast.success(originalData ? 'Lead updated successfully!' : 'Lead created successfully!', {
+      //   id: submitToast,
+      //   duration: 3000
+      // })
+ 
       if (Object.keys(filesToUpload).length > 0) {
         toast.success('Files uploaded successfully', { duration: 2000 })
       }
-
+ 
       return result
     } catch (error) {
       console.error("Submit error:", error)
       let errorMessage = "Failed to submit lead. Please try again."
-
+ 
       if (error.response?.data?.message) {
         errorMessage = error.response.data.message
       } else if (error.message) {
         errorMessage = error.message
       }
-
+ 
       setFormError(errorMessage)
-      toast.error(errorMessage, {
-        id: submitToast,
-        duration: 5000,
-        style: {
-          whiteSpace: 'pre-line',
-          maxWidth: '500px'
-        }
-      })
+      // toast.error(errorMessage, {
+      //   id: submitToast,
+      //   duration: 5000,
+      //   style: {
+      //     whiteSpace: 'pre-line',
+      //     maxWidth: '500px'
+      //   }
+      // })
       throw error
     } finally {
       setFormLoading(prev => ({ ...prev, submit: false }))
     }
   }, [validateLeadForm, transformLeadPayload, updateLead, createLead]);
-
+ 
   return (
     <LeadsContext.Provider
       value={{
@@ -694,6 +1095,7 @@ export const LeadsProvider = ({ children }) => {
         // Form utilities
         getCurrentUserRole,
         getCurrentUserInfo,
+        isAdmin,
         getAssignedUserInfo,
         validateLeadForm,
         fetchLocations,
@@ -710,5 +1112,7 @@ export const LeadsProvider = ({ children }) => {
     </LeadsContext.Provider>
   );
 };
-
+ 
 export default LeadsContext;
+ 
+ 

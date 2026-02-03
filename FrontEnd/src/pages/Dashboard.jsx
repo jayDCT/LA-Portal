@@ -31,7 +31,7 @@ import {
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-
+ 
 import toast from "react-hot-toast";
 
 import DateFilter from "@/components/ui/datefilter";
@@ -190,13 +190,14 @@ function Dashboard() {
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
 
-  // Update date range when fromDate or toDate changes
+  // Update date range when fromDate, toDate, or location changes
   useEffect(() => {
-    const filters = {
-      fromDate,
-      toDate,
-      location: selectedLocation.name,
-    };
+    const filters = {};
+    
+    if (fromDate) filters.fromDate = fromDate;
+    if (toDate) filters.toDate = toDate;
+    if (selectedLocation.name !== "All Locations") filters.location = selectedLocation.name;
+    
     updateFilters(filters);
   }, [fromDate, toDate, selectedLocation]);
 
@@ -234,13 +235,8 @@ function Dashboard() {
         ]);
       }
     };
-
+ 
     fetchLocations();
-  }, []);
-
-  // Initial data fetch
-  useEffect(() => {
-    fetchDashboardData();
   }, []);
 
   // Extract data from API response
@@ -270,17 +266,11 @@ function Dashboard() {
   // Use workStageCounts directly from API
   const workStages = { ...workStageCounts };
 
-  // Debug log to see the actual API response structure
-  console.log("Dashboard API Response:", {
-    leadStatusCounts,
-    leadStageCounts,
-    workStageCounts,
-    totals,
-  });
+ 
 
   const donutCards = [
     {
-      title: "Leads Stages",
+      title: "Leads Status",
       dateRange: "2025-08-30 – 2025-11-30",
       total: Object.values(leadStatusCounts).reduce(
         (sum, count) => sum + (Number(count) || 0),
@@ -300,7 +290,7 @@ function Dashboard() {
       })),
     },
     {
-      title: "Leads Status",
+      title: "Leads Stage",
       dateRange: "2025-08-30 – 2025-11-30",
       total: Object.values(leadStageCounts).reduce(
         (sum, count) => sum + (Number(count) || 0),
@@ -440,9 +430,9 @@ function Dashboard() {
               disabled={loading}
               className="gap-2"
             >
-              <RefreshCw
+              {/* <RefreshCw
                 className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
-              />
+              /> */}
               Refresh
             </Button>
           </div>
@@ -500,6 +490,7 @@ function Dashboard() {
 }
  
 export default Dashboard;
+ 
  
  
  

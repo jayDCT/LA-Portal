@@ -57,7 +57,7 @@ export default function LeadsPage() {
   ]
     .map((v) => (typeof v === "string" ? v.trim() : ""))
     .filter((text) => Boolean(text))
- 
+
   useEffect(() => {
     const loadLeads = async () => {
       // const loadingToast = toast.loading('Loading leads...');
@@ -119,12 +119,14 @@ export default function LeadsPage() {
       setCurrentStep(1)
     }
   }, [selectedLead, viewLead])
- 
+
   const handleCreate = () => {
     setSelectedLead(null);
+    setViewLead(null);
+    setCalls([]); // Clear call history for new lead
     setOpen(true);
   };
- 
+
   const handleEdit = async (lead) => {
     setIsFetchingLead(true);
     try {
@@ -156,7 +158,7 @@ export default function LeadsPage() {
       setIsFetchingLead(false);
     }
   };
- 
+
   const handleLeadSubmit = async (leadPayload, files = {}) => {
     const isUpdate = !!selectedLead;
     // const loadingToast = toast.loading(isUpdate ? 'Updating lead...' : 'Creating lead...');
@@ -168,7 +170,6 @@ export default function LeadsPage() {
   };
 
   const handleDeleteLead = (lead) => {
-    console.log('Delete clicked for lead:', lead);
     setLeadToDelete(lead);
     setDeleteModalOpen(true);
   };
@@ -177,36 +178,24 @@ export default function LeadsPage() {
     if (!leadToDelete) return;
   
     try {
-      if (isUpdate) {
-        await updateLead(selectedLead._id || selectedLead.id, leadPayload, files);
-      } else {
-        await createLead(leadPayload, files);
-      }
+      const loadingToast = toast.loading('Deleting lead...');
       
-      // toast.success(
-      //   isUpdate ? 'Lead updated successfully' : 'Lead created successfully',
-      //   { 
-      //     id: loadingToast,
-      //     icon: <Check className="w-5 h-5 text-green-500" />,
-      //     duration: 3000
-      //   }
-      // );
+      await deleteLead(leadToDelete._id || leadToDelete.id);
       
-      if (Object.keys(files).length > 0) {
-        toast.success('Files uploaded successfully', { 
-          icon: '📎',
-          duration: 2000 
-        });
-      }
+      toast.success('Lead deleted successfully', { 
+        id: loadingToast,
+        icon: <Check className="w-5 h-5 text-green-500" />,
+        duration: 3000
+      });
       
-      setOpen(false);
+      setDeleteModalOpen(false);
+      setLeadToDelete(null);
       fetchLeads();
     } catch (err) {
-      console.error("Failed to submit lead:", err);
-      const errorMessage = err.response?.data?.message || 'Could not save lead. Please try again.';
+      console.error("Failed to delete lead:", err);
+      const errorMessage = err.response?.data?.message || 'Could not delete lead. Please try again.';
       
       toast.error(errorMessage, { 
-        id: loadingToast,
         icon: <X className="w-5 h-5 text-red-500" />,
         duration: 5000
       });
@@ -249,7 +238,7 @@ export default function LeadsPage() {
       setIsFetchingLead(false);
     }
   };
- 
+
   const normalizedLeads = (Array.isArray(leads) ? leads : []).map((lead) => {
     const registeredDate =
       lead.created_at || lead.createdAt || lead.registeredDate
@@ -275,9 +264,47 @@ export default function LeadsPage() {
       lead.location?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       lead.zone?.toLowerCase().includes(searchTerm.toLowerCase());
 
-    const leadDate = new Date(lead.created_at || lead.createdAt || lead.registeredDate);
-    const matchesDateFrom = !dateFrom || leadDate >= new Date(dateFrom);
-    const matchesDateTo = !dateTo || leadDate <= new Date(dateTo);
+    // Enhanced date filtering with better error handling
+    let matchesDateFrom = true;
+    let matchesDateTo = true;
+    
+    if (dateFrom || dateTo) {
+      const leadDateStr = lead.created_at || lead.createdAt || lead.registeredDate;
+      
+      if (leadDateStr) {
+        try {
+          const leadDate = new Date(leadDateStr);
+          
+          // Check if the date is valid
+          if (!isNaN(leadDate.getTime())) {
+            if (dateFrom) {
+              const fromDate = new Date(dateFrom);
+              fromDate.setHours(0, 0, 0, 0); // Start of From date
+              matchesDateFrom = leadDate >= fromDate;
+            }
+            
+            if (dateTo) {
+              const toDate = new Date(dateTo);
+              toDate.setHours(23, 59, 59, 999); // End of To date
+              matchesDateTo = leadDate <= toDate;
+            }
+          } else {
+            // If lead date is invalid, exclude it from date-filtered results
+            matchesDateFrom = false;
+            matchesDateTo = false;
+          }
+        } catch (error) {
+          console.error('Date parsing error:', error);
+          // If there's an error parsing dates, exclude the lead
+          matchesDateFrom = false;
+          matchesDateTo = false;
+        }
+      } else {
+        // If lead has no date, exclude it from date-filtered results
+        matchesDateFrom = false;
+        matchesDateTo = false;
+      }
+    }
 
     return matchesSearch && matchesDateFrom && matchesDateTo;
   });
@@ -331,7 +358,7 @@ export default function LeadsPage() {
                   variant="ghost" 
                   className="text-gray-700" 
                   onClick={async () => {
-                    const loadingToast = toast.loading('Refreshing leads...');
+                    // const loadingToast = toast.loading('Refreshing leads...');
                     try {
                       await fetchLeads();
                       // toast.success('Leads refreshed', { 
@@ -340,19 +367,18 @@ export default function LeadsPage() {
                       //   duration: 2000
                       // });
                     } catch (err) {
-                      console.error('Failed to refresh leads:', err);
                       const errorMessage = err.response?.data?.message || 'Could not refresh leads. Please try again.';
                       
-                      toast.error(errorMessage, { 
-                        id: loadingToast,
-                        icon: <AlertCircle className="w-5 h-5 text-red-500" />,
-                        duration: 5000
-                      });
+                      // toast.error(errorMessage, { 
+                      //   id: loadingToast,
+                      //   icon: <AlertCircle className="w-5 h-5 text-red-500" />,
+                      //   duration: 5000
+                      // });
                     }
                   }} 
                   disabled={loading}
                 >
-                  <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
+                  {/* <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} /> */}
                   Refresh
                 </Button>
                 <Button className="bg-indigo-600 hover:bg-indigo-700 text-white" onClick={handleCreate}>
@@ -362,7 +388,7 @@ export default function LeadsPage() {
               </div>
             </div>
           </div>
- 
+
           <div className="max-w-400 mx-auto px-8 py-6">
             <Card className="bg-white shadow-sm">
               <div className="p-6 border-b flex flex-wrap gap-4 items-center">
@@ -375,20 +401,54 @@ export default function LeadsPage() {
                     className="pl-10 border-gray-300"
                   />
                 </div>
- 
+
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
-                  <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="w-37.5 border-gray-300" />
+                  <Input 
+                    type="date" 
+                    value={dateFrom} 
+                    onChange={(e) => {
+                      setDateFrom(e.target.value);
+                      setCurrentPage(1); // Reset to first page when filter changes
+                    }} 
+                    className="w-37.5 border-gray-300" 
+                    max={dateTo || new Date().toISOString().split('T')[0]} // Prevent future dates and ensure From <= To
+                  />
                 </div>
- 
+
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">To:</Label>
-                  <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="w-37.5 border-gray-300" />
+                  <Input 
+                    type="date" 
+                    value={dateTo} 
+                    onChange={(e) => {
+                      setDateTo(e.target.value);
+                      setCurrentPage(1); // Reset to first page when filter changes
+                    }} 
+                    className="w-37.5 border-gray-300" 
+                    min={dateFrom} // Ensure To >= From
+                    max={new Date().toISOString().split('T')[0]} // Prevent future dates
+                  />
                 </div>
- 
-                
+
+                {/* Clear Date Filters Button */}
+                {(dateFrom || dateTo) && (
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => {
+                      setDateFrom("");
+                      setDateTo("");
+                      setCurrentPage(1);
+                    }}
+                    className="text-gray-600 border-gray-300"
+                  >
+                    <X className="h-4 w-4 mr-1" />
+                    Clear Dates
+                  </Button>
+                )}   
               </div>
- 
+
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
@@ -399,12 +459,14 @@ export default function LeadsPage() {
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Zone</th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Property</th>
-                      <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Lead Status</th>
+                      <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Lead Stage</th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
                     </tr>
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
+                    {  console.log("paginatedLeads", paginatedLeads)}
                     {paginatedLeads.map((lead) => (
+                    
                       <tr key={lead._id || lead.id || `lead-${Math.random()}`} className="hover:bg-gray-50 transition-colors">
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{lead.lead_id || lead.id || "—"}</td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{lead.name}</td>
@@ -414,29 +476,14 @@ export default function LeadsPage() {
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.property}</td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-center">
                           <span className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${
-                            String(lead.lead_status) == "Enquired" ? "bg-blue-100 text-blue-700" :
-                            String(lead.lead_status) == "Lead Allocated" ? "bg-purple-100 text-purple-700" :
-                            String(lead.lead_status) == "First Called" ? "bg-green-100 text-green-700" :
-                            String(lead.lead_status) == "Site Visit" ? "bg-emerald-100 text-emerald-700" :
-                            String(lead.lead_status) == "Owner Meeting" ? "bg-indigo-100 text-indigo-700" :
-                            String(lead.lead_status) == "Negotiation Started" ? "bg-yellow-100 text-yellow-700" :
-                            String(lead.lead_status) == "Negotiation_End" ? "bg-orange-100 text-orange-700" :
-                            String(lead.lead_status) == "Due_Diligence_Started" ? "bg-teal-100 text-teal-700" :
-                            String(lead.lead_status) == "Due_Diligence_End" ? "bg-cyan-100 text-cyan-700" :
-                            String(lead.lead_status) == "Approved" ? "bg-green-200 text-green-800" :
-                            String(lead.lead_status) == "Hold" ? "bg-amber-100 text-amber-700" :
-                            String(lead.lead_status) == "L1_Qualification" ? "bg-violet-100 text-violet-700" :
-                            String(lead.lead_status) == "director_sv" ? "bg-rose-100 text-rose-700" :
-                            String(lead.lead_status) == "Test Stage 1" ? "bg-gray-200 text-gray-800" :
-                            String(lead.lead_status) == "Test Stage 2" ? "bg-gray-200 text-gray-800" :
-                            String(lead.lead_status) == "Test Stage 3" ? "bg-gray-200 text-gray-800" :
-                            String(lead.lead_status) == "lost" ? "bg-red-100 text-red-700" :
-                            String(lead.lead_status) == "hold" ? "bg-amber-100 text-amber-700" :
-                            String(lead.lead_status) == "pending" ? "bg-orange-100 text-orange-700" :
-                            // Handle old API values (warm, cold, hot)
-                            String(lead.lead_status) == "WARM" ? "bg-red-100 text-red-700" :
-                            String(lead.lead_status) == "COLD" ? "bg-blue-100 text-blue-700" :
-                            String(lead.lead_status) == "HOT" ? "bg-orange-100 text-orange-700" :
+                            String(lead.lead_stage) == "Enquired" ? "bg-blue-100 text-blue-700" :
+                            String(lead.lead_stage) == "Lead allocated" ? "bg-purple-100 text-purple-700" :
+                            String(lead.lead_stage) == "First called" ? "bg-green-100 text-green-700" :
+                            String(lead.lead_stage) == "Site visit" ? "bg-emerald-100 text-emerald-700" :
+                            String(lead.lead_stage) == "lost" ? "bg-red-100 text-red-700" :
+                            String(lead.lead_stage) == "hold" ? "bg-amber-100 text-amber-700" :
+                            String(lead.lead_stage) == "pending" ? "bg-orange-100 text-orange-700" :
+                            
                             "bg-gray-100 text-gray-700"
                           }`}>
                             {lead.lead_stage || "—"}</span>
@@ -480,11 +527,11 @@ export default function LeadsPage() {
                   </tbody>
                 </table>
               </div>
- 
+
               {/* {loading && <div className="text-center py-12 text-gray-500"><p>Loading leads...</p></div>} */}
               {error && <div className="text-center py-12 text-red-500"><p>Error: {error}</p></div>}
               {!loading && !error && filteredLeads.length === 0 && <div className="text-center py-12 text-gray-500"><p>No leads found matching your criteria.</p></div>}
- 
+
               <div className="px-6 py-4 border-t flex items-center justify-between">
                 <p className="text-sm text-gray-600">Showing {startIndex + 1} to {Math.min(endIndex, filteredLeads.length)} of {filteredLeads.length} results</p>
                 <div className="flex gap-2">
