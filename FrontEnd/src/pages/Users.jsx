@@ -741,18 +741,25 @@ function Users() {
       )}
 
       {mode === "add" && (
-        // <div className="min-h-screen bg-gray-50 p-6">
-          <div className="rounded-lg shadow-md p-6">
-            {/* <Button
-              variant="outline"
-              onClick={() => setMode("list")}
-              className="mb-4"
-            >
-              ← Back to Users
-            </Button> */}
-            {/* <h2 className="text-xl font-semibold mb-1">Add New User</h2> */}
-
-          
+        <div className="min-h-screen bg-slate-50/50 p-4 md:p-8">
+          <div className="max-w-7xl mx-auto space-y-6">
+            <div className="flex items-center justify-between mb-8">
+              <div>
+                <Button
+                  variant="outline"
+                  onClick={() => setMode("list")}
+                  className="mb-4"
+                >
+                  ← Back to Users
+                </Button>
+                <div className="flex items-center gap-0">
+                  <div>
+                    <h1 className="text-3xl font-bold text-gray-900 tracking-tight">Add New User</h1>
+                    <p className="text-gray-500 text-sm mt-1">Create a new user account with the details below.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
 
             <Card className="border-0 shadow-md bg-white overflow-hidden">
               <div className="h-2 bg-indigo-500 w-full" />
@@ -918,7 +925,7 @@ function Users() {
               </div>
             </Card>
           </div>
-        // </div>
+        </div>
       )}
 
       {mode === "edit" && (
@@ -936,7 +943,7 @@ function Users() {
             </Button>
             <h2 className="text-xl font-semibold mb-6">Edit User</h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-4">
+            {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-4">
               <div className="space-y-2">
                 <Label htmlFor="edit-name">Name</Label>
                 <Input
@@ -1091,7 +1098,7 @@ function Users() {
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
-            </div>
+            </div> */}
 
             <Card className="border-0 shadow-md bg-white overflow-hidden">
               <div className="h-2 bg-indigo-500 w-full" />
@@ -1270,26 +1277,28 @@ function Users() {
         <div className="min-h-screen bg-slate-50/50 p-4 md:p-8">
           <div className="max-w-7xl mx-auto space-y-6">
             <div className="flex items-center justify-between mb-8">
-              <div className="flex items-center gap-4">
-                <Button 
-                  variant="outline" 
-                  size="icon" 
+              <div>
+                <Button
+                  variant="outline"
                   onClick={() => {
                     setMode("list");
                     setSelectedUser(null);
-                  }} 
-                  className="bg-white shadow-sm hover:bg-gray-100"
+                  }}
+                  className="mb-4"
                 >
-                  <ChevronLeft className="h-5 w-5 text-gray-600" />
+                  ← Back to Users
                 </Button>
-                <div>
-                  <h1 className="text-3xl font-bold text-gray-900 tracking-tight">View User</h1>
-                  <p className="text-gray-500 text-sm mt-1">View the user details below.</p>
+                <div className="flex items-center gap-0">
+                  <div>
+                    <h1 className="text-3xl font-bold text-gray-900 tracking-tight">View User</h1>
+                    <p className="text-gray-500 text-sm mt-1">View the user details below.</p>
+                  </div>
                 </div>
               </div>
             </div>
 
             <Card className="border-0 shadow-md bg-white overflow-hidden">
+              
               <div className="h-2 bg-indigo-500 w-full" />
               <CardHeader>
                 <CardTitle className="text-xl text-gray-800">User Information</CardTitle>
