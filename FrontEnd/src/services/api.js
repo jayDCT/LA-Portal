@@ -234,9 +234,10 @@ export const mediatorsAPI = {
  
 // Leads API
 export const leadsAPI = {
-  // Get all leads
-  getAll: async () => {
-    const response = await apiRequest('/leads/pending');
+  // Get all leads (with optional user_id filtering)
+  getAll: async (userId = null) => {
+    const endpoint = userId ? `/leads/pending?user_id=${userId}` : '/leads/pending';
+    const response = await apiRequest(endpoint);
     // The API returns { count: number, data: [...] }
     // We want to return the data array
     return response.data || [];
@@ -316,16 +317,18 @@ export const leadsAPI = {
   },
  
   // Get approved leads
-  getApproved: async () => {
-    const response = await apiRequest('/leads/approved');
+  getApproved: async (userId = null) => {
+    const endpoint = userId ? `/leads/approved?user_id=${userId}` : '/leads/approved';
+    const response = await apiRequest(endpoint);
     // The API returns { count: number, data: [...] }
     // We want to return the data array
     return response.data || [];
   },
  
   // Get purchased leads
-  getPurchased: async () => {
-    const response = await apiRequest('/leads/purchased');
+  getPurchased: async (userId = null) => {
+    const endpoint = userId ? `/leads/purchased?user_id=${userId}` : '/leads/purchased';
+    const response = await apiRequest(endpoint);
     // The API returns { count: number, data: [...] }
     // We want to return the data array
     return response.data || [];
