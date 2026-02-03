@@ -8,6 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Search, Plus, Edit, Trash2, Eye, MoreVertical, RefreshCw, ChevronLeft, X } from "lucide-react";
 import { useUsers } from "../context/UsersContext";
+import { useMaster } from "../context/Mastercontext";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { useEntityAction } from "@/hooks/useEntityAction";
 import toast from "react-hot-toast";
@@ -18,6 +19,7 @@ import Modal from '@/components/ui/modal';
 function Users() {
   // Get users data and functions from context
   const { users, loading, error, fetchUsers, createUser, updateUser, deleteUser } = useUsers();
+  const { masters, loading: masterLoading } = useMaster();
 
   const [filteredUsers, setFilteredUsers] = useState(users);
   const [searchTerm, setSearchTerm] = useState("");
@@ -34,6 +36,7 @@ function Users() {
     // password: "",
     role: "",
     phone_number: "",
+    location: "",
     status: "active"
   });
 
@@ -78,9 +81,14 @@ function Users() {
     setCurrentPage(1);
   }, [searchTerm, roleFilter, statusFilter, locationFilter, fromDate, toDate]);
 
-  // Validate form whenever formData changes
+  // Validate form whenever formData changes (but not on every keystroke to prevent blinking)
   useEffect(() => {
-    validateForm();
+    // Add a small delay to prevent validation on every keystroke
+    const timeoutId = setTimeout(() => {
+      validateForm();
+    }, 300);
+
+    return () => clearTimeout(timeoutId);
   }, [formData]);
 
   // Calculate pagination
@@ -109,6 +117,10 @@ function Users() {
     
     if (!formData.phone_number || !formData.phone_number.trim()) {
       errors.phone_number = '';
+    }
+    
+    if (!formData.location) {
+      errors.location = '';
     }
     
     setFormErrors(errors);
@@ -219,7 +231,8 @@ function Users() {
         password: "",
         role: "",
         phone_number: "",
-        
+        location: "",
+        status: "active",
       });
       setFormErrors({});
     } catch (err) {
@@ -254,6 +267,7 @@ function Users() {
         password: "",
         role: "tele_caller",
         phone_number: "",
+        location: "",
         status: "active",
       });
       setFormErrors({});
@@ -287,6 +301,7 @@ function Users() {
       password: "", // Usually keep password blank on edit unless changing
       role: user.role,
       phone_number: user.phone_number,
+      location: user.location || "",
       status: user.status,
     });
     setMode("edit");
@@ -349,6 +364,7 @@ function Users() {
                           password: "",
                           role: "tele_caller",
                           phone_number: "",
+                          location: "",
                           status: "active",
                         });
                         setMode("add");
@@ -788,6 +804,37 @@ function Users() {
                   />
                 </div>
                 <div className="space-y-2">
+                  <Label className="text-gray-700 font-medium">Location</Label>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline" className="w-full justify-between bg-gray-50/50 border-gray-300">
+                        {formData.location ? formData.location : "Select location"}
+                        {masterLoading.locations && <span className="ml-2 text-xs text-gray-500">Loading...</span>}
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width] bg-white border shadow-lg max-h-60 overflow-y-auto">
+                      {masters.locations && masters.locations.length > 0 ? (
+                        masters.locations.map((location) => (
+                          <DropdownMenuItem
+                            key={location.id}
+                            onClick={() => handleInputChange('location', location.name)}
+                            className="cursor-pointer"
+                          >
+                            {location.name}
+                          </DropdownMenuItem>
+                        ))
+                      ) : (
+                        <DropdownMenuItem disabled className="text-gray-500">
+                          {masterLoading.locations ? "Loading locations..." : "No locations available"}
+                        </DropdownMenuItem>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                  {formErrors.location && (
+                    <p className="text-sm text-red-600">{formErrors.location}</p>
+                  )}
+                </div>
+                <div className="space-y-2">
                   <Label className="text-gray-700 font-medium">Role</Label>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -1150,6 +1197,37 @@ function Users() {
                   />
                 </div>
                 <div className="space-y-2">
+                  <Label className="text-gray-700 font-medium">Location</Label>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline" className="w-full justify-between bg-gray-50/50 border-gray-300">
+                        {formData.location ? formData.location : "Select location"}
+                        {masterLoading.locations && <span className="ml-2 text-xs text-gray-500">Loading...</span>}
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width] bg-white border shadow-lg max-h-60 overflow-y-auto">
+                      {masters.locations && masters.locations.length > 0 ? (
+                        masters.locations.map((location) => (
+                          <DropdownMenuItem
+                            key={location.id}
+                            onClick={() => handleInputChange('location', location.name)}
+                            className="cursor-pointer"
+                          >
+                            {location.name}
+                          </DropdownMenuItem>
+                        ))
+                      ) : (
+                        <DropdownMenuItem disabled className="text-gray-500">
+                          {masterLoading.locations ? "Loading locations..." : "No locations available"}
+                        </DropdownMenuItem>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                  {formErrors.location && (
+                    <p className="text-sm text-red-600">{formErrors.location}</p>
+                  )}
+                </div>
+                <div className="space-y-2">
                   <Label className="text-gray-700 font-medium">Role</Label>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -1326,6 +1404,13 @@ function Users() {
                   <Label className="text-gray-700 font-medium">Phone Number</Label>
                   <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                     {selectedUser.phone_number || "-"}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-gray-700 font-medium">Location</Label>
+                  <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                    {selectedUser.location || "-"}
                   </div>
                 </div>
 
