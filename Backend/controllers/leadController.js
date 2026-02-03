@@ -165,6 +165,10 @@ exports.createLead = async (req, res) => {
 
       yield_data,
 
+      callDate,
+
+      callTime,
+
       ...restLeadData
 
     } = leadData;
@@ -420,7 +424,12 @@ exports.createLead = async (req, res) => {
 
         location: leadData.location,
 
-        created_by: createdBy
+        created_by: createdBy,
+
+        callDate: callDate,
+
+        callTime: callTime
+
 
       });
 
