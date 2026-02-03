@@ -386,11 +386,11 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       nextErrors.contactNumber = "Invalid contact number format"
     }
 
-    if (!dataToValidate.mediatorName?.trim()) nextErrors.mediatorName = "Mediator/Owner name is required"
-    if (!dataToValidate.location) nextErrors.location = "Location is required"
-    if (!dataToValidate.landName?.trim()) nextErrors.landName = "Land name is required"
-    if (!dataToValidate.sourceCategory) nextErrors.sourceCategory = "Source category is required"
-    if (!dataToValidate.source) nextErrors.source = "Source is required"
+    if (!dataToValidate.mediatorName?.trim()) nextErrors.mediatorName = ""
+    if (!dataToValidate.location) nextErrors.location = ""
+    if (!dataToValidate.landName?.trim()) nextErrors.landName = ""
+    if (!dataToValidate.sourceCategory) nextErrors.sourceCategory = ""
+    if (!dataToValidate.source) nextErrors.source = ""
     
 
       ;["extent", "fsi", "asp", "revenue", "rate", "builderShare"].forEach((k) => {
@@ -1274,7 +1274,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                       {!["feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
                         <div>
                           <div className="space-y-2">
-                            <Label>Contact Number</Label>
+                            <Label>Contact Number <span className="text-red-500">*</span></Label>
                             {viewMode ? (
                               <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                                 {formData.contactNumber || "-"}
@@ -1288,7 +1288,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                                 placeholder="+91 XXXXX XXXXX"
                               />
                             )}
-                            {errors.contactNumber && !viewMode && (
+                            {errors.contactNumber && !viewMode && errors.contactNumber.trim() && (
                               <p className="text-red-500 text-sm flex items-center gap-1">
                                 <AlertCircle className="h-4 w-4" />
                                 {errors.contactNumber}
@@ -1301,7 +1301,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                       )}
                       <div>
                       {/* <div className="space-y-2"> */}
-                            <Label>{formData.leadType === "owner" ? "Owner Name" : "Mediator Name"}</Label>
+                            <Label>{formData.leadType === "owner" ? "Owner Name" : "Mediator Name"} <span className="text-red-500">*</span></Label>
                             {viewMode ? (
                               <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                                 {formData.mediatorName || "-"}
@@ -1336,7 +1336,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                                 </SelectContent>
                               </Select>
                             )}
-                            {errors.mediatorName && !viewMode && (
+                            {errors.mediatorName && !viewMode && errors.mediatorName.trim() && (
                               <p className="text-red-500 text-sm flex items-center gap-1">
                                 <AlertCircle className="h-4 w-4" />
                                 {errors.mediatorName}
@@ -1362,7 +1362,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                       {/* Location - Hidden for specific roles */}
                       {!["finance"].includes(getCurrentUserRole()) && (
                         <div className="space-y-2">
-                          <Label className="text-gray-700 font-medium">Location</Label>
+                          <Label className="text-gray-700 font-medium">Location <span className="text-red-500">*</span></Label>
                           {viewMode ? (
                             <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                               {formData.location || "-"}
@@ -1394,7 +1394,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                               </SelectContent>
                             </Select>
                           )}
-                          {errors.location && !viewMode && (
+                          {errors.location && !viewMode && errors.location && (
                             <p className="text-red-500 text-sm flex items-center gap-1">
                               <AlertCircle className="h-4 w-4" />
                               {errors.location}
@@ -1477,7 +1477,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                       </div>
 
                       <div className="space-y-2">
-                        <Label>Land Name</Label>
+                        <Label>Land Name <span className="text-red-500">*</span></Label>
                         {viewMode ? (
                           <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                             {formData.landName || "-"}
@@ -1485,12 +1485,18 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                         ) : (
                           <Input value={formData.landName} onChange={(e) => handleChange("landName", e.target.value)} className={errors.landName ? "border-red-500 focus:border-red-500" : ""} />
                         )}
+                        {errors.landName && !viewMode && errors.landName.trim() && (
+                          <p className="text-red-500 text-sm flex items-center gap-1">
+                            <AlertCircle className="h-4 w-4" />
+                            {errors.landName}
+                          </p>
+                        )}
                       </div>
 
                       {/* Source Category - Hidden for specific roles */}
                       {!["feasibility_team", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
                         <div className="space-y-2">
-                          <Label>Source Category</Label>
+                          <Label>Source Category <span className="text-red-500">*</span></Label>
                           {viewMode ? (
                             <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
                               {formData.sourceCategory || "-"}
@@ -1505,6 +1511,12 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                                 <SelectItem value="reference">Reference</SelectItem>
                               </SelectContent>
                             </Select>
+                          )}
+                          {errors.sourceCategory && !viewMode && errors.sourceCategory.trim() && (
+                            <p className="text-red-500 text-sm flex items-center gap-1">
+                              <AlertCircle className="h-4 w-4" />
+                              {errors.sourceCategory}
+                            </p>
                           )}
                         </div>
                       )}
@@ -1528,7 +1540,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                       {/* Source - Hidden for specific roles */}
                       {!["feasibility_team", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
                         <div className="space-y-2">
-                          <Label>Source</Label>
+                          <Label>Source <span className="text-red-500">*</span></Label>
                           {viewMode ? (
                             <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
                               {formData.source || "-"}
@@ -1544,6 +1556,12 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                                 <SelectItem value="Referral">Referral</SelectItem>
                               </SelectContent>
                             </Select>
+                          )}
+                          {errors.source && !viewMode && errors.source.trim() && (
+                            <p className="text-red-500 text-sm flex items-center gap-1">
+                              <AlertCircle className="h-4 w-4" />
+                              {errors.source}
+                            </p>
                           )}
                         </div>
                       )}

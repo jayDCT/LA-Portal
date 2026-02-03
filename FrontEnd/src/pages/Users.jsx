@@ -212,7 +212,12 @@ function Users() {
       });
       setFormErrors({});
     } catch (err) {
-      // Error handled by context
+      // Show error message from backend if available
+      if (err.message) {
+        toast.error(err.message);
+      } else {
+        toast.error('Failed to add user. Please try again.');
+      }
       console.error(err);
     } finally {
       setIsSubmitting(false);
