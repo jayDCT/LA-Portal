@@ -17,9 +17,9 @@ export const MediatorsProvider = ({ children }) => {
   const [error, setError] = useState(null);
   const [fetched, setFetched] = useState(false);
 
-  const fetchMediators = async () => {
-    // Prevent multiple simultaneous calls
-    if (loading || fetched) {
+  const fetchMediators = async (force = false) => {
+    // Prevent multiple simultaneous calls unless forced
+    if (!force && (loading || fetched)) {
       return;
     }
     
@@ -112,7 +112,7 @@ export const MediatorsProvider = ({ children }) => {
 
   const refetchMediators = async () => {
     setFetched(false);
-    await fetchMediators();
+    await fetchMediators(true); // Force the fetch to bypass the fetched check
   };
 
   return (

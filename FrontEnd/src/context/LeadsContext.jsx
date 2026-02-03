@@ -321,7 +321,6 @@ export const LeadsProvider = ({ children }) => {
 
   const getAssignedUserInfo = useCallback((role, selectedUserId = null, users = []) => {
     // Debug logging to understand the input
-    console.log('🔍 getAssignedUserInfo input:', { role, selectedUserId, usersLength: users.length, type: typeof role, isArray: Array.isArray(role) });
 
     // Handle different input types for role parameter
     let roleValue = role;
@@ -329,17 +328,14 @@ export const LeadsProvider = ({ children }) => {
     if (Array.isArray(role)) {
       // If it's an array, take the first element
       roleValue = role[0];
-      console.log('🔍 Extracted from array:', roleValue);
 
       // If the extracted element is an object with a role property, extract the role string
       if (roleValue && typeof roleValue === 'object' && roleValue.role) {
         roleValue = roleValue.role;
-        console.log('🔍 Extracted role string from object:', roleValue);
       }
     } else if (role && typeof role === 'object' && role.role) {
       // If it's a user object, extract the role string
       roleValue = role.role;
-      console.log('🔍 Extracted from object:', roleValue);
     }
    
     // If a specific user ID is provided, find that user's info

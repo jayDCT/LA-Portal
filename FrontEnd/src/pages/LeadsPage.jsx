@@ -493,23 +493,22 @@ export default function LeadsPage() {
                   />
                 </div>
 
-                {/* Clear Filters Button */}
-                {/* {(dateFrom || dateTo || selectedLocation !== "all") && (
+                {/* Clear Date Filters Button */}
+                {(dateFrom || dateTo) && (
                   <Button 
                     variant="outline" 
                     size="sm" 
                     onClick={() => {
                       setDateFrom("");
                       setDateTo("");
-                      setSelectedLocation("all");
                       setCurrentPage(1);
                     }}
                     className="text-gray-600 border-gray-300"
                   >
                     <X className="h-4 w-4 mr-1" />
-                    Clear Filters
+                    Clear Dates
                   </Button>
-                )}    */}
+                )}
               </div>
 
               <div className="overflow-x-auto">
