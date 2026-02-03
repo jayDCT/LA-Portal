@@ -68,6 +68,8 @@ export default function Calls() {
     const [userFilter, setUserFilter] = useState("all")
     const [fromDate, setFromDate] = useState("")
     const [toDate, setToDate] = useState("")
+    const [currentPage, setCurrentPage] = useState(1)
+    const itemsPerPage = 10
 
     useEffect(() => {
         const loadCalls = async () => {
@@ -141,6 +143,32 @@ export default function Calls() {
             return matchesSearch && matchesUser && matchesDateFrom && matchesDateTo
         })
     }, [calls, searchTerm, userFilter, fromDate, toDate])
+
+    // Pagination logic
+    const paginatedCalls = useMemo(() => {
+        const startIndex = (currentPage - 1) * itemsPerPage
+        const endIndex = startIndex + itemsPerPage
+        return filteredCalls.slice(startIndex, endIndex)
+    }, [filteredCalls, currentPage])
+
+    const totalPages = Math.ceil(filteredCalls.length / itemsPerPage)
+
+    const handlePageChange = (page) => {
+        setCurrentPage(page)
+    }
+
+    const handlePrevPage = () => {
+        setCurrentPage(prev => Math.max(prev - 1, 1))
+    }
+
+    const handleNextPage = () => {
+        setCurrentPage(prev => Math.min(prev + 1, totalPages))
+    }
+
+    // Reset to page 1 when filters change
+    useEffect(() => {
+        setCurrentPage(1)
+    }, [searchTerm, userFilter, fromDate, toDate])
 
     return (
         <div className="min-h-screen bg-gray-50">
@@ -299,7 +327,7 @@ export default function Calls() {
                                         </TableCell>
                                     </TableRow>
                                 ) : filteredCalls.length > 0 ? (
-                                    filteredCalls.slice(0,10).map((call) => (
+                                    paginatedCalls.map((call) => (
                                         <TableRow
                                             key={call._id}
                                             className="hover:bg-slate-50/80 transition-colors border-slate-100"
@@ -395,10 +423,31 @@ export default function Calls() {
                     {/* Footer */}
                     {!loading && filteredCalls.length > 0 && (
                         <div className="p-4 bg-slate-50 border-t border-slate-100 flex justify-between items-center text-xs text-slate-500 font-medium">
-                            <span>Showing {filteredCalls.length} of {calls.length} logs</span>
+                            <span>
+                                Showing {(currentPage - 1) * itemsPerPage + 1} to {Math.min(currentPage * itemsPerPage, filteredCalls.length)} of {filteredCalls.length} logs
+                            </span>
                             <div className="flex gap-1">
-                                <span className="px-2 py-1 bg-white border border-slate-200 rounded text-slate-400 cursor-not-allowed">Prev</span>
-                                <span className="px-2 py-1 bg-white border border-slate-200 rounded text-slate-400 cursor-not-allowed">Next</span>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={handlePrevPage}
+                                    disabled={currentPage === 1}
+                                    className="px-2 py-1 h-auto text-xs"
+                                >
+                                    Prev
+                                </Button>
+                                <span className="px-2 py-1 bg-white border border-slate-200 rounded text-slate-600 flex items-center">
+                                    {currentPage} of {totalPages}
+                                </span>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={handleNextPage}
+                                    disabled={currentPage === totalPages}
+                                    className="px-2 py-1 h-auto text-xs"
+                                >
+                                    Next
+                                </Button>
                             </div>
                         </div>
                     )}

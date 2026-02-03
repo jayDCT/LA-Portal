@@ -165,6 +165,10 @@ exports.createLead = async (req, res) => {
 
       yield_data,
 
+      callDate,
+
+      callTime,
+
       ...restLeadData
 
     } = leadData;
@@ -420,7 +424,12 @@ exports.createLead = async (req, res) => {
 
         location: leadData.location,
 
-        created_by: createdBy
+        created_by: createdBy,
+
+        callDate: callDate,
+
+        callTime: callTime
+
 
       });
 
@@ -645,6 +654,41 @@ exports.updateLead = async (req, res) => {
     }
 
     const leadObj = lead.toObject();
+    
+    // Handle Call record logic
+    const { callId, userId, note, role, callDate, callTime } = updateData;
+    
+    if (callId) {
+      // Update existing call record
+      await Call.findByIdAndUpdate(
+        callId,
+        {
+          userId: userId || leadObj.name,
+          name: updateData.name || leadObj.name,
+          role: role || 'user',
+          note: note || "Lead updated",
+          location: updateData.location || leadObj.location,
+          callDate: callDate,
+          callTime: callTime,
+          updated_by: req.user.user_id
+        },
+        { new: true, runValidators: true }
+      );
+    } else if (userId) {
+      // Create new call record
+      await Call.create({
+        leadId: leadId,
+        userId,
+        name: updateData.name || leadObj.name,
+        role: role || 'user',
+        note: note || "Lead updated",
+        location: updateData.location || leadObj.location,
+        created_by: req.user.user_id,
+        callDate: callDate,
+        callTime: callTime
+      });
+    }
+    
     return res.status(200).json({
       message: "Lead updated successfully",
       data: {
