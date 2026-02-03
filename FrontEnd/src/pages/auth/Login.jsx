@@ -77,42 +77,10 @@ function Login() {
   }}
 >
       <div className="absolute inset-0 bg-black opacity-20"></div>
- 
-      {/* Animated Clouds */}
-      {/* <div className="absolute top-10 w-32 h-16 bg-white rounded-full opacity-70 animate-cloud-slow"></div>
-      <div className="absolute top-20 w-40 h-20 bg-white rounded-full opacity-60 animate-cloud-medium"></div>
-      <div className="absolute top-32 w-28 h-14 bg-white rounded-full opacity-80 animate-cloud-fast"></div>
-      <div className="absolute top-40 w-36 h-18 bg-white rounded-full opacity-50 animate-cloud-slow"></div>
- 
-      <style jsx>{`
-        @keyframes cloud-slow {
-          from { transform: translateX(-200px); }
-          to { transform: translateX(calc(100vw + 200px)); }
-        }
-        @keyframes cloud-medium {
-          from { transform: translateX(-250px); }
-          to { transform: translateX(calc(100vw + 250px)); }
-        }
-        @keyframes cloud-fast {
-          from { transform: translateX(-180px); }
-          to { transform: translateX(calc(100vw + 180px)); }
-        }
-        .animate-cloud-slow {
-          animation: cloud-slow 30s linear infinite;
-        }
-        .animate-cloud-medium {
-          animation: cloud-medium 20s linear infinite;
-        }
-        .animate-cloud-fast {
-          animation: cloud-fast 15s linear infinite;
-        }
-      `}</style> */}
- 
-      {/* Test animaton */}
- 
       <Card
   className="w-full max-w-md shadow-2xl border-0 overflow-hidden relative z-10 bg-blue-50" style={{backgroundColor:"#5b92bcc9"}}
 >
+<center><h6 className='bg-blue-500 '>Version: 2.0</h6></center>
   <div className="flex">
     <div className="w-full p-6 lg:p-8">
       <div className="max-w-xs mx-auto">
@@ -190,10 +158,12 @@ function Login() {
             {isLoading ? 'Signing in...' : 'Sign In'}
           </Button>
         </form>
+       
       </div>
     </div>
   </div>
 </Card>
+
  
     </div>
  

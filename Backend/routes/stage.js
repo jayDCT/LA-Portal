@@ -22,7 +22,7 @@ router.get("/:id", verifyToken, stageController.getStageById);
 
 router.put("/:id", verifyToken, stageController.updateStage);
 
-router.delete("/id",verifyToken, stageController.deleteStage)
+router.delete("/:id",verifyToken, stageController.deleteStage)
 
 
 

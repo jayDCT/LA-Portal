@@ -15,7 +15,6 @@ import { ChevronLeft, Upload, FileText, CheckCircle2, AlertCircle, Loader2 } fro
 import LeadStepper from "@/components/ui/LeadStepper"
 import toast from "react-hot-toast"
 
-const yesNo = (v) => (v ? "Yes" : "No")
 
 export default function Leads({ data = null, onSubmit, onClose, viewMode = false, currentStep, onStepChange, editableFields = null, stepperOnly = false, hideStepper = false, calls = [] }) {
   const { mediators, loading: mediatorsLoading, fetched: mediatorsFetched, fetchMediators } = useMediators()
@@ -31,14 +30,10 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     return editableFields.includes(fieldName);
   };
 
-  // Form persistence key
-  // const FORM_STORAGE_KEY = 'leads_form_draft';
-
-  // Track if form has unsaved changes
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Static roles for assignment (matching LeadStepper)
+
   const STATIC_ROLES = [
     "tele_caller",
     "land_executive",
@@ -130,10 +125,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     remark: "",
     lead_stage: "Enquired",
 
-    // Yield Calculation (UI-only for now; backend schema doesn't store these fields yet)
     yield: "",
 
-    // Competitor Analysis (mapped to competitorAnalysis[] on submit)
     competitorDeveloperName: "",
     competitorProjectName: "",
     competitorProductType: "",
@@ -386,11 +379,11 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       nextErrors.contactNumber = "Invalid contact number format"
     }
 
-    if (!dataToValidate.mediatorName?.trim()) nextErrors.mediatorName = "Mediator/Owner name is required"
-    if (!dataToValidate.location) nextErrors.location = "Location is required"
-    if (!dataToValidate.landName?.trim()) nextErrors.landName = "Land name is required"
-    if (!dataToValidate.sourceCategory) nextErrors.sourceCategory = "Source category is required"
-    if (!dataToValidate.source) nextErrors.source = "Source is required"
+    if (!dataToValidate.mediatorName?.trim()) nextErrors.mediatorName = ""
+    if (!dataToValidate.location) nextErrors.location = ""
+    if (!dataToValidate.landName?.trim()) nextErrors.landName = ""
+    if (!dataToValidate.sourceCategory) nextErrors.sourceCategory = ""
+    if (!dataToValidate.source) nextErrors.source = ""
     
 
       ;["extent", "fsi", "asp", "revenue", "rate", "builderShare"].forEach((k) => {
@@ -1274,7 +1267,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                       {!["feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
                         <div>
                           <div className="space-y-2">
-                            <Label>Contact Number</Label>
+                            <Label>Contact Number <span className="text-red-500">*</span></Label>
                             {viewMode ? (
                               <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                                 {formData.contactNumber || "-"}
@@ -1288,7 +1281,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                                 placeholder="+91 XXXXX XXXXX"
                               />
                             )}
-                            {errors.contactNumber && !viewMode && (
+                            {errors.contactNumber && !viewMode && errors.contactNumber.trim() && (
                               <p className="text-red-500 text-sm flex items-center gap-1">
                                 <AlertCircle className="h-4 w-4" />
                                 {errors.contactNumber}
@@ -1301,7 +1294,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                       )}
                       <div>
                       {/* <div className="space-y-2"> */}
-                            <Label>{formData.leadType === "owner" ? "Owner Name" : "Mediator Name"}</Label>
+                            <Label>{formData.leadType === "owner" ? "Owner Name" : "Mediator Name"} <span className="text-red-500">*</span></Label>
                             {viewMode ? (
                               <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                                 {formData.mediatorName || "-"}
@@ -1336,7 +1329,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                                 </SelectContent>
                               </Select>
                             )}
-                            {errors.mediatorName && !viewMode && (
+                            {errors.mediatorName && !viewMode && errors.mediatorName.trim() && (
                               <p className="text-red-500 text-sm flex items-center gap-1">
                                 <AlertCircle className="h-4 w-4" />
                                 {errors.mediatorName}
@@ -1362,7 +1355,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                       {/* Location - Hidden for specific roles */}
                       {!["finance"].includes(getCurrentUserRole()) && (
                         <div className="space-y-2">
-                          <Label className="text-gray-700 font-medium">Location</Label>
+                          <Label className="text-gray-700 font-medium">Location <span className="text-red-500">*</span></Label>
                           {viewMode ? (
                             <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                               {formData.location || "-"}
@@ -1394,7 +1387,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                               </SelectContent>
                             </Select>
                           )}
-                          {errors.location && !viewMode && (
+                          {errors.location && !viewMode && errors.location && (
                             <p className="text-red-500 text-sm flex items-center gap-1">
                               <AlertCircle className="h-4 w-4" />
                               {errors.location}
@@ -1477,7 +1470,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                       </div>
 
                       <div className="space-y-2">
-                        <Label>Land Name</Label>
+                        <Label>Land Name <span className="text-red-500">*</span></Label>
                         {viewMode ? (
                           <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                             {formData.landName || "-"}
@@ -1485,12 +1478,18 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                         ) : (
                           <Input value={formData.landName} onChange={(e) => handleChange("landName", e.target.value)} className={errors.landName ? "border-red-500 focus:border-red-500" : ""} />
                         )}
+                        {errors.landName && !viewMode && errors.landName.trim() && (
+                          <p className="text-red-500 text-sm flex items-center gap-1">
+                            <AlertCircle className="h-4 w-4" />
+                            {errors.landName}
+                          </p>
+                        )}
                       </div>
 
                       {/* Source Category - Hidden for specific roles */}
                       {!["feasibility_team", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
                         <div className="space-y-2">
-                          <Label>Source Category</Label>
+                          <Label>Source Category <span className="text-red-500">*</span></Label>
                           {viewMode ? (
                             <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
                               {formData.sourceCategory || "-"}
@@ -1505,6 +1504,12 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                                 <SelectItem value="reference">Reference</SelectItem>
                               </SelectContent>
                             </Select>
+                          )}
+                          {errors.sourceCategory && !viewMode && errors.sourceCategory.trim() && (
+                            <p className="text-red-500 text-sm flex items-center gap-1">
+                              <AlertCircle className="h-4 w-4" />
+                              {errors.sourceCategory}
+                            </p>
                           )}
                         </div>
                       )}
@@ -1528,7 +1533,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                       {/* Source - Hidden for specific roles */}
                       {!["feasibility_team", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
                         <div className="space-y-2">
-                          <Label>Source</Label>
+                          <Label>Source <span className="text-red-500">*</span></Label>
                           {viewMode ? (
                             <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
                               {formData.source || "-"}
@@ -1544,6 +1549,12 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                                 <SelectItem value="Referral">Referral</SelectItem>
                               </SelectContent>
                             </Select>
+                          )}
+                          {errors.source && !viewMode && errors.source.trim() && (
+                            <p className="text-red-500 text-sm flex items-center gap-1">
+                              <AlertCircle className="h-4 w-4" />
+                              {errors.source}
+                            </p>
                           )}
                         </div>
                       )}
@@ -2963,19 +2974,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                         <div className="space-y-3">
                           <Label className="text-sm font-medium text-gray-700">Road Area </Label>
                           <div className="grid grid-cols-2 gap-2">
-                            {data && (
-                              <div>
-                                <Label className="text-xs text-gray-600">Site Area (cents)</Label>
-                                <Input
-                                  type="number"
-                                  value={formData.roadSiteArea || ""}
-                                  onChange={(e) => handleChange("roadSiteArea", e.target.value)}
-                                  placeholder="Site area in cents"
-                                  disabled={true}
-                                  className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
-                                />
-                              </div>
-                            )}
+                            
                             <div>
                               <Label className="text-xs text-gray-600">Manual Road Area (cents)</Label>
                               <Input
@@ -2994,18 +2993,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                         <div className="space-y-3">
                           <Label className="text-sm font-medium text-gray-700"> OSR</Label>
                           <div className="grid grid-cols-3 gap-2">
-                            {data && (
-                              <div>
-                                <Label className="text-xs text-gray-600">Site Area(cents)</Label>
-                                <Input
-                                  type="number"
-                                  value={formData.osrSiteArea || ""}
-                                  readOnly
-                                  placeholder="Auto-calculated"
-                                  className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-100 cursor-not-allowed"}
-                                />
-                              </div>
-                            )}
+                           
                             <div>
                               <Label className="text-xs text-gray-600">Manual Road Area</Label>
                               <Input
@@ -3034,18 +3022,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                         <div className="space-y-3">
                           <Label className="text-sm font-medium text-gray-700"> TNEB </Label>
                           <div className="grid grid-cols-3 gap-2">
-                            {data && (
-                              <div>
-                                <Label className="text-xs text-gray-600">Site Area(cents)</Label>
-                                <Input
-                                  type="number"
-                                  value={formData.tnebSiteArea || ""}
-                                  readOnly
-                                  placeholder="Auto-calculated"
-                                  className="bg-gray-100 cursor-not-allowed"
-                                />
-                              </div>
-                            )}
+                            
                             <div>
                               <Label className="text-xs text-gray-600">Manual Road Area</Label>
                               <Input
@@ -3074,18 +3051,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                         <div className="space-y-3">
                           <Label className="text-sm font-medium text-gray-700">Local Body Deduction </Label>
                           <div className="grid grid-cols-3 gap-2">
-                            {data && (
-                              <div>
-                                <Label className="text-xs text-gray-600">Site Area</Label>
-                                <Input
-                                  type="number"
-                                  value={formData.localBodySiteArea || ""}
-                                  readOnly
-                                  placeholder="Auto-calculated"
-                                  className="bg-gray-100 cursor-not-allowed"
-                                />
-                              </div>
-                            )}
+                         
                             <div>
                               <Label className="text-xs text-gray-600">Manual Road Area</Label>
                               <Input

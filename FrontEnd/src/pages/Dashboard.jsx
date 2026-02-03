@@ -180,6 +180,16 @@ function Dashboard() {
     refreshDashboard,
     updateFilters,
   } = useDashboard();
+  
+  // Refresh dashboard data with current filters
+  const handleRefreshDashboard = () => {
+    fetchDashboardData({
+      fromDate,
+      toDate,
+      location: selectedLocation.name !== "All Locations" ? selectedLocation.name : undefined
+    });
+  };
+
   const [locations, setLocations] = useState([
     { label: "All Locations", value: "all" },
   ]);
@@ -271,7 +281,7 @@ function Dashboard() {
   const donutCards = [
     {
       title: "Leads Status",
-      dateRange: "2025-08-30 – 2025-11-30",
+      // dateRange: "2025-08-30 – 2025-11-30",
       total: Object.values(leadStatusCounts).reduce(
         (sum, count) => sum + (Number(count) || 0),
         0
@@ -291,7 +301,7 @@ function Dashboard() {
     },
     {
       title: "Leads Stage",
-      dateRange: "2025-08-30 – 2025-11-30",
+      // dateRange: "2025-08-30 – 2025-11-30",
       total: Object.values(leadStageCounts).reduce(
         (sum, count) => sum + (Number(count) || 0),
         0
@@ -311,7 +321,7 @@ function Dashboard() {
     },
     {
       title: "Work Stages with Profile",
-      dateRange: "2025-08-30 – 2025-11-30",
+      // dateRange: "2025-08-30 – 2025-11-30",
       total: Object.values(workStages).reduce((sum, count) => sum + count, 0),
       tone: "purple",
       segments: Object.entries(workStages).map(([label, value], index) => ({
@@ -380,32 +390,30 @@ function Dashboard() {
 
             {/* From Date */}
             <div className="flex items-center gap-2">
-              <Label className="text-sm text-gray-600 whitespace-nowrap">
-                From
-              </Label>
-              <Input
-                type="date"
-                value={fromDate}
-                onChange={(e) => setFromDate(e.target.value)}
-                className="w-full"
-                max={toDate || new Date().toISOString().split("T")[0]}
-                disabled={loading}
+              <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
+              <Input 
+                type="date" 
+                value={fromDate} 
+                onChange={(e) => {
+                  setFromDate(e.target.value);
+                }} 
+                className="w-[150px] border-gray-300" 
+                max={toDate || new Date().toISOString().split('T')[0]} // Prevent future dates and ensure From <= To
               />
             </div>
 
             {/* To Date */}
             <div className="flex items-center gap-2">
-              <Label className="text-sm text-gray-600 whitespace-nowrap">
-                To
-              </Label>
-              <Input
-                type="date"
-                value={toDate}
-                onChange={(e) => setToDate(e.target.value)}
-                className="w-[150px]"
-                min={fromDate}
-                max={new Date().toISOString().split("T")[0]}
-                disabled={loading}
+              <Label className="text-sm text-gray-600 whitespace-nowrap">To:</Label>
+              <Input 
+                type="date" 
+                value={toDate} 
+                onChange={(e) => {
+                  setToDate(e.target.value);
+                }} 
+                className="w-[150px] border-gray-300" 
+                min={fromDate} // Ensure To >= From
+                max={new Date().toISOString().split('T')[0]} // Prevent future dates
               />
             </div>
 
@@ -437,7 +445,7 @@ function Dashboard() {
               size="sm"
               onClick={async () => {
                 try {
-                  await refreshDashboard();
+                  await handleRefreshDashboard();
                   toast.success("Dashboard data refreshed");
                 } catch (error) {
                   console.error("Error refreshing data:", error);
@@ -479,9 +487,10 @@ function Dashboard() {
         </section> */}
  
         <section className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <WideMetricCard icon={FileCheck2} label="Waiting for Approve Leads" value={totals.pendingLeads} />
+
           <WideMetricCard icon={Users} label="Approved Leads" value={totals.approvedLeads} />
           <WideMetricCard icon={FileCheck2} label="Purchased Leads" value={purchasedLeadsCount} />
-          <WideMetricCard icon={FileCheck2} label="Waiting for Approve Leads" value={totals.pendingLeads} />
         </section>
  
         {/* NOTES */}

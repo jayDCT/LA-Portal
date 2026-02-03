@@ -389,6 +389,7 @@ export const LeadsProvider = ({ children }) => {
     if (!formData.landName?.trim()) nextErrors.landName = "Land name is required"
     if (!formData.sourceCategory) nextErrors.sourceCategory = "Source category is required"
     if (!formData.source) nextErrors.source = "Source is required"
+    
  
     // Numeric fields validation
     const numericFields = ["extent", "fsi", "asp", "revenue", "rate", "builderShare"]
