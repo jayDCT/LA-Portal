@@ -87,11 +87,11 @@ function Users() {
     const errors = {};
     
     if (!formData.name.trim()) {
-      errors.name = 'Name is required';
+      errors.name = '';
     }
     
     if (!formData.email.trim()) {
-      errors.email = 'Email is required';
+      errors.email = '';
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       errors.email = 'Please enter a valid email address';
     }
