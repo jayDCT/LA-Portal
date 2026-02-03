@@ -1025,9 +1025,7 @@ function Mediators() {
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Registered Date
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Created By
-                      </th>
+                    
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Action
                       </th>
@@ -1085,9 +1083,7 @@ function Mediators() {
                               year: 'numeric' 
                             }) : '-'}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                            {mediator.linked_executive || 'N/A'}
-                          </td>
+                        
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
