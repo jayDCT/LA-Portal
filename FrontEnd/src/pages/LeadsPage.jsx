@@ -27,9 +27,10 @@ import {
 import Leads from "./Leads"
 import { callsAPI } from "../services/api"
 import { useLeads } from "../context/LeadsContext.jsx"
+import { getUserRole } from "../utils/authStorage"
 import toast from "react-hot-toast"
 import { formatDateWithFallback, formatCallDate } from "@/utils/dateUtils";
- 
+
 export default function LeadsPage() {
   const [open, setOpen] = useState(false);
   const [selectedLead, setSelectedLead] = useState(null);
@@ -51,13 +52,17 @@ export default function LeadsPage() {
   const [currentStep, setCurrentStep] = useState(1)
   const [isFetchingLead, setIsFetchingLead] = useState(false)
   
+  // Check if current user can create leads
+  const currentUserRole = getUserRole()
+  const canCreateLead = currentUserRole === 'admin' || currentUserRole === 'tele_caller'
+  
   const leadComments = [
     selectedLead?.remark,
     selectedLead?.comment,
   ]
     .map((v) => (typeof v === "string" ? v.trim() : ""))
     .filter((text) => Boolean(text))
- 
+
   useEffect(() => {
     const loadLeads = async () => {
       // const loadingToast = toast.loading('Loading leads...');
@@ -119,14 +124,14 @@ export default function LeadsPage() {
       setCurrentStep(1)
     }
   }, [selectedLead, viewLead])
- 
+
   const handleCreate = () => {
     setSelectedLead(null);
     setViewLead(null);
     setCalls([]); // Clear call history for new lead
     setOpen(true);
   };
- 
+
   const handleEdit = async (lead) => {
     setIsFetchingLead(true);
     try {
@@ -158,7 +163,7 @@ export default function LeadsPage() {
       setIsFetchingLead(false);
     }
   };
- 
+
   const handleLeadSubmit = async (leadPayload, files = {}) => {
     const isUpdate = !!selectedLead;
     // const loadingToast = toast.loading(isUpdate ? 'Updating lead...' : 'Creating lead...');
@@ -238,7 +243,7 @@ export default function LeadsPage() {
       setIsFetchingLead(false);
     }
   };
- 
+
   const normalizedLeads = (Array.isArray(leads) ? leads : []).map((lead) => {
     const registeredDate =
       lead.created_at || lead.createdAt || lead.registeredDate
@@ -264,9 +269,47 @@ export default function LeadsPage() {
       lead.location?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       lead.zone?.toLowerCase().includes(searchTerm.toLowerCase());
 
-    const leadDate = new Date(lead.created_at || lead.createdAt || lead.registeredDate);
-    const matchesDateFrom = !dateFrom || leadDate >= new Date(dateFrom);
-    const matchesDateTo = !dateTo || leadDate <= new Date(dateTo);
+    // Enhanced date filtering with better error handling
+    let matchesDateFrom = true;
+    let matchesDateTo = true;
+    
+    if (dateFrom || dateTo) {
+      const leadDateStr = lead.created_at || lead.createdAt || lead.registeredDate;
+      
+      if (leadDateStr) {
+        try {
+          const leadDate = new Date(leadDateStr);
+          
+          // Check if the date is valid
+          if (!isNaN(leadDate.getTime())) {
+            if (dateFrom) {
+              const fromDate = new Date(dateFrom);
+              fromDate.setHours(0, 0, 0, 0); // Start of From date
+              matchesDateFrom = leadDate >= fromDate;
+            }
+            
+            if (dateTo) {
+              const toDate = new Date(dateTo);
+              toDate.setHours(23, 59, 59, 999); // End of To date
+              matchesDateTo = leadDate <= toDate;
+            }
+          } else {
+            // If lead date is invalid, exclude it from date-filtered results
+            matchesDateFrom = false;
+            matchesDateTo = false;
+          }
+        } catch (error) {
+          console.error('Date parsing error:', error);
+          // If there's an error parsing dates, exclude the lead
+          matchesDateFrom = false;
+          matchesDateTo = false;
+        }
+      } else {
+        // If lead has no date, exclude it from date-filtered results
+        matchesDateFrom = false;
+        matchesDateTo = false;
+      }
+    }
 
     return matchesSearch && matchesDateFrom && matchesDateTo;
   });
@@ -343,14 +386,20 @@ export default function LeadsPage() {
                   {/* <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} /> */}
                   Refresh
                 </Button>
-                <Button className="bg-indigo-600 hover:bg-indigo-700 text-white" onClick={handleCreate}>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add
-                </Button>
+                {canCreateLead && (
+                  <Button 
+                    className="bg-indigo-600 hover:bg-indigo-700 text-white" 
+                    onClick={handleCreate}
+                    title="Create new lead"
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add
+                  </Button>
+                )}
               </div>
             </div>
           </div>
- 
+
           <div className="max-w-400 mx-auto px-8 py-6">
             <Card className="bg-white shadow-sm">
               <div className="p-6 border-b flex flex-wrap gap-4 items-center">
@@ -363,20 +412,54 @@ export default function LeadsPage() {
                     className="pl-10 border-gray-300"
                   />
                 </div>
- 
+
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
-                  <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="w-37.5 border-gray-300" />
+                  <Input 
+                    type="date" 
+                    value={dateFrom} 
+                    onChange={(e) => {
+                      setDateFrom(e.target.value);
+                      setCurrentPage(1); // Reset to first page when filter changes
+                    }} 
+                    className="w-37.5 border-gray-300" 
+                    max={dateTo || new Date().toISOString().split('T')[0]} // Prevent future dates and ensure From <= To
+                  />
                 </div>
- 
+
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">To:</Label>
-                  <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="w-37.5 border-gray-300" />
+                  <Input 
+                    type="date" 
+                    value={dateTo} 
+                    onChange={(e) => {
+                      setDateTo(e.target.value);
+                      setCurrentPage(1); // Reset to first page when filter changes
+                    }} 
+                    className="w-37.5 border-gray-300" 
+                    min={dateFrom} // Ensure To >= From
+                    max={new Date().toISOString().split('T')[0]} // Prevent future dates
+                  />
                 </div>
- 
-                
+
+                {/* Clear Date Filters Button */}
+                {(dateFrom || dateTo) && (
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => {
+                      setDateFrom("");
+                      setDateTo("");
+                      setCurrentPage(1);
+                    }}
+                    className="text-gray-600 border-gray-300"
+                  >
+                    <X className="h-4 w-4 mr-1" />
+                    Clear Dates
+                  </Button>
+                )}   
               </div>
- 
+
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
@@ -455,11 +538,11 @@ export default function LeadsPage() {
                   </tbody>
                 </table>
               </div>
- 
+
               {/* {loading && <div className="text-center py-12 text-gray-500"><p>Loading leads...</p></div>} */}
               {error && <div className="text-center py-12 text-red-500"><p>Error: {error}</p></div>}
               {!loading && !error && filteredLeads.length === 0 && <div className="text-center py-12 text-gray-500"><p>No leads found matching your criteria.</p></div>}
- 
+
               <div className="px-6 py-4 border-t flex items-center justify-between">
                 <p className="text-sm text-gray-600">Showing {startIndex + 1} to {Math.min(endIndex, filteredLeads.length)} of {filteredLeads.length} results</p>
                 <div className="flex gap-2">

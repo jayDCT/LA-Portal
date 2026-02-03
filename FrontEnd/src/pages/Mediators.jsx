@@ -90,15 +90,49 @@ function Mediators() {
     const matchesExecutive =
       selectedExecutive === "" || mediator.linked_executive === selectedExecutive;
 
-    const matchesDateRange = (() => {
-      if (!dateFrom && !dateTo) return true;
-      const mediatorDate = new Date(mediator.created_at);
-      const fromDate = dateFrom ? new Date(dateFrom) : new Date("1900-01-01");
-      const toDate = dateTo ? new Date(dateTo) : new Date("2100-12-31");
-      return mediatorDate >= fromDate && mediatorDate <= toDate;
-    })();
+    // Enhanced date filtering with better error handling
+    let matchesDateFrom = true;
+    let matchesDateTo = true;
+    
+    if (dateFrom || dateTo) {
+      const mediatorDateStr = mediator.created_at || mediator.createdAt;
+      
+      if (mediatorDateStr) {
+        try {
+          const mediatorDate = new Date(mediatorDateStr);
+          
+          // Check if the date is valid
+          if (!isNaN(mediatorDate.getTime())) {
+            if (dateFrom) {
+              const fromDate = new Date(dateFrom);
+              fromDate.setHours(0, 0, 0, 0); // Start of From date
+              matchesDateFrom = mediatorDate >= fromDate;
+            }
+            
+            if (dateTo) {
+              const toDate = new Date(dateTo);
+              toDate.setHours(23, 59, 59, 999); // End of To date
+              matchesDateTo = mediatorDate <= toDate;
+            }
+          } else {
+            // If mediator date is invalid, exclude it from date-filtered results
+            matchesDateFrom = false;
+            matchesDateTo = false;
+          }
+        } catch (error) {
+          console.error('Date parsing error:', error);
+          // If there's an error parsing dates, exclude the mediator
+          matchesDateFrom = false;
+          matchesDateTo = false;
+        }
+      } else {
+        // If mediator has no date, exclude it from date-filtered results
+        matchesDateFrom = false;
+        matchesDateTo = false;
+      }
+    }
 
-    return matchesSearch && matchesExecutive && matchesDateRange;
+    return matchesSearch && matchesExecutive && matchesDateFrom && matchesDateTo;
   });
 
   const handleInputChange = (field, value) => {
@@ -884,7 +918,7 @@ function Mediators() {
                       onClick={handleRefresh}
                       disabled={loading}
                     >
-                      <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
+                      {/* <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} /> */}
                       Refresh
                     </Button>
                   </TooltipTrigger>
@@ -925,27 +959,47 @@ function Mediators() {
                   />
                 </div>
 
-              
-
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
-                  <Input
-                    type="date"
-                    value={dateFrom}
-                    onChange={(e) => setDateFrom(e.target.value)}
-                    className="w-[150px] border-gray-300"
+                  <Input 
+                    type="date" 
+                    value={dateFrom} 
+                    onChange={(e) => {
+                      setDateFrom(e.target.value);
+                    }} 
+                    className="w-[150px] border-gray-300" 
+                    max={dateTo || new Date().toISOString().split('T')[0]} // Prevent future dates and ensure From <= To
                   />
                 </div>
 
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">To:</Label>
-                  <Input
-                    type="date"
-                    value={dateTo}
-                    onChange={(e) => setDateTo(e.target.value)}
-                    className="w-[150px] border-gray-300"
+                  <Input 
+                    type="date" 
+                    value={dateTo} 
+                    onChange={(e) => {
+                      setDateTo(e.target.value);
+                    }} 
+                    className="w-[150px] border-gray-300" 
+                    min={dateFrom} // Ensure To >= From
+                    max={new Date().toISOString().split('T')[0]} // Prevent future dates
                   />
                 </div>
+
+                {(dateFrom || dateTo) && (
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => {
+                      setDateFrom("");
+                      setDateTo("");
+                    }}
+                    className="text-gray-600 border-gray-300"
+                  >
+                    <X className="h-4 w-4 mr-1" />
+                    Clear Dates
+                  </Button>
+                )}
               </div>
 
               {/* Table */}
@@ -1025,7 +1079,11 @@ function Mediators() {
                             {mediator.email || 'N/A'}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                            {formatDisplayDate(mediator.created_at)}
+                            {mediator.created_at ? new Date(mediator.created_at).toLocaleDateString('en-US', { 
+                              month: 'short', 
+                              day: '2-digit', 
+                              year: 'numeric' 
+                            }) : '-'}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                             {mediator.linked_executive || 'N/A'}

@@ -47,7 +47,7 @@ export const getDashboardStats = async (req, res) => {
 
           // 4️⃣ Approved Leads
           approvedLeads: [
-            ...(Object.keys(matchStage).length ? [{ $match: { ...matchStage, lead_stage: "Approved" } }] : [{ $match: { lead_stage: "APPROVED" } }]),
+            ...(Object.keys(matchStage).length ? [{ $match: { ...matchStage, lead_stage: "Approved" } }] : [{ $match: { lead_stage: "Approved" } }]),
             { $count: "count" }
           ],
 
@@ -81,6 +81,7 @@ export const getDashboardStats = async (req, res) => {
         return acc;
       }, {});
 
+      console.log("approvedLeads",result.approvedLeads)
     res.status(200).json({
       message: "Dashboard data fetched successfully",
       data: {

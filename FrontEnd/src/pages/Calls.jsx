@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
-import { Search, RefreshCw, Calendar as CalendarIcon, Phone, User, Hash, FileText, MessageSquare, ChevronDown, ChevronUp } from "lucide-react"
+import { Search, RefreshCw, Calendar as CalendarIcon, Phone, User, Hash, FileText, MessageSquare, ChevronDown, ChevronUp, X } from "lucide-react"
 import { useCalls } from "@/context/CallsContext"
 import {
     Table,
@@ -96,55 +96,88 @@ export default function Calls() {
 
             const matchesUser = userFilter === "all" || (call.userId === userFilter) || (call.created_by?._id === userFilter)
 
-            const callDate = new Date(call.created_at || call.createdAt)
-            const matchesFromDate = !fromDate || callDate >= new Date(fromDate)
-            const matchesToDate = !toDate || callDate <= new Date(toDate + "T23:59:59")
+            // Enhanced date filtering with better error handling
+            let matchesDateFrom = true;
+            let matchesDateTo = true;
+            
+            if (fromDate || toDate) {
+                const callDateStr = call.created_at || call.createdAt;
+                
+                if (callDateStr) {
+                    try {
+                        const callDate = new Date(callDateStr);
+                        
+                        // Check if the date is valid
+                        if (!isNaN(callDate.getTime())) {
+                            if (fromDate) {
+                                const fromDateObj = new Date(fromDate);
+                                fromDateObj.setHours(0, 0, 0, 0); // Start of From date
+                                matchesDateFrom = callDate >= fromDateObj;
+                            }
+                            
+                            if (toDate) {
+                                const toDateObj = new Date(toDate);
+                                toDateObj.setHours(23, 59, 59, 999); // End of To date
+                                matchesDateTo = callDate <= toDateObj;
+                            }
+                        } else {
+                            // If call date is invalid, exclude it from date-filtered results
+                            matchesDateFrom = false;
+                            matchesDateTo = false;
+                        }
+                    } catch (error) {
+                        console.error('Date parsing error:', error);
+                        // If there's an error parsing dates, exclude the call
+                        matchesDateFrom = false;
+                        matchesDateTo = false;
+                    }
+                } else {
+                    // If call has no date, exclude it from date-filtered results
+                    matchesDateFrom = false;
+                    matchesDateTo = false;
+                }
+            }
 
-            return matchesSearch && matchesUser && matchesFromDate && matchesToDate
+            return matchesSearch && matchesUser && matchesDateFrom && matchesDateTo
         })
     }, [calls, searchTerm, userFilter, fromDate, toDate])
 
     return (
-        <div className="min-h-screen bg-slate-50/50 p-4 md:p-8">
-            <div
-                className="max-w-7xl mx-auto space-y-6"
-            >
-                {/* Header */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="min-h-screen bg-gray-50">
+            {/* Header */}
+            <div className="bg-white border-b px-8 py-4">
+                <div className="flex items-center justify-between max-w-[1600px] mx-auto">
                     <div>
-                        <h1 className="text-1xl font-bold text-gray-900 tracking-tight flex items-center gap-3">
-                            <Phone className="h-8 w-8 text-indigo-600" />
-                            Call History
-                        </h1>
-                        <p className="text-gray-500 text-sm mt-1">
-                            View and manage all communication history with leads.
-                        </p>
+                        <h1 className="text-2xl font-semibold text-indigo-700">Call History</h1>
+                        <p className="text-sm text-gray-500 mt-1">Call history list · Last updated today</p>
                     </div>
                     <div className="flex items-center gap-3">
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={async () => {
-                                    try {
-                                        await fetchCalls()
-                                        toast.success(`Refreshed ${apiCalls.length} calls`)
-                                    } catch (err) {
-                                        toast.error('Failed to refresh calls')
-                                        console.error('Error refreshing calls:', err)
-                                    }
-                                }}
-                                disabled={loading}
-                                className="bg-white hover:bg-slate-50 border-slate-200"
-                            >
-                                <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
-                                Refresh
-                            </Button>
+                        <Button
+                            variant="ghost"
+                            className="text-gray-700"
+                            onClick={async () => {
+                                try {
+                                    await fetchCalls()
+                                    toast.success(`Refreshed ${apiCalls.length} calls`)
+                                } catch (err) {
+                                    toast.error('Failed to refresh calls')
+                                    console.error('Error refreshing calls:', err)
+                                }
+                            }}
+                            disabled={loading}
+                        >
+                            {/* <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} /> */}
+                            Refresh
+                        </Button>
                     </div>
                 </div>
+            </div>
 
+            {/* Main Content */}
+            <div className="max-w-[1600px] mx-auto px-8 py-6">
                 {/* Filters Card */}
-                <Card className="border-none shadow-sm bg-white p-6">
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <Card className="border-none shadow-sm bg-white p-3">
+                    <div className={`grid gap-3 ${fromDate || toDate ? 'grid-cols-1 md:grid-cols-5' : 'grid-cols-1 md:grid-cols-4'}`}>
                         <div className="space-y-2">
                             <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500">Search</Label>
                             <div className="relative">
@@ -183,7 +216,8 @@ export default function Calls() {
                                     type="date"
                                     value={fromDate}
                                     onChange={(e) => setFromDate(e.target.value)}
-                                    className="pl-10 border-slate-200 focus:ring-indigo-500"
+                                    className="pl-10 border-slate-200 focus:ring-indigo-500 w-full"
+                                    max={toDate || new Date().toISOString().split('T')[0]} // Prevent future dates and ensure From <= To
                                 />
                             </div>
                         </div>
@@ -196,10 +230,31 @@ export default function Calls() {
                                     type="date"
                                     value={toDate}
                                     onChange={(e) => setToDate(e.target.value)}
-                                    className="pl-10 border-slate-200 focus:ring-indigo-500"
+                                    className="pl-10 border-slate-200 focus:ring-indigo-500 w-full"
+                                    min={fromDate} // Ensure To >= From
+                                    max={new Date().toISOString().split('T')[0]} // Prevent future dates
                                 />
                             </div>
                         </div>
+
+                        {/* Clear Date Filters Button */}
+                        {(fromDate || toDate) && (
+                            <div className="space-y-2">
+                                <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500">Actions</Label>
+                                <Button 
+                                    variant="outline" 
+                                    size="sm" 
+                                    onClick={() => {
+                                        setFromDate("");
+                                        setToDate("");
+                                    }}
+                                    className="w-full border-slate-200 text-slate-600 hover:bg-slate-50"
+                                >
+                                    <X className="h-4 w-4 mr-1" />
+                                    Clear Dates
+                                </Button>
+                            </div>
+                        )}
                     </div>
                 </Card>
 
@@ -238,13 +293,13 @@ export default function Calls() {
                                     <TableRow>
                                         <TableCell colSpan={5} className="h-48 text-center">
                                             <div className="flex flex-col items-center justify-center gap-3">
-                                                <RefreshCw className="h-8 w-8 text-indigo-500 animate-spin" />
+                                                {/* <RefreshCw className="h-8 w-8 text-indigo-500 animate-spin" /> */}
                                                 <p className="text-slate-500 font-medium">Fetching call logs...</p>
                                             </div>
                                         </TableCell>
                                     </TableRow>
                                 ) : filteredCalls.length > 0 ? (
-                                    filteredCalls.map((call) => (
+                                    filteredCalls.slice(0,10).map((call) => (
                                         <TableRow
                                             key={call._id}
                                             className="hover:bg-slate-50/80 transition-colors border-slate-100"

@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
 import { format } from "date-fns";
-import { Search, MoreVertical, RefreshCw, Eye, ChevronDown, AlertCircle } from "lucide-react";
+import { Search, MoreVertical, RefreshCw, Eye, ChevronDown, AlertCircle, X ,Edit} from "lucide-react";
 import { toast } from "react-hot-toast";
 import { formatCallDate } from "@/utils/dateUtils";
 import { useLeads } from "../context/LeadsContext";
@@ -26,11 +26,12 @@ const getStatusBadge = (status) => {
 };
  
 export default function ApprovedLeads() {
-  const { approvedLeads, loading, error, fetchApprovedLeads, updateLead } = useLeads();
+  const { approvedLeads, loading, error, fetchApprovedLeads, fetchPurchasedLeads, updateLead } = useLeads();
   const [open, setOpen] = useState(false);
   const [selectedLead, setSelectedLead] = useState(null);
   const [viewLead, setViewLead] = useState(null);
   const [isViewMode, setIsViewMode] = useState(false);
+  const [isEditMode, setIsEditMode] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
@@ -61,10 +62,23 @@ export default function ApprovedLeads() {
     try {
       await updateLead(selectedLead._id, leadPayload, files);
       
-      toast.success('Lead updated successfully!', { id: editToast });
+      // Check if lead stage was changed to "Purchased"
+      const wasMovedToPurchased = leadPayload.lead_stage === "Purchased";
+      
+      if (wasMovedToPurchased) {
+        toast.success('Lead moved to Purchased successfully!', { id: editToast });
+        // Refresh both approved and purchased leads lists
+        await Promise.all([
+          fetchApprovedLeads(),
+          fetchPurchasedLeads()
+        ]);
+      } else {
+        toast.success('Lead updated successfully!', { id: editToast });
+        fetchApprovedLeads(); // Refresh the list
+      }
+      
       setIsEditMode(false);
       setSelectedLead(null);
-      fetchApprovedLeads(); // Refresh the list
     } catch (err) {
       const errorMessage = err.response?.data?.message || err.message || 'Failed to update lead. Please try again.';
       // toast.error(errorMessage, { id: editToast });
@@ -84,17 +98,53 @@ export default function ApprovedLeads() {
       (lead.lead_id && lead.lead_id.toLowerCase().includes(searchLower)) ||
       (lead.location && lead.location.toLowerCase().includes(searchLower));
      
-    const matchesDate = !dateFrom && !dateTo ? true : (() => {
-      const leadDate = new Date(lead.date || lead.createdAt || lead.updatedAt);
-      const fromDateObj = dateFrom ? new Date(dateFrom) : new Date("1900-01-01");
-      const toDateObj = dateTo ? new Date(dateTo) : new Date("2100-12-31");
-      return leadDate >= fromDateObj && leadDate <= toDateObj;
-    })();
+      let matchesDateFrom = true;
+      let matchesDateTo = true;
+      
+      if (dateFrom || dateTo) {
+        const leadDateStr = lead.date || lead.created_at || lead.updated_at || lead.createdAt;
+        
+        if (leadDateStr) {
+          try {
+            const leadDate = new Date(leadDateStr);
+            
+            // Check if the date is valid
+            if (!isNaN(leadDate.getTime())) {
+              if (dateFrom) {
+                const fromDate = new Date(dateFrom);
+                fromDate.setHours(0, 0, 0, 0); // Start of From date
+                matchesDateFrom = leadDate >= fromDate;
+              }
+              
+              if (dateTo) {
+                const toDate = new Date(dateTo);
+                toDate.setHours(23, 59, 59, 999); // End of To date
+                matchesDateTo = leadDate <= toDate;
+              }
+            } else {
+              // If lead date is invalid, exclude it from date-filtered results
+              matchesDateFrom = false;
+              matchesDateTo = false;
+            }
+          } catch (error) {
+            console.error('Date parsing error:', error);
+            // If there's an error parsing dates, exclude the lead
+            matchesDateFrom = false;
+            matchesDateTo = false;
+          }
+        } else {
+          // If lead has no date, exclude it from date-filtered results
+          matchesDateFrom = false;
+          matchesDateTo = false;
+        }
+      }
+      
    
     const matchesStatus = statusFilter === "all" ||
-      (lead.lead_status && lead.lead_status.toLowerCase() === statusFilter.toLowerCase());
+      (lead.lead_status && lead.lead_status.toLowerCase() === statusFilter.toLowerCase()) ||
+      (lead.lead_stage && lead.lead_stage.toLowerCase() === statusFilter.toLowerCase());
  
-    return matchesSearch && matchesDate && matchesStatus;
+    return matchesSearch && matchesDateFrom && matchesDateTo && matchesStatus;
   });
  
   return (
@@ -134,6 +184,40 @@ export default function ApprovedLeads() {
             </div>
           </div>
         </div>
+      ) : isEditMode ? (
+        /* EDIT MODE - Use the Leads component with editMode */
+        <div className="min-h-screen bg-gray-50 p-4">
+          <div className="w-full">
+            <div className="bg-white rounded-lg shadow-md p-6">
+              {/* LeadStepper - Full width */}
+              <div className="mb-6">
+                <LeadStepper
+                  stageName={
+                    selectedLead?.leadStatus ||
+                    selectedLead?.stageName ||
+                    selectedLead?.lead_stage ||
+                    "Tele Caller"
+                  }
+                  currentStep={currentStep}
+                  onStepChange={setCurrentStep}
+                  className="w-full"
+                />
+              </div>
+             
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="lg:col-span-2">
+                  <Leads
+                    data={selectedLead}
+                    editMode={true}
+                    editableFields={["lead_stage"]}
+                    onClose={() => setIsEditMode(false)}
+                    onSubmit={handleEditSubmit}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       ) : (
         /* Main page content when not viewing */
         <div className="min-h-screen bg-gray-50">
@@ -151,7 +235,7 @@ export default function ApprovedLeads() {
                   onClick={fetchApprovedLeads}
                   disabled={loading}
                 >
-                  <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
+                  {/* <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} /> */}
                   Refresh
                 </Button>
               </div>
@@ -177,23 +261,45 @@ export default function ApprovedLeads() {
  
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
-                  <Input
-                    type="date"
-                    value={dateFrom}
-                    onChange={(e) => setFromDate(e.target.value)}
-                    className="w-[150px] border-gray-300"
+                  <Input 
+                    type="date" 
+                    value={dateFrom} 
+                    onChange={(e) => {
+                      setDateFrom(e.target.value);
+                    }} 
+                    className="w-[150px] border-gray-300" 
+                    max={dateTo || new Date().toISOString().split('T')[0]} // Prevent future dates and ensure From <= To
                   />
                 </div>
- 
+
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">To:</Label>
-                  <Input
-                    type="date"
-                    value={dateTo}
-                    onChange={(e) => setToDate(e.target.value)}
-                    className="w-[150px] border-gray-300"
+                  <Input 
+                    type="date" 
+                    value={dateTo} 
+                    onChange={(e) => {
+                      setDateTo(e.target.value);
+                    }} 
+                    className="w-[150px] border-gray-300" 
+                    min={dateFrom} // Ensure To >= From
+                    max={new Date().toISOString().split('T')[0]} // Prevent future dates
                   />
                 </div>
+
+                {(dateFrom || dateTo) && (
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => {
+                      setDateFrom("");
+                      setDateTo("");
+                    }}
+                    className="text-gray-600 border-gray-300"
+                  >
+                    <X className="h-4 w-4 mr-1" />
+                    Clear Dates
+                  </Button>
+                )}
               </div>
  
               {/* Table */}
@@ -232,7 +338,7 @@ export default function ApprovedLeads() {
                       <tr>
                         <td colSpan="8" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
                           <div className="flex items-center justify-center space-x-2">
-                            <RefreshCw className="h-4 w-4 animate-spin" />
+                            {/* <RefreshCw className="h-4 w-4 animate-spin" /> */}
                             <span>Loading leads...</span>
                           </div>
                         </td>
@@ -290,6 +396,10 @@ export default function ApprovedLeads() {
                                 <DropdownMenuItem onClick={() => handleView(lead)}>
                                   <Eye className="mr-2 h-4 w-4" />
                                   <span>View</span>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleEdit(lead)}>
+                                  <Edit className="mr-2 h-4 w-4" />
+                                  <span>Edit</span>
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>
