@@ -10,6 +10,7 @@ exports.createUser = async (req, res) => {
       email,
       role,
       phone_number,
+      location,
       status,
       created_by
     } = req.body;
@@ -45,6 +46,7 @@ exports.createUser = async (req, res) => {
       password: hashedPassword,
       role,
       phone_number,
+      location,
       status: status || "active",
       created_by
     });
@@ -56,6 +58,8 @@ exports.createUser = async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
+        phone_number: user.phone_number,
+        location: user.location,
         status: user.status
       }
     });
@@ -70,7 +74,7 @@ exports.createUser = async (req, res) => {
 exports.updateUser = async (req, res) => {
   try {
     const { user_id } = req.params;
-    const { name, phone_number, status } = req.body;
+    const { name, phone_number, location, status } = req.body;
 
     // logged-in user (from JWT middleware)
     const updatedBy = req.user._id;
@@ -86,6 +90,7 @@ exports.updateUser = async (req, res) => {
     // 2️⃣ Update ONLY allowed fields
     if (name !== undefined) user.name = name;
     if (phone_number !== undefined) user.phone_number = phone_number;
+    if (location !== undefined) user.location = location;
     if (status !== undefined) user.status = status;
 
     // 3️⃣ Update audit fields
@@ -100,6 +105,7 @@ exports.updateUser = async (req, res) => {
         user_id: user._id,
         name: user.name,
         phone_number: user.phone_number,
+        location: user.location,
         status: user.status,
         updated_by: user.updated_by,
         updated_at: user.updated_at
@@ -129,6 +135,7 @@ exports.getAllUsers = async (req, res) => {
         email: user.email,
         role: user.role,
         phone_number: user.phone_number,
+        location: user.location,
         status: user.status,
         created_at: user.created_at,
         updated_at: user.updated_at

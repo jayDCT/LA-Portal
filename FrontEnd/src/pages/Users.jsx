@@ -23,6 +23,7 @@ function Users() {
   const [searchTerm, setSearchTerm] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [locationFilter, setLocationFilter] = useState("all");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [mode, setMode] = useState("list"); // 'list' | 'add' | 'edit' | 'view'
@@ -61,15 +62,21 @@ function Users() {
     setFilteredUsers(users);
   }, [users]);
 
+  // Extract unique locations from users for dropdown
+  const uniqueLocations = [...new Set(users
+    .filter(user => user.location && user.location.trim() !== '')
+    .map(user => user.location.trim())
+  )].sort();
+
   useEffect(() => {
     filterUsers();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [users, searchTerm, roleFilter, statusFilter, fromDate, toDate]);
+  }, [users, searchTerm, roleFilter, statusFilter, locationFilter, fromDate, toDate]);
 
   // Reset to page 1 when filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm, roleFilter, statusFilter, fromDate, toDate]);
+  }, [searchTerm, roleFilter, statusFilter, locationFilter, fromDate, toDate]);
 
   // Validate form whenever formData changes
   useEffect(() => {
@@ -150,6 +157,10 @@ function Users() {
 
     if (statusFilter !== "all") {
       filtered = filtered.filter((user) => user.status === statusFilter);
+    }
+
+    if (locationFilter !== "all") {
+      filtered = filtered.filter((user) => user.location && user.location.toLowerCase() === locationFilter.toLowerCase());
     }
 
     if (fromDate) {
@@ -492,6 +503,22 @@ function Users() {
                   </Tooltip>
                 )}
 
+                <div className="flex items-center gap-2">
+                  <Label className="text-sm text-gray-600 whitespace-nowrap">Location:</Label>
+                  <select
+                    value={locationFilter}
+                    onChange={(e) => setLocationFilter(e.target.value)}
+                    className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  >
+                    <option value="all">All Locations</option>
+                    {uniqueLocations.map((location) => (
+                      <option key={location} value={location}>
+                        {location}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
                 {/* <Tooltip>
                   <TooltipTrigger asChild>
                     <DropdownMenu>
@@ -548,6 +575,9 @@ function Users() {
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Email
                       </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Location
+                      </th>
                       <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Status
                       </th>
@@ -585,6 +615,9 @@ function Users() {
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                           {user.email}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                          {user.location || 'N/A'}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm">
                           <div className="flex items-center justify-center gap-3">

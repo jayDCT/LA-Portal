@@ -36,6 +36,7 @@ export default function ApprovedLeads() {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [locationFilter, setLocationFilter] = useState("all");
   const [currentStep, setCurrentStep] = useState(1);
  
   const leadComments = [
@@ -94,6 +95,12 @@ export default function ApprovedLeads() {
     fetchApprovedLeads();
   }, []);
 
+  // Extract unique locations from approved leads for dropdown
+  const uniqueLocations = [...new Set(approvedLeads
+    .filter(lead => lead.location && lead.location.trim() !== '')
+    .map(lead => lead.location.trim())
+  )].sort();
+
   const filteredLeads = approvedLeads.filter((lead) => {
     const searchLower = searchTerm.toLowerCase();
     const matchesSearch = searchTerm === "" ||
@@ -147,8 +154,11 @@ export default function ApprovedLeads() {
     const matchesStatus = statusFilter === "all" ||
       (lead.lead_status && lead.lead_status.toLowerCase() === statusFilter.toLowerCase()) ||
       (lead.lead_stage && lead.lead_stage.toLowerCase() === statusFilter.toLowerCase());
+
+    const matchesLocation = locationFilter === "all" ||
+      (lead.location && lead.location.toLowerCase() === locationFilter.toLowerCase());
  
-    return matchesSearch && matchesDateFrom && matchesDateTo && matchesStatus;
+    return matchesSearch && matchesDateFrom && matchesDateTo && matchesStatus && matchesLocation;
   });
  
   return (
@@ -261,7 +271,21 @@ export default function ApprovedLeads() {
                   />
                 </div>
  
-             
+                 <div className="flex items-center gap-2">
+                  <Label className="text-sm text-gray-600 whitespace-nowrap">Location:</Label>
+                  <select
+                    value={locationFilter}
+                    onChange={(e) => setLocationFilter(e.target.value)}
+                    className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  >
+                    <option value="all">All Locations</option>
+                    {uniqueLocations.map((location) => (
+                      <option key={location} value={location}>
+                        {location}
+                      </option>
+                    ))}
+                  </select>
+                </div>
  
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
@@ -304,6 +328,8 @@ export default function ApprovedLeads() {
                     Clear Dates
                   </Button>
                 )}
+
+               
               </div>
  
               {/* Table */}

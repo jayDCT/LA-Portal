@@ -80,7 +80,7 @@ function Login() {
       <Card
   className="w-full max-w-md shadow-2xl border-0 overflow-hidden relative z-10 bg-blue-50" style={{backgroundColor:"#5b92bcc9"}}
 >
-<center><h6 className='bg-blue-500 '>Version: 2.0</h6></center>
+{/* <center><h6 className='bg-blue-500 '>Version: 2.0</h6></center> */}
   <div className="flex">
     <div className="w-full p-6 lg:p-8">
       <div className="max-w-xs mx-auto">

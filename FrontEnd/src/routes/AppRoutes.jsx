@@ -34,7 +34,7 @@ import Masters from "@/pages/Masters";
 import Profile from "@/pages/Profile";
 const Reports = () => (
   <div className="p-6">
-    <h1 className="text-2xl font-bold">Reports</h1>
+    <h1 className="text-1xl text-blue-700">Report coming soon</h1>
   </div>
 );
 
