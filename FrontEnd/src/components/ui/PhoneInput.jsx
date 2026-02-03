@@ -16,6 +16,7 @@ const PhoneInput = React.forwardRef(({
   className,
   showValidation = true,
   country = 'INTERNATIONAL',
+  width = '450px',
   ...props
 }, ref) => {
   const [inputValue, setInputValue] = useState(value);
@@ -94,7 +95,7 @@ const PhoneInput = React.forwardRef(({
         <Tooltip>
           <TooltipTrigger asChild>
             <Input
-            style ={{width:"450px"}}
+            style ={{width: width}}
               ref={ref}
               type="tel"
               value={inputValue}

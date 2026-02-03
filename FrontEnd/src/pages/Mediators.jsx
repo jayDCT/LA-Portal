@@ -78,6 +78,7 @@ function Mediators() {
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errors, setErrors] = useState({});
 
   const filteredMediators = mediators.filter((mediator) => {
     const matchesSearch =
@@ -137,6 +138,10 @@ function Mediators() {
 
   const handleInputChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+    // Clear error for this field when user starts typing
+    if (errors[field]) {
+      setErrors((prev) => ({ ...prev, [field]: "" }));
+    }
   };
 
   const handleFileChange = (field, file) => {
@@ -151,7 +156,53 @@ function Mediators() {
     setOpen(true);
   };
 
+  const validateForm = () => {
+    const newErrors = {};
+    
+    if (!formData.mediatorName.trim()) {
+      newErrors.mediatorName = "Mediator Name is required";
+    }
+    if (!formData.email.trim()) {
+      newErrors.email = "Email is required";
+    }
+    if (!formData.phonePrimary.trim()) {
+      newErrors.phonePrimary = "Phone Primary is required";
+    }
+    if (!formData.type.trim()) {
+      newErrors.type = "Type is required";
+    }
+    if (!formData.panNumber.trim()) {
+      newErrors.panNumber = "PAN Number is required";
+    }
+    if (!formData.aadhaarNumber.trim()) {
+      newErrors.aadhaarNumber = "Aadhaar Number is required";
+    }
+    if (!formData.location.trim()) {
+      newErrors.location = "Location is required";
+    }
+    if (!formData.linkedExecutive.trim()) {
+      newErrors.linkedExecutive = "Executive is required";
+    }
+    if (!formData.officeIndividual.trim()) {
+      newErrors.officeIndividual = "Office Individual is required";
+    }
+    if (!files.pan_upload) {
+      newErrors.panUpload = "PAN Upload is required";
+    }
+    if (!files.aadhar_upload) {
+      newErrors.aadharUpload = "Aadhaar Upload is required";
+    }
+    
+    
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleSave = async () => {
+    if (!validateForm()) {
+      return;
+    }
+    
     setIsSubmitting(true);
     try {
       const apiData = {
@@ -213,6 +264,7 @@ function Mediators() {
       address: "",
     });
     setFiles({ pan_upload: null, aadhar_upload: null });
+    setErrors({});
     setSelectedMediator(null);
   };
 
@@ -329,8 +381,13 @@ function Mediators() {
                     value={formData.mediatorName}
                     onChange={(e) => handleInputChange("mediatorName", e.target.value)}
                     placeholder="Enter mediator name"
-                    className="bg-white border-slate-200 focus:border-indigo-400 focus:ring-indigo-400/20 transition-all"
+                    className={`bg-white border-slate-200 focus:border-indigo-400 focus:ring-indigo-400/20 transition-all ${
+                      errors.mediatorName ? "border-red-500" : ""
+                    }`}
                   />
+                  {errors.mediatorName && (
+                    <p className="text-red-500 text-sm">{errors.mediatorName}</p>
+                  )}
                 </div>
 
                 <div className="space-y-2">
@@ -344,8 +401,13 @@ function Mediators() {
                     value={formData.email}
                     onChange={(e) => handleInputChange("email", e.target.value)}
                     placeholder="Enter email address"
-                    className="bg-white border-slate-200 focus:border-indigo-400 focus:ring-indigo-400/20 transition-all"
+                    className={`bg-white border-slate-200 focus:border-indigo-400 focus:ring-indigo-400/20 transition-all ${
+                      errors.email ? "border-red-500" : ""
+                    }`}
                   />
+                  {errors.email && (
+                    <p className="text-red-500 text-sm">{errors.email}</p>
+                  )}
                 </div>
 
                 <div className="space-y-2">
@@ -361,8 +423,14 @@ function Mediators() {
                     placeholder="Enter primary phone"
                     required={true}
                     showValidation={true}
-                    className="bg-white border-slate-200 focus:border-indigo-400 focus:ring-indigo-400/20 transition-all"
+                    width="565px"
+                    className={`bg-white border-slate-200 focus:border-indigo-400 focus:ring-indigo-400/20 transition-all ${
+                      errors.phonePrimary ? "border-red-500" : ""
+                    }`}
                   />
+                  {errors.phonePrimary && (
+                    <p className="text-red-500 text-sm">{errors.phonePrimary}</p>
+                  )}
                 </div>
 
                 <div className="space-y-2">
@@ -391,7 +459,9 @@ function Mediators() {
                     <DropdownMenuTrigger asChild>
                       <Button
                         variant="outline"
-                        className="w-full justify-between bg-white border-slate-200 hover:bg-slate-50 hover:border-indigo-300 transition-all h-10"
+                        className={`w-full justify-between bg-white border-slate-200 hover:bg-slate-50 hover:border-indigo-300 transition-all h-10 ${
+                          errors.type ? "border-red-500" : ""
+                        }`}
                       >
                         <span className="text-slate-700 truncate">{formData.type || "Select type"}</span>
                         <ChevronDown className="h-4 w-4 text-slate-400 ml-2 shrink-0" />
@@ -416,46 +486,61 @@ function Mediators() {
                       )}
                     </DropdownMenuContent>
                   </DropdownMenu>
+                  {errors.type && (
+                    <p className="text-red-500 text-sm">{errors.type}</p>
+                  )}
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="panNumber" className="text-slate-700 font-medium flex items-center gap-2">
                     <FileText className="h-4 w-4 text-slate-500" />
-                    PAN Number
+                    PAN Number <span className="text-red-500">*</span>
                   </Label>
                   <Input
                     id="panNumber"
                     value={formData.panNumber}
                     onChange={(e) => handleInputChange("panNumber", e.target.value)}
                     placeholder="Enter PAN number"
-                    className="bg-white border-slate-200 focus:border-indigo-400 focus:ring-indigo-400/20 transition-all"
+                    className={`bg-white border-slate-200 focus:border-indigo-400 focus:ring-indigo-400/20 transition-all ${
+                      errors.panNumber ? "border-red-500" : ""
+                    }`}
                   />
+                  {errors.panNumber && (
+                    <p className="text-red-500 text-sm">{errors.panNumber}</p>
+                  )}
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="aadhaarNumber" className="text-slate-700 font-medium flex items-center gap-2">
                     <FileText className="h-4 w-4 text-slate-500" />
-                    Aadhaar Number
+                    Aadhaar Number <span className="text-red-500">*</span>
                   </Label>
                   <Input
                     id="aadhaarNumber"
                     value={formData.aadhaarNumber}
                     onChange={(e) => handleInputChange("aadhaarNumber", e.target.value)}
                     placeholder="Enter Aadhaar number"
-                    className="bg-white border-slate-200 focus:border-indigo-400 focus:ring-indigo-400/20 transition-all"
+                    className={`bg-white border-slate-200 focus:border-indigo-400 focus:ring-indigo-400/20 transition-all ${
+                      errors.aadhaarNumber ? "border-red-500" : ""
+                    }`}
                   />
+                  {errors.aadhaarNumber && (
+                    <p className="text-red-500 text-sm">{errors.aadhaarNumber}</p>
+                  )}
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="location" className="text-slate-700 font-medium flex items-center gap-2">
                     <MapPin className="h-4 w-4 text-slate-500" />
-                    Location
+                    Location <span className="text-red-500">*</span>
                   </Label>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button
                         variant="outline"
-                        className="w-full justify-between bg-white border-slate-200 hover:bg-slate-50 hover:border-indigo-300 transition-all h-10"
+                        className={`w-full justify-between bg-white border-slate-200 hover:bg-slate-50 hover:border-indigo-300 transition-all h-10 ${
+                          errors.location ? "border-red-500" : ""
+                        }`}
                       >
                         <span className="text-slate-700 truncate">{formData.location || "Select location"}</span>
                         <ChevronDown className="h-4 w-4 text-slate-400 ml-2 shrink-0" />
@@ -476,18 +561,23 @@ function Mediators() {
                       ))}
                     </DropdownMenuContent>
                   </DropdownMenu>
+                  {errors.location && (
+                    <p className="text-red-500 text-sm">{errors.location}</p>
+                  )}
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="linkedExecutive" className="text-slate-700 font-medium flex items-center gap-2">
                     <User className="h-4 w-4 text-slate-500" />
-                    Link an Executive
+                    Link an Executive <span className="text-red-500">*</span>
                   </Label>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button
                         variant="outline"
-                        className="w-full justify-between bg-white border-slate-200 hover:bg-slate-50 hover:border-indigo-300 transition-all h-10"
+                        className={`w-full justify-between bg-white border-slate-200 hover:bg-slate-50 hover:border-indigo-300 transition-all h-10 ${
+                          errors.linkedExecutive ? "border-red-500" : ""
+                        }`}
                       >
                         <span className="text-slate-700 truncate">{formData.linkedExecutive || "Select executive"}</span>
                         <ChevronDown className="h-4 w-4 text-slate-400 ml-2 shrink-0" />
@@ -508,18 +598,24 @@ function Mediators() {
                       ))}
                     </DropdownMenuContent>
                   </DropdownMenu>
+                  {errors.linkedExecutive && (
+                    <p className="text-red-500 text-sm">{errors.linkedExecutive}</p>
+                  )}
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="officeIndividual" className="text-slate-700 font-medium flex items-center gap-2">
                     <Building2 className="h-4 w-4 text-slate-500" />
-                    Office / Individual
+                    Office / Individual <span className="text-red-500">*</span>
                   </Label>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button
                         variant="outline"
-                        className="w-full justify-between bg-white border-slate-200 hover:bg-slate-50 hover:border-indigo-300 transition-all h-10"
+                        className={`w-full justify-between bg-white border-slate-200 hover:bg-slate-50 hover:border-indigo-300 transition-all h-10 ${
+                          errors.officeIndividual ? "border-red-500" : ""
+                        }`}
+                        // className="w-full justify-between bg-white border-slate-200 hover:bg-slate-50 hover:border-indigo-300 transition-all h-10"
                       >
                         <span className="text-slate-700 truncate">{formData.officeIndividual || "Select type"}</span>
                         <ChevronDown className="h-4 w-4 text-slate-400 ml-2 shrink-0" />
@@ -537,15 +633,20 @@ function Mediators() {
                         >
                           {type}
                         </DropdownMenuItem>
+                        
                       ))}
                     </DropdownMenuContent>
                   </DropdownMenu>
+                  {errors.officeIndividual && (
+                    <p className="text-red-500 text-sm">{errors.officeIndividual}</p>
+                  )}
                 </div>
+        
 
                 <div className="space-y-2">
                   <Label htmlFor="panUpload" className="text-slate-700 font-medium flex items-center gap-2">
                     <FileText className="h-4 w-4 text-slate-500" />
-                    PAN Upload
+                    PAN Upload <span className="text-red-500">*</span>
                   </Label>
                   <div className="relative">
                     <Input
@@ -557,7 +658,9 @@ function Mediators() {
                     />
                     <label
                       htmlFor="panUpload"
-                      className="flex items-center justify-center w-full h-10 px-4 bg-white border-2 border-dashed border-slate-300 rounded-lg hover:border-indigo-400 hover:bg-indigo-50/50 transition-all cursor-pointer group"
+                      className={`flex items-center justify-center w-full h-10 px-4 bg-white border-2 border-dashed rounded-lg hover:border-indigo-400 hover:bg-indigo-50/50 transition-all cursor-pointer group ${
+                        errors.panUpload ? "border-red-500" : "border-slate-300"
+                      }`}
                     >
                       <div className="flex items-center gap-2">
                         <div className="p-1.5 bg-indigo-100 rounded group-hover:bg-indigo-200 transition-colors">
@@ -569,6 +672,9 @@ function Mediators() {
                       </div>
                     </label>
                   </div>
+                  {errors.panUpload && (
+                    <p className="text-red-500 text-sm">{errors.panUpload}</p>
+                  )}
                   {files.pan_upload && (
                     <div className="flex items-center gap-2 p-2 bg-indigo-50 border border-indigo-200 rounded-lg">
                       <FileText className="h-4 w-4 text-indigo-600 shrink-0" />
@@ -591,7 +697,7 @@ function Mediators() {
                 <div className="space-y-2">
                   <Label htmlFor="aadharUpload" className="text-slate-700 font-medium flex items-center gap-2">
                     <FileText className="h-4 w-4 text-slate-500" />
-                    Aadhaar Upload
+                    Aadhaar Upload<span className="text-red-500">*</span>
                   </Label>
                   <div className="relative">
                     <Input
@@ -603,7 +709,9 @@ function Mediators() {
                     />
                     <label
                       htmlFor="aadharUpload"
-                      className="flex items-center justify-center w-full h-10 px-4 bg-white border-2 border-dashed border-slate-300 rounded-lg hover:border-indigo-400 hover:bg-indigo-50/50 transition-all cursor-pointer group"
+                      className={`flex items-center justify-center w-full h-10 px-4 bg-white border-2 border-dashed rounded-lg hover:border-indigo-400 hover:bg-indigo-50/50 transition-all cursor-pointer group ${
+                        errors.aadharUpload ? "border-red-500" : "border-slate-300"
+                      }`}
                     >
                       <div className="flex items-center gap-2">
                         <div className="p-1.5 bg-indigo-100 rounded group-hover:bg-indigo-200 transition-colors">
@@ -615,6 +723,9 @@ function Mediators() {
                       </div>
                     </label>
                   </div>
+                  {errors.aadharUpload && (
+                    <p className="text-red-500 text-sm">{errors.aadharUpload}</p>
+                  )}
                   {files.aadhar_upload && (
                     <div className="flex items-center gap-2 p-2 bg-indigo-50 border border-indigo-200 rounded-lg">
                       <FileText className="h-4 w-4 text-indigo-600 shrink-0" />
@@ -767,6 +878,7 @@ function Mediators() {
                       <Phone className="h-3.5 w-3.5" />
                       Phone Primary
                     </Label>
+                    
                     <div className="p-3 bg-gradient-to-br from-slate-50 to-blue-50/30 border border-slate-200 rounded-lg text-slate-800">
                       {viewMediator.phone_primary || '-'}
                     </div>
