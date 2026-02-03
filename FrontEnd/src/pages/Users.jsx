@@ -389,58 +389,21 @@ function Users() {
                   </Tooltip>
                 </div>
 
-                {/* <div className="flex items-center gap-2">
-                  <Label className="text-sm text-gray-600 whitespace-nowrap">Role:</Label>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            variant="outline"
-                            className="min-w-[140px] justify-between border-gray-300 capitalize"
-                          >
-                            {roleFilter === "all" ? "Select" : roleFilter}
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent className="bg-white border shadow-lg">
-                          <DropdownMenuItem
-                            onClick={() => setRoleFilter("all")}
-                            className="cursor-pointer"
-                          >
-                            All Roles
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => setRoleFilter("admin")}
-                            className="cursor-pointer"
-                          >
-                            Admin
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => setRoleFilter("manager")}
-                            className="cursor-pointer"
-                          >
-                            Manager
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => setRoleFilter("executive")}
-                            className="cursor-pointer"
-                          >
-                            Executive
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => setRoleFilter("telecaller")}
-                            className="cursor-pointer"
-                          >
-                            Telecaller
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      Filter users by their role
-                    </TooltipContent>
-                  </Tooltip>
-                </div> */}
+                <div className="flex items-center gap-2">
+                  <Label className="text-sm text-gray-600 whitespace-nowrap">Location:</Label>
+                  <select
+                    value={locationFilter}
+                    onChange={(e) => setLocationFilter(e.target.value)}
+                    className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  >
+                    <option value="all">All Locations</option>
+                    {uniqueLocations.map((location) => (
+                      <option key={location} value={location}>
+                        {location}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
@@ -459,7 +422,7 @@ function Users() {
                     </TooltipContent>
                   </Tooltip>
                 </div>
-
+             
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">To:</Label>
                   <Tooltip>
@@ -503,56 +466,9 @@ function Users() {
                   </Tooltip>
                 )}
 
-                <div className="flex items-center gap-2">
-                  <Label className="text-sm text-gray-600 whitespace-nowrap">Location:</Label>
-                  <select
-                    value={locationFilter}
-                    onChange={(e) => setLocationFilter(e.target.value)}
-                    className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                  >
-                    <option value="all">All Locations</option>
-                    {uniqueLocations.map((location) => (
-                      <option key={location} value={location}>
-                        {location}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+               
 
-                {/* <Tooltip>
-                  <TooltipTrigger asChild>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="outline" className="border-gray-300 capitalize">
-                          {statusFilter === "all" ? "Status" : statusFilter}
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent className="bg-white border shadow-lg">
-                        <DropdownMenuItem
-                          onClick={() => setStatusFilter("all")}
-                          className="cursor-pointer"
-                        >
-                          All Status
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() => setStatusFilter("active")}
-                          className="cursor-pointer"
-                        >
-                          Active
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() => setStatusFilter("inactive")}
-                          className="cursor-pointer"
-                        >
-                          Inactive
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    Filter users by their status
-                  </TooltipContent>
-                </Tooltip> */}
+               
               </div>
 
               {/* Table */}
@@ -794,17 +710,19 @@ function Users() {
         <div className="min-h-screen bg-slate-50/50 p-4 md:p-8">
           <div className="max-w-7xl mx-auto space-y-6">
             <div className="flex items-center justify-between mb-8">
-              <div>
+              <div className="flex items-start gap-4">
+              
                 <Button
                   variant="outline"
+                  size="icon"
                   onClick={() => setMode("list")}
-                  className="mb-4"
+                  className="bg-white/80 backdrop-blur-sm shadow-sm hover:bg-white hover:shadow-md transition-all duration-200 border-slate-200"
                 >
-                  ← Back to Users
+                  <ChevronLeft className="h-5 w-5 text-slate-700" />
                 </Button>
                 <div className="flex items-center gap-0">
                   <div>
-                    <h1 className="text-3xl font-bold text-gray-900 tracking-tight">Add New User</h1>
+                    <h1 className="text-2xl font-bold text-blue-700 tracking-tight">Add New User</h1>
                     <p className="text-gray-500 text-sm mt-1">Create a new user account with the details below.</p>
                   </div>
                 </div>
