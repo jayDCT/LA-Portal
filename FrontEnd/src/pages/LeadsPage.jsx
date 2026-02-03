@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,7 +26,7 @@ import {
 } from "lucide-react";
 // import LeadStepper from "@/components/ui/LeadStepper"
 import Leads from "./Leads"
-import { callsAPI } from "../services/api"
+import { callsAPI, locationsAPI } from "../services/api"
 import { useLeads } from "../context/LeadsContext.jsx"
 import { getUserRole } from "../utils/authStorage"
 import toast from "react-hot-toast"
@@ -40,6 +41,8 @@ export default function LeadsPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
+  const [selectedLocation, setSelectedLocation] = useState("all");
+  const [locations, setLocations] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
   
@@ -86,6 +89,20 @@ export default function LeadsPage() {
     };
     
     loadLeads();
+  }, [])
+
+  // Fetch locations
+  useEffect(() => {
+    const fetchLocations = async () => {
+      try {
+        const locationsData = await locationsAPI.getAll();
+        setLocations(locationsData);
+      } catch (error) {
+        console.error('Failed to fetch locations:', error);
+      }
+    };
+    
+    fetchLocations();
   }, [])
 
   // Update currentStep when selectedLead changes, based on assignedTo
@@ -260,6 +277,13 @@ export default function LeadsPage() {
     };
   });
 
+  // Get unique locations from leads data
+  const uniqueLeadLocations = [...new Set(
+    normalizedLeads
+      .map(lead => lead.location)
+      .filter(location => location && location.trim() !== "")
+  )].sort();
+
   // Filter and paginate leads
   const filteredLeads = normalizedLeads.filter((lead) => {
     const matchesSearch = !searchTerm || 
@@ -268,6 +292,9 @@ export default function LeadsPage() {
       lead.contactNumber?.includes(searchTerm) ||
       lead.location?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       lead.zone?.toLowerCase().includes(searchTerm.toLowerCase());
+
+    // Location filtering
+    const matchesLocation = selectedLocation === "all" || lead.location === selectedLocation;
 
     // Enhanced date filtering with better error handling
     let matchesDateFrom = true;
@@ -311,7 +338,7 @@ export default function LeadsPage() {
       }
     }
 
-    return matchesSearch && matchesDateFrom && matchesDateTo;
+    return matchesSearch && matchesLocation && matchesDateFrom && matchesDateTo;
   });
 
   const totalPages = Math.ceil(filteredLeads.length / itemsPerPage);
@@ -413,6 +440,30 @@ export default function LeadsPage() {
                   />
                 </div>
 
+                {/* Location Filter */}
+                <div className="flex items-center gap-2">
+                  <Label className="text-sm text-gray-600 whitespace-nowrap">Location:</Label>
+                  <Select
+                    value={selectedLocation}
+                    onValueChange={(value) => {
+                      setSelectedLocation(value);
+                      setCurrentPage(1); // Reset to first page when filter changes
+                    }}
+                  >
+                    <SelectTrigger className="w-[150px] border-gray-300">
+                      <SelectValue placeholder="Select location" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-white border border-gray-200 shadow-lg">
+                      <SelectItem value="all">All Locations</SelectItem>
+                      {uniqueLeadLocations.map((location, index) => (
+                        <SelectItem key={index} value={location}>
+                          {location}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
                   <Input 
@@ -442,20 +493,21 @@ export default function LeadsPage() {
                   />
                 </div>
 
-                {/* Clear Date Filters Button */}
-                {(dateFrom || dateTo) && (
+                {/* Clear Filters Button */}
+                {(dateFrom || dateTo || selectedLocation !== "all") && (
                   <Button 
                     variant="outline" 
                     size="sm" 
                     onClick={() => {
                       setDateFrom("");
                       setDateTo("");
+                      setSelectedLocation("all");
                       setCurrentPage(1);
                     }}
                     className="text-gray-600 border-gray-300"
                   >
                     <X className="h-4 w-4 mr-1" />
-                    Clear Dates
+                    Clear Filters
                   </Button>
                 )}   
               </div>

@@ -48,6 +48,7 @@ function Mediators() {
   const [isViewMode, setIsViewMode] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedExecutive, setSelectedExecutive] = useState("");
+  const [locationFilter, setLocationFilter] = useState("all");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
 
@@ -57,6 +58,12 @@ function Mediators() {
     fetchMediators();
     fetchTypes();
   }, []);
+
+  // Extract unique locations from mediators for dropdown
+  const uniqueLocations = [...new Set(mediators
+    .filter(mediator => mediator.location && mediator.location.trim() !== '')
+    .map(mediator => mediator.location.trim())
+  )].sort();
 
   const [formData, setFormData] = useState({
     mediatorName: "",
@@ -89,6 +96,9 @@ function Mediators() {
 
     const matchesExecutive =
       selectedExecutive === "" || mediator.linked_executive === selectedExecutive;
+
+    const matchesLocation = locationFilter === "all" ||
+      (mediator.location && mediator.location.toLowerCase() === locationFilter.toLowerCase());
 
     // Enhanced date filtering with better error handling
     let matchesDateFrom = true;
@@ -132,7 +142,7 @@ function Mediators() {
       }
     }
 
-    return matchesSearch && matchesExecutive && matchesDateFrom && matchesDateTo;
+    return matchesSearch && matchesExecutive && matchesLocation && matchesDateFrom && matchesDateTo;
   });
 
   const handleInputChange = (field, value) => {
@@ -186,6 +196,7 @@ function Mediators() {
   const handleRefresh = () => {
     setSearchTerm("");
     setSelectedExecutive("");
+    setLocationFilter("all");
     setDateFrom("");
     setDateTo("");
     fetchMediators();
@@ -194,6 +205,7 @@ function Mediators() {
   const clearFilters = () => {
     setSearchTerm("");
     setSelectedExecutive("");
+    setLocationFilter("all");
     setDateFrom("");
     setDateTo("");
   };
@@ -681,12 +693,6 @@ function Mediators() {
                     }
                   </TooltipContent>
                 </Tooltip>
-
-
-
-
-
-
               </div>
             </Card>
           </div>
@@ -959,6 +965,22 @@ function Mediators() {
                   />
                 </div>
 
+                 <div className="flex items-center gap-2">
+                  <Label className="text-sm text-gray-600 whitespace-nowrap">Location:</Label>
+                  <select
+                    value={locationFilter}
+                    onChange={(e) => setLocationFilter(e.target.value)}
+                    className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  >
+                    <option value="all">All Locations</option>
+                    {uniqueLocations.map((location) => (
+                      <option key={location} value={location}>
+                        {location}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
                   <Input 
@@ -1000,6 +1022,8 @@ function Mediators() {
                     Clear Dates
                   </Button>
                 )}
+
+               
               </div>
 
               {/* Table */}
@@ -1023,6 +1047,9 @@ function Mediators() {
                         Email
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Location
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Registered Date
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -1036,7 +1063,7 @@ function Mediators() {
                   <tbody className="bg-white divide-y divide-gray-200">
                     {loading ? (
                       <tr>
-                        <td colSpan="8" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
+                        <td colSpan="9" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
                           <div className="flex items-center justify-center space-x-2">
                             <RefreshCw className="h-4 w-4 animate-spin" />
                             <span>Loading mediators...</span>
@@ -1045,7 +1072,7 @@ function Mediators() {
                       </tr>
                     ) : error ? (
                       <tr>
-                        <td colSpan="8" className="px-6 py-4 whitespace-nowrap text-sm text-red-500 text-center">
+                        <td colSpan="9" className="px-6 py-4 whitespace-nowrap text-sm text-red-500 text-center">
                           <div className="flex items-center justify-center space-x-2">
                             <X className="h-4 w-4" />
                             <span>Error: {error}</span>
@@ -1054,7 +1081,7 @@ function Mediators() {
                       </tr>
                     ) : filteredMediators.length === 0 ? (
                       <tr>
-                        <td colSpan="8" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
+                        <td colSpan="9" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
                           No mediators found
                         </td>
                       </tr>
@@ -1079,11 +1106,14 @@ function Mediators() {
                             {mediator.email || 'N/A'}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                            {mediator.created_at ? new Date(mediator.created_at).toLocaleDateString('en-US', { 
-                              month: 'short', 
-                              day: '2-digit', 
-                              year: 'numeric' 
-                            }) : '-'}
+                            {mediator.location || 'N/A'}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                            {mediator.created_at ? new Date(mediator.created_at).toLocaleDateString('en-US', {
+                              month: 'short',
+                              day: '2-digit',
+                              year: 'numeric'
+                            }) : 'N/A'}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                             {mediator.linked_executive || 'N/A'}
