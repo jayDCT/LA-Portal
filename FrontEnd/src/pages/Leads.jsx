@@ -391,7 +391,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     if (!dataToValidate.landName?.trim()) nextErrors.landName = "Land name is required"
     if (!dataToValidate.sourceCategory) nextErrors.sourceCategory = "Source category is required"
     if (!dataToValidate.source) nextErrors.source = "Source is required"
-    
+
 
       ;["extent", "fsi", "asp", "revenue", "rate", "builderShare"].forEach((k) => {
         const v = dataToValidate[k]
@@ -427,14 +427,14 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     return nextErrors
   }
 
-  
+
 
   useEffect(() => {
     const loadData = async () => {
       try {
         // Fetch all masters data (locations, types, stages)
         await fetchStages()
-        
+
         // Only fetch mediators if they haven't been fetched yet
         if (!mediatorsFetched && !mediatorsLoading && !mediators.length) {
           try {
@@ -618,6 +618,10 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     const firstCompetitor = Array.isArray(data.competitorAnalysis) ? data.competitorAnalysis[0] : null
     const firstChecklist = Array.isArray(data.checkListPage) ? data.checkListPage[0] : null
 
+    // Logic to find latest call
+    const safeCalls = calls && calls.length > 0 ? calls : (data.calls || []);
+    const latestCall = safeCalls.length > 0 ? safeCalls[0] : null;
+
     const hydratedData = {
       ...data,
       Area: data.area || "",
@@ -628,9 +632,12 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       inquiredBy: data.inquiredBy || "",
       L1_Qualification: data.L1_Qualification || "",
       directorSVStatus: data.directorSVStatus || "",
-      callDate: data.callDate || "",
-      callTime: data.callTime || "",
-      callNotes: data.callNotes || "",
+      callDate: latestCall ? new Date(latestCall.created_at || latestCall.createdAt).toISOString().slice(0, 10) : (data.callDate || ""),
+      callTime: latestCall ? new Date(latestCall.created_at || latestCall.createdAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : (data.callTime || ""),
+      callNotes: latestCall ? latestCall.note : (data.callNotes || ""),
+
+      // Store calls in formData to allow editing specific call objects
+      calls: safeCalls,
 
       // Area calculation fields - prioritize yieldCalculation data
       areaValue: (data.yieldCalculation?.area?.value ?? data.areaValue)?.toString() ?? "",
@@ -767,17 +774,17 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         return "";
       })(),
       currentRole: (() => {
-        
+
 
         // For view/edit modes, currentRole should be the lead's current workflow stage (assignedTo)
         if (data.assignedTo && Array.isArray(data.assignedTo) && data.assignedTo.length > 0) {
           const leadCurrentRole = data.assignedTo[0].role;
-       
+
           return leadCurrentRole || "";
         }
 
         // Fallback to currentRole field if assignedTo is not available
-      
+
         return data.currentRole || "";
       })(), // Use lead's current workflow stage for edit/view modes
     }
@@ -791,7 +798,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     setTimeout(() => {
       populateSiteAreas();
     }, 0);
-  }, [data?._id]) // Use only the data ID as dependency to prevent infinite loops
+  }, [data, calls]) // Re-run when data or calls change
 
   // Calculate area in cents from areaValue and areaUnit
   const calculateAreaInCents = useCallback(() => {
@@ -820,7 +827,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     const areaInCents = calculateAreaInCents();
 
     if (areaInCents > 0) {
-      
+
       // Update all site area fields with the calculated area in cents
       const siteAreaUpdates = {
         roadSiteArea: areaInCents.toString(),
@@ -902,6 +909,39 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     }
   };
 
+  // Handle changes to call fields (updating the first call in the array)
+  const handleCallChange = (field, value) => {
+    setFormData(prev => {
+      const updatedCalls = prev.calls ? [...prev.calls] : [];
+
+      // If we have calls, update the first one (latest)
+      if (updatedCalls.length > 0) {
+        updatedCalls[0] = { ...updatedCalls[0], [field]: value };
+
+        // Also sync callDate/Time if updating those to keep consistency
+        if (field === 'created_at' || field === 'createdAt') {
+          // complex date handling might be needed, but sticking to simple fields for now
+        }
+      } else {
+        // If no calls exist, we might be creating a new one?
+        // For now, let's just assume we are editing if calls exist.
+        // If user wants to ADD a call, that's usually a different flow, 
+        // but here we can support creating a new call structure if empty
+        updatedCalls.push({ [field]: value });
+      }
+
+      return {
+        ...prev,
+        calls: updatedCalls,
+        // Keep the flat fields in sync for display/legacy
+        callNotes: field === 'note' ? value : prev.callNotes,
+        callDate: field === 'callDate' ? value : prev.callDate,
+        callTime: field === 'callTime' ? value : prev.callTime
+      };
+    });
+    setHasUnsavedChanges(true); // important
+  };
+
   // Update currentStep when assignedTo changes to sync with LeadStepper
   useEffect(() => {
     if (formData.assignedTo && onStepChange) {
@@ -928,7 +968,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     }
   }, [formData.assignedTo, onStepChange])
 
-  
+
   const handleFileChange = (key, file) => {
     if (file) {
       // Validate file type
@@ -999,8 +1039,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     // Get current form values directly to avoid closure issues
     const currentAreaValue = formData.areaValue;
     const currentAreaUnit = formData.areaUnit;
-    
-    
+
+
     // Calculate area in cents directly
     let areaInCents = 0;
     if (currentAreaValue && currentAreaUnit) {
@@ -1021,8 +1061,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         }
       }
     }
-    
-    
+
+
     if (areaInCents > 0) {
       // Create site area updates
       const siteAreaUpdates = {
@@ -1037,7 +1077,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
 
       return updatedFormData;
     }
-    
+
     return formData;
   }, [formData]);
 
@@ -1158,38 +1198,38 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       }
     `}</style>
 
-    {/* Stepper Only Mode - Show only the LeadStepper */}
-    {stepperOnly ? (
-      <div className="w-full">
-        <LeadStepper
-          stageName={(() => {
-            const assignedRole = Array.isArray(formData.assignedTo) ? formData.assignedTo[0]?.role : formData.assignedTo;
-            const currentRole = Array.isArray(formData.currentRole) ? formData.currentRole[0]?.role : formData.currentRole;
-            return assignedRole || currentRole || "tele_caller";
-          })()}
-          currentStep={currentStep}
-          className="w-full"
-          isNewLead={!data}
-        />
-      </div>
-    ) : (
-      /* Full Form Mode */
-      <div className={`min-h-screen bg-slate-50/50 p-2 md:p-2 ${getFormWrapperClass()}`}>
-        {/* Lead Stepper - Full Width (conditionally hidden) */}
-        {!hideStepper && (
-          <div className="w-full">
-            <LeadStepper
-              stageName={(() => {
-            const assignedRole = Array.isArray(formData.assignedTo) ? formData.assignedTo[0]?.role : formData.assignedTo;
-            const currentRole = Array.isArray(formData.currentRole) ? formData.currentRole[0]?.role : formData.currentRole;
-            return assignedRole || currentRole || "tele_caller";
-          })()}
-              currentStep={currentStep}
-              className="w-full"
-              isNewLead={!data}
-            />
-          </div>
-        )}
+      {/* Stepper Only Mode - Show only the LeadStepper */}
+      {stepperOnly ? (
+        <div className="w-full">
+          <LeadStepper
+            stageName={(() => {
+              const assignedRole = Array.isArray(formData.assignedTo) ? formData.assignedTo[0]?.role : formData.assignedTo;
+              const currentRole = Array.isArray(formData.currentRole) ? formData.currentRole[0]?.role : formData.currentRole;
+              return assignedRole || currentRole || "tele_caller";
+            })()}
+            currentStep={currentStep}
+            className="w-full"
+            isNewLead={!data}
+          />
+        </div>
+      ) : (
+        /* Full Form Mode */
+        <div className={`min-h-screen bg-slate-50/50 p-2 md:p-2 ${getFormWrapperClass()}`}>
+          {/* Lead Stepper - Full Width (conditionally hidden) */}
+          {!hideStepper && (
+            <div className="w-full">
+              <LeadStepper
+                stageName={(() => {
+                  const assignedRole = Array.isArray(formData.assignedTo) ? formData.assignedTo[0]?.role : formData.assignedTo;
+                  const currentRole = Array.isArray(formData.currentRole) ? formData.currentRole[0]?.role : formData.currentRole;
+                  return assignedRole || currentRole || "tele_caller";
+                })()}
+                currentStep={currentStep}
+                className="w-full"
+                isNewLead={!data}
+              />
+            </div>
+          )}
 
           <div>
 
@@ -1296,53 +1336,53 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                             )}
                           </div>
 
-                         
+
                         </div>
                       )}
                       <div>
-                      {/* <div className="space-y-2"> */}
-                            <Label>{formData.leadType === "owner" ? "Owner Name" : "Mediator Name"}</Label>
-                            {viewMode ? (
-                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                                {formData.mediatorName || "-"}
-                              </div>
-                            ) : formData.leadType === "owner" ? (
-                              // Show text input when owner is selected
-                              <Input
-                                value={formData.mediatorName}
-                                onChange={(e) => handleChange("mediatorName", e.target.value)}
-                                className={errors.mediatorName ? "border-red-500 focus:border-red-500" : ""}
-                                placeholder="Enter owner name"
-                              />
-                            ) : (
-                              // Show dropdown when mediator is selected
-                              <Select value={formData.mediatorName} onValueChange={(v) => handleChange("mediatorName", v)}>
-                                <SelectTrigger className={errors.mediatorName ? "border-red-500 focus:border-red-500" : ""}>
-                                  {mediatorsLoading ? (
-                                    <div className="flex items-center gap-2">
-                                      <Loader2 className="h-4 w-4 animate-spin" />
-                                      <SelectValue placeholder="Loading..." />
-                                    </div>
-                                  ) : (
-                                    <SelectValue placeholder="Select Mediator" />
-                                  )}
-                                </SelectTrigger>
-                                <SelectContent className="bg-white z-50 shadow-lg">
-                                  {mediators.map((m) => (
-                                    <SelectItem key={m._id || m.id} value={m.name}>
-                                      {m.name}
-                                    </SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
-                            )}
-                            {errors.mediatorName && !viewMode && (
-                              <p className="text-red-500 text-sm flex items-center gap-1">
-                                <AlertCircle className="h-4 w-4" />
-                                {errors.mediatorName}
-                              </p>
-                            )}
-                          
+                        {/* <div className="space-y-2"> */}
+                        <Label>{formData.leadType === "owner" ? "Owner Name" : "Mediator Name"}</Label>
+                        {viewMode ? (
+                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                            {formData.mediatorName || "-"}
+                          </div>
+                        ) : formData.leadType === "owner" ? (
+                          // Show text input when owner is selected
+                          <Input
+                            value={formData.mediatorName}
+                            onChange={(e) => handleChange("mediatorName", e.target.value)}
+                            className={errors.mediatorName ? "border-red-500 focus:border-red-500" : ""}
+                            placeholder="Enter owner name"
+                          />
+                        ) : (
+                          // Show dropdown when mediator is selected
+                          <Select value={formData.mediatorName} onValueChange={(v) => handleChange("mediatorName", v)}>
+                            <SelectTrigger className={errors.mediatorName ? "border-red-500 focus:border-red-500" : ""}>
+                              {mediatorsLoading ? (
+                                <div className="flex items-center gap-2">
+                                  <Loader2 className="h-4 w-4 animate-spin" />
+                                  <SelectValue placeholder="Loading..." />
+                                </div>
+                              ) : (
+                                <SelectValue placeholder="Select Mediator" />
+                              )}
+                            </SelectTrigger>
+                            <SelectContent className="bg-white z-50 shadow-lg">
+                              {mediators.map((m) => (
+                                <SelectItem key={m._id || m.id} value={m.name}>
+                                  {m.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        )}
+                        {errors.mediatorName && !viewMode && (
+                          <p className="text-red-500 text-sm flex items-center gap-1">
+                            <AlertCircle className="h-4 w-4" />
+                            {errors.mediatorName}
+                          </p>
+                        )}
+
                       </div>
 
 
@@ -2479,24 +2519,20 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                             <Label className="text-gray-600">Call Date</Label>
                             {viewMode ? (
                               <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                                {calls?.length > 0 ? 
+                                {calls?.length > 0 ?
                                   new Date(calls[0].created_at || calls[0].createdAt).toLocaleDateString('en-GB', {
                                     day: '2-digit',
                                     month: '2-digit',
                                     year: 'numeric'
-                                  }) : 
+                                  }) :
                                   (formData.callDate ? String(formData.callDate).slice(0, 10) : "-")
                                 }
                               </div>
                             ) : (
                               <Input
                                 type="date"
-                                value={
-                                  calls?.length > 0 ? 
-                                  new Date(calls[0].created_at || calls[0].createdAt).toISOString().slice(0, 10) :
-                                  (formData.callDate ? String(formData.callDate).slice(0, 10) : "")
-                                }
-                                onChange={(e) => handleChange("callDate", e.target.value)}
+                                value={formData.calls?.length > 0 && formData.calls[0].callDate ? String(formData.calls[0].callDate).slice(0, 10) : (formData.callDate ? String(formData.callDate).slice(0, 10) : "")}
+                                onChange={(e) => handleCallChange("callDate", e.target.value)}
                                 className="bg-gray-50/50"
                               />
                             )}
@@ -2505,7 +2541,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                             <Label className="text-gray-600">Call Time</Label>
                             {viewMode ? (
                               <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                                {calls?.length > 0 ? 
+                                {calls?.length > 0 ?
                                   new Date(calls[0].created_at || calls[0].createdAt).toLocaleTimeString() :
                                   (formData.callTime || "-")
                                 }
@@ -2513,15 +2549,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                             ) : (
                               <Input
                                 type="time"
-                                value={
-                                  calls?.length > 0 ? 
-                                  new Date(calls[0].created_at || calls[0].createdAt).toLocaleTimeString('en-GB', {
-                                    hour: '2-digit',
-                                    minute: '2-digit'
-                                  }) :
-                                  (formData.callTime || "")
-                                }
-                                onChange={(e) => handleChange("callTime", e.target.value)}
+                                value={formData.calls?.length > 0 && formData.calls[0].callTime ? formData.calls[0].callTime : (formData.callTime || "")}
+                                onChange={(e) => handleCallChange("callTime", e.target.value)}
                                 className="bg-gray-50/50"
                               />
                             )}
@@ -2536,8 +2565,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                           ) : (
                             <Input
                               type="text"
-                              value={calls?.length > 0 ? (calls[0].note || "") : (formData.callNotes || "")}
-                              onChange={(e) => handleChange("callNotes", e.target.value)}
+                              value={formData.calls?.length > 0 && formData.calls[0].note ? formData.calls[0].note : (formData.callNotes || "")}
+                              onChange={(e) => handleCallChange("note", e.target.value)}
                               placeholder="Enter call notes..."
                               className="bg-gray-50/50"
                             />
@@ -2567,8 +2596,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
               </div>
               {/* RIGHT COLUMN – CALL HISTORY */}
               <div className="lg:col-span-4 space-y-3">
-              <Card className="max-h-[30vh] border-0  bg-white sticky top-[5px] z-20 mb-2">
-                                  <CardHeader>
+                <Card className="max-h-[30vh] border-0  bg-white sticky top-[5px] z-20 mb-2">
+                  <CardHeader>
                     <CardTitle className="text-md text-blue-800">Call History</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-3">
@@ -2615,9 +2644,9 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                 </Card>
 
                 {/* YIELD CARD */}
-                <Card className="border-0 shadow-md bg-white sticky top-[330px] mt-2 mb-4 max-h-[40vh] flex flex-col">           
+                <Card className="border-0 shadow-md bg-white sticky top-[330px] mt-2 mb-4 max-h-[40vh] flex flex-col">
                   <CardContent className="flex-1 overflow-y-auto">
-                   
+
 
                     {/* YIELD - Hidden for specific roles */}
                     {data && !["tele_caller", "land_executive", "feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
@@ -2633,7 +2662,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                     )}
 
 
-               
+
                     {!["tele_caller", "land_executive", "feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
                       <div className="space-y-6 border-t pt-2">
                         <Label className="text-md font-medium text-blue-800">Yield Calculation Fields</Label>
@@ -2677,7 +2706,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                           </div>
                         </div>
 
-                       
+
 
                         {/* 2️⃣ Channel */}
                         <div className="space-y-3">
