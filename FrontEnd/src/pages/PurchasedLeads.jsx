@@ -28,6 +28,7 @@ const PurchasedLeads = () => {
   const { purchasedLeads, loading, error, fetchPurchasedLeads } = useLeads();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [locationFilter, setLocationFilter] = useState("all");
   const [selectedLead, setSelectedLead] = useState(null);
   const [open, setOpen] = useState(false);
   const [viewLead, setViewLead] = useState(null);
@@ -47,6 +48,11 @@ const PurchasedLeads = () => {
     fetchPurchasedLeads()
   }, [])
 
+  // Extract unique locations from purchased leads for dropdown
+  const uniqueLocations = [...new Set(purchasedLeads
+    .filter(lead => lead.location && lead.location.trim() !== '')
+    .map(lead => lead.location.trim())
+  )].sort();
 
   const handleView = (lead) => {
     setSelectedLead(lead);
@@ -106,8 +112,11 @@ const PurchasedLeads = () => {
  
     const matchesStatus = statusFilter === "all" ||
       (lead.lead_status && lead.lead_status.toLowerCase() === statusFilter.toLowerCase());
+
+    const matchesLocation = locationFilter === "all" ||
+      (lead.location && lead.location.toLowerCase() === locationFilter.toLowerCase());
  
-    return matchesSearch && matchesDateFrom && matchesDateTo && matchesStatus;
+    return matchesSearch && matchesDateFrom && matchesDateTo && matchesStatus && matchesLocation;
   });
  
   return (
@@ -185,7 +194,21 @@ const PurchasedLeads = () => {
                     className="pl-10 border-gray-300"
                   />
                 </div>
- 
+                 <div className="flex items-center gap-2">
+                  <Label className="text-sm text-gray-600 whitespace-nowrap">Location:</Label>
+                  <select
+                    value={locationFilter}
+                    onChange={(e) => setLocationFilter(e.target.value)}
+                    className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  >
+                    <option value="all">All Locations</option>
+                    {uniqueLocations.map((location) => (
+                      <option key={location} value={location}>
+                        {location}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
                   <Input 
@@ -227,6 +250,8 @@ const PurchasedLeads = () => {
                     Clear Dates
                   </Button>
                 )}
+
+               
               </div>
               {/* Table */}
               <div className="overflow-x-auto">

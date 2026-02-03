@@ -47,6 +47,18 @@ export default function Calls() {
         return Array.from(userMap.values())
     }, [calls])
 
+    // Extract unique locations from calls for dropdown
+    const uniqueLocations = useMemo(() => {
+        const locations = new Set()
+        calls.forEach(call => {
+            const location = call.location || call.leadId?.location
+            if (location && location.trim() !== '') {
+                locations.add(location.trim())
+            }
+        })
+        return Array.from(locations).sort()
+    }, [calls])
+
     const toggleNoteExpansion = (callId) => {
         setExpandedNotes(prev => {
             const newSet = new Set(prev)
@@ -66,6 +78,7 @@ export default function Calls() {
 
     const [searchTerm, setSearchTerm] = useState("")
     const [userFilter, setUserFilter] = useState("all")
+    const [locationFilter, setLocationFilter] = useState("all")
     const [fromDate, setFromDate] = useState("")
     const [toDate, setToDate] = useState("")
     const [currentPage, setCurrentPage] = useState(1)
@@ -95,6 +108,10 @@ export default function Calls() {
                 userRole.toLowerCase().includes(searchTerm.toLowerCase())
 
             const matchesUser = userFilter === "all" || (call.userId === userFilter) || (call.created_by?._id === userFilter)
+
+            const matchesLocation = locationFilter === "all" || 
+                (call.location && call.location.toLowerCase() === locationFilter.toLowerCase()) ||
+                (call.leadId?.location && call.leadId?.location.toLowerCase() === locationFilter.toLowerCase())
 
             // Enhanced date filtering with better error handling
             let matchesDateFrom = true;
@@ -138,9 +155,9 @@ export default function Calls() {
                 }
             }
 
-            return matchesSearch && matchesUser && matchesDateFrom && matchesDateTo
+            return matchesSearch && matchesUser && matchesDateFrom && matchesDateTo && matchesLocation
         })
-    }, [calls, searchTerm, userFilter, fromDate, toDate])
+    }, [calls, searchTerm, userFilter, locationFilter, fromDate, toDate])
 
     // Pagination logic
     const paginatedCalls = useMemo(() => {
@@ -166,7 +183,7 @@ export default function Calls() {
     // Reset to page 1 when filters change
     useEffect(() => {
         setCurrentPage(1)
-    }, [searchTerm, userFilter, fromDate, toDate])
+    }, [searchTerm, userFilter, locationFilter, fromDate, toDate])
 
     return (
         <div className="min-h-screen bg-gray-50">
@@ -203,7 +220,7 @@ export default function Calls() {
             <div className="max-w-[1600px] mx-auto px-8 py-6">
                 {/* Filters Card */}
                 <Card className="border-none shadow-sm bg-white p-3">
-                    <div className={`grid gap-3 ${fromDate || toDate ? 'grid-cols-1 md:grid-cols-5' : 'grid-cols-1 md:grid-cols-4'}`}>
+                    <div className={`grid gap-3 ${fromDate || toDate ? 'grid-cols-1 md:grid-cols-6' : 'grid-cols-1 md:grid-cols-5'}`}>
                         <div className="space-y-2">
                             <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500">Search</Label>
                             <div className="relative">
@@ -232,6 +249,22 @@ export default function Calls() {
                                     ))}
                                 </SelectContent>
                             </Select>
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500">Location</Label>
+                            <select
+                                value={locationFilter}
+                                onChange={(e) => setLocationFilter(e.target.value)}
+                                className="w-full px-3 py-2 border border-slate-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                            >
+                                <option value="all">All Locations</option>
+                                {uniqueLocations.map((location) => (
+                                    <option key={location} value={location}>
+                                        {location}
+                                    </option>
+                                ))}
+                            </select>
                         </div>
 
                         <div className="space-y-2">
@@ -293,6 +326,7 @@ export default function Calls() {
                                     <TableHead className="w-[120px] font-semibold text-slate-600">Lead ID</TableHead>
                                     <TableHead className="w-[150px] font-semibold text-slate-600">User</TableHead>
                                     <TableHead className="w-[120px] font-semibold text-slate-600">Role</TableHead>
+                                    <TableHead className="w-[120px] font-semibold text-slate-600">Location</TableHead>
                                     <TableHead className="font-semibold text-slate-600">Note</TableHead>
                                     <TableHead className="w-[180px] font-semibold text-slate-600">Date & Time</TableHead>
                                 </TableRow>
@@ -300,7 +334,7 @@ export default function Calls() {
                             <TableBody>
                                 {error ? (
                                     <TableRow>
-                                        <TableCell colSpan={5} className="text-center py-8 text-red-500">
+                                        <TableCell colSpan={6} className="text-center py-8 text-red-500">
                                             <div className="flex flex-col items-center justify-center space-y-2">
                                                 <span>Failed to load calls. Please try again.</span>
                                                 <Button
@@ -317,7 +351,7 @@ export default function Calls() {
                                     </TableRow>
                                 ) : loading ? (
                                     <TableRow>
-                                        <TableCell colSpan={5} className="h-48 text-center">
+                                        <TableCell colSpan={6} className="h-48 text-center">
                                             <div className="flex flex-col items-center justify-center gap-3">
                                                 {/* <RefreshCw className="h-8 w-8 text-indigo-500 animate-spin" /> */}
                                                 <p className="text-slate-500 font-medium">Fetching call logs...</p>
@@ -359,6 +393,13 @@ export default function Calls() {
                                                 }`}>
                                                     {call.role || "user"}
                                                 </span>
+                                            </TableCell>
+                                            <TableCell>
+                                                <div className="flex items-center gap-2">
+                                                    <span className="text-slate-600 font-medium">
+                                                        {call.location || call.leadId?.location || "N/A"}
+                                                    </span>
+                                                </div>
                                             </TableCell>
                                             <TableCell className="max-w-[300px]">
                                                 <div className="flex items-start gap-2 py-2 px-3 bg-slate-50 rounded-lg border border-slate-100">
@@ -405,7 +446,7 @@ export default function Calls() {
                                     ))
                                 ) : (
                                     <TableRow>
-                                        <TableCell colSpan={5} className="h-64 text-center">
+                                        <TableCell colSpan={6} className="h-64 text-center">
                                             <div className="flex flex-col items-center justify-center gap-2 opacity-60">
                                                 <Phone className="h-12 w-12 text-slate-300 mb-2" />
                                                 <p className="text-slate-500 font-medium text-lg">No calls found</p>
