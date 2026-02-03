@@ -48,8 +48,11 @@ function Mediators() {
   const [isViewMode, setIsViewMode] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedExecutive, setSelectedExecutive] = useState("");
+  const [locationFilter, setLocationFilter] = useState("all");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;//checked
 
   const { handleDelete, canPerformAction, confirmModal } = useEntityAction('mediator');
 
@@ -57,6 +60,17 @@ function Mediators() {
     fetchMediators();
     fetchTypes();
   }, []);
+
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, selectedExecutive, locationFilter, dateFrom, dateTo]);
+
+  // Extract unique locations from mediators for dropdown
+  const uniqueLocations = [...new Set(mediators
+    .filter(mediator => mediator.location && mediator.location.trim() !== '')
+    .map(mediator => mediator.location.trim())
+  )].sort();
 
   const [formData, setFormData] = useState({
     mediatorName: "",
@@ -90,6 +104,9 @@ function Mediators() {
 
     const matchesExecutive =
       selectedExecutive === "" || mediator.linked_executive === selectedExecutive;
+
+    const matchesLocation = locationFilter === "all" ||
+      (mediator.location && mediator.location.toLowerCase() === locationFilter.toLowerCase());
 
     // Enhanced date filtering with better error handling
     let matchesDateFrom = true;
@@ -133,8 +150,14 @@ function Mediators() {
       }
     }
 
-    return matchesSearch && matchesExecutive && matchesDateFrom && matchesDateTo;
+    return matchesSearch && matchesExecutive && matchesLocation && matchesDateFrom && matchesDateTo;
   });
+
+  // Calculate pagination
+  const totalPages = Math.ceil(filteredMediators.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedMediators = filteredMediators.slice(startIndex, endIndex);
 
   const handleInputChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -237,6 +260,7 @@ function Mediators() {
   const handleRefresh = () => {
     setSearchTerm("");
     setSelectedExecutive("");
+    setLocationFilter("all");
     setDateFrom("");
     setDateTo("");
     fetchMediators();
@@ -245,6 +269,7 @@ function Mediators() {
   const clearFilters = () => {
     setSearchTerm("");
     setSelectedExecutive("");
+    setLocationFilter("all");
     setDateFrom("");
     setDateTo("");
   };
@@ -318,8 +343,6 @@ function Mediators() {
     }, mediator.name);
   };
 
-
-
   return (
     <div className="min-h-screen bg-gray-50">
       {/* FORM VIEW */}
@@ -342,7 +365,7 @@ function Mediators() {
                 </Button>
                 <div>
                   <div className="flex items-center gap-3">
-                    <h1 className="text-3xl font-bold bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent">
+                    <h1 className="text-1xl font-bold bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent">
                       {selectedMediator ? "Edit Mediator" : "Add New Mediator"}
                     </h1>
                   </div>
@@ -792,12 +815,6 @@ function Mediators() {
                     }
                   </TooltipContent>
                 </Tooltip>
-
-
-
-
-
-
               </div>
             </Card>
           </div>
@@ -820,7 +837,7 @@ function Mediators() {
                 </Button>
                 <div>
                   <div className="flex items-center gap-3">
-                    <h1 className="text-3xl font-bold bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent">
+                    <h1 className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent">
                       View Mediator
                     </h1>
                   </div>
@@ -900,7 +917,7 @@ function Mediators() {
                       Type
                     </Label>
                     <div className="p-3 bg-gradient-to-br from-slate-50 to-blue-50/30 border border-slate-200 rounded-lg">
-                      <span className="inline-flex px-3 py-1 rounded-full text-xs font-medium bg-indigo-100 text-indigo-700 border border-indigo-200">
+                      <span className="inline-flex px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-100 text-indigo-700 border border-indigo-200">
                         {viewMediator.category || '-'}
                       </span>
                     </div>
@@ -976,7 +993,7 @@ function Mediators() {
                     </div>
                   </div>
 
-                  <div className="space-y-2">
+                  {/* <div className="space-y-2">
                     <Label className="text-slate-600 font-medium text-sm flex items-center gap-2">
                       <FileText className="h-3.5 w-3.5" />
                       Mediator ID
@@ -984,7 +1001,7 @@ function Mediators() {
                     <div className="p-3 bg-gradient-to-br from-slate-50 to-blue-50/30 border border-slate-200 rounded-lg text-slate-800 font-mono text-xs">
                       {viewMediator._id || '-'}
                     </div>
-                  </div>
+                  </div> */}
                 </CardContent>
                 
                 <div className="border-t border-slate-100 px-8 py-4 bg-slate-50/50 flex justify-end gap-3">
@@ -1071,6 +1088,22 @@ function Mediators() {
                   />
                 </div>
 
+                 <div className="flex items-center gap-2">
+                  <Label className="text-sm text-gray-600 whitespace-nowrap">Location:</Label>
+                  <select
+                    value={locationFilter}
+                    onChange={(e) => setLocationFilter(e.target.value)}
+                    className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  >
+                    <option value="all">All Locations</option>
+                    {uniqueLocations.map((location) => (
+                      <option key={location} value={location}>
+                        {location}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
                   <Input 
@@ -1112,6 +1145,8 @@ function Mediators() {
                     Clear Dates
                   </Button>
                 )}
+
+               
               </div>
 
               {/* Table */}
@@ -1135,6 +1170,9 @@ function Mediators() {
                         Email
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Location
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Registered Date
                       </th>
                     
@@ -1146,7 +1184,7 @@ function Mediators() {
                   <tbody className="bg-white divide-y divide-gray-200">
                     {loading ? (
                       <tr>
-                        <td colSpan="8" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
+                        <td colSpan="9" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
                           <div className="flex items-center justify-center space-x-2">
                             <RefreshCw className="h-4 w-4 animate-spin" />
                             <span>Loading mediators...</span>
@@ -1155,7 +1193,7 @@ function Mediators() {
                       </tr>
                     ) : error ? (
                       <tr>
-                        <td colSpan="8" className="px-6 py-4 whitespace-nowrap text-sm text-red-500 text-center">
+                        <td colSpan="9" className="px-6 py-4 whitespace-nowrap text-sm text-red-500 text-center">
                           <div className="flex items-center justify-center space-x-2">
                             <X className="h-4 w-4" />
                             <span>Error: {error}</span>
@@ -1164,12 +1202,12 @@ function Mediators() {
                       </tr>
                     ) : filteredMediators.length === 0 ? (
                       <tr>
-                        <td colSpan="8" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
+                        <td colSpan="9" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
                           No mediators found
                         </td>
                       </tr>
                     ) : (
-                      filteredMediators.map((mediator) => (
+                      paginatedMediators.map((mediator) => (
                         <tr key={mediator._id} className="hover:bg-gray-50">
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                             {mediator.mediator_id || 'N/A'}
@@ -1189,40 +1227,50 @@ function Mediators() {
                             {mediator.email || 'N/A'}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                            {mediator.created_at ? new Date(mediator.created_at).toLocaleDateString('en-US', { 
-                              month: 'short', 
-                              day: '2-digit', 
-                              year: 'numeric' 
-                            }) : '-'}
+                            {mediator.location || 'N/A'}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                            {mediator.created_at ? new Date(mediator.created_at).toLocaleDateString('en-US', {
+                              month: 'short',
+                              day: '2-digit',
+                              year: 'numeric'
+                            }) : 'N/A'}
                           </td>
                         
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" className="h-8 w-8 p-0">
-                                  <span className="sr-only">Open menu</span>
-                                  <MoreVertical className="h-4 w-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end">
-                                <DropdownMenuItem onClick={() => handleView(mediator)}>
-                                  <Eye className="mr-2 h-4 w-4" />
-                                  <span>View</span>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => handleEdit(mediator)}>
-                                  <Edit className="mr-2 h-4 w-4" />
-                                  <span>Edit</span>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  onClick={() => handleDeleteMediator(mediator)}
-                                  disabled={!canPerformAction(mediator, 'delete').enabled}
-                                  className="text-red-600"
-                                >
-                                  <Trash2 className="mr-2 h-4 w-4" />
-                                  <span>Delete</span>
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
+                          <DropdownMenu>
+  <DropdownMenuTrigger asChild>
+    <Button variant="ghost" className="h-8 w-8 p-0">
+      <span className="sr-only">Open menu</span>
+      <MoreVertical className="h-4 w-4" />
+    </Button>
+  </DropdownMenuTrigger>
+
+  <DropdownMenuContent
+    align="end"
+    className="bg-white text-gray-900 border border-gray-200 shadow-md"
+  >
+    <DropdownMenuItem onClick={() => handleView(mediator)}>
+      <Eye className="mr-2 h-4 w-4" />
+      <span>View</span>
+    </DropdownMenuItem>
+
+    <DropdownMenuItem onClick={() => handleEdit(mediator)}>
+      <Edit className="mr-2 h-4 w-4" />
+      <span>Edit</span>
+    </DropdownMenuItem>
+
+    <DropdownMenuItem
+      onClick={() => handleDeleteMediator(mediator)}
+      disabled={!canPerformAction(mediator, 'delete').enabled}
+      className="text-red-600 focus:bg-red-50"
+    >
+      <Trash2 className="mr-2 h-4 w-4" />
+      <span>Delete</span>
+    </DropdownMenuItem>
+  </DropdownMenuContent>
+</DropdownMenu>
+
                           </td>
                         </tr>
                       ))
@@ -1234,26 +1282,44 @@ function Mediators() {
               {/* Pagination */}
               <div className="px-6 py-3 flex items-center justify-between border-t border-gray-200">
                 <div className="text-sm text-gray-700">
-                  Showing <span className="font-medium">1</span> to <span className="font-medium">{Math.min(filteredMediators.length, 10)}</span> of{' '}
+                  Showing <span className="font-medium">{startIndex + 1}</span> to <span className="font-medium">{Math.min(endIndex, filteredMediators.length)}</span> of{' '}
                   <span className="font-medium">{filteredMediators.length}</span> results
                 </div>
                 <div className="flex space-x-2">
                   <Button 
                     variant="outline" 
                     size="sm" 
-                    disabled={true}
+                    onClick={() => setCurrentPage(1)}
+                    disabled={currentPage === 1}
+                  >
+                    First
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                    disabled={currentPage === 1}
                   >
                     Previous
                   </Button>
                   <span className="px-3 py-1 text-sm text-gray-600 flex items-center">
-                    Page 1 of 1
+                    Page {currentPage} of {totalPages || 1}
                   </span>
                   <Button 
                     variant="outline" 
                     size="sm"
-                    disabled={true}
+                    onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                    disabled={currentPage === totalPages || totalPages === 0}
                   >
                     Next
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => setCurrentPage(totalPages)}
+                    disabled={currentPage === totalPages || totalPages === 0}
+                  >
+                    Last
                   </Button>
                 </div>
               </div>

@@ -36,19 +36,35 @@ function Profile() {
 
   const handleEditProfile = async () => {
     try {
-      // Use user_id or _id whichever is available
-      const userId = profile.user_id || profile._id;
+      // Use id, user_id or _id whichever is available
+      const userId = profile.id || profile.user_id || profile._id;
+      
+      console.log('Profile object:', profile);
+      console.log('Extracted userId:', userId);
+      
       if (!userId) {
         throw new Error('User ID not found in profile data');
       }
       const response = await usersAPI.update(userId, editForm);
 
       // Update local state with the response data
-      if (response.user) {
-        setProfile({ ...profile, ...response.user });
-      } else {
-        // Fallback: update local state with form data
-        setProfile({ ...profile, name: editForm.name, phone_number: editForm.phone });
+      // The API returns the updated user data
+      if (response) {
+        // Merge the response with existing profile, preserving the id field
+        const updatedProfile = {
+          ...profile,
+          name: editForm.name,
+          phone_number: editForm.phone,
+          // Preserve the id field from the original profile
+          id: profile.id || profile.user_id || profile._id
+        };
+        setProfile(updatedProfile);
+        
+        // Update the edit form with the new values
+        setEditForm({
+          name: editForm.name,
+          phone: editForm.phone
+        });
       }
 
       setIsEditDialogOpen(false);

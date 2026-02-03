@@ -8,6 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Search, Plus, Edit, Trash2, Eye, MoreVertical, RefreshCw, ChevronLeft, X } from "lucide-react";
 import { useUsers } from "../context/UsersContext";
+import { useMaster } from "../context/Mastercontext";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { useEntityAction } from "@/hooks/useEntityAction";
 import toast from "react-hot-toast";
@@ -18,11 +19,13 @@ import Modal from '@/components/ui/modal';
 function Users() {
   // Get users data and functions from context
   const { users, loading, error, fetchUsers, createUser, updateUser, deleteUser } = useUsers();
+  const { masters, loading: masterLoading } = useMaster();
 
   const [filteredUsers, setFilteredUsers] = useState(users);
   const [searchTerm, setSearchTerm] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [locationFilter, setLocationFilter] = useState("all");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [mode, setMode] = useState("list"); // 'list' | 'add' | 'edit' | 'view'
@@ -33,6 +36,7 @@ function Users() {
     // password: "",
     role: "",
     phone_number: "",
+    location: "",
     status: "active"
   });
 
@@ -61,19 +65,30 @@ function Users() {
     setFilteredUsers(users);
   }, [users]);
 
+  // Extract unique locations from users for dropdown
+  const uniqueLocations = [...new Set(users
+    .filter(user => user.location && user.location.trim() !== '')
+    .map(user => user.location.trim())
+  )].sort();
+
   useEffect(() => {
     filterUsers();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [users, searchTerm, roleFilter, statusFilter, fromDate, toDate]);
+  }, [users, searchTerm, roleFilter, statusFilter, locationFilter, fromDate, toDate]);
 
   // Reset to page 1 when filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm, roleFilter, statusFilter, fromDate, toDate]);
+  }, [searchTerm, roleFilter, statusFilter, locationFilter, fromDate, toDate]);
 
-  // Validate form whenever formData changes
+  // Validate form whenever formData changes (but not on every keystroke to prevent blinking)
   useEffect(() => {
-    validateForm();
+    // Add a small delay to prevent validation on every keystroke
+    const timeoutId = setTimeout(() => {
+      validateForm();
+    }, 300);
+
+    return () => clearTimeout(timeoutId);
   }, [formData]);
 
   // Calculate pagination
@@ -102,6 +117,10 @@ function Users() {
     
     if (!formData.phone_number || !formData.phone_number.trim()) {
       errors.phone_number = '';
+    }
+    
+    if (!formData.location) {
+      errors.location = '';
     }
     
     setFormErrors(errors);
@@ -150,6 +169,10 @@ function Users() {
 
     if (statusFilter !== "all") {
       filtered = filtered.filter((user) => user.status === statusFilter);
+    }
+
+    if (locationFilter !== "all") {
+      filtered = filtered.filter((user) => user.location && user.location.toLowerCase() === locationFilter.toLowerCase());
     }
 
     if (fromDate) {
@@ -208,7 +231,8 @@ function Users() {
         password: "",
         role: "",
         phone_number: "",
-        
+        location: "",
+        status: "active",
       });
       setFormErrors({});
     } catch (err) {
@@ -243,6 +267,7 @@ function Users() {
         password: "",
         role: "tele_caller",
         phone_number: "",
+        location: "",
         status: "active",
       });
       setFormErrors({});
@@ -276,6 +301,7 @@ function Users() {
       password: "", // Usually keep password blank on edit unless changing
       role: user.role,
       phone_number: user.phone_number,
+      location: user.location || "",
       status: user.status,
     });
     setMode("edit");
@@ -338,6 +364,7 @@ function Users() {
                           password: "",
                           role: "tele_caller",
                           phone_number: "",
+                          location: "",
                           status: "active",
                         });
                         setMode("add");
@@ -369,7 +396,7 @@ function Users() {
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         className={`pl-10 border-gray-300 ${fromDate || toDate ? 'w-[600px]' : ''}`}
-                        style={fromDate || toDate ? {} : {width: "800px"}}
+                        style={fromDate || toDate ? {} : {width: "600px"}}
                       />
                     </TooltipTrigger>
                     <TooltipContent>
@@ -378,58 +405,21 @@ function Users() {
                   </Tooltip>
                 </div>
 
-                {/* <div className="flex items-center gap-2">
-                  <Label className="text-sm text-gray-600 whitespace-nowrap">Role:</Label>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            variant="outline"
-                            className="min-w-[140px] justify-between border-gray-300 capitalize"
-                          >
-                            {roleFilter === "all" ? "Select" : roleFilter}
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent className="bg-white border shadow-lg">
-                          <DropdownMenuItem
-                            onClick={() => setRoleFilter("all")}
-                            className="cursor-pointer"
-                          >
-                            All Roles
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => setRoleFilter("admin")}
-                            className="cursor-pointer"
-                          >
-                            Admin
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => setRoleFilter("manager")}
-                            className="cursor-pointer"
-                          >
-                            Manager
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => setRoleFilter("executive")}
-                            className="cursor-pointer"
-                          >
-                            Executive
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => setRoleFilter("telecaller")}
-                            className="cursor-pointer"
-                          >
-                            Telecaller
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      Filter users by their role
-                    </TooltipContent>
-                  </Tooltip>
-                </div> */}
+                <div className="flex items-center gap-2">
+                  <Label className="text-sm text-gray-600 whitespace-nowrap">Location:</Label>
+                  <select
+                    value={locationFilter}
+                    onChange={(e) => setLocationFilter(e.target.value)}
+                    className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  >
+                    <option value="all">All Locations</option>
+                    {uniqueLocations.map((location) => (
+                      <option key={location} value={location}>
+                        {location}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
@@ -448,7 +438,7 @@ function Users() {
                     </TooltipContent>
                   </Tooltip>
                 </div>
-
+             
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">To:</Label>
                   <Tooltip>
@@ -492,40 +482,9 @@ function Users() {
                   </Tooltip>
                 )}
 
-                {/* <Tooltip>
-                  <TooltipTrigger asChild>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="outline" className="border-gray-300 capitalize">
-                          {statusFilter === "all" ? "Status" : statusFilter}
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent className="bg-white border shadow-lg">
-                        <DropdownMenuItem
-                          onClick={() => setStatusFilter("all")}
-                          className="cursor-pointer"
-                        >
-                          All Status
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() => setStatusFilter("active")}
-                          className="cursor-pointer"
-                        >
-                          Active
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() => setStatusFilter("inactive")}
-                          className="cursor-pointer"
-                        >
-                          Inactive
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    Filter users by their status
-                  </TooltipContent>
-                </Tooltip> */}
+               
+
+               
               </div>
 
               {/* Table */}
@@ -548,6 +507,9 @@ function Users() {
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Email
                       </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Location
+                      </th>
                       <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Status
                       </th>
@@ -560,7 +522,7 @@ function Users() {
                     </tr>
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
-                    {filteredUsers.map((user) => (
+                    {paginatedUsers.map((user) => (
                       <tr
                         key={user.user_id}
                         className="hover:bg-gray-50 transition-colors"
@@ -585,6 +547,9 @@ function Users() {
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                           {user.email}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                          {user.location || 'N/A'}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm">
                           <div className="flex items-center justify-center gap-3">
@@ -723,30 +688,41 @@ function Users() {
               {/* Footer */}
               <div className="px-6 py-4 border-t flex items-center justify-between">
                 <p className="text-sm text-gray-600">
-                  Showing {filteredUsers.length} results
+                  Showing {startIndex + 1} to {Math.min(endIndex, filteredUsers.length)} of {filteredUsers.length} results
                 </p>
                 <div className="flex gap-2">
                   <Button
                     variant="outline"
                     size="sm"
-                    disabled
-                    className="text-gray-400"
+                    onClick={() => setCurrentPage(1)}
+                    disabled={currentPage === 1}
                   >
-                    Previous
+                    First
                   </Button>
                   <Button
                     variant="outline"
                     size="sm"
-                    disabled
-                    className="text-gray-400"
+                    onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                    disabled={currentPage === 1}
+                  >
+                    Previous
+                  </Button>
+                  <span className="px-3 py-1 text-sm text-gray-600 flex items-center">
+                    Page {currentPage} of {totalPages || 1}
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                    disabled={currentPage === totalPages || totalPages === 0}
                   >
                     Next
                   </Button>
                   <Button
                     variant="outline"
                     size="sm"
-                    disabled
-                    className="text-gray-400"
+                    onClick={() => setCurrentPage(totalPages)}
+                    disabled={currentPage === totalPages || totalPages === 0}
                   >
                     Last
                   </Button>
@@ -761,17 +737,19 @@ function Users() {
         <div className="min-h-screen bg-slate-50/50 p-4 md:p-8">
           <div className="max-w-7xl mx-auto space-y-6">
             <div className="flex items-center justify-between mb-8">
-              <div>
+              <div className="flex items-start gap-4">
+              
                 <Button
                   variant="outline"
+                  size="icon"
                   onClick={() => setMode("list")}
-                  className="mb-4"
+                  className="bg-white/80 backdrop-blur-sm shadow-sm hover:bg-white hover:shadow-md transition-all duration-200 border-slate-200"
                 >
-                  ← Back to Users
+                  <ChevronLeft className="h-5 w-5 text-slate-700" />
                 </Button>
                 <div className="flex items-center gap-0">
                   <div>
-                    <h1 className="text-3xl font-bold text-gray-900 tracking-tight">Add New User</h1>
+                    <h1 className="text-2xl font-bold text-blue-700 tracking-tight">Add New User</h1>
                     <p className="text-gray-500 text-sm mt-1">Create a new user account with the details below.</p>
                   </div>
                 </div>
@@ -824,6 +802,37 @@ function Users() {
                     required={true}
                     showValidation={true}
                   />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-gray-700 font-medium">Location</Label>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline" className="w-full justify-between bg-gray-50/50 border-gray-300">
+                        {formData.location ? formData.location : "Select location"}
+                        {masterLoading.locations && <span className="ml-2 text-xs text-gray-500">Loading...</span>}
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width] bg-white border shadow-lg max-h-60 overflow-y-auto">
+                      {masters.locations && masters.locations.length > 0 ? (
+                        masters.locations.map((location) => (
+                          <DropdownMenuItem
+                            key={location.id}
+                            onClick={() => handleInputChange('location', location.name)}
+                            className="cursor-pointer"
+                          >
+                            {location.name}
+                          </DropdownMenuItem>
+                        ))
+                      ) : (
+                        <DropdownMenuItem disabled className="text-gray-500">
+                          {masterLoading.locations ? "Loading locations..." : "No locations available"}
+                        </DropdownMenuItem>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                  {formErrors.location && (
+                    <p className="text-sm text-red-600">{formErrors.location}</p>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <Label className="text-gray-700 font-medium">Role</Label>
@@ -1188,6 +1197,37 @@ function Users() {
                   />
                 </div>
                 <div className="space-y-2">
+                  <Label className="text-gray-700 font-medium">Location</Label>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline" className="w-full justify-between bg-gray-50/50 border-gray-300">
+                        {formData.location ? formData.location : "Select location"}
+                        {masterLoading.locations && <span className="ml-2 text-xs text-gray-500">Loading...</span>}
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width] bg-white border shadow-lg max-h-60 overflow-y-auto">
+                      {masters.locations && masters.locations.length > 0 ? (
+                        masters.locations.map((location) => (
+                          <DropdownMenuItem
+                            key={location.id}
+                            onClick={() => handleInputChange('location', location.name)}
+                            className="cursor-pointer"
+                          >
+                            {location.name}
+                          </DropdownMenuItem>
+                        ))
+                      ) : (
+                        <DropdownMenuItem disabled className="text-gray-500">
+                          {masterLoading.locations ? "Loading locations..." : "No locations available"}
+                        </DropdownMenuItem>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                  {formErrors.location && (
+                    <p className="text-sm text-red-600">{formErrors.location}</p>
+                  )}
+                </div>
+                <div className="space-y-2">
                   <Label className="text-gray-700 font-medium">Role</Label>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -1364,6 +1404,13 @@ function Users() {
                   <Label className="text-gray-700 font-medium">Phone Number</Label>
                   <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                     {selectedUser.phone_number || "-"}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-gray-700 font-medium">Location</Label>
+                  <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                    {selectedUser.location || "-"}
                   </div>
                 </div>
 

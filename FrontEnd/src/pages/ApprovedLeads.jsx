@@ -36,7 +36,10 @@ export default function ApprovedLeads() {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [locationFilter, setLocationFilter] = useState("all");
   const [currentStep, setCurrentStep] = useState(1);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;//checked
  
   const leadComments = [
     selectedLead?.remark,
@@ -56,6 +59,11 @@ export default function ApprovedLeads() {
     setIsEditMode(true);
     setIsViewMode(false);
   };
+
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, dateFrom, dateTo, statusFilter, locationFilter]);
 
   const handleEditSubmit = async (leadPayload, files) => {
     const editToast = toast.loading('Updating lead...');
@@ -93,6 +101,12 @@ export default function ApprovedLeads() {
   useEffect(() => {
     fetchApprovedLeads();
   }, []);
+
+  // Extract unique locations from approved leads for dropdown
+  const uniqueLocations = [...new Set(approvedLeads
+    .filter(lead => lead.location && lead.location.trim() !== '')
+    .map(lead => lead.location.trim())
+  )].sort();
 
   const filteredLeads = approvedLeads.filter((lead) => {
     const searchLower = searchTerm.toLowerCase();
@@ -147,10 +161,19 @@ export default function ApprovedLeads() {
     const matchesStatus = statusFilter === "all" ||
       (lead.lead_status && lead.lead_status.toLowerCase() === statusFilter.toLowerCase()) ||
       (lead.lead_stage && lead.lead_stage.toLowerCase() === statusFilter.toLowerCase());
+
+    const matchesLocation = locationFilter === "all" ||
+      (lead.location && lead.location.toLowerCase() === locationFilter.toLowerCase());
  
-    return matchesSearch && matchesDateFrom && matchesDateTo && matchesStatus;
+    return matchesSearch && matchesDateFrom && matchesDateTo && matchesStatus && matchesLocation;
   });
  
+  // Calculate pagination
+  const totalPages = Math.ceil(filteredLeads.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedLeads = filteredLeads.slice(startIndex, endIndex);
+
   return (
     <div className="flex-1 space-y-6 p-0">
       {isViewMode ? (
@@ -261,7 +284,21 @@ export default function ApprovedLeads() {
                   />
                 </div>
  
-             
+                 <div className="flex items-center gap-2">
+                  <Label className="text-sm text-gray-600 whitespace-nowrap">Location:</Label>
+                  <select
+                    value={locationFilter}
+                    onChange={(e) => setLocationFilter(e.target.value)}
+                    className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  >
+                    <option value="all">All Locations</option>
+                    {uniqueLocations.map((location) => (
+                      <option key={location} value={location}>
+                        {location}
+                      </option>
+                    ))}
+                  </select>
+                </div>
  
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
@@ -304,6 +341,8 @@ export default function ApprovedLeads() {
                     Clear Dates
                   </Button>
                 )}
+
+               
               </div>
  
               {/* Table */}
@@ -363,7 +402,7 @@ export default function ApprovedLeads() {
                         </td>
                       </tr>
                     ) : (
-                      filteredLeads.map((lead) => (
+                      paginatedLeads.map((lead) => (
                         <tr key={lead._id} className="hover:bg-gray-50">
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                             {lead.lead_id || 'N/A'}
@@ -426,16 +465,45 @@ export default function ApprovedLeads() {
               {filteredLeads.length > 0 && (
                 <div className="px-6 py-3 flex items-center justify-between border-t border-gray-200">
                   <div className="text-sm text-gray-700">
-                    Showing <span className="font-medium">1</span> to <span className="font-medium">{filteredLeads.length}</span> of{' '}
-                    <span className="font-medium">{approvedLeads.length}</span> results
+                    Showing <span className="font-medium">{startIndex + 1}</span> to <span className="font-medium">{Math.min(endIndex, filteredLeads.length)}</span> of{' '}
+                    <span className="font-medium">{filteredLeads.length}</span> results
                   </div>
                   <div className="flex space-x-2">
-                    <Button variant="outline" size="sm" disabled>
+                    {/* <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={() => setCurrentPage(1)}
+                      disabled={currentPage === 1}
+                    >
+                      First
+                    </Button> */}
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                      disabled={currentPage === 1}
+                    >
                       Previous
                     </Button>
-                    <Button variant="outline" size="sm">
+                    <span className="px-3 py-1 text-sm text-gray-600 flex items-center">
+                      Page {currentPage} of {totalPages || 1}
+                    </span>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                      disabled={currentPage === totalPages || totalPages === 0}
+                    >
                       Next
                     </Button>
+                    {/* <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => setCurrentPage(totalPages)}
+                      disabled={currentPage === totalPages || totalPages === 0}
+                    >
+                      Last
+                    </Button> */}
                   </div>
                 </div>
               )}
