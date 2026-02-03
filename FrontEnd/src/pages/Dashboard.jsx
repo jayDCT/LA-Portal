@@ -208,8 +208,11 @@ function Dashboard() {
     if (toDate) filters.toDate = toDate;
     if (selectedLocation.name !== "All Locations") filters.location = selectedLocation.name;
     
+    console.log('Dashboard filters being applied:', filters);
+    console.log('selectedLocation.name:', selectedLocation.name);
+    
     updateFilters(filters);
-  }, [fromDate, toDate, selectedLocation]);
+  }, [fromDate, toDate, selectedLocation.name]);
 
   // Fetch locations data
   useEffect(() => {
