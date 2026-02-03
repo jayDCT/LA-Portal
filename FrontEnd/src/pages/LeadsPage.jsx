@@ -44,7 +44,7 @@ export default function LeadsPage() {
   const [selectedLocation, setSelectedLocation] = useState("all");
   const [locations, setLocations] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
+  const itemsPerPage = 10;//working correctly
   
   // Simple delete modal state
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
