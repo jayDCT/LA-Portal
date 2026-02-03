@@ -87,7 +87,7 @@ const PhoneInput = React.forwardRef(({
       {label && (
         <Label className="text-gray-700 font-medium">
           {label}
-          {required && <span className="text-red-500 ml-1">*</span>}
+          {/* {required && <span className="text-red-500 ml-1">*</span>} */}
         </Label>
       )}
       
