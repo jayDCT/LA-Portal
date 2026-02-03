@@ -17,6 +17,7 @@ const PhoneInput = React.forwardRef(({
   className,
   showValidation = true,
   country = 'INTERNATIONAL',
+  width = '450px',
   ...props
 }, ref) => {
   const [inputValue, setInputValue] = useState(value);
