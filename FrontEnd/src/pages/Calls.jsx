@@ -298,7 +298,7 @@ export default function Calls() {
                                     <TableRow>
                                         <TableCell colSpan={5} className="h-48 text-center">
                                             <div className="flex flex-col items-center justify-center gap-3">
-                                                <RefreshCw className="h-8 w-8 text-indigo-500 animate-spin" />
+                                                {/* <RefreshCw className="h-8 w-8 text-indigo-500 animate-spin" /> */}
                                                 <p className="text-slate-500 font-medium">Fetching call logs...</p>
                                             </div>
                                         </TableCell>

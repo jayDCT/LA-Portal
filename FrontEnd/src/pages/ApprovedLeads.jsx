@@ -338,7 +338,7 @@ export default function ApprovedLeads() {
                       <tr>
                         <td colSpan="8" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
                           <div className="flex items-center justify-center space-x-2">
-                            <RefreshCw className="h-4 w-4 animate-spin" />
+                            {/* <RefreshCw className="h-4 w-4 animate-spin" /> */}
                             <span>Loading leads...</span>
                           </div>
                         </td>
