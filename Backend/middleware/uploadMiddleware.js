@@ -58,13 +58,8 @@ const storage = multer.diskStorage({
 });
 
 const fileFilter = (req, file, cb) => {
-  const allowedTypes = ["image/png", "image/jpeg", "image/jpg"];
-
-  if (allowedTypes.includes(file.mimetype)) {
-    cb(null, true);
-  } else {
-    cb(new Error("Only PNG and JPG images are allowed"), false);
-  }
+  // Accept all file types
+  cb(null, true);
 };
 
 const upload = multer({

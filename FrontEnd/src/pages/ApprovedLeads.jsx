@@ -235,7 +235,7 @@ export default function ApprovedLeads() {
                   onClick={fetchApprovedLeads}
                   disabled={loading}
                 >
-                  <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
+                  {/* <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} /> */}
                   Refresh
                 </Button>
               </div>
@@ -338,7 +338,7 @@ export default function ApprovedLeads() {
                       <tr>
                         <td colSpan="8" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
                           <div className="flex items-center justify-center space-x-2">
-                            <RefreshCw className="h-4 w-4 animate-spin" />
+                            {/* <RefreshCw className="h-4 w-4 animate-spin" /> */}
                             <span>Loading leads...</span>
                           </div>
                         </td>
@@ -385,24 +385,31 @@ export default function ApprovedLeads() {
                             </span>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" className="h-8 w-8 p-0">
-                                  <span className="sr-only">Open menu</span>
-                                  <MoreVertical className="h-4 w-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end">
-                                <DropdownMenuItem onClick={() => handleView(lead)}>
-                                  <Eye className="mr-2 h-4 w-4" />
-                                  <span>View</span>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => handleEdit(lead)}>
-                                  <Edit className="mr-2 h-4 w-4" />
-                                  <span>Edit</span>
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
+                          <DropdownMenu>
+  <DropdownMenuTrigger asChild>
+    <Button variant="ghost" className="h-8 w-8 p-0">
+      <span className="sr-only">Open menu</span>
+      <MoreVertical className="h-4 w-4" />
+    </Button>
+  </DropdownMenuTrigger>
+
+  <DropdownMenuContent
+    align="end"
+    className="bg-white shadow-md border border-gray-200"
+  >
+    <DropdownMenuItem onClick={() => handleView(lead)}>
+      <Eye className="mr-2 h-4 w-4" />
+      <span>View</span>
+    </DropdownMenuItem>
+
+    <DropdownMenuItem onClick={() => handleEdit(lead)}>
+      <Edit className="mr-2 h-4 w-4" />
+      <span>Edit</span>
+    </DropdownMenuItem>
+  </DropdownMenuContent>
+</DropdownMenu>
+
+
                           </td>
                         </tr>
                       ))
