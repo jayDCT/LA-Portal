@@ -494,7 +494,7 @@ export default function LeadsPage() {
                 </div>
 
                 {/* Clear Filters Button */}
-                {(dateFrom || dateTo || selectedLocation !== "all") && (
+                {/* {(dateFrom || dateTo || selectedLocation !== "all") && (
                   <Button 
                     variant="outline" 
                     size="sm" 
@@ -509,7 +509,7 @@ export default function LeadsPage() {
                     <X className="h-4 w-4 mr-1" />
                     Clear Filters
                   </Button>
-                )}   
+                )}    */}
               </div>
 
               <div className="overflow-x-auto">
