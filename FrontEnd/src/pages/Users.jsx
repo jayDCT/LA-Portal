@@ -101,7 +101,7 @@ function Users() {
     }
     
     if (!formData.phone_number || !formData.phone_number.trim()) {
-      errors.phone_number = 'Phone number is required';
+      errors.phone_number = '';
     }
     
     setFormErrors(errors);
