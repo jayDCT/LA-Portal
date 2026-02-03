@@ -1286,14 +1286,14 @@ function Mediators() {
                   <span className="font-medium">{filteredMediators.length}</span> results
                 </div>
                 <div className="flex space-x-2">
-                  <Button 
+                  {/* <Button 
                     variant="outline" 
                     size="sm" 
                     onClick={() => setCurrentPage(1)}
                     disabled={currentPage === 1}
                   >
                     First
-                  </Button>
+                  </Button> */}
                   <Button 
                     variant="outline" 
                     size="sm" 
@@ -1313,14 +1313,14 @@ function Mediators() {
                   >
                     Next
                   </Button>
-                  <Button 
+                  {/* <Button 
                     variant="outline" 
                     size="sm"
                     onClick={() => setCurrentPage(totalPages)}
                     disabled={currentPage === totalPages || totalPages === 0}
                   >
                     Last
-                  </Button>
+                  </Button> */}
                 </div>
               </div>
             </Card>
