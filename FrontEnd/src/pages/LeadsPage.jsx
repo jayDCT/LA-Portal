@@ -44,7 +44,7 @@ export default function LeadsPage() {
   const [selectedLocation, setSelectedLocation] = useState("all");
   const [locations, setLocations] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
+  const itemsPerPage = 10;//working correctly
   
   // Simple delete modal state
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -494,7 +494,7 @@ export default function LeadsPage() {
                 </div>
 
                 {/* Clear Filters Button */}
-                {(dateFrom || dateTo || selectedLocation !== "all") && (
+                {/* {(dateFrom || dateTo || selectedLocation !== "all") && (
                   <Button 
                     variant="outline" 
                     size="sm" 
@@ -509,7 +509,7 @@ export default function LeadsPage() {
                     <X className="h-4 w-4 mr-1" />
                     Clear Filters
                   </Button>
-                )}   
+                )}    */}
               </div>
 
               <div className="overflow-x-auto">

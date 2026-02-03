@@ -36,6 +36,8 @@ const PurchasedLeads = () => {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [currentStep, setCurrentStep] = useState(1);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;//checked
  
   const leadComments = [
     selectedLead?.remark,
@@ -47,6 +49,10 @@ const PurchasedLeads = () => {
   useEffect(() => {
     fetchPurchasedLeads()
   }, [])
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, dateFrom, dateTo, statusFilter, locationFilter]);
 
   // Extract unique locations from purchased leads for dropdown
   const uniqueLocations = [...new Set(purchasedLeads
@@ -118,6 +124,12 @@ const PurchasedLeads = () => {
  
     return matchesSearch && matchesDateFrom && matchesDateTo && matchesStatus && matchesLocation;
   });
+
+  // Calculate pagination
+  const totalPages = Math.ceil(filteredLeads.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedLeads = filteredLeads.slice(startIndex, endIndex);
  
   return (
     <div className="flex-1 space-y-6 p-0">
@@ -310,7 +322,7 @@ const PurchasedLeads = () => {
                         </td>
                       </tr>
                     ) : (
-                      filteredLeads.map((lead) => (
+                      paginatedLeads.map((lead) => (
                         <tr key={lead._id} className="hover:bg-gray-50">
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                             {lead.lead_id || 'N/A'}
@@ -365,16 +377,45 @@ const PurchasedLeads = () => {
               {filteredLeads.length > 0 && (
                 <div className="px-6 py-3 flex items-center justify-between border-t border-gray-200">
                   <div className="text-sm text-gray-700">
-                    Showing <span className="font-medium">1</span> to <span className="font-medium">{filteredLeads.length}</span> of{' '}
-                    <span className="font-medium">{purchasedLeads.length}</span> results
+                    Showing <span className="font-medium">{startIndex + 1}</span> to <span className="font-medium">{Math.min(endIndex, filteredLeads.length)}</span> of{' '}
+                    <span className="font-medium">{filteredLeads.length}</span> results
                   </div>
                   <div className="flex space-x-2">
-                    <Button variant="outline" size="sm" disabled>
+                    {/* <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={() => setCurrentPage(1)}
+                      disabled={currentPage === 1}
+                    >
+                      First
+                    </Button> */}
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                      disabled={currentPage === 1}
+                    >
                       Previous
                     </Button>
-                    <Button variant="outline" size="sm">
+                    <span className="px-3 py-1 text-sm text-gray-600 flex items-center">
+                      Page {currentPage} of {totalPages || 1}
+                    </span>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                      disabled={currentPage === totalPages || totalPages === 0}
+                    >
                       Next
                     </Button>
+                    {/* <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => setCurrentPage(totalPages)}
+                      disabled={currentPage === totalPages || totalPages === 0}
+                    >
+                      Last
+                    </Button> */}
                   </div>
                 </div>
               )}

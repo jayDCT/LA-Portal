@@ -3167,7 +3167,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                 <Button size="lg" onClick={handleSubmit} className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 shadow-lg" disabled={formLoading.submit}>
                   {formLoading.submit ? (
                     <div className="flex items-center gap-2">
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                      
                       {data ? "Updating..." : "Submitting..."}
                     </div>
                   ) : (
