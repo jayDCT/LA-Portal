@@ -912,12 +912,12 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         'analytics_team': 3,
         'feasibility_team': 4,
         'field_study_product_team': 5,
-        'management_md_1st_level': 6,
-        'l1_md': 7,
-        'cmo_cro': 8,
-        'legal': 9,
-        'liaison': 10,
-        'finance': 11,
+        'l1_md': 6,
+        'cmo_cro': 7,
+        'legal': 8,
+        'liaison': 9,
+        'finance': 10,
+        'management_md_1st_level': 11,
         'admin': 12
       }
 
