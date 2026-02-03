@@ -215,11 +215,11 @@ function FirstTimePasswordChange() {
                 </div>
               )}
 
-              {success && (
+              {/* {success && (
                 <div className="text-green-600 text-xs">
                   {success}
                 </div>
-              )}
+              )} */}
 
               <Button
                 type="submit"

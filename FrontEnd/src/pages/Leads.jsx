@@ -1556,7 +1556,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                             {formData.extent || "-"}
                           </div>
                         ) : (
-                          <Input value={formData.extent} onChange={(e) => handleChange("extent", e.target.value)} className="bg-gray-50/50" />
+                          <Input type="number" value={formData.extent} onChange={(e) => handleChange("extent", e.target.value)} className="bg-gray-50/50" />
                         )}
                       </div>
 
@@ -2549,7 +2549,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
               </div>
               {/* RIGHT COLUMN – CALL HISTORY */}
               <div className="lg:col-span-4 space-y-3">
-              <Card className="max-h-[30vh] border-0 shadow-md bg-white sticky top-[5px] z-20 mb-2">
+              <Card className="max-h-[30vh] border-0  bg-white sticky top-[5px] z-20 mb-2">
                                   <CardHeader>
                     <CardTitle className="text-md text-blue-800">Call History</CardTitle>
                   </CardHeader>
