@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
 import { format } from "date-fns";
-import { Search, MoreVertical, RefreshCw, Eye, Edit, ChevronDown, AlertCircle } from "lucide-react";
+import { Search, MoreVertical, RefreshCw, Eye, ChevronDown, AlertCircle, X } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { formatCallDate } from "@/utils/dateUtils";
 import { useLeads } from "../context/LeadsContext";
@@ -19,10 +19,7 @@ const getStatusBadge = (status) => {
   switch (status?.toUpperCase()) {
     case 'APPROVED':
       return 'bg-green-100 text-green-800';
-    case 'PENDING':
-      return 'bg-yellow-100 text-yellow-800';
-    case 'REJECTED':
-      return 'bg-red-100 text-red-800';
+    
     default:
       return 'bg-gray-100 text-gray-800';
   }
@@ -61,7 +58,7 @@ export default function ApprovedLeads() {
   };
 
   const handleEditSubmit = async (leadPayload, files) => {
-    const editToast = toast.loading('Updating lead...');
+    // const editToast = toast.loading('Updating lead...');
     try {
       await updateLead(selectedLead._id, leadPayload, files);
       
@@ -84,7 +81,7 @@ export default function ApprovedLeads() {
       setSelectedLead(null);
     } catch (err) {
       const errorMessage = err.response?.data?.message || err.message || 'Failed to update lead. Please try again.';
-      toast.error(errorMessage, { id: editToast });
+      // toast.error(errorMessage, { id: editToast });
     }
   };
 
@@ -101,17 +98,53 @@ export default function ApprovedLeads() {
       (lead.lead_id && lead.lead_id.toLowerCase().includes(searchLower)) ||
       (lead.location && lead.location.toLowerCase().includes(searchLower));
      
-    const matchesDate = !dateFrom && !dateTo ? true : (() => {
-      const leadDate = new Date(lead.date || lead.createdAt || lead.updatedAt);
-      const fromDateObj = dateFrom ? new Date(dateFrom) : new Date("1900-01-01");
-      const toDateObj = dateTo ? new Date(dateTo) : new Date("2100-12-31");
-      return leadDate >= fromDateObj && leadDate <= toDateObj;
-    })();
+      let matchesDateFrom = true;
+      let matchesDateTo = true;
+      
+      if (dateFrom || dateTo) {
+        const leadDateStr = lead.date || lead.created_at || lead.updated_at || lead.createdAt;
+        
+        if (leadDateStr) {
+          try {
+            const leadDate = new Date(leadDateStr);
+            
+            // Check if the date is valid
+            if (!isNaN(leadDate.getTime())) {
+              if (dateFrom) {
+                const fromDate = new Date(dateFrom);
+                fromDate.setHours(0, 0, 0, 0); // Start of From date
+                matchesDateFrom = leadDate >= fromDate;
+              }
+              
+              if (dateTo) {
+                const toDate = new Date(dateTo);
+                toDate.setHours(23, 59, 59, 999); // End of To date
+                matchesDateTo = leadDate <= toDate;
+              }
+            } else {
+              // If lead date is invalid, exclude it from date-filtered results
+              matchesDateFrom = false;
+              matchesDateTo = false;
+            }
+          } catch (error) {
+            console.error('Date parsing error:', error);
+            // If there's an error parsing dates, exclude the lead
+            matchesDateFrom = false;
+            matchesDateTo = false;
+          }
+        } else {
+          // If lead has no date, exclude it from date-filtered results
+          matchesDateFrom = false;
+          matchesDateTo = false;
+        }
+      }
+      
    
     const matchesStatus = statusFilter === "all" ||
-      (lead.lead_status && lead.lead_status.toLowerCase() === statusFilter.toLowerCase());
+      (lead.lead_status && lead.lead_status.toLowerCase() === statusFilter.toLowerCase()) ||
+      (lead.lead_stage && lead.lead_stage.toLowerCase() === statusFilter.toLowerCase());
  
-    return matchesSearch && matchesDate && matchesStatus;
+    return matchesSearch && matchesDateFrom && matchesDateTo && matchesStatus;
   });
  
   return (
@@ -224,66 +257,49 @@ export default function ApprovedLeads() {
                   />
                 </div>
  
-                <div className="flex items-center gap-2">
-                  <Label className="text-sm text-gray-600 whitespace-nowrap">Status:</Label>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className="min-w-[140px] justify-between border-gray-300 capitalize"
-                      >
-                        {statusFilter === "all" ? "All Status" : statusFilter}
-                        <ChevronDown className="ml-2 h-4 w-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent className="bg-white border shadow-lg">
-                      <DropdownMenuItem
-                        onClick={() => setStatusFilter("all")}
-                        className="cursor-pointer"
-                      >
-                        All Status
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => setStatusFilter("approved")}
-                        className="cursor-pointer"
-                      >
-                        Approved
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => setStatusFilter("pending")}
-                        className="cursor-pointer"
-                      >
-                        Pending
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onClick={() => setStatusFilter("rejected")}
-                        className="cursor-pointer"
-                      >
-                        Rejected
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
+             
  
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
-                  <Input
-                    type="date"
-                    value={dateFrom}
-                    onChange={(e) => setFromDate(e.target.value)}
-                    className="w-[150px] border-gray-300"
+                  <Input 
+                    type="date" 
+                    value={dateFrom} 
+                    onChange={(e) => {
+                      setDateFrom(e.target.value);
+                    }} 
+                    className="w-[150px] border-gray-300" 
+                    max={dateTo || new Date().toISOString().split('T')[0]} // Prevent future dates and ensure From <= To
                   />
                 </div>
- 
+
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">To:</Label>
-                  <Input
-                    type="date"
-                    value={dateTo}
-                    onChange={(e) => setToDate(e.target.value)}
-                    className="w-[150px] border-gray-300"
+                  <Input 
+                    type="date" 
+                    value={dateTo} 
+                    onChange={(e) => {
+                      setDateTo(e.target.value);
+                    }} 
+                    className="w-[150px] border-gray-300" 
+                    min={dateFrom} // Ensure To >= From
+                    max={new Date().toISOString().split('T')[0]} // Prevent future dates
                   />
                 </div>
+
+                {(dateFrom || dateTo) && (
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => {
+                      setDateFrom("");
+                      setDateTo("");
+                    }}
+                    className="text-gray-600 border-gray-300"
+                  >
+                    <X className="h-4 w-4 mr-1" />
+                    Clear Dates
+                  </Button>
+                )}
               </div>
  
               {/* Table */}
@@ -310,7 +326,7 @@ export default function ApprovedLeads() {
                         Date
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Status
+                        Stage
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Action
@@ -364,8 +380,8 @@ export default function ApprovedLeads() {
                             {lead.date ? format(new Date(lead.date), 'MMM dd, yyyy') : 'N/A'}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
-                            <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${getStatusBadge(lead.lead_status)}`}>
-                              {lead.lead_status || 'N/A'}
+                            <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${getStatusBadge(lead.lead_stage)}`}>
+                              {lead.lead_stage || 'N/A'}
                             </span>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">

@@ -1,7 +1,7 @@
 import { getToken, clearAllAuthData } from '../utils/authStorage';
 
-// const API_BASE_URL = 'http://13.201.132.94:5000/api';
-const API_BASE_URL = 'http://localhost:5000/api';
+const API_BASE_URL = 'http://13.201.132.94:5000/api';
+// const API_BASE_URL = 'http://localhost:5000/api';
 const REQUEST_TIMEOUT = 30000; // 30 seconds
 const MAX_RETRIES = 2;
 
@@ -105,25 +105,29 @@ const apiRequest = async (endpoint, options = {}, retryCount = 0) => {
  
     // Handle 401 - clear auth but don't redirect (let auth context handle it)
     if (response.status === 401) {
+      const errorData = await response.json().catch(() => ({}));
+      // Use the API response message if available, otherwise use default
+      const errorMessage = errorData.message || 'Your session has expired. Please log in again.';
       clearSession();
-      throw new Error('Your session has expired. Please log in again.');
+      throw new Error(errorMessage);
     }
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      const errorMessage = getErrorMessage(
-        { message: errorData.message },
+      // Use the API response message directly, or fall back to status-based message
+      const errorMessage = errorData.message || getErrorMessage(
+        { message: 'Request failed' },
         response.status
       );
       const error = new Error(errorMessage);
-      error.statusCode = response.status;
+     
       throw error;
     }
  
     return await response.json();
   } catch (error) {
     // Don't retry auth errors
-    if (error.statusCode === 401 || error.message.includes('session has expired')) {
+    if ( error.message.includes('session has expired')) {
       throw error;
     }
 
@@ -134,7 +138,6 @@ const apiRequest = async (endpoint, options = {}, retryCount = 0) => {
     );
 
     if (shouldRetry) {
-      console.log(`Retrying request (${retryCount + 1}/${MAX_RETRIES}):`, endpoint);
       // Exponential backoff: 1s, 2s, 4s
       const delay = Math.pow(2, retryCount) * 1000;
       await new Promise(resolve => setTimeout(resolve, delay));
@@ -273,14 +276,7 @@ export const leadsAPI = {
  
   // Update lead
   update: async (id, leadData, files = {}) => {
-    console.log('🌐 API Service - leadsAPI.update called:', {
-      id,
-      leadDataKeys: Object.keys(leadData),
-      leadDataSize: JSON.stringify(leadData).length,
-      leadData,
-      filesKeys: Object.keys(files),
-      hasFiles: !!(files.fmb_sketch || files.patta_chitta)
-    });
+ 
     
     // If files are provided, use FormData
     if (files.fmb_sketch || files.patta_chitta) {
@@ -299,7 +295,6 @@ export const leadsAPI = {
         method: 'PUT',
         body: formData,
       });
-      console.log('✅ FormData API response received:', response);
       return response;
     } else {
       // Regular JSON update
@@ -307,7 +302,6 @@ export const leadsAPI = {
         method: 'PUT',
         body: JSON.stringify(leadData),
       });
-      console.log('✅ JSON API response received:', response);
       return response;
     }
   },

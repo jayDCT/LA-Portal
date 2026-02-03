@@ -162,7 +162,6 @@ export const MasterProvider = ({ children }) => {
   const fetchAllData = useCallback(async () => {
     // Double-check authentication before making API calls
     if (!isAuthenticated) {
-      console.log('Skipping master data fetch - user not authenticated');
       return;
     }
     
@@ -179,7 +178,6 @@ export const MasterProvider = ({ children }) => {
     try {
       const locationData = { location: data.name };
       const response = await locationsAPI.create(locationData);
-      console.log('Location created successfully:', response);
       // Refresh locations after successful creation
       await fetchLocations();
       return { success: true };
@@ -228,7 +226,6 @@ export const MasterProvider = ({ children }) => {
       
       const regionData = { region: data.region };
       const response = await locationsAPI.addRegion(location.id, regionData);
-      console.log('Region created successfully:', response);
       // Refresh data after successful creation
       await fetchLocations();
       return { success: true };
@@ -298,7 +295,6 @@ export const MasterProvider = ({ children }) => {
       
       const zoneData = { zone: data.zone };
       const response = await locationsAPI.addZone(location.id, region.id, zoneData);
-      console.log('Zone created successfully:', response);
       // Refresh data after successful creation
       await fetchLocations();
       return { success: true };
@@ -359,7 +355,6 @@ export const MasterProvider = ({ children }) => {
     try {
       const typeData = { type: data.name };
       const response = await typesAPI.create(typeData);
-      console.log('Type created successfully:', response);
       // Refresh types after successful creation
       await fetchTypes();
       return { success: true };
@@ -402,7 +397,6 @@ export const MasterProvider = ({ children }) => {
     try {
       const stageData = { stage_name: data.name };
       const response = await stagesAPI.create(stageData);
-      console.log('Stage created successfully:', response);
       // Refresh stages after successful creation
       await fetchStages();
       return { success: true };

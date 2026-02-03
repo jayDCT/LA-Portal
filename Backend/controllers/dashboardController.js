@@ -47,15 +47,15 @@ export const getDashboardStats = async (req, res) => {
 
           // 4️⃣ Approved Leads
           approvedLeads: [
-            ...(Object.keys(matchStage).length ? [{ $match: { ...matchStage, lead_status: "Approved" } }] : [{ $match: { lead_status: "APPROVED" } }]),
+            ...(Object.keys(matchStage).length ? [{ $match: { ...matchStage, lead_stage: "Approved" } }] : [{ $match: { lead_stage: "Approved" } }]),
             { $count: "count" }
           ],
 
           // 5️⃣ Pending Leads
           pendingLeads: [
             ...(Object.keys(matchStage).length ? 
-              [{ $match: { ...matchStage, lead_status: { $nin: ["Approved", "Purchased"] } } }] : 
-              [{ $match: { lead_status: { $nin: ["Approved", "Purchased"] } } }]
+              [{ $match: { ...matchStage, lead_stage: { $nin: ["Approved", "Purchased"] } } }] : 
+              [{ $match: { lead_stage: { $nin: ["Approved", "Purchased"] } } }]
             ),
             { $count: "count" }
           ],
@@ -63,8 +63,8 @@ export const getDashboardStats = async (req, res) => {
           // 6️⃣ Purchased Leads
           purchasedLeads: [
             ...(Object.keys(matchStage).length ? 
-              [{ $match: { ...matchStage, lead_status: "Purchased" } }] : 
-              [{ $match: { lead_status: "Purchased" } }]
+              [{ $match: { ...matchStage, lead_stage: "Purchased" } }] : 
+              [{ $match: { lead_stage: "Purchased" } }]
             ),
             { $count: "count" }
           ]
@@ -81,6 +81,7 @@ export const getDashboardStats = async (req, res) => {
         return acc;
       }, {});
 
+      console.log("approvedLeads",result.approvedLeads)
     res.status(200).json({
       message: "Dashboard data fetched successfully",
       data: {

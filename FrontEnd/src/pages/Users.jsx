@@ -149,16 +149,25 @@ function Users() {
     }
 
     if (fromDate) {
-      filtered = filtered.filter(
-        (user) => new Date(user.created_at) >= new Date(fromDate)
-      );
+      const from = new Date(fromDate);
+      from.setHours(0, 0, 0, 0); // start of day
+    
+      filtered = filtered.filter(user => {
+        const createdAt = new Date(user.created_at);
+        return createdAt >= from;
+      });
     }
-
+    
     if (toDate) {
-      filtered = filtered.filter(
-        (user) => new Date(user.created_at) <= new Date(toDate)
-      );
+      const to = new Date(toDate);
+      to.setHours(23, 59, 59, 999); // end of day
+    
+      filtered = filtered.filter(user => {
+        const createdAt = new Date(user.created_at);
+        return createdAt <= to;
+      });
     }
+    
 
     // Sort users by creation date (newest first)
     filtered.sort((a, b) => {
@@ -340,6 +349,7 @@ function Users() {
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <Input
+                       style={{width:"800px"}}
                         placeholder="Search users..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
@@ -439,7 +449,7 @@ function Users() {
                   </Tooltip>
                 </div>
 
-                <Tooltip>
+                {/* <Tooltip>
                   <TooltipTrigger asChild>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
@@ -472,7 +482,7 @@ function Users() {
                   <TooltipContent>
                     Filter users by their status
                   </TooltipContent>
-                </Tooltip>
+                </Tooltip> */}
               </div>
 
               {/* Table */}

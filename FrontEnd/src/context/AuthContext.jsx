@@ -71,7 +71,6 @@ export const AuthProvider = ({ children }) => {
 
         // Validate token expiration
         if (isTokenExpired(token)) {
-          console.log('Token expired during initialization');
           clearSession();
           setError('Your session has expired. Please log in again.');
           setLoading(false);
@@ -149,7 +148,7 @@ export const AuthProvider = ({ children }) => {
     // Listen for logout events from API layer
     const handleLogout = () => {
       clearSession();
-      setError('Your session has expired. Please log in again.');
+      setError(error);
     };
 
     window.addEventListener('auth:logout', handleLogout);
@@ -166,9 +165,8 @@ export const AuthProvider = ({ children }) => {
 
     const validateToken = () => {
       if (isTokenExpired(user.token)) {
-        console.log('Token expired during periodic check');
         clearSession();
-        setError('Your session has expired. Please log in again.');
+        setError(error);
       }
     };
 

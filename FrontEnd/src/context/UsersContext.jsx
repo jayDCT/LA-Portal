@@ -1,8 +1,11 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { usersAPI } from '../services/api';
- 
+import { getUserId } from '../utils/authStorage';
+import toast from 'react-hot-toast';
+import { Check, AlertTriangle } from 'lucide-react';
+
 const UsersContext = createContext(null);
- 
+
 export const useUsers = () => {
   const context = useContext(UsersContext);
   if (!context) {
@@ -48,8 +51,8 @@ export const UsersProvider = ({ children }) => {
       setLoading(true);
       setError(null);
      
-      // Add created_by field from localStorage or use a default value
-      const createdBy = localStorage.getItem('userId') || userData.created_by || '65a9c4e7f1b2d12345678900';
+      // Add created_by field from authStorage or use a default value
+      const createdBy = getUserId() || userData.created_by;
       const userDataWithCreator = { ...userData, created_by: createdBy };
      
       const response = await usersAPI.create(userDataWithCreator);

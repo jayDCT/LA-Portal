@@ -76,11 +76,10 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     const currentUserLevel = roleHierarchy[currentUserRole] || 1
 
     // Admin can see all roles except themselves
-    if (currentUserRole?.toLowerCase() === 'admin') {
-      const adminRoles = STATIC_ROLES
+    if (currentUserRole === 'admin') {
+      return STATIC_ROLES
         .filter(role => role !== 'admin') // Exclude admin from assigning to admin
         .sort((a, b) => (roleHierarchy[a] || 12) - (roleHierarchy[b] || 12)) // Sort by workflow order
-      return adminRoles
     }
 
     // For other users, show only the next 1 role in the workflow (higher numbers = next steps)
@@ -95,8 +94,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   // Check if a role can be selected (not same as current user's role)
   const canSelectRole = (role) => {
     const currentUserRole = getCurrentUserRole()
-    const canSelect = role?.toLowerCase() !== currentUserRole?.toLowerCase()
-    return canSelect
+    return role !== currentUserRole
   }
 
   const [formData, setFormData] = useState({
@@ -193,7 +191,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     filePattaChitta: null,
 
     currentRole: "",
-    assignedTo: "",
+    assignedTo: "tele_caller",
     assignToUser: "", // New field for specific user assignment
     inquiredBy: "", // New field for inquiry status (only enabled when leadStatus is "Pending"/Enquired)
     L1_Qualification: "", // L1 Qualification status
@@ -271,21 +269,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
 
   // Calculate yield with current form data
   const handleCalculateYield = useCallback(() => {
-    console.log('🔥 Calculate Yield Button Clicked!');
-    console.log('📝 Current formData:', {
-      areaValue: formData.areaValue,
-      areaUnit: formData.areaUnit,
-      channelWidth: formData.channelWidth,
-      channelLength: formData.channelLength,
-      channelNearBoundary: formData.channelNearBoundary,
-      htTowerLineWidth: formData.htTowerLineWidth,
-      htTowerLineLength: formData.htTowerLineLength,
-      manualRoadArea: formData.manualRoadArea,
-      osrManualRoadArea: formData.osrManualRoadArea,
-      osrPercentage: formData.osrPercentage
-    });
-
-    // Prepare yield data from current form data
     const yieldData = {
       area: {
         value: parseFloat(formData.areaValue) || 0,
@@ -350,8 +333,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       }
     };
 
-    console.log('📊 Yield Data:', yieldData);
-
     // Update context data (for persistence)
     Object.entries(yieldData).forEach(([key, value]) => {
       if (value !== null && value !== undefined) {
@@ -383,53 +364,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   const [loading, setLoading] = useState({ submit: false })
   const [errors, setErrors] = useState({})
 
-  // Form persistence functions
-  // const saveFormDraft = useCallback((formData) => {
-  //   if (!viewMode && !data) { // Only save drafts for new forms
-  //     try {
-  //       localStorage.setItem(FORM_STORAGE_KEY, JSON.stringify({
-  //         ...formData,
-  //         timestamp: Date.now()
-  //       }));
-  //     } catch (error) {
-  //       console.warn('Could not save form draft:', error);
-  //     }
-  //   }
-  // }, [viewMode, data]);
-
-  // const loadFormDraft = useCallback(() => {
-  //   if (!viewMode && !data) { // Only load drafts for new forms
-  //     try {
-  //       const saved = localStorage.getItem(FORM_STORAGE_KEY);
-  //       if (saved) {
-  //         const parsed = JSON.parse(saved);
-  //         // Check if draft is less than 24 hours old
-  //         if (Date.now() - parsed.timestamp < 24 * 60 * 60 * 1000) {
-  //           delete parsed.timestamp;
-  //           return parsed;
-  //         } else {
-  //           // Remove old draft
-  //           localStorage.removeItem(FORM_STORAGE_KEY);
-  //         }
-  //       }
-  //     } catch (error) {
-  //       console.warn('Could not load form draft:', error);
-  //       localStorage.removeItem(FORM_STORAGE_KEY);
-  //     }
-  //   }
-  //   return null;
-  // }, [viewMode, data]);
-
-  // const clearFormDraft = useCallback(() => {
-  //   try {
-  //     localStorage.removeItem(FORM_STORAGE_KEY);
-  //     setHasUnsavedChanges(false);
-  //   } catch (error) {
-  //     console.warn('Could not clear form draft:', error);
-  //   }
-  // }, []);
-
-  // Warn user about unsaved changes
   useEffect(() => {
     const handleBeforeUnload = (e) => {
       if (hasUnsavedChanges && !isSubmitting) {
@@ -457,13 +391,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     if (!dataToValidate.landName?.trim()) nextErrors.landName = "Land name is required"
     if (!dataToValidate.sourceCategory) nextErrors.sourceCategory = "Source category is required"
     if (!dataToValidate.source) nextErrors.source = "Source is required"
+    
 
-      // Assign To (User) is required when Assigned To (Role) is selected
-      // if (dataToValidate.assignedTo && !dataToValidate.assignToUser?.trim()) {
-      //   nextErrors.assignToUser = "Please select a user when a role is assigned"
-      // }
-
-      // Numeric fields (soft validation)
       ;["extent", "fsi", "asp", "revenue", "rate", "builderShare"].forEach((k) => {
         const v = dataToValidate[k]
         if (v && isNaN(parseFloat(v))) nextErrors[k] = `${k} must be a number`
@@ -498,19 +427,14 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     return nextErrors
   }
 
-  const fetchLocations = useCallback(async () => {
-    // Locations are now handled by the masters context
-    // This function is kept for compatibility but doesn't need to do anything
-    console.log('Locations are handled by masters context');
-  }, [])
+  
 
   useEffect(() => {
     const loadData = async () => {
       try {
         // Fetch all masters data (locations, types, stages)
         await fetchStages()
-        console.log('Stages fetched:', masters.stages)
-
+        
         // Only fetch mediators if they haven't been fetched yet
         if (!mediatorsFetched && !mediatorsLoading && !mediators.length) {
           try {
@@ -533,7 +457,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
           }
         }
       } catch (error) {
-        console.error('Initial data loading error:', error)
       }
     };
 
@@ -844,18 +767,17 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         return "";
       })(),
       currentRole: (() => {
-        console.log('🔍 Data hydration - data.currentRole:', data.currentRole);
-        console.log('🔍 Data hydration - data.assignedTo:', data.assignedTo);
+        
 
         // For view/edit modes, currentRole should be the lead's current workflow stage (assignedTo)
         if (data.assignedTo && Array.isArray(data.assignedTo) && data.assignedTo.length > 0) {
           const leadCurrentRole = data.assignedTo[0].role;
-          console.log('🔍 Using assignedTo role as currentRole:', leadCurrentRole);
+       
           return leadCurrentRole || "";
         }
 
         // Fallback to currentRole field if assignedTo is not available
-        console.log('🔍 Using data.currentRole as fallback:', data.currentRole);
+      
         return data.currentRole || "";
       })(), // Use lead's current workflow stage for edit/view modes
     }
@@ -898,8 +820,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     const areaInCents = calculateAreaInCents();
 
     if (areaInCents > 0) {
-      console.log('🔄 Auto-mapping area to site fields:', areaInCents, 'cents');
-
+      
       // Update all site area fields with the calculated area in cents
       const siteAreaUpdates = {
         roadSiteArea: areaInCents.toString(),
@@ -1007,135 +928,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     }
   }, [formData.assignedTo, onStepChange])
 
-  // Calculate yield when relevant form data changes - DISABLED to prevent infinite loops
-  // useEffect(() => {
-  //   // Only calculate if we have the necessary data
-  //   if (formData.area && formData.areaValue) {
-  //     const yieldData = {
-  //       area: {
-  //         value: parseFloat(formData.areaValue) || 0,
-  //         unit: formData.areaUnit || 'cents'
-  //       },
-  //       channel: {
-  //         width: parseFloat(formData.channelWidth) || 0,
-  //         length: parseFloat(formData.channelLength) || 0,
-  //         inBetween: parseFloat(formData.channelInBetween) || 0,
-  //         nearBoundary: parseFloat(formData.channelNearBoundary) || 0
-  //       },
-  //       gasLine: {
-  //         width: parseFloat(formData.gasLineWidth) || 0,
-  //         length: parseFloat(formData.gasLineLength) || 0,
-  //         inBetween: parseFloat(formData.gasLineInBetween) || 0,
-  //         nearBoundary: parseFloat(formData.gasLineNearBoundary) || 0
-  //       },
-  //       htTowerLine: {
-  //         width: parseFloat(formData.htTowerLineWidth) || 0,
-  //         length: parseFloat(formData.htTowerLineLength) || 0,
-  //         inBetween: parseFloat(formData.htTowerLineInBetween) || 0,
-  //         nearBoundary: parseFloat(formData.htTowerLineNearBoundary) || 0
-  //       },
-  //       river: {
-  //         length: parseFloat(formData.riverLength) || 0,
-  //         nearBoundary: parseFloat(formData.riverNearBoundary) || 0
-  //       },
-  //       lake: {
-  //         length: parseFloat(formData.lakeLength) || 0,
-  //         nearBoundary: parseFloat(formData.lakeNearBoundary) || 0
-  //       },
-  //       railwayBoundary: {
-  //         length: parseFloat(formData.railwayBoundaryLength) || 0,
-  //         nearBoundary: parseFloat(formData.railwayBoundaryNearBoundary) || 0
-  //       },
-  //       burialGround: {
-  //         length: parseFloat(formData.burialGroundLength) || 0,
-  //         nearBoundary: parseFloat(formData.burialGroundNearBoundary) || 0
-  //       },
-  //       highway: {
-  //         length: parseFloat(formData.highwayLength) || 0,
-  //         nearBoundary: parseFloat(formData.highwayNearBoundary) || 0
-  //       },
-  //       roadArea: {
-  //         siteArea: parseFloat(formData.roadSiteArea) || 0,
-  //         manualRoadArea: parseFloat(formData.manualRoadArea) || 0
-  //       },
-  //       osr: isOSREligible() ? {
-  //         siteArea: parseFloat(formData.osrSiteArea) || 0,
-  //         manualRoadArea: parseFloat(formData.osrManualRoadArea) || 0,
-  //         percentage: parseFloat(formData.osrPercentage) || 0
-  //       } : null,
-  //       tneb: {
-  //         siteArea: parseFloat(formData.tnebSiteArea) || 0,
-  //         manualRoadArea: parseFloat(formData.tnebManualRoadArea) || 0,
-  //         percentage: parseFloat(formData.tnebPercentage) || 0
-  //       },
-  //       localBody: {
-  //         siteArea: parseFloat(formData.localBodySiteArea) || 0,
-  //         manualRoadArea: parseFloat(formData.localBodyManualRoadArea) || 0,
-  //         percentage: parseFloat(formData.localBodyPercentage) || 0
-  //       }
-  //     };
-
-  //     // Update the yield context data
-  //     Object.entries(yieldData).forEach(([key, value]) => {
-  //       if (value !== null && value !== undefined) {
-  //         if (typeof value === 'object' && !Array.isArray(value)) {
-  //           Object.entries(value).forEach(([subKey, subValue]) => {
-  //             // Update nested data in context
-  //             updateNestedYieldData(key, subKey, subValue);
-  //           });
-  //         } else {
-  //           // Update simple data in context
-  //           updateYieldData(key, value);
-  //         }
-  //       }
-  //     });
-
-  //     // Calculate yield percentage
-  //     calculateYieldPercentage();
-  //   }
-  // }, [
-  //   formData.area, 
-  //   formData.areaValue, 
-  //   formData.areaUnit,
-  //   formData.channelWidth, 
-  //   formData.channelLength, 
-  //   formData.channelInBetween, 
-  //   formData.channelNearBoundary,
-  //   formData.gasLineWidth, 
-  //   formData.gasLineLength, 
-  //   formData.gasLineInBetween, 
-  //   formData.gasLineNearBoundary,
-  //   formData.htTowerLineWidth, 
-  //   formData.htTowerLineLength, 
-  //   formData.htTowerLineInBetween, 
-  //   formData.htTowerLineNearBoundary,
-  //   formData.riverLength, 
-  //   formData.riverNearBoundary,
-  //   formData.lakeLength, 
-  //   formData.lakeNearBoundary,
-  //   formData.railwayBoundaryLength, 
-  //   formData.railwayBoundaryNearBoundary,
-  //   formData.burialGroundLength, 
-  //   formData.burialGroundNearBoundary,
-  //   formData.highwayLength, 
-  //   formData.highwayNearBoundary,
-  //   formData.roadSiteArea, 
-  //   formData.manualRoadArea,
-  //   formData.osrSiteArea, 
-  //   formData.osrManualRoadArea, 
-  //   formData.osrPercentage,
-  //   formData.tnebSiteArea, 
-  //   formData.tnebManualRoadArea, 
-  //   formData.tnebPercentage,
-  //   formData.localBodySiteArea, 
-  //   formData.localBodyManualRoadArea, 
-  //   formData.localBodyPercentage,
-  //   calculateYieldPercentage,
-  //   updateYieldData,
-  //   updateNestedYieldData,
-  //   isOSREligible
-  // ])
-
+  
   const handleFileChange = (key, file) => {
     if (file) {
       // Validate file type
@@ -1206,9 +999,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     // Get current form values directly to avoid closure issues
     const currentAreaValue = formData.areaValue;
     const currentAreaUnit = formData.areaUnit;
-
-    console.log('🔍 Current area values:', { currentAreaValue, currentAreaUnit });
-
+    
+    
     // Calculate area in cents directly
     let areaInCents = 0;
     if (currentAreaValue && currentAreaUnit) {
@@ -1229,9 +1021,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         }
       }
     }
-
-    console.log('🔄 Calculated areaInCents:', areaInCents);
-
+    
+    
     if (areaInCents > 0) {
       // Create site area updates
       const siteAreaUpdates = {
@@ -1246,8 +1037,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
 
       return updatedFormData;
     }
-
-    console.log('⚠️ No valid area calculated, returning original formData');
+    
     return formData;
   }, [formData]);
 
@@ -1368,40 +1158,40 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       }
     `}</style>
 
-      {/* Stepper Only Mode - Show only the LeadStepper */}
-      {stepperOnly ? (
-        <div className="w-full">
-          <LeadStepper
-            stageName={(() => {
-              const assignedRole = Array.isArray(formData.assignedTo) ? formData.assignedTo[0]?.role : formData.assignedTo;
-              const currentRole = Array.isArray(formData.currentRole) ? formData.currentRole[0]?.role : formData.currentRole;
-              return assignedRole || currentRole || "tele_caller";
-            })()}
-            currentStep={currentStep}
-            className="w-full"
-            isNewLead={!data}
-          />
-        </div>
-      ) : (
-        /* Full Form Mode */
-        <div className={`bg-slate-50/50 p-4 md:p-8 ${getFormWrapperClass()}`}>
-          {/* Lead Stepper - Full Width (conditionally hidden) */}
-          {!hideStepper && (
-            <div className="w-full">
-              <LeadStepper
-                stageName={(() => {
-                  const assignedRole = Array.isArray(formData.assignedTo) ? formData.assignedTo[0]?.role : formData.assignedTo;
-                  const currentRole = Array.isArray(formData.currentRole) ? formData.currentRole[0]?.role : formData.currentRole;
-                  return assignedRole || currentRole || "tele_caller";
-                })()}
-                currentStep={currentStep}
-                className="w-full"
-                isNewLead={!data}
-              />
-            </div>
-          )}
-
+    {/* Stepper Only Mode - Show only the LeadStepper */}
+    {stepperOnly ? (
+      <div className="w-full">
+        <LeadStepper
+          stageName={(() => {
+            const assignedRole = Array.isArray(formData.assignedTo) ? formData.assignedTo[0]?.role : formData.assignedTo;
+            const currentRole = Array.isArray(formData.currentRole) ? formData.currentRole[0]?.role : formData.currentRole;
+            return assignedRole || currentRole || "tele_caller";
+          })()}
+          currentStep={currentStep}
+          className="w-full"
+          isNewLead={!data}
+        />
+      </div>
+    ) : (
+      /* Full Form Mode */
+      <div className={`min-h-screen bg-slate-50/50 p-2 md:p-2 ${getFormWrapperClass()}`}>
+        {/* Lead Stepper - Full Width (conditionally hidden) */}
+        {!hideStepper && (
           <div className="w-full">
+            <LeadStepper
+              stageName={(() => {
+            const assignedRole = Array.isArray(formData.assignedTo) ? formData.assignedTo[0]?.role : formData.assignedTo;
+            const currentRole = Array.isArray(formData.currentRole) ? formData.currentRole[0]?.role : formData.currentRole;
+            return assignedRole || currentRole || "tele_caller";
+          })()}
+              currentStep={currentStep}
+              className="w-full"
+              isNewLead={!data}
+            />
+          </div>
+        )}
+
+          <div>
 
             <div className="flex items-center justify-between mb-8">
               <div className="flex items-center gap-4">
@@ -1506,7 +1296,11 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                             )}
                           </div>
 
-                          <div className="space-y-2">
+                         
+                        </div>
+                      )}
+                      <div>
+                      {/* <div className="space-y-2"> */}
                             <Label>{formData.leadType === "owner" ? "Owner Name" : "Mediator Name"}</Label>
                             {viewMode ? (
                               <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
@@ -1548,9 +1342,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                                 {errors.mediatorName}
                               </p>
                             )}
-                          </div>
-                        </div>
-                      )}
+                          
+                      </div>
 
 
                       <div className="space-y-2 hidden">
@@ -2731,39 +2524,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                         </div>
                       </div>
 
-                      {/* Call History Display */}
-                      {/* {calls?.length > 0 && (
-          <div className="space-y-4">
-            <Label className="text-gray-700 font-medium">Call History</Label>
-            <div className="space-y-3">
-              {calls.map((call, idx) => (
-                <div key={idx} className="p-4 border rounded-lg bg-gray-50">
-                  <div className="flex justify-between items-start mb-3">
-                    <div>
-                      <p className="font-semibold text-gray-800">
-                        {new Date(call.created_at || call.createdAt).toLocaleDateString()}
-                      </p>
-                      <p className="text-sm text-gray-500">
-                        {new Date(call.created_at || call.createdAt).toLocaleTimeString()}
-                      </p>
-                    </div>
-                    <span className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded-full">
-                      {call.role || 'Call'}
-                    </span>
-                  </div>
-                  <div className="space-y-2">
-                    <p className="text-sm text-gray-700">
-                      <span className="font-medium">Name:</span> {call.name || 'Unknown'}
-                    </p>
-                    <p className="text-sm text-gray-700">
-                      <span className="font-medium">Notes:</span> {call.note || "No notes"}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )} */}
+                  
 
 
                       <div className="space-y-2">
@@ -2787,18 +2548,16 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                 )}
               </div>
               {/* RIGHT COLUMN – CALL HISTORY */}
-              <div className="lg:col-span-4 space-y-6">
-                {/* CALL HISTORY CARD */}
-                <Card className="border-0 shadow-md bg-white sticky top-3 mb-4">
-                  <CardHeader>
-                    <CardTitle className="text-lg text-gray-800">Call History</CardTitle>
-                    {/* <CardDescription>Quick reference</CardDescription> */}
+              <div className="lg:col-span-4 space-y-3">
+              <Card className="max-h-[30vh] border-0 shadow-md bg-white sticky top-[5px] z-20 mb-2">
+                                  <CardHeader>
+                    <CardTitle className="text-md text-blue-800">Call History</CardTitle>
                   </CardHeader>
-                  <CardContent className="space-y-6">
+                  <CardContent className="space-y-3">
                     <div>
-                      <div className="h-[25vh] overflow-y-auto border border-gray-200 rounded-lg bg-gray-50/50 p-3 mb-2">
+                      <div className="h-[20vh] overflow-y-auto border border-gray-200 rounded-lg bg-gray-50/50 p-3 mb-2">
                         {calls?.length > 0 ? (
-                          <div className="space-y-3">
+                          <div className="space-y-2">
                             {calls.map((call, idx) => (
                               <div key={idx} className="p-3 border rounded-lg bg-white text-sm shadow-sm">
                                 <div className="flex justify-between items-start mb-2">
@@ -2821,7 +2580,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                             ))}
                           </div>
                         ) : (
-                          <div className="flex flex-col items-center justify-center h-full text-gray-500">
+                          <div className="flex flex-col items-center justify-center max-h-[30vh] text-gray-500">
                             <div className="text-center">
                               <div className="text-lg font-medium mb-2">
                                 {data ? "No call history available" : "New lead - No calls yet"}
@@ -2838,45 +2597,9 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                 </Card>
 
                 {/* YIELD CARD */}
-                <Card className="border-0 shadow-md bg-white sticky top-[350px] mt-2 mb-4 max-h-[50vh] flex flex-col">
-                  {/* <CardHeader className="flex-shrink-0">
-                    <CardTitle className="text-lg text-gray-800">Yield</CardTitle>
-                    <CardDescription>Quick reference</CardDescription>
-                  </CardHeader> */}
+                <Card className="border-0 shadow-md bg-white sticky top-[330px] mt-2 mb-4 max-h-[40vh] flex flex-col">           
                   <CardContent className="flex-1 overflow-y-auto">
-                    <div className="space-y-4">
-                      {/* <div className="space-y-2">
-                        <Label className="text-gray-700 font-medium">Yield (%)</Label>
-                        {viewMode ? (
-                          <div className="p-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-800 min-h-[40px] flex items-center">
-                            {formData.yield ? `${formData.yield}%` : "-"}
-                          </div>
-                        ) : (
-                          <div className="relative">
-                            <Input 
-                              value={formData.yield} 
-                              onChange={(e) => handleChange("yield", e.target.value)} 
-                              className="bg-gray-50/50 pr-8" 
-                              placeholder="Enter yield percentage"
-                            />
-                            <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm">%</span>
-                          </div>
-                        )}
-                      </div> */}
-
-                      {/* {formData.yield && (
-                        <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                          <div className="flex items-center space-x-2">
-                            <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
-                            <p className="text-sm text-blue-700">
-                              Current yield: <span className="font-semibold">{formData.yield}%</span>
-                            </p>
-                          </div>
-                        </div>
-                      ) : (
-                        <p className="text-sm text-gray-400 italic mt-2">No call history</p>
-                      )} */}
-                    </div>
+                   
 
                     {/* YIELD - Hidden for specific roles */}
                     {data && !["tele_caller", "land_executive", "feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
@@ -2892,11 +2615,10 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                     )}
 
 
-
-                    {/* YIELD CALCULATION INPUTS - Hidden for specific roles */}
+               
                     {!["tele_caller", "land_executive", "feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
-                      <div className="space-y-6 border-t pt-6">
-                        <Label className="text-sm font-medium text-gray-700">Yield Calculation Fields</Label>
+                      <div className="space-y-6 border-t pt-2">
+                        <Label className="text-md font-medium text-blue-800">Yield Calculation Fields</Label>
 
                         {/* 1️⃣ Site Area */}
                         <div className="space-y-3">
@@ -2937,22 +2659,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                           </div>
                         </div>
 
-                        {/* Area Calculation Indicator */}
-                        {/* {formData.areaValue && formData.areaUnit && (
-                          <div className="bg-blue-50 border border-blue-200 rounded-md p-3">
-                            <div className="flex items-center justify-between">
-                              <div className="text-sm">
-                                <span className="font-medium text-blue-800">Calculated Area:</span>
-                                <span className="ml-2 text-blue-700">
-                                  {calculateAreaInCents().toFixed(3)} cents
-                                </span>
-                              </div>
-                              <div className="text-xs text-blue-600">
-                                ✓ Auto-mapped to site areas
-                              </div>
-                            </div>
-                          </div>
-                        )} */}
+                       
 
                         {/* 2️⃣ Channel */}
                         <div className="space-y-3">
@@ -3403,8 +3110,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                           </div>
                         </div>
 
-                        {/* YIELD RESULTS - Visible only after calculation */}
-                        {yieldResult && yieldResult.yieldArea !== undefined && (
+                        {/* YIELD RESULTS - Visible only after calculation and not in view mode */}
+                        {yieldResult && yieldResult.yieldArea !== undefined && !viewMode && (
                           <div className="space-y-3 p-4 bg-green-50 border border-green-200 rounded-md">
                             <Label className="text-sm font-medium text-green-800">Yield Calculation Results</Label>
                             <div className="grid grid-cols-2 gap-4">
@@ -3444,7 +3151,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
             </div>
             {/* ===== TWO COLUMN ROW END ===== */}
             {!viewMode && (
-              <div className="flex justify-start gap-4 pb-8">
+              <div className="flex justify-start gap-4 pb-2">
                 <Button variant="outline" size="lg" onClick={onClose} className="bg-white border-gray-300" disabled={formLoading.submit}>
                   Cancel
                 </Button>
