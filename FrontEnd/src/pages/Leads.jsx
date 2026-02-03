@@ -2981,19 +2981,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                         <div className="space-y-3">
                           <Label className="text-sm font-medium text-gray-700">Road Area </Label>
                           <div className="grid grid-cols-2 gap-2">
-                            {data && (
-                              <div>
-                                <Label className="text-xs text-gray-600">Site Area (cents)</Label>
-                                <Input
-                                  type="number"
-                                  value={formData.roadSiteArea || ""}
-                                  onChange={(e) => handleChange("roadSiteArea", e.target.value)}
-                                  placeholder="Site area in cents"
-                                  disabled={true}
-                                  className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-50/50"}
-                                />
-                              </div>
-                            )}
+                            
                             <div>
                               <Label className="text-xs text-gray-600">Manual Road Area (cents)</Label>
                               <Input
@@ -3012,18 +3000,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                         <div className="space-y-3">
                           <Label className="text-sm font-medium text-gray-700"> OSR</Label>
                           <div className="grid grid-cols-3 gap-2">
-                            {data && (
-                              <div>
-                                <Label className="text-xs text-gray-600">Site Area(cents)</Label>
-                                <Input
-                                  type="number"
-                                  value={formData.osrSiteArea || ""}
-                                  readOnly
-                                  placeholder="Auto-calculated"
-                                  className={viewMode ? "bg-gray-100 cursor-not-allowed" : "bg-gray-100 cursor-not-allowed"}
-                                />
-                              </div>
-                            )}
+                           
                             <div>
                               <Label className="text-xs text-gray-600">Manual Road Area</Label>
                               <Input
@@ -3052,18 +3029,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                         <div className="space-y-3">
                           <Label className="text-sm font-medium text-gray-700"> TNEB </Label>
                           <div className="grid grid-cols-3 gap-2">
-                            {data && (
-                              <div>
-                                <Label className="text-xs text-gray-600">Site Area(cents)</Label>
-                                <Input
-                                  type="number"
-                                  value={formData.tnebSiteArea || ""}
-                                  readOnly
-                                  placeholder="Auto-calculated"
-                                  className="bg-gray-100 cursor-not-allowed"
-                                />
-                              </div>
-                            )}
+                            
                             <div>
                               <Label className="text-xs text-gray-600">Manual Road Area</Label>
                               <Input
@@ -3092,18 +3058,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                         <div className="space-y-3">
                           <Label className="text-sm font-medium text-gray-700">Local Body Deduction </Label>
                           <div className="grid grid-cols-3 gap-2">
-                            {data && (
-                              <div>
-                                <Label className="text-xs text-gray-600">Site Area</Label>
-                                <Input
-                                  type="number"
-                                  value={formData.localBodySiteArea || ""}
-                                  readOnly
-                                  placeholder="Auto-calculated"
-                                  className="bg-gray-100 cursor-not-allowed"
-                                />
-                              </div>
-                            )}
+                         
                             <div>
                               <Label className="text-xs text-gray-600">Manual Road Area</Label>
                               <Input
