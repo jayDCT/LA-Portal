@@ -912,12 +912,12 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         'analytics_team': 3,
         'feasibility_team': 4,
         'field_study_product_team': 5,
-        'management_md_1st_level': 6,
-        'l1_md': 7,
-        'cmo_cro': 8,
-        'legal': 9,
-        'liaison': 10,
-        'finance': 11,
+        'l1_md': 6,
+        'cmo_cro': 7,
+        'legal': 8,
+        'liaison': 9,
+        'finance': 10,
+        'management_md_1st_level': 11,
         'admin': 12
       }
 
@@ -2497,12 +2497,23 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                             <Label className="text-gray-600">Call Date</Label>
                             {viewMode ? (
                               <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                                {formData.callDate ? String(formData.callDate).slice(0, 10) : "-"}
+                                {calls?.length > 0 ? 
+                                  new Date(calls[0].created_at || calls[0].createdAt).toLocaleDateString('en-GB', {
+                                    day: '2-digit',
+                                    month: '2-digit',
+                                    year: 'numeric'
+                                  }) : 
+                                  (formData.callDate ? String(formData.callDate).slice(0, 10) : "-")
+                                }
                               </div>
                             ) : (
                               <Input
                                 type="date"
-                                value={formData.callDate ? String(formData.callDate).slice(0, 10) : ""}
+                                value={
+                                  calls?.length > 0 ? 
+                                  new Date(calls[0].created_at || calls[0].createdAt).toISOString().slice(0, 10) :
+                                  (formData.callDate ? String(formData.callDate).slice(0, 10) : "")
+                                }
                                 onChange={(e) => handleChange("callDate", e.target.value)}
                                 className="bg-gray-50/50"
                               />
@@ -2512,12 +2523,22 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                             <Label className="text-gray-600">Call Time</Label>
                             {viewMode ? (
                               <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                                {formData.callTime || "-"}
+                                {calls?.length > 0 ? 
+                                  new Date(calls[0].created_at || calls[0].createdAt).toLocaleTimeString() :
+                                  (formData.callTime || "-")
+                                }
                               </div>
                             ) : (
                               <Input
                                 type="time"
-                                value={formData.callTime || ""}
+                                value={
+                                  calls?.length > 0 ? 
+                                  new Date(calls[0].created_at || calls[0].createdAt).toLocaleTimeString('en-GB', {
+                                    hour: '2-digit',
+                                    minute: '2-digit'
+                                  }) :
+                                  (formData.callTime || "")
+                                }
                                 onChange={(e) => handleChange("callTime", e.target.value)}
                                 className="bg-gray-50/50"
                               />
@@ -2528,12 +2549,12 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                           <Label className="text-gray-600">Call Notes</Label>
                           {viewMode ? (
                             <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                              {formData.callNotes || "-"}
+                              {calls?.length > 0 ? (calls[0].note || "-") : (formData.callNotes || "-")}
                             </div>
                           ) : (
                             <Input
                               type="text"
-                              value={formData.callNotes || ""}
+                              value={calls?.length > 0 ? (calls[0].note || "") : (formData.callNotes || "")}
                               onChange={(e) => handleChange("callNotes", e.target.value)}
                               placeholder="Enter call notes..."
                               className="bg-gray-50/50"
@@ -2541,9 +2562,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                           )}
                         </div>
                       </div>
-
-                  
-
 
                       <div className="space-y-2">
                         <Label className="text-gray-700 font-medium">Remark</Label>
