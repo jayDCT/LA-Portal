@@ -88,9 +88,9 @@ function FirstTimePasswordChange() {
       setConfirmPassword('')
 
       // Redirect to dashboard after 2 seconds
-      setTimeout(() => {
+      // setTimeout(() => {
         navigate('/pages/dashboard')
-      }, 2000)
+      // }, 2000)
     } catch (err) {
       setError(err.message || 'Error updating password')
       console.error('Change password error:', err)
