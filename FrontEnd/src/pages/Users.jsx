@@ -435,6 +435,7 @@ function Users() {
                         value={fromDate}
                         onChange={(e) => setFromDate(e.target.value)}
                         className="w-[150px] border-gray-300"
+                        max={toDate || new Date().toISOString().split('T')[0]} // Prevent future dates and ensure From <= To
                       />
                     </TooltipTrigger>
                     <TooltipContent>
@@ -452,6 +453,8 @@ function Users() {
                         value={toDate}
                         onChange={(e) => setToDate(e.target.value)}
                         className="w-[150px] border-gray-300"
+                        min={fromDate} // Ensure To >= From
+                        max={new Date().toISOString().split('T')[0]} // Prevent future dates
                       />
                     </TooltipTrigger>
                     <TooltipContent>
