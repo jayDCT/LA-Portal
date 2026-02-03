@@ -380,7 +380,7 @@ function Users() {
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         className={`pl-10 border-gray-300 ${fromDate || toDate ? 'w-[600px]' : ''}`}
-                        style={fromDate || toDate ? {} : {width: "800px"}}
+                        style={fromDate || toDate ? {} : {width: "600px"}}
                       />
                     </TooltipTrigger>
                     <TooltipContent>

@@ -302,7 +302,7 @@ function Mediators() {
                 </Button>
                 <div>
                   <div className="flex items-center gap-3">
-                    <h1 className="text-3xl font-bold bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent">
+                    <h1 className="text-1xl font-bold bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent">
                       {selectedMediator ? "Edit Mediator" : "Add New Mediator"}
                     </h1>
                   </div>
@@ -715,7 +715,7 @@ function Mediators() {
                 </Button>
                 <div>
                   <div className="flex items-center gap-3">
-                    <h1 className="text-3xl font-bold bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent">
+                    <h1 className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent">
                       View Mediator
                     </h1>
                   </div>
@@ -870,7 +870,7 @@ function Mediators() {
                     </div>
                   </div>
 
-                  <div className="space-y-2">
+                  {/* <div className="space-y-2">
                     <Label className="text-slate-600 font-medium text-sm flex items-center gap-2">
                       <FileText className="h-3.5 w-3.5" />
                       Mediator ID
@@ -878,7 +878,7 @@ function Mediators() {
                     <div className="p-3 bg-gradient-to-br from-slate-50 to-blue-50/30 border border-slate-200 rounded-lg text-slate-800 font-mono text-xs">
                       {viewMediator._id || '-'}
                     </div>
-                  </div>
+                  </div> */}
                 </CardContent>
                 
                 <div className="border-t border-slate-100 px-8 py-4 bg-slate-50/50 flex justify-end gap-3">
@@ -1115,32 +1115,39 @@ function Mediators() {
                           </td>
                         
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" className="h-8 w-8 p-0">
-                                  <span className="sr-only">Open menu</span>
-                                  <MoreVertical className="h-4 w-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end">
-                                <DropdownMenuItem onClick={() => handleView(mediator)}>
-                                  <Eye className="mr-2 h-4 w-4" />
-                                  <span>View</span>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => handleEdit(mediator)}>
-                                  <Edit className="mr-2 h-4 w-4" />
-                                  <span>Edit</span>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  onClick={() => handleDeleteMediator(mediator)}
-                                  disabled={!canPerformAction(mediator, 'delete').enabled}
-                                  className="text-red-600"
-                                >
-                                  <Trash2 className="mr-2 h-4 w-4" />
-                                  <span>Delete</span>
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
+                          <DropdownMenu>
+  <DropdownMenuTrigger asChild>
+    <Button variant="ghost" className="h-8 w-8 p-0">
+      <span className="sr-only">Open menu</span>
+      <MoreVertical className="h-4 w-4" />
+    </Button>
+  </DropdownMenuTrigger>
+
+  <DropdownMenuContent
+    align="end"
+    className="bg-white text-gray-900 border border-gray-200 shadow-md"
+  >
+    <DropdownMenuItem onClick={() => handleView(mediator)}>
+      <Eye className="mr-2 h-4 w-4" />
+      <span>View</span>
+    </DropdownMenuItem>
+
+    <DropdownMenuItem onClick={() => handleEdit(mediator)}>
+      <Edit className="mr-2 h-4 w-4" />
+      <span>Edit</span>
+    </DropdownMenuItem>
+
+    <DropdownMenuItem
+      onClick={() => handleDeleteMediator(mediator)}
+      disabled={!canPerformAction(mediator, 'delete').enabled}
+      className="text-red-600 focus:bg-red-50"
+    >
+      <Trash2 className="mr-2 h-4 w-4" />
+      <span>Delete</span>
+    </DropdownMenuItem>
+  </DropdownMenuContent>
+</DropdownMenu>
+
                           </td>
                         </tr>
                       ))
