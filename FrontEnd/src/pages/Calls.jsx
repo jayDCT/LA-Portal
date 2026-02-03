@@ -182,7 +182,7 @@ export default function Calls() {
 
                 {/* Filters Card */}
                 <Card className="border-none shadow-sm bg-white p-3">
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+                    <div className={`grid gap-3 ${fromDate || toDate ? 'grid-cols-1 md:grid-cols-5' : 'grid-cols-1 md:grid-cols-4'}`}>
                         <div className="space-y-2">
                             <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500">Search</Label>
                             <div className="relative">
@@ -221,7 +221,7 @@ export default function Calls() {
                                     type="date"
                                     value={fromDate}
                                     onChange={(e) => setFromDate(e.target.value)}
-                                    className="pl-10 border-slate-200 focus:ring-indigo-500"
+                                    className="pl-10 border-slate-200 focus:ring-indigo-500 w-full"
                                     max={toDate || new Date().toISOString().split('T')[0]} // Prevent future dates and ensure From <= To
                                 />
                             </div>
@@ -235,7 +235,7 @@ export default function Calls() {
                                     type="date"
                                     value={toDate}
                                     onChange={(e) => setToDate(e.target.value)}
-                                    className="pl-10 border-slate-200 focus:ring-indigo-500"
+                                    className="pl-10 border-slate-200 focus:ring-indigo-500 w-full"
                                     min={fromDate} // Ensure To >= From
                                     max={new Date().toISOString().split('T')[0]} // Prevent future dates
                                 />
@@ -243,9 +243,9 @@ export default function Calls() {
                         </div>
 
                         {/* Clear Date Filters Button */}
-                        <div className="space-y-2">
-                            <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500 invisible">Actions</Label>
-                            {(fromDate || toDate) && (
+                        {(fromDate || toDate) && (
+                            <div className="space-y-2">
+                                <Label className="text-xs font-semibold uppercase tracking-wider text-slate-500">Actions</Label>
                                 <Button 
                                     variant="outline" 
                                     size="sm" 
@@ -258,8 +258,8 @@ export default function Calls() {
                                     <X className="h-4 w-4 mr-1" />
                                     Clear Dates
                                 </Button>
-                            )}
-                        </div>
+                            </div>
+                        )}
                     </div>
                 </Card>
 

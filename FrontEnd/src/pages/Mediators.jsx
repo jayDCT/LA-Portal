@@ -918,7 +918,7 @@ function Mediators() {
                       onClick={handleRefresh}
                       disabled={loading}
                     >
-                      <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
+                      {/* <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} /> */}
                       Refresh
                     </Button>
                   </TooltipTrigger>
