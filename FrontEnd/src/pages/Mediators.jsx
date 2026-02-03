@@ -51,6 +51,8 @@ function Mediators() {
   const [locationFilter, setLocationFilter] = useState("all");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;//checked
 
   const { handleDelete, canPerformAction, confirmModal } = useEntityAction('mediator');
 
@@ -58,6 +60,11 @@ function Mediators() {
     fetchMediators();
     fetchTypes();
   }, []);
+
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, selectedExecutive, locationFilter, dateFrom, dateTo]);
 
   // Extract unique locations from mediators for dropdown
   const uniqueLocations = [...new Set(mediators
@@ -144,6 +151,12 @@ function Mediators() {
 
     return matchesSearch && matchesExecutive && matchesLocation && matchesDateFrom && matchesDateTo;
   });
+
+  // Calculate pagination
+  const totalPages = Math.ceil(filteredMediators.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedMediators = filteredMediators.slice(startIndex, endIndex);
 
   const handleInputChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -277,8 +290,6 @@ function Mediators() {
       await deleteMediator(mediator._id);
     }, mediator.name);
   };
-
-
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -794,7 +805,7 @@ function Mediators() {
                       Type
                     </Label>
                     <div className="p-3 bg-gradient-to-br from-slate-50 to-blue-50/30 border border-slate-200 rounded-lg">
-                      <span className="inline-flex px-3 py-1 rounded-full text-xs font-medium bg-indigo-100 text-indigo-700 border border-indigo-200">
+                      <span className="inline-flex px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-100 text-indigo-700 border border-indigo-200">
                         {viewMediator.category || '-'}
                       </span>
                     </div>
@@ -1084,7 +1095,7 @@ function Mediators() {
                         </td>
                       </tr>
                     ) : (
-                      filteredMediators.map((mediator) => (
+                      paginatedMediators.map((mediator) => (
                         <tr key={mediator._id} className="hover:bg-gray-50">
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                             {mediator.mediator_id || 'N/A'}
@@ -1159,26 +1170,44 @@ function Mediators() {
               {/* Pagination */}
               <div className="px-6 py-3 flex items-center justify-between border-t border-gray-200">
                 <div className="text-sm text-gray-700">
-                  Showing <span className="font-medium">1</span> to <span className="font-medium">{Math.min(filteredMediators.length, 10)}</span> of{' '}
+                  Showing <span className="font-medium">{startIndex + 1}</span> to <span className="font-medium">{Math.min(endIndex, filteredMediators.length)}</span> of{' '}
                   <span className="font-medium">{filteredMediators.length}</span> results
                 </div>
                 <div className="flex space-x-2">
                   <Button 
                     variant="outline" 
                     size="sm" 
-                    disabled={true}
+                    onClick={() => setCurrentPage(1)}
+                    disabled={currentPage === 1}
+                  >
+                    First
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                    disabled={currentPage === 1}
                   >
                     Previous
                   </Button>
                   <span className="px-3 py-1 text-sm text-gray-600 flex items-center">
-                    Page 1 of 1
+                    Page {currentPage} of {totalPages || 1}
                   </span>
                   <Button 
                     variant="outline" 
                     size="sm"
-                    disabled={true}
+                    onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                    disabled={currentPage === totalPages || totalPages === 0}
                   >
                     Next
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => setCurrentPage(totalPages)}
+                    disabled={currentPage === totalPages || totalPages === 0}
+                  >
+                    Last
                   </Button>
                 </div>
               </div>
