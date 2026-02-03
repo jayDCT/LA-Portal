@@ -794,11 +794,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     // Store original data for change tracking (deep clone to avoid reference issues)
     setOriginalData(JSON.parse(JSON.stringify(hydratedData)))
 
-    // Populate site areas after data is hydrated
-    setTimeout(() => {
-      populateSiteAreas();
-    }, 0);
-  }, [data, calls]) // Re-run when data or calls change
+  }, [data?._id, calls?.length, calls?.[0]?._id, calls?.[0]?.updatedAt]) // Re-run when data ID or calls change (using IDs/length to avoid reference loops)
 
   // Calculate area in cents from areaValue and areaUnit
   const calculateAreaInCents = useCallback(() => {
