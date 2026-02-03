@@ -36,7 +36,7 @@ import toast from "react-hot-toast";
 
 import DateFilter from "@/components/ui/datefilter";
 import { Button } from "@/components/ui/button";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, X } from "lucide-react";
 
 /* -------------------- DONUT CHART -------------------- */
 
@@ -408,6 +408,23 @@ function Dashboard() {
                 disabled={loading}
               />
             </div>
+
+            {/* Clear Date Filters Button */}
+            {(fromDate || toDate) && (
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => {
+                  setFromDate("");
+                  setToDate("");
+                }}
+                disabled={loading}
+                className="text-gray-600 border-gray-300"
+              >
+                <X className="h-4 w-4 mr-1" />
+                Clear Dates
+              </Button>
+            )}
           </div>
         </div>
 

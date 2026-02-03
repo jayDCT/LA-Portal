@@ -6,7 +6,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { Search, Plus, Edit, Trash2, Eye, MoreVertical, RefreshCw, ChevronLeft } from "lucide-react";
+import { Search, Plus, Edit, Trash2, Eye, MoreVertical, RefreshCw, ChevronLeft, X } from "lucide-react";
 import { useUsers } from "../context/UsersContext";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { useEntityAction } from "@/hooks/useEntityAction";
@@ -300,9 +300,9 @@ function Users() {
                       onClick={fetchUsers}
                       disabled={loading}
                     >
-                      <RefreshCw
+                      {/* <RefreshCw
                         className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`}
-                      />
+                      /> */}
                       Refresh
                     </Button>
                   </TooltipTrigger>
@@ -349,11 +349,11 @@ function Users() {
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <Input
-                       style={{width:"800px"}}
                         placeholder="Search users..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="pl-10 border-gray-300"
+                        className={`pl-10 border-gray-300 ${fromDate || toDate ? 'w-[600px]' : ''}`}
+                        style={fromDate || toDate ? {} : {width: "800px"}}
                       />
                     </TooltipTrigger>
                     <TooltipContent>
@@ -448,6 +448,30 @@ function Users() {
                     </TooltipContent>
                   </Tooltip>
                 </div>
+
+                {/* Clear Date Filters Button */}
+                {(fromDate || toDate) && (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        onClick={() => {
+                          setFromDate("");
+                          setToDate("");
+                        }}
+                        disabled={loading}
+                        className="text-gray-600 border-gray-300"
+                      >
+                        <X className="h-4 w-4 mr-1" />
+                        Clear Dates
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      Clear all date filters
+                    </TooltipContent>
+                  </Tooltip>
+                )}
 
                 {/* <Tooltip>
                   <TooltipTrigger asChild>
