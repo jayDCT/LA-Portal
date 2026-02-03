@@ -13,6 +13,7 @@ import { useEntityAction } from "@/hooks/useEntityAction";
 import toast from "react-hot-toast";
 import { formatDisplayDate, safeDate } from "@/utils/dateUtils";
 import PhoneInput from "@/components/ui/PhoneInput";
+import Modal from '@/components/ui/modal';
 
 function Users() {
   // Get users data and functions from context
@@ -44,6 +45,9 @@ function Users() {
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
+
+  // Delete dialog state
+  const [deleteDialog, setDeleteDialog] = useState({ open: false, type: '', item: null });
 
   // Entity action hook for status-aware delete
   const { handleDelete, canPerformAction, confirmModal } = useEntityAction('user');
@@ -249,6 +253,13 @@ function Users() {
       await deleteUser(userId);
     } catch (err) {
       console.error(err);
+    }
+  };
+
+  const deleteItem = async (type, itemId) => {
+    if (type === 'user' && itemId) {
+      await handleDeleteUser(itemId);
+      setDeleteDialog({ open: false, type: '', item: null });
     }
   };
 
@@ -663,13 +674,11 @@ function Users() {
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 onClick={() => {
-                                  if (
-                                    window.confirm(
-                                      `Are you sure you want to delete "${user.name}"?`
-                                    )
-                                  ) {
-                                    handleDeleteUser(user.user_id);
-                                  }
+                                  setDeleteDialog({ 
+                                    open: true, 
+                                    type: 'user', 
+                                    item: { id: user.user_id, name: user.name } 
+                                  });
                                 }}
                                 className="cursor-pointer text-red-600"
                               >
@@ -741,18 +750,25 @@ function Users() {
       )}
 
       {mode === "add" && (
-        // <div className="min-h-screen bg-gray-50 p-6">
-          <div className="rounded-lg shadow-md p-6">
-            {/* <Button
-              variant="outline"
-              onClick={() => setMode("list")}
-              className="mb-4"
-            >
-              ← Back to Users
-            </Button> */}
-            {/* <h2 className="text-xl font-semibold mb-1">Add New User</h2> */}
-
-          
+        <div className="min-h-screen bg-slate-50/50 p-4 md:p-8">
+          <div className="max-w-7xl mx-auto space-y-6">
+            <div className="flex items-center justify-between mb-8">
+              <div>
+                <Button
+                  variant="outline"
+                  onClick={() => setMode("list")}
+                  className="mb-4"
+                >
+                  ← Back to Users
+                </Button>
+                <div className="flex items-center gap-0">
+                  <div>
+                    <h1 className="text-3xl font-bold text-gray-900 tracking-tight">Add New User</h1>
+                    <p className="text-gray-500 text-sm mt-1">Create a new user account with the details below.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
 
             <Card className="border-0 shadow-md bg-white overflow-hidden">
               <div className="h-2 bg-indigo-500 w-full" />
@@ -918,7 +934,7 @@ function Users() {
               </div>
             </Card>
           </div>
-        // </div>
+        </div>
       )}
 
       {mode === "edit" && (
@@ -936,7 +952,7 @@ function Users() {
             </Button>
             <h2 className="text-xl font-semibold mb-6">Edit User</h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-4">
+            {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-4">
               <div className="space-y-2">
                 <Label htmlFor="edit-name">Name</Label>
                 <Input
@@ -1091,7 +1107,7 @@ function Users() {
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
-            </div>
+            </div> */}
 
             <Card className="border-0 shadow-md bg-white overflow-hidden">
               <div className="h-2 bg-indigo-500 w-full" />
@@ -1270,26 +1286,28 @@ function Users() {
         <div className="min-h-screen bg-slate-50/50 p-4 md:p-8">
           <div className="max-w-7xl mx-auto space-y-6">
             <div className="flex items-center justify-between mb-8">
-              <div className="flex items-center gap-4">
-                <Button 
-                  variant="outline" 
-                  size="icon" 
+              <div>
+                <Button
+                  variant="outline"
                   onClick={() => {
                     setMode("list");
                     setSelectedUser(null);
-                  }} 
-                  className="bg-white shadow-sm hover:bg-gray-100"
+                  }}
+                  className="mb-4"
                 >
-                  <ChevronLeft className="h-5 w-5 text-gray-600" />
+                  ← Back to Users
                 </Button>
-                <div>
-                  <h1 className="text-3xl font-bold text-gray-900 tracking-tight">View User</h1>
-                  <p className="text-gray-500 text-sm mt-1">View the user details below.</p>
+                <div className="flex items-center gap-0">
+                  <div>
+                    <h1 className="text-3xl font-bold text-gray-900 tracking-tight">View User</h1>
+                    <p className="text-gray-500 text-sm mt-1">View the user details below.</p>
+                  </div>
                 </div>
               </div>
             </div>
 
             <Card className="border-0 shadow-md bg-white overflow-hidden">
+              
               <div className="h-2 bg-indigo-500 w-full" />
               <CardHeader>
                 <CardTitle className="text-xl text-gray-800">User Information</CardTitle>
@@ -1366,6 +1384,31 @@ function Users() {
           </div>
         </div>
       )}
+
+      {/* Delete Confirmation Modal */}
+      <Modal open={deleteDialog.open} onClose={() => setDeleteDialog({ open: false, type: '', item: null })}>
+        <div className="space-y-4" onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            deleteItem(deleteDialog.type, deleteDialog.item?.id);
+          }
+        }}>
+          <h2 className="text-xl font-bold text-red-600">Delete User</h2>
+          <p className="text-gray-700">
+            Are you sure you want to delete <strong>"{deleteDialog.item?.name || ''}"</strong>?
+          </p>
+          <p className="text-sm text-gray-500">This action cannot be undone.</p>
+          <div className="flex justify-end space-x-2">
+            <Button variant="outline" onClick={() => setDeleteDialog({ open: false, type: '', item: null })}>Cancel</Button>
+            <Button 
+              variant="destructive" 
+              onClick={() => deleteItem(deleteDialog.type, deleteDialog.item?.id)}
+            >
+              Delete
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }
