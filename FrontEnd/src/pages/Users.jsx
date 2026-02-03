@@ -619,7 +619,11 @@ function Users() {
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                          {formatDisplayDate(user.created_at)}
+                          {user.created_at ? new Date(user.created_at).toLocaleDateString('en-US', { 
+                            month: 'short', 
+                            day: '2-digit', 
+                            year: 'numeric' 
+                          }) : '-'}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm">
                           <DropdownMenu>

@@ -143,43 +143,38 @@ export default function Calls() {
     }, [calls, searchTerm, userFilter, fromDate, toDate])
 
     return (
-        <div className="min-h-screen bg-slate-50/50 p-4 md:p-8">
-            <div
-                className="max-w-7xl mx-auto space-y-6"
-            >
-                {/* Header */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="min-h-screen bg-gray-50">
+            {/* Header */}
+            <div className="bg-white border-b px-8 py-4">
+                <div className="flex items-center justify-between max-w-[1600px] mx-auto">
                     <div>
-                        <h1 className="text-1xl font-bold text-gray-900 tracking-tight flex items-center gap-3">
-                            <Phone className="h-8 w-8 text-indigo-600" />
-                            Call History
-                        </h1>
-                        <p className="text-gray-500 text-sm mt-1">
-                            View and manage all communication history with leads.
-                        </p>
+                        <h1 className="text-2xl font-semibold text-indigo-700">Call History</h1>
+                        <p className="text-sm text-gray-500 mt-1">Call history list · Last updated today</p>
                     </div>
                     <div className="flex items-center gap-3">
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={async () => {
-                                    try {
-                                        await fetchCalls()
-                                        toast.success(`Refreshed ${apiCalls.length} calls`)
-                                    } catch (err) {
-                                        toast.error('Failed to refresh calls')
-                                        console.error('Error refreshing calls:', err)
-                                    }
-                                }}
-                                disabled={loading}
-                                className="bg-white hover:bg-slate-50 border-slate-200"
-                            >
-                                {/* <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} /> */}
-                                Refresh
-                            </Button>
+                        <Button
+                            variant="ghost"
+                            className="text-gray-700"
+                            onClick={async () => {
+                                try {
+                                    await fetchCalls()
+                                    toast.success(`Refreshed ${apiCalls.length} calls`)
+                                } catch (err) {
+                                    toast.error('Failed to refresh calls')
+                                    console.error('Error refreshing calls:', err)
+                                }
+                            }}
+                            disabled={loading}
+                        >
+                            {/* <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} /> */}
+                            Refresh
+                        </Button>
                     </div>
                 </div>
+            </div>
 
+            {/* Main Content */}
+            <div className="max-w-[1600px] mx-auto px-8 py-6">
                 {/* Filters Card */}
                 <Card className="border-none shadow-sm bg-white p-3">
                     <div className={`grid gap-3 ${fromDate || toDate ? 'grid-cols-1 md:grid-cols-5' : 'grid-cols-1 md:grid-cols-4'}`}>
