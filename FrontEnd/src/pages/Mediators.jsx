@@ -40,7 +40,7 @@ import PhoneInput from "@/components/ui/PhoneInput";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 function Mediators() {
-  const { mediators, loading, error, fetchMediators, createMediator, updateMediator, deleteMediator } = useMediators();
+  const { mediators, loading, error, fetchMediators, refetchMediators, createMediator, updateMediator, deleteMediator } = useMediators();
   const { masters, fetchTypes } = useMaster();
   const [open, setOpen] = useState(false);
   const [selectedMediator, setSelectedMediator] = useState(null);
@@ -263,7 +263,7 @@ function Mediators() {
     setLocationFilter("all");
     setDateFrom("");
     setDateTo("");
-    fetchMediators();
+    refetchMediators();
   };
 
   const clearFilters = () => {
@@ -1044,10 +1044,10 @@ function Mediators() {
                     <Button
                       variant="ghost"
                       className="text-gray-700"
-                      onClick={handleRefresh}
+                      onClick={refetchMediators}
                       disabled={loading}
                     >
-                      {/* <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} /> */}
+                      <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
                       Refresh
                     </Button>
                   </TooltipTrigger>
