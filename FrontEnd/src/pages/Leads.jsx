@@ -2520,7 +2520,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                     <CardContent className="space-y-6">
                       {/* Calls Section */}
                       <div className="space-y-4">
-                        <Label className="text-gray-700 font-medium">Calls</Label>
+                      
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div className="space-y-2">
                             <Label className="text-gray-600">Call Date</Label>
