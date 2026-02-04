@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { dashboardAPI } from '../services/api';
+import { getUserId, getUserRole, getUserData } from '../utils/authStorage';
 
 const DashboardContext = createContext(null);
 
@@ -28,9 +29,36 @@ export const DashboardProvider = ({ children }) => {
   const [filters, setFilters] = useState({});
   const [isInitialized, setIsInitialized] = useState(false);
 
+  // Get user data from sessionStorage
+  const getUserFromStorage = () => {
+    const userId = getUserId();
+    let userRole = getUserRole();
+    
+    // Fallback: try to get userRole from stored user data
+    if (!userRole) {
+      const userData = getUserData();
+      if (userData) {
+        try {
+          const parsedUser = JSON.parse(userData);
+          userRole = parsedUser.role;
+          console.log('Got userRole from stored user data:', userRole);
+        } catch (error) {
+          console.error('Failed to parse user data for role:', error);
+        }
+      }
+    }
+    
+    console.log('Retrieved from storage - userId:', userId, 'userRole:', userRole);
+    return { userId, userRole };
+  };
+
   // Initial data fetch on mount
   useEffect(() => {
-    fetchDashboardData();
+    // Only fetch if user is authenticated (userId exists)
+    const { userId } = getUserFromStorage();
+    if (userId) {
+      fetchDashboardData();
+    }
   }, []);
 
   // Fetch dashboard data from API
@@ -39,7 +67,18 @@ export const DashboardProvider = ({ children }) => {
       setLoading(true);
       setError(null);
       
-      const response = await dashboardAPI.getDashboardData(dashboardFilters);
+      // Get user data from sessionStorage
+      const { userId, userRole } = getUserFromStorage();
+      
+      // Automatically add userId for non-ADMIN users
+      const finalFilters = { ...dashboardFilters };
+      if (userRole !== 'admin' && userId) {
+        finalFilters.userId = userId;
+        console.log('Auto-adding userId for non-ADMIN user:', userId);
+      }
+      
+      console.log('Final dashboard filters:', finalFilters);
+      const response = await dashboardAPI.getDashboardData(finalFilters);
       setDashboardData(response);
     } catch (err) {
       console.error('❌ Dashboard API - Error:', err);

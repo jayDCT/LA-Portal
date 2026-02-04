@@ -193,12 +193,6 @@ export const getDashboardStats = async (req, res) => {
 
     const result = dashboardData[0];
 
-    console.log("Complete result object:", JSON.stringify(result, null, 2));
-    console.log("callsAggregation:", JSON.stringify(callsAggregation, null, 2));
-    console.log("totalCalls:", callsAggregation.totalCalls);
-    console.log("todayCalls:", callsAggregation.todayCalls);
-    console.log("yesterdayCalls:", callsAggregation.yesterdayCalls);
-
     // Convert arrays to key-value objects
     const formatCounts = (arr) =>
       arr.reduce((acc, item) => {
