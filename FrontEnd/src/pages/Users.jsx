@@ -6,6 +6,14 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Search, Plus, Edit, Trash2, Eye, MoreVertical, RefreshCw, ChevronLeft, X } from "lucide-react";
 import { useUsers } from "../context/UsersContext";
 import { useMaster } from "../context/Mastercontext";
@@ -489,69 +497,63 @@ function Users() {
 
               {/* Table */}
               <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b bg-gray-50">
-                      {/* <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        ID
-                      </th> */}
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <Table className="w-full">
+                  <TableHeader>
+                    <TableRow className="border-b bg-gray-50">
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Name
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Role
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Phone
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Email
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Location
-                      </th>
-                      <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Status
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Registered Date
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Action
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody className="bg-white divide-y divide-gray-200">
                     {paginatedUsers.map((user) => (
-                      <tr
+                      <TableRow
                         key={user.user_id}
                         className="hover:bg-gray-50 transition-colors"
                       >
-                        {/* <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                          {user.user_id}
-                        </td> */}
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                           {user.name}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm">
+                        </TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm">
                           <span
-                            className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${getCategoryColor(
+                            className={`inline-flex px-2 sm:px-3 py-1 rounded-full text-xs font-medium ${getCategoryColor(
                               user.role
                             )} capitalize`}
                           >
                             {user.role}
                           </span>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                        </TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                           {user.phone_number}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                        </TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                           {user.email}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                        </TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                           {user.location || 'N/A'}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm">
+                        </TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm">
                           <div className="flex items-center justify-center gap-3">
                             <Tooltip>
                               <TooltipTrigger asChild>
@@ -601,15 +603,15 @@ function Users() {
                               </TooltipContent>
                             </Tooltip>
                           </div>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                        </TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                           {user.created_at ? new Date(user.created_at).toLocaleDateString('en-US', { 
                             month: 'short', 
                             day: '2-digit', 
                             year: 'numeric' 
                           }) : '-'}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm">
+                        </TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm">
                           <DropdownMenu>
                             <Tooltip>
                               <TooltipTrigger asChild>
@@ -660,11 +662,11 @@ function Users() {
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
 
               {loading && (
