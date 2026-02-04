@@ -428,6 +428,12 @@ function Dashboard() {
                 onClick={() => {
                   setFromDate("");
                   setToDate("");
+                  // Force immediate filter update with cleared dates
+                  updateFilters({
+                    fromDate: undefined,
+                    toDate: undefined,
+                    location: selectedLocation.name !== "All Locations" ? selectedLocation.name : undefined
+                  });
                 }}
                 disabled={loading}
                 className="text-gray-600 border-gray-300"
