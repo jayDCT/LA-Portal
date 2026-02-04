@@ -654,8 +654,8 @@ export default function LeadsPage() {
     ) : (
         /* Main page content when not editing or viewing */
         <div className="min-h-screen bg-gray-50">
-          <div className="bg-white border-b px-4 sm:px-8 py-4">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 max-w-400 mx-auto">
+          <div className="bg-white border-b px-8 py-4">
+            <div className="flex items-center justify-between max-w-400 mx-auto">
               <div>
                 <h1 className="text-2xl font-semibold text-indigo-700">Leads</h1>
                 <p className="text-sm text-gray-500 mt-1">Leads list · Last updated today</p>
@@ -663,7 +663,7 @@ export default function LeadsPage() {
               <div className="flex items-center gap-3">
                 <Button 
                   variant="ghost" 
-                  className="text-gray-700 flex-1 sm:flex-initial" 
+                  className="text-gray-700" 
                   onClick={async () => {
                     // const loadingToast = toast.loading('Refreshing leads...');
                     try {
@@ -690,7 +690,7 @@ export default function LeadsPage() {
                 </Button>
                 {canCreateLead && (
                   <Button 
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white flex-1 sm:flex-initial" 
+                    className="bg-indigo-600 hover:bg-indigo-700 text-white" 
                     onClick={handleCreate}
                     title="Create new lead"
                   >
@@ -702,214 +702,199 @@ export default function LeadsPage() {
             </div>
           </div>
 
-          <div className="max-w-400 mx-auto px-4 sm:px-8 py-6">
+          <div className="max-w-400 mx-auto px-8 py-6">
             <Card className="bg-white shadow-sm">
-              {/* Responsive Filter Section */}
-              <div className="p-4 sm:p-6 border-b space-y-4">
-                {/* First Row: Search and CSV Download */}
-                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-                  <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
-                    <Input
-                      placeholder="Search leads..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-10 border-gray-300 w-full"
-                    />
-                  </div>
+              <div className="p-6 border-b flex flex-wrap gap-4 items-center">
+                <div className="relative flex-1 min-w-62.5">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
+                  <Input
+                    placeholder="Search leads..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10 border-gray-300"
+                  />
+                </div>
 
-                  {/* CSV Download Button */}
-                  <Button
-                    variant="outline"
-                    onClick={handleDownloadCSV}
-                    disabled={filteredLeads.length === 0}
-                    className="hover:bg-indigo-50 w-full sm:w-auto"
-                    title="Download leads as CSV"
+               
+
+                {/* Location Filter */}
+                <div className="flex items-center gap-2">
+                  <Label className="text-sm text-gray-600 whitespace-nowrap">Location:</Label>
+                  <Select
+                    value={selectedLocation}
+                    onValueChange={(value) => {
+                      setSelectedLocation(value);
+                      setCurrentPage(1); // Reset to first page when filter changes
+                    }}
                   >
-                    <Download className="h-4 w-4 sm:mr-2" />
-                    <span className="sm:inline">CSV</span>
+                    <SelectTrigger className="w-[150px] border-gray-300">
+                      <SelectValue placeholder="Select location" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-white border border-gray-200 shadow-lg">
+                      <SelectItem value="all">All Locations</SelectItem>
+                      {uniqueLeadLocations.map((location, index) => (
+                        <SelectItem key={index} value={location}>
+                          {location}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
+                  <Input 
+                    type="date" 
+                    value={dateFrom} 
+                    onChange={(e) => {
+                      setDateFrom(e.target.value);
+                      setCurrentPage(1); // Reset to first page when filter changes
+                    }} 
+                    className="w-37.5 border-gray-300" 
+                    max={dateTo || new Date().toISOString().split('T')[0]} // Prevent future dates and ensure From <= To
+                  />
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Label className="text-sm text-gray-600 whitespace-nowrap">To:</Label>
+                  <Input 
+                    type="date" 
+                    value={dateTo} 
+                    onChange={(e) => {
+                      setDateTo(e.target.value);
+                      setCurrentPage(1); // Reset to first page when filter changes
+                    }} 
+                    className="w-37.5 border-gray-300" 
+                    min={dateFrom} // Ensure To >= From
+                    max={new Date().toISOString().split('T')[0]} // Prevent future dates
+                  />
+                </div>
+                 {/* CSV Download Button */}
+                 <Button
+                  variant="outline"
+                  onClick={handleDownloadCSV}
+                  disabled={filteredLeads.length === 0}
+                  className=" hover:bg-indigo-50"
+                  title="Download leads as CSV"
+                >
+                  <Download className="h-4 w-4 mr-0" />
+                  
+                </Button>
+
+                {/* Clear Date Filters Button */}
+                {(dateFrom || dateTo) && (
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => {
+                      setDateFrom("");
+                      setDateTo("");
+                      setCurrentPage(1);
+                    }}
+                    className="text-gray-600 border-gray-300"
+                  >
+                    <X className="h-4 w-4 mr-1" />
+                    Clear Dates
                   </Button>
-                </div>
-
-                {/* Second Row: Location and Date Filters */}
-                <div className="flex flex-col lg:flex-row gap-3 lg:gap-4">
-                  {/* Location Filter */}
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
-                    <Label className="text-sm text-gray-600 whitespace-nowrap sm:min-w-[70px]">Location:</Label>
-                    <Select
-                      value={selectedLocation}
-                      onValueChange={(value) => {
-                        setSelectedLocation(value);
-                        setCurrentPage(1);
-                      }}
-                    >
-                      <SelectTrigger className="w-full sm:w-[180px] border-gray-300">
-                        <SelectValue placeholder="Select location" />
-                      </SelectTrigger>
-                      <SelectContent className="bg-white border border-gray-200 shadow-lg">
-                        <SelectItem value="all">All Locations</SelectItem>
-                        {uniqueLeadLocations.map((location, index) => (
-                          <SelectItem key={index} value={location}>
-                            {location}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  {/* Date Filters Container */}
-                  <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 flex-1">
-                    {/* Date From Filter */}
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 flex-1">
-                      <Label className="text-sm text-gray-600 whitespace-nowrap sm:min-w-[45px]">From:</Label>
-                      <Input 
-                        type="date" 
-                        value={dateFrom} 
-                        onChange={(e) => {
-                          setDateFrom(e.target.value);
-                          setCurrentPage(1);
-                        }} 
-                        className="w-full border-gray-300" 
-                        max={dateTo || new Date().toISOString().split('T')[0]}
-                      />
-                    </div>
-
-                    {/* Date To Filter */}
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 flex-1">
-                      <Label className="text-sm text-gray-600 whitespace-nowrap sm:min-w-[30px]">To:</Label>
-                      <Input 
-                        type="date" 
-                        value={dateTo} 
-                        onChange={(e) => {
-                          setDateTo(e.target.value);
-                          setCurrentPage(1);
-                        }} 
-                        className="w-full border-gray-300" 
-                        min={dateFrom}
-                        max={new Date().toISOString().split('T')[0]}
-                      />
-                    </div>
-
-                    {/* Clear Date Filters Button */}
-                    {(dateFrom || dateTo) && (
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
-                        onClick={() => {
-                          setDateFrom("");
-                          setDateTo("");
-                          setCurrentPage(1);
-                        }}
-                        className="text-gray-600 border-gray-300 w-full sm:w-auto sm:self-center"
-                      >
-                        <X className="h-4 w-4 mr-1" />
-                        Clear Dates
-                      </Button>
-                    )}
-                  </div>
-                </div>
+                )}
               </div>
 
-              <div className="overflow-x-auto -mx-4 sm:mx-0">
-                <div className="inline-block min-w-full align-middle">
-                  <table className="min-w-full divide-y divide-gray-200">
-                    <thead>
-                      <tr className="border-b bg-gray-50">
-                        <th className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
-                        <th className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
-                        <th className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</th>
-                        <th className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
-                        <th className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Zone</th>
-                        <th className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Property</th>
-                        <th className="px-3 sm:px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Lead Stage</th>
-                        <th className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr className="border-b bg-gray-50">
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Zone</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Property</th>
+                      <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Lead Stage</th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-gray-200">
+                    {  console.log("paginatedLeads", paginatedLeads)}
+                    {paginatedLeads.map((lead) => (
+                    
+                      <tr key={lead._id || lead.id || `lead-${Math.random()}`} className="hover:bg-gray-50 transition-colors">
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{lead.lead_id || lead.id || "—"}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{lead.name}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.phone}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.location || "—"}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.zone || "—"}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.property}</td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-center">
+                          <span className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${
+                            String(lead.lead_stage) == "Enquired" ? "bg-blue-100 text-blue-700" :
+                            String(lead.lead_stage) == "Lead allocated" ? "bg-purple-100 text-purple-700" :
+                            String(lead.lead_stage) == "First called" ? "bg-green-100 text-green-700" :
+                            String(lead.lead_stage) == "Site visit" ? "bg-emerald-100 text-emerald-700" :
+                            String(lead.lead_stage) == "lost" ? "bg-red-100 text-red-700" :
+                            String(lead.lead_stage) == "hold" ? "bg-amber-100 text-amber-700" :
+                            String(lead.lead_stage) == "pending" ? "bg-orange-100 text-orange-700" :
+                            
+                            "bg-gray-100 text-gray-700"
+                          }`}>
+                            {lead.lead_stage || "—"}</span>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                                <MoreVertical className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="bg-white border shadow-lg">
+                              <DropdownMenuItem 
+                                onClick={() => handleView(lead)} 
+                                className="cursor-pointer"
+                                disabled={isFetchingLead}
+                              >
+                                <Eye className="h-4 w-4 mr-2" />
+                                View
+                              </DropdownMenuItem>
+                              <DropdownMenuItem 
+                                onClick={() => handleEdit(lead)} 
+                                className="cursor-pointer"
+                                disabled={isFetchingLead}
+                              >
+                                <Edit className="h-4 w-4 mr-2" />
+                                Edit
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() => handleDeleteLead(lead)}
+                                className="cursor-pointer text-red-600 hover:bg-red-50"
+                              >
+                                <Trash2 className="h-4 w-4 mr-2" />
+                                Delete
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </td>
                       </tr>
-                    </thead>
-                    <tbody className="bg-white divide-y divide-gray-200">
-                      {  console.log("paginatedLeads", paginatedLeads)}
-                      {paginatedLeads.map((lead) => (
-                      
-                        <tr key={lead._id || lead.id || `lead-${Math.random()}`} className="hover:bg-gray-50 transition-colors">
-                          <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-900">{lead.lead_id || lead.id || "—"}</td>
-                          <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-900">{lead.name}</td>
-                          <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.phone}</td>
-                          <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.location || "—"}</td>
-                          <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.zone || "—"}</td>
-                          <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.property}</td>
-                          <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-center">
-                            <span className={`inline-flex px-2 sm:px-3 py-1 rounded-full text-xs font-medium ${
-                              String(lead.lead_stage) == "Enquired" ? "bg-blue-100 text-blue-700" :
-                              String(lead.lead_stage) == "Lead allocated" ? "bg-purple-100 text-purple-700" :
-                              String(lead.lead_stage) == "First called" ? "bg-green-100 text-green-700" :
-                              String(lead.lead_stage) == "Site visit" ? "bg-emerald-100 text-emerald-700" :
-                              String(lead.lead_stage) == "lost" ? "bg-red-100 text-red-700" :
-                              String(lead.lead_stage) == "hold" ? "bg-amber-100 text-amber-700" :
-                              String(lead.lead_stage) == "pending" ? "bg-orange-100 text-orange-700" :
-                              
-                              "bg-gray-100 text-gray-700"
-                            }`}>
-                              {lead.lead_stage || "—"}</span>
-                          </td>
-                          <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm">
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                                  <MoreVertical className="h-4 w-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="bg-white border shadow-lg">
-                                <DropdownMenuItem 
-                                  onClick={() => handleView(lead)} 
-                                  className="cursor-pointer"
-                                  disabled={isFetchingLead}
-                                >
-                                  <Eye className="h-4 w-4 mr-2" />
-                                  View
-                                </DropdownMenuItem>
-                                <DropdownMenuItem 
-                                  onClick={() => handleEdit(lead)} 
-                                  className="cursor-pointer"
-                                  disabled={isFetchingLead}
-                                >
-                                  <Edit className="h-4 w-4 mr-2" />
-                                  Edit
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  onClick={() => handleDeleteLead(lead)}
-                                  className="cursor-pointer text-red-600 hover:bg-red-50"
-                                >
-                                  <Trash2 className="h-4 w-4 mr-2" />
-                                  Delete
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                    ))}
+                  </tbody>
+                </table>
               </div>
 
               {/* {loading && <div className="text-center py-12 text-gray-500"><p>Loading leads...</p></div>} */}
               {error && <div className="text-center py-12 text-red-500"><p>Error: {error}</p></div>}
               {!loading && !error && filteredLeads.length === 0 && <div className="text-center py-12 text-gray-500"><p>No leads found matching your criteria.</p></div>}
 
-              <div className="px-4 sm:px-6 py-4 border-t flex flex-col sm:flex-row items-center justify-between gap-4">
-                <p className="text-sm text-gray-600 text-center sm:text-left">
-                  Showing {startIndex + 1} to {Math.min(endIndex, filteredLeads.length)} of {filteredLeads.length} results
-                </p>
-                <div className="flex gap-2 w-full sm:w-auto justify-center">
+              <div className="px-6 py-4 border-t flex items-center justify-between">
+                <p className="text-sm text-gray-600">Showing {startIndex + 1} to {Math.min(endIndex, filteredLeads.length)} of {filteredLeads.length} results</p>
+                <div className="flex gap-2">
                   <Button 
                     variant="outline" 
                     size="sm" 
                     disabled={currentPage === 1}
                     onClick={() => setCurrentPage(currentPage - 1)}
-                    className="text-gray-700 flex-1 sm:flex-initial"
+                    className="text-gray-700"
                   >
                     Previous
                   </Button>
-                  <span className="px-3 py-1 text-sm text-gray-600 flex items-center whitespace-nowrap">
+                  <span className="px-3 py-1 text-sm text-gray-600 flex items-center">
                     Page {currentPage} of {totalPages}
                   </span>
                   <Button 
@@ -917,7 +902,7 @@ export default function LeadsPage() {
                     size="sm" 
                     disabled={currentPage === totalPages}
                     onClick={() => setCurrentPage(currentPage + 1)}
-                    className="text-gray-700 flex-1 sm:flex-initial"
+                    className="text-gray-700"
                   >
                     Next
                   </Button>
