@@ -3300,7 +3300,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                                     {/* Message bubble */}
                                     <div className={`relative px-3 py-1.5 rounded-2xl ${
                                       isCurrentUser 
-                                        ? 'bg-blue-500 text-white rounded-br-sm' 
+                                        ? 'bg-indigo-500 text-white rounded-br-sm' 
                                         : 'bg-gray-100 text-gray-800 rounded-bl-sm'
                                     } shadow-sm`}>
                                       {/* Call note */}
@@ -3329,7 +3329,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                                       {/* Tail for chat bubble */}
                                       <div className={`absolute bottom-0 w-3 h-3 ${
                                         isCurrentUser 
-                                          ? 'bg-blue-500 right-0 transform translate-x-1 translate-y-1 rotate-45' 
+                                          ? 'bg-indigo-500 right-0 transform translate-x-1 translate-y-1 rotate-45' 
                                           : 'bg-gray-100 left-0 transform -translate-x-1 translate-y-1 rotate-45'
                                       }`}></div>
                                     </div>
@@ -3338,8 +3338,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                                   {/* Current user label */}
                                   {isCurrentUser && (
                                     <div className="flex items-center justify-end gap-2 mt-1 px-1">
-                                      <span className="text-xs text-blue-600 font-medium">You</span>
-                                      <div className="w-6 h-6 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center text-white text-xs font-medium">
+                                      <span className="text-xs text-indigo-600 font-medium">You</span>
+                                      <div className="w-6 h-6 bg-gradient-to-br from-indigo-400 to-indigo-600 rounded-full flex items-center justify-center text-white text-xs font-medium">
                                         {(getCurrentUserInfo()?.name || 'U').charAt(0).toUpperCase()}
                                       </div>
                                     </div>
