@@ -2601,57 +2601,10 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                   </Card>
                 )}
               </div>
-              {/* RIGHT COLUMN – CALL HISTORY */}
+              {/* RIGHT COLUMN – YIELD CARD */}
               <div className="lg:col-span-4 space-y-3">
-                <Card className="max-h-[30vh] border-0  bg-white sticky top-[5px] z-20 mb-2">
-                  <CardHeader>
-                    <CardTitle className="text-md text-blue-800">Call History</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-3">
-                    <div>
-                      <div className="h-[20vh] overflow-y-auto border border-gray-200 rounded-lg bg-gray-50/50 p-3 mb-2">
-                        {calls?.length > 0 ? (
-                          <div className="space-y-2">
-                            {calls.map((call, idx) => (
-                              <div key={idx} className="p-3 border rounded-lg bg-white text-sm shadow-sm">
-                                <div className="flex justify-between items-start mb-2">
-                                  <p className="font-medium">
-                                    {new Date(call.created_at || call.createdAt).toLocaleDateString()}
-                                  </p>
-                                  <span className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded-full">
-                                    {call.role || 'Call'}
-                                  </span>
-                                </div>
-                                <p className="text-xs text-gray-500 mt-1">
-                                  {new Date(call.created_at || call.createdAt).toLocaleTimeString()}
-                                </p>
-                                {call.note && (
-                                  <div className="mt-2 p-2 bg-gray-50 rounded text-xs text-gray-700">
-                                    <span className="font-medium">Summary:</span> {call.note}
-                                  </div>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        ) : (
-                          <div className="flex flex-col items-center justify-center max-h-[30vh] text-gray-500">
-                            <div className="text-center">
-                              <div className="text-lg font-medium mb-2">
-                                {data ? "No call history available" : "New lead - No calls yet"}
-                              </div>
-                              <div className="text-sm">
-                                {data ? "This lead has no recorded calls" : "Start making calls to see them here"}
-                              </div>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
                 {/* YIELD CARD */}
-                <Card className="border-0 shadow-md bg-white sticky top-[330px] mt-2 mb-4 max-h-[40vh] flex flex-col">
+                <Card className="border-0 shadow-md bg-white sticky top-[80px] mt-2 mb-4 max-h-[40vh] flex flex-col z-50">
                   <CardContent className="flex-1 overflow-y-auto">
 
 
@@ -3156,12 +3109,66 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                       </div>
                     )}</CardContent>
                 </Card>
+
+                {/* CALL HISTORY */}
+                <Card className="max-h-[30vh] border-0 bg-white sticky top-[400px] z-40 mb-2">
+                  <CardHeader>
+                    <CardTitle className="text-md text-blue-800">Call History</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <div>
+                      <div className="h-[20vh] overflow-y-auto border border-gray-200 rounded-lg bg-gray-50/50 p-3 mb-2">
+                        {calls?.length > 0 ? (
+                          <div className="space-y-2">
+                            {calls.map((call, idx) => (
+                              <div key={idx} className="p-3 border rounded-lg bg-white text-sm shadow-sm">
+                                <div className="flex justify-between items-start mb-2">
+                                  <p className="font-medium">
+                                    {new Date(call.created_at || call.createdAt).toLocaleDateString()}
+                                  </p>
+                                  <span className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded-full">
+                                    {call.role || 'Call'}
+                                  </span>
+                                </div>
+                                <p className="text-xs text-gray-500 mt-1">
+                                  {new Date(call.created_at || call.createdAt).toLocaleTimeString()}
+                                </p>
+                                {call.note && (
+                                  <div className="mt-2 p-2 bg-gray-50 rounded text-xs text-gray-700">
+                                    <span className="font-medium">Summary:</span> {call.note}
+                                  </div>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="flex flex-col items-center justify-center max-h-[30vh] text-gray-500">
+                            <div className="text-center">
+                              <div className="text-lg font-medium mb-2">
+                                {data ? "No call history available" : "New lead - No calls yet"}
+                              </div>
+                              <div className="text-sm">
+                                {data ? "This lead has no recorded calls" : "Start making calls to see them here"}
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
               </div>
             </div>
             {/* ===== TWO COLUMN ROW END ===== */}
             {!viewMode && (
               <div className="flex justify-start gap-4 pb-2">
-                <Button variant="outline" size="lg" onClick={onClose} className="bg-white border-gray-300" disabled={formLoading.submit}>
+                <Button
+                  variant="outline"
+                  size="lg"
+                  onClick={onClose}
+                  className="bg-white border-gray-300"
+                  disabled={formLoading.submit}
+                >
                   Cancel
                 </Button>
                 <Button size="lg" onClick={handleSubmit} className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 shadow-lg" disabled={formLoading.submit}>
