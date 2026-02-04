@@ -3226,16 +3226,16 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
 
                 {/* CALL HISTORY - Chat Style */}
                 <Card className="max-h-[40vh] border-0 bg-white shadow-sm">
-                  <CardHeader className="bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-t-lg">
+                  <CardHeader className="bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-t-lg py-3">
                     <CardTitle className="text-md font-medium flex items-center gap-2">
                       <div className="w-2 h-2 bg-blue-300 rounded-full animate-pulse"></div>
                       Call History
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="p-0">
-                    <div className="h-[30vh] overflow-y-auto bg-gradient-to-b from-gray-50 to-white">
+                    <div className="h-[32vh] overflow-y-auto bg-gradient-to-b from-gray-50 to-white">
                       {calls?.length > 0 ? (
-                        <div className="p-4 space-y-3">
+                        <div className="p-2 space-y-1">
                           {[...calls].reverse().map((call, idx) => {
                             const isCurrentUser = call.name === getCurrentUserInfo()?.name;
                             // Use user-entered call date and time, fallback to creation timestamp if not available
@@ -3272,23 +3272,23 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                             }
                             
                             return (
-                              <div key={idx} className="space-y-2">
+                              <div key={idx} className="space-y-1">
                                 {/* Date separator */}
                                 {(idx === 0 || new Date(calls[calls.length - 1 - idx].created_at || calls[calls.length - 1 - idx].createdAt).toDateString() !== callDate.toDateString()) && (
-                                  <div className="flex items-center justify-center my-3">
-                                    <div className="bg-gray-200 text-gray-600 text-xs px-3 py-1 rounded-full">
+                                  <div className="flex items-center justify-center my-1">
+                                    <div className="bg-gray-200 text-gray-600 text-xs px-2 py-0.5 rounded-full">
                                       {dateLabel}
                                     </div>
                                   </div>
                                 )}
                                 
                                 {/* Chat bubble */}
-                                <div className={`flex ${isCurrentUser ? 'justify-end' : 'justify-start'} mb-2`}>
+                                <div className={`flex ${isCurrentUser ? 'justify-end' : 'justify-start'} mb-1`}>
                                   <div className={`max-w-[70%] ${isCurrentUser ? 'order-2' : 'order-1'}`}>
                                     {/* User info */}
                                     {!isCurrentUser && (
-                                      <div className="flex items-center gap-2 mb-1 px-1">
-                                        <div className="w-6 h-6 bg-gradient-to-br from-indigo-400 to-indigo-600 rounded-full flex items-center justify-center text-white text-xs font-medium">
+                                      <div className="flex items-center gap-1 mb-0.5 px-1">
+                                        <div className="w-5 h-5 bg-gradient-to-br from-indigo-400 to-indigo-600 rounded-full flex items-center justify-center text-white text-xs font-medium">
                                           {(call.name || call.role || 'U').charAt(0).toUpperCase()}
                                         </div>
                                         <span className="text-xs text-gray-600 font-medium">
@@ -3298,7 +3298,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                                     )}
                                     
                                     {/* Message bubble */}
-                                    <div className={`relative px-4 py-2 rounded-2xl ${
+                                    <div className={`relative px-3 py-1.5 rounded-2xl ${
                                       isCurrentUser 
                                         ? 'bg-blue-500 text-white rounded-br-sm' 
                                         : 'bg-gray-100 text-gray-800 rounded-bl-sm'
@@ -3332,18 +3332,18 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                                           ? 'bg-blue-500 right-0 transform translate-x-1 translate-y-1 rotate-45' 
                                           : 'bg-gray-100 left-0 transform -translate-x-1 translate-y-1 rotate-45'
                                       }`}></div>
-                                    </div> 
+                                    </div>
+                                  </div> 
                                     
-                                    {/* Current user label */}
-                                    {isCurrentUser && (
-                                      <div className="flex items-center justify-end gap-2 mt-1 px-1">
-                                        <span className="text-xs text-blue-600 font-medium">You</span>
-                                        <div className="w-6 h-6 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center text-white text-xs font-medium">
-                                          {(getCurrentUserInfo()?.name || 'U').charAt(0).toUpperCase()}
-                                        </div>
+                                  {/* Current user label */}
+                                  {isCurrentUser && (
+                                    <div className="flex items-center justify-end gap-2 mt-1 px-1">
+                                      <span className="text-xs text-blue-600 font-medium">You</span>
+                                      <div className="w-6 h-6 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center text-white text-xs font-medium">
+                                        {(getCurrentUserInfo()?.name || 'U').charAt(0).toUpperCase()}
                                       </div>
-                                    )}
-                                  </div>
+                                    </div>
+                                  )}
                                 </div>
                               </div>
                             );
