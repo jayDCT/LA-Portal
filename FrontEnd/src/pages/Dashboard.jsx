@@ -502,6 +502,7 @@ function Dashboard() {
             ))}
           </div>
         </section>
+        
 
         {/* WIDE CARDS */}
         <section className="mb-1">
@@ -523,38 +524,18 @@ function Dashboard() {
             </div>
           </div>
 
-          {/* Calls Section */}
-          <div className="p-2">
-            <div className="mb-1 flex items-center gap-3">
-              {/* <div className="rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500 p-3 shadow-lg">
-                <Phone className="h-6 w-6 text-white" />
-              </div> */}
-              <div>
-                <h3 className="text-lg font-bold text-purple-900">Call Activity</h3>
-                {/* <p className="text-sm text-purple-700 font-medium">Monitor your communication metrics</p> */}
-              </div>
-            </div>
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-              <WideMetricCard icon={Phone} label="Total Calls" value={totalCallsCount} tone="purple" />
-              <WideMetricCard icon={Phone} label="Today's Calls" value={todayCallsCount} tone="info" />
-              <WideMetricCard icon={Phone} label="Yesterday's Calls" value={yesterdayCallsCount} tone="destructive" />
-            </div>
-          </div>
-        </section>
-
-        {/* STATUS CARDS */}
-        <section>
+          <section>
           <div className="p-3">
             <div className="mb-1 flex items-center gap-3">
               <div>
                 <h3 className="text-lg font-bold text-slate-900">Lead Stages</h3>
               </div>
             </div>
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
               <StatusCard 
                 icon={BadgeCheck} 
                 label="Enquired" 
-                value={leadStageCounts.Enquired || 0} 
+                value={leadStageCounts.Enquired || 0}
                 tone="success" 
               />
               <StatusCard 
@@ -584,6 +565,27 @@ function Dashboard() {
             </div>
           </div>
         </section>
+          {/* Calls Section */}
+          <div className="p-2">
+            <div className="mb-1 flex items-center gap-3">
+              {/* <div className="rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500 p-3 shadow-lg">
+                <Phone className="h-6 w-6 text-white" />
+              </div> */}
+              <div>
+                <h3 className="text-lg font-bold text-purple-900">Call Activity</h3>
+                {/* <p className="text-sm text-purple-700 font-medium">Monitor your communication metrics</p> */}
+              </div>
+            </div>
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+              <WideMetricCard icon={Phone} label="Total Calls" value={totalCallsCount} tone="purple" />
+              <WideMetricCard icon={Phone} label="Today's Calls" value={todayCallsCount} tone="info" />
+              <WideMetricCard icon={Phone} label="Yesterday's Calls" value={yesterdayCallsCount} tone="destructive" />
+            </div>
+          </div>
+        </section>
+
+        {/* STATUS CARDS */}
+      
 
       </div>
     </div>
