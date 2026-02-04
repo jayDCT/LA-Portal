@@ -370,9 +370,9 @@ function Dashboard() {
 
   return (
     <div className="min-h-full bg-white">
-      <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6">
+      <div className="mx-auto max-w-[1400px] px-4 py-3 sm:px-6">
         {/* HEADER + FILTERS */}
-        <div className="mb-4 flex items-start justify-between">
+        <div className="mb-1 flex items-start justify-between">
           {/* LEFT SIDE - Title */}
           <div>
             <div className="text-xl font-bold text-indigo-700">
@@ -485,7 +485,7 @@ function Dashboard() {
                 }
               }}
               disabled={loading}
-              className="h-10 px-4 bg-white/60 border-slate-200 hover:bg-white/80 text-slate-600 hover:text-slate-800 transition-all duration-200 shadow-sm"
+              className="h-8 px-4 bg-white/60 border-slate-200 hover:bg-white/80 text-slate-600 hover:text-slate-800 transition-all duration-200 shadow-sm"
             >
               Refresh
             </Button>
