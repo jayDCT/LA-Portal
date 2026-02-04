@@ -429,9 +429,35 @@ export const LeadsProvider = ({ children }) => {
       
       if (!callDateValue) {
         nextErrors.callDate = "Call date is required when call notes are entered";
+      } else {
+        // Validate that call date is not in the future
+        const selectedDate = new Date(callDateValue);
+        const today = new Date();
+        today.setHours(23, 59, 59, 999); // End of today
+        if (selectedDate > today) {
+          nextErrors.callDate = "Call date cannot be in the future";
+        }
       }
+      
       if (!callTimeValue) {
         nextErrors.callTime = "Call time is required when call notes are entered";
+      } else if (callDateValue) {
+        // Validate that call date + time is not in the future
+        const selectedDate = new Date(callDateValue);
+        const [hours, minutes] = callTimeValue.split(':').map(Number);
+        const callDateTime = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate(), hours || 0, minutes || 0);
+        const now = new Date();
+        
+        // Check if selected date is today
+        const isToday = selectedDate.toDateString() === now.toDateString();
+        
+        if (callDateTime > now) {
+          if (isToday) {
+            nextErrors.callTime = "Call time cannot be in the future for today";
+          } else {
+            nextErrors.callTime = "Call time cannot be in the future";
+          }
+        }
       }
     }
 

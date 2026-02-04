@@ -1,5 +1,5 @@
 //view mode popups (not a popup).... 
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
@@ -20,7 +20,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   const { mediators, loading: mediatorsLoading, fetched: mediatorsFetched, fetchMediators } = useMediators()
   const { users, loading: usersLoading, fetchUsers } = useUsers()
   const { masters, loading: stagesLoading, fetchStages } = useMaster()
-  const { formError, formLoading, clearFormError, getCurrentUserRole, setFormError, transformLeadPayload, submitLeadForm, validateLeadForm } = useLeads()
+  const { formError, formLoading, clearFormError, getCurrentUserRole, getCurrentUserInfo, setFormError, transformLeadPayload, submitLeadForm, validateLeadForm } = useLeads()
   const { yieldResult, calculateYieldPercentage, updateYieldData, updateNestedYieldData } = useYield()
 
   // Helper function to check if a field is editable
@@ -40,12 +40,12 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     "analytics_team",
     "feasibility_team",
     "field_study_product_team",
-    "management_md_1st_level",
     "l1_md",
     "cmo_cro",
     "legal",
     "liaison",
     "finance",
+     "management_md_1st_level",
     "admin"
   ]
 
@@ -56,12 +56,12 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     'analytics_team': 3,
     'feasibility_team': 4,
     'field_study_product_team': 5,
-    'management_md_1st_level': 6,
-    'l1_md': 7,
-    'cmo_cro': 8,
-    'legal': 9,
-    'liaison': 10,
-    'finance': 11,
+    'l1_md': 6,
+    'cmo_cro': 7,
+    'legal': 8,
+    'liaison': 9,
+    'finance': 10,
+    'management_md_1st_level': 11,
     'admin': 12
   }
 
@@ -91,6 +91,17 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     const currentUserRole = getCurrentUserRole()
     return role !== currentUserRole
   }
+
+  const [currentStage, setCurrentStage] = useState("tele_caller");
+  const [stepperStageName, setStepperStageName] = useState(() => getCurrentUserRole() || 'tele_caller');
+  const [forceUpdate, setForceUpdate] = useState(0);
+
+  const stepperStageNameRef = useRef(stepperStageName);
+
+  // Update ref when stepperStageName changes
+  useEffect(() => {
+    stepperStageNameRef.current = stepperStageName;
+  }, [stepperStageName]);
 
   const [formData, setFormData] = useState({
     // Basic Lead Information
@@ -864,6 +875,9 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   }, [calculateAreaInCents, updateNestedYieldData]);
 
   const handleChange = useCallback((key, value) => {
+    if (key === 'assignedTo') {
+      // assignedTo changed
+    }
     setFormData(prev => ({ ...prev, [key]: value }))
 
     // Clear error for this field when user starts typing
@@ -960,32 +974,91 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     }
   };
 
+  // Initialize currentStage based on assignedTo when component mounts or data changes
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (data && data.assignedTo) {
+        // Edit mode: use existing assignedTo value
+        const assignedRole = Array.isArray(data.assignedTo) && data.assignedTo.length > 0 
+          ? data.assignedTo[0].role 
+          : data.assignedTo || "tele_caller";
+        setCurrentStage(assignedRole);
+        setStepperStageName(assignedRole); // Set stepper stage name for edit mode
+      } else {
+        // Create mode: use current user's role as default, or form's assignedTo if set
+        const currentUserRole = getCurrentUserRole();
+        const initialRole = formData.assignedTo || currentUserRole;
+        setCurrentStage(initialRole);
+        setStepperStageName(initialRole); // Set stepper stage name
+        
+        // Also notify parent of initial step
+        if (onStepChange) {
+          const roleToStepMap = {
+            'tele_caller': 1,
+            'land_executive': 2,
+            'analytics_team': 3,
+            'feasibility_team': 4,
+            'field_study_product_team': 5,
+            'l1_md': 6,
+            'cmo_cro': 7,
+            'legal': 8,
+            'liaison': 9,
+            'finance': 10,
+            'management_md_1st_level': 11,
+            'admin': 12
+          };
+          const stepNumber = roleToStepMap[initialRole];
+          if (stepNumber) {
+            onStepChange(stepNumber);
+          }
+        }
+      }
+    }, 100); // 100ms delay
+
+    return () => clearTimeout(timer);
+  }, [data, formData.assignedTo, onStepChange]);
+
   // Update currentStep when assignedTo changes to sync with LeadStepper
   useEffect(() => {
     if (formData.assignedTo && onStepChange) {
-      // Find the step number for the assigned role
       const roleToStepMap = {
         'tele_caller': 1,
         'land_executive': 2,
         'analytics_team': 3,
         'feasibility_team': 4,
         'field_study_product_team': 5,
-        'l1_md': 6,
-        'cmo_cro': 7,
-        'legal': 8,
-        'liaison': 9,
-        'finance': 10,
-        'management_md_1st_level': 11,
+        'management_md_1st_level': 6,
+        'l1_md': 7,
+        'cmo_cro': 8,
+        'legal': 9,
+        'liaison': 10,
+        'finance': 11,
         'admin': 12
       }
 
       const stepNumber = roleToStepMap[formData.assignedTo]
       if (stepNumber) {
-        onStepChange(stepNumber)
+        setCurrentStage(formData.assignedTo);
+        setStepperStageName(formData.assignedTo); // Update stepper stage name
+        
+        // Force a re-render to ensure LeadStepper gets the latest value
+        setForceUpdate(prev => prev + 1);
+        
+        // Small delay to ensure state update completes before calling onStepChange
+        setTimeout(() => {
+          onStepChange(stepNumber);
+        }, 10);
       }
     }
-  }, [formData.assignedTo, onStepChange])
+  }, [formData.assignedTo, onStepChange]);
 
+  const handleLocationChange = (value) => {
+    setFormData((prev) => ({ ...prev, location: value, zone: "", area: "" }))
+  }
+
+  const handleZoneChange = (value) => {
+    setFormData((prev) => ({ ...prev, zone: value, area: "" }))
+  }
 
   const handleFileChange = (key, file) => {
     if (file) {
@@ -1010,29 +1083,43 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     setFormData((prev) => ({ ...prev, [key]: file || null }))
   }
 
-  // Prevent wheel behavior on number inputs
-  useEffect(() => {
-    const handleWheel = (e) => {
-      if (e.target.type === 'number') {
-        e.preventDefault();
+  const handleSubmit = async () => {
+    try {
+      setIsSubmitting(true);
+
+      // Calculate site areas and get updated form data immediately
+      const updatedFormData = calculateSiteAreasForPayload();
+
+      const leadPayload = transformLeadPayload(updatedFormData, data, users);
+
+      const files = {
+        ...(updatedFormData.checkFMBSketch && updatedFormData.fileFMBSketch ? { fmb_sketch: updatedFormData.fileFMBSketch } : {}),
+        ...(updatedFormData.checkPattaChitta && updatedFormData.filePattaChitta ? { patta_chitta: updatedFormData.filePattaChitta } : {}),
+        ...(formData.checkPattaChitta && formData.filePattaChitta ? { patta_chitta: formData.filePattaChitta } : {}),
       }
-    };
 
-    // Add event listener to the document
-    document.addEventListener('wheel', handleWheel, { passive: false });
+      const result = await submitLeadForm(formData, data, files, users);
 
-    // Cleanup on unmount
-    return () => {
-      document.removeEventListener('wheel', handleWheel);
-    };
-  }, []);
+      // Call onSubmit if provided (for backward compatibility)
+      if (onSubmit) {
+        try {
+          await onSubmit(leadPayload, files);
 
-  const handleLocationChange = (value) => {
-    setFormData((prev) => ({ ...prev, location: value, zone: "", area: "" }))
-  }
-
-  const handleZoneChange = (value) => {
-    setFormData((prev) => ({ ...prev, zone: value, area: "" }))
+          if (Object.keys(files).length > 0) {
+            toast.success('Files uploaded successfully', { duration: 2000 })
+          }
+        } catch (onSubmitError) {
+          throw onSubmitError // Re-throw to be caught by outer catch
+        }
+      }
+    } catch (error) {
+      // Set validation errors if they exist
+      if (error.validationErrors) {
+        setErrors(error.validationErrors)
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   const getOptions = useCallback(
@@ -1099,46 +1186,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     return formData;
   }, [formData]);
 
-  const handleSubmit = async () => {
-    try {
-      setIsSubmitting(true);
-
-      // Calculate site areas and get updated form data immediately
-      const updatedFormData = calculateSiteAreasForPayload();
-
-      const leadPayload = transformLeadPayload(updatedFormData, data, users);
-
-      const files = {
-        ...(updatedFormData.checkFMBSketch && updatedFormData.fileFMBSketch ? { fmb_sketch: updatedFormData.fileFMBSketch } : {}),
-        ...(updatedFormData.checkPattaChitta && updatedFormData.filePattaChitta ? { patta_chitta: updatedFormData.filePattaChitta } : {}),
-        ...(formData.checkPattaChitta && formData.filePattaChitta ? { patta_chitta: formData.filePattaChitta } : {}),
-      }
-
-      const result = await submitLeadForm(formData, data, files, users);
-
-      // Call onSubmit if provided (for backward compatibility)
-      if (onSubmit) {
-        try {
-          await onSubmit(leadPayload, files);
-
-          if (Object.keys(files).length > 0) {
-            toast.success('Files uploaded successfully', { duration: 2000 })
-          }
-        } catch (onSubmitError) {
-          throw onSubmitError // Re-throw to be caught by outer catch
-        }
-      }
-    } catch (error) {
-      // Set validation errors if they exist
-      if (error.validationErrors) {
-        setErrors(error.validationErrors)
-      }
-      console.error("Submit error:", error)
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
-
   // CSS for disabling all inputs except Lead Stage when editableFields is restricted
   const getFormWrapperClass = () => {
     if (editableFields && editableFields.length > 0 && !editableFields.includes('*')) {
@@ -1147,39 +1194,33 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     return ''
   }
 
-  const CheckboxTile = ({ label, checked, onChange }) => (
-    <label
-      className={`
-        flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-all duration-200
-        ${checked ? "bg-indigo-50 border-indigo-200 shadow-sm" : "bg-white border-gray-200 hover:border-indigo-200 hover:bg-gray-50"}
-      `}
-    >
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        className="w-4 h-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500"
-        disabled={viewMode}
-      />
-      <span className={`text-sm font-medium ${checked ? "text-indigo-900" : "text-gray-600"}`}>{label}</span>
-    </label>
-  )
-
-  const ReadonlyField = ({ label, value, children }) => (
-    <div className="space-y-2">
-      <Label className="text-gray-700 font-medium">{label}</Label>
-      {children || (
-        <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-          {value || "-"}
-        </div>
-      )}
-    </div>
-  )
-
+  // SectionHeader component for consistent section headers
   const SectionHeader = ({ title, icon: Icon }) => (
     <div className="flex items-center gap-2 mb-4 pb-2 border-b border-gray-100">
       {Icon && <Icon className="w-5 h-5 text-indigo-600" />}
       <h3 className="font-semibold text-lg text-gray-800">{title}</h3>
+    </div>
+  )
+
+  // CheckboxTile component for consistent checkbox styling
+  const CheckboxTile = ({ label, checked, onChange, disabled = false }) => (
+    <div className={`flex items-center space-x-3 p-3 border rounded-lg transition-all ${
+      checked 
+        ? 'bg-indigo-50 border-indigo-200' 
+        : 'bg-gray-50 border-gray-200 hover:bg-gray-100'
+    } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}>
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        disabled={disabled}
+        className="w-4 h-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 focus:ring-2"
+      />
+      <label className={`text-sm font-medium ${
+        checked ? 'text-indigo-900' : 'text-gray-700'
+      } ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
+        {label}
+      </label>
     </div>
   )
 
@@ -1220,10 +1261,13 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       {stepperOnly ? (
         <div className="w-full">
           <LeadStepper
+            key={`stepper-${formData.assignedTo || getCurrentUserRole() || 'tele_caller'}`}
             stageName={(() => {
-              const assignedRole = Array.isArray(formData.assignedTo) ? formData.assignedTo[0]?.role : formData.assignedTo;
-              const currentRole = Array.isArray(formData.currentRole) ? formData.currentRole[0]?.role : formData.currentRole;
-              return assignedRole || currentRole || "tele_caller";
+              const assignedTo = formData.assignedTo;
+              const stepperStage = stepperStageName;
+              const currentUserRole = getCurrentUserRole();
+              const stageName = stepperStage || assignedTo || currentUserRole || 'tele_caller';
+              return stageName;
             })()}
             currentStep={currentStep}
             className="w-full"
@@ -1237,11 +1281,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
           {!hideStepper && (
             <div className="w-full">
               <LeadStepper
-                stageName={(() => {
-                  const assignedRole = Array.isArray(formData.assignedTo) ? formData.assignedTo[0]?.role : formData.assignedTo;
-                  const currentRole = Array.isArray(formData.currentRole) ? formData.currentRole[0]?.role : formData.currentRole;
-                  return assignedRole || currentRole || "tele_caller";
-                })()}
+                key={`stepper-${formData.assignedTo || getCurrentUserRole() || 'tele_caller'}`}
+                stageName={formData.assignedTo || getCurrentUserRole() || 'tele_caller'}
                 currentStep={currentStep}
                 className="w-full"
                 isNewLead={!data}
@@ -2571,6 +2612,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                                   value={formData.calls?.length > 0 && formData.calls[0].callDate ? String(formData.calls[0].callDate).slice(0, 10) : (formData.callDate ? String(formData.callDate).slice(0, 10) : "")}
                                   onChange={(e) => handleCallChange("callDate", e.target.value)}
                                   className={`bg-gray-50/50 ${errors.callDate ? "border-red-500" : ""}`}
+                                  max={new Date().toISOString().split('T')[0]} // Prevent future dates
                                 />
                                 {errors.callDate && (
                                   <p className="text-red-500 text-xs mt-1">{errors.callDate}</p>
@@ -2592,8 +2634,41 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                                 <Input
                                   type="time"
                                   value={formData.calls?.length > 0 && formData.calls[0].callTime ? formData.calls[0].callTime : (formData.callTime || "")}
-                                  onChange={(e) => handleCallChange("callTime", e.target.value)}
+                                  onChange={(e) => {
+  const callDateValue = formData.calls?.length > 0 && formData.calls[0].callDate ? formData.calls[0].callDate : formData.callDate;
+  const selectedTime = e.target.value;
+  
+  // Check if selected date is today and time is in the future
+  if (callDateValue && selectedTime) {
+    const selectedDate = new Date(callDateValue);
+    const today = new Date();
+    
+    if (selectedDate.toDateString() === today.toDateString()) {
+      const [hours, minutes] = selectedTime.split(':').map(Number);
+      const selectedDateTime = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate(), hours || 0, minutes || 0);
+      
+      if (selectedDateTime > today) {
+        // Prevent future time selection
+        e.target.value = formData.callTime || ""; // Reset to previous value
+        return;
+      }
+    }
+  }
+  
+  handleCallChange("callTime", e.target.value);
+}}
                                   className={`bg-gray-50/50 ${errors.callTime ? "border-red-500" : ""}`}
+                                  max={(() => {
+                                    const callDateValue = formData.calls?.length > 0 && formData.calls[0].callDate ? formData.calls[0].callDate : formData.callDate;
+                                    if (callDateValue) {
+                                      const selectedDate = new Date(callDateValue);
+                                      const today = new Date();
+                                      if (selectedDate.toDateString() === today.toDateString()) {
+                                        return today.toTimeString().slice(0, 5); // Current time in HH:MM format
+                                      }
+                                    }
+                                    return ""; // No max for past dates
+                                  })()}
                                 />
                                 {errors.callTime && (
                                   <p className="text-red-500 text-xs mt-1">{errors.callTime}</p>
@@ -2643,10 +2718,10 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
               {/* RIGHT COLUMN – YIELD CARD */}
               <div className="lg:col-span-4 space-y-3">
                 {/* SINGLE STICKY CONTAINER */}
-                <div className="sticky top-[80px] space-y-3 z-50">
+                <div className="sticky top-[80px] space-y-3 z-40">
                   {/* YIELD CARD */}
-                  <Card className="border-0 shadow-md bg-white max-h-[40vh] flex flex-col">
-                  <CardContent className="flex-1 overflow-y-auto">
+                  <Card className="border-0 shadow-md bg-white max-h-[35vh] flex flex-col">
+                  <CardContent className="flex-1 overflow-y-auto p-4">
 
 
                     {/* YIELD - Hidden for specific roles */}
@@ -3149,50 +3224,148 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                     )}</CardContent>
                 </Card>
 
-                {/* CALL HISTORY */}
-                <Card className="max-h-[30vh] border-0 bg-white">
-                  <CardHeader>
-                    <CardTitle className="text-md text-blue-800">Call History</CardTitle>
+                {/* CALL HISTORY - Chat Style */}
+                <Card className="max-h-[40vh] border-0 bg-white shadow-sm">
+                  <CardHeader className="bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-t-lg py-3">
+                    <CardTitle className="text-md font-medium flex items-center gap-2">
+                      <div className="w-2 h-2 bg-blue-300 rounded-full animate-pulse"></div>
+                      Call History
+                    </CardTitle>
                   </CardHeader>
-                  <CardContent className="space-y-3">
-                    <div>
-                      <div className="h-[20vh] overflow-y-auto border border-gray-200 rounded-lg bg-gray-50/50 p-3 mb-2">
-                        {calls?.length > 0 ? (
-                          <div className="space-y-2">
-                            {calls.map((call, idx) => (
-                              <div key={idx} className="p-3 border rounded-lg bg-white text-sm shadow-sm">
-                                <div className="flex justify-between items-start mb-2">
-                                  <p className="font-medium">
-                                    {new Date(call.created_at || call.createdAt).toLocaleDateString()}
-                                  </p>
-                                  <span className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded-full">
-                                    {call.name && call.role ? `${call.name} (${call.role})` : call.role || 'Call'}
-                                  </span>
-                                </div>
-                                <p className="text-xs text-gray-500 mt-1">
-                                  {new Date(call.created_at || call.createdAt).toLocaleTimeString()}
-                                </p>
-                                {call.note && (
-                                  <div className="mt-2 p-2 bg-gray-50 rounded text-xs text-gray-700">
-                                    <span className="font-medium">Summary:</span> {call.note}
+                  <CardContent className="p-0">
+                    <div className="h-[32vh] overflow-y-auto bg-gradient-to-b from-gray-50 to-white">
+                      {calls?.length > 0 ? (
+                        <div className="p-2 space-y-1">
+                          {[...calls].reverse().map((call, idx) => {
+                            const isCurrentUser = call.name === getCurrentUserInfo()?.name;
+                            // Use user-entered call date and time, fallback to creation timestamp if not available
+                            let callDateTime;
+                            if (call.callDate && call.callTime) {
+                              // Parse date and time separately to avoid Invalid Date
+                              const datePart = new Date(call.callDate);
+                              const timePart = call.callTime.split(':');
+                              if (!isNaN(datePart.getTime()) && timePart.length >= 2) {
+                                callDateTime = new Date(
+                                  datePart.getFullYear(),
+                                  datePart.getMonth(),
+                                  datePart.getDate(),
+                                  parseInt(timePart[0]) || 0,
+                                  parseInt(timePart[1]) || 0,
+                                  parseInt(timePart[2]) || 0
+                                );
+                              } else {
+                                callDateTime = new Date(call.created_at || call.createdAt);
+                              }
+                            } else {
+                              callDateTime = new Date(call.created_at || call.createdAt);
+                            }
+                            const callDate = callDateTime;
+                            const today = new Date();
+                            const yesterday = new Date(today);
+                            yesterday.setDate(yesterday.getDate() - 1);
+                            
+                            let dateLabel = callDate.toLocaleDateString();
+                            if (callDate.toDateString() === today.toDateString()) {
+                              dateLabel = "Today";
+                            } else if (callDate.toDateString() === yesterday.toDateString()) {
+                              dateLabel = "Yesterday";
+                            }
+                            
+                            return (
+                              <div key={idx} className="space-y-1">
+                                {/* Date separator */}
+                                {(idx === 0 || new Date(calls[calls.length - 1 - idx].created_at || calls[calls.length - 1 - idx].createdAt).toDateString() !== callDate.toDateString()) && (
+                                  <div className="flex items-center justify-center my-1">
+                                    <div className="bg-gray-200 text-gray-600 text-xs px-2 py-0.5 rounded-full">
+                                      {dateLabel}
+                                    </div>
                                   </div>
                                 )}
+                                
+                                {/* Chat bubble */}
+                                <div className={`flex ${isCurrentUser ? 'justify-end' : 'justify-start'} mb-1`}>
+                                  <div className={`max-w-[70%] ${isCurrentUser ? 'order-2' : 'order-1'}`}>
+                                    {/* User info */}
+                                    {!isCurrentUser && (
+                                      <div className="flex items-center gap-1 mb-0.5 px-1">
+                                        <div className="w-5 h-5 bg-gradient-to-br from-indigo-400 to-indigo-600 rounded-full flex items-center justify-center text-white text-xs font-medium">
+                                          {(call.name || call.role || 'U').charAt(0).toUpperCase()}
+                                        </div>
+                                        <span className="text-xs text-gray-600 font-medium">
+                                          {call.name && call.role ? `${call.name} (${call.role})` : call.role || 'Unknown'}
+                                        </span>
+                                      </div>
+                                    )}
+                                    
+                                    {/* Message bubble */}
+                                    <div className={`relative px-3 py-1.5 rounded-2xl ${
+                                      isCurrentUser 
+                                        ? 'bg-blue-500 text-white rounded-br-sm' 
+                                        : 'bg-gray-100 text-gray-800 rounded-bl-sm'
+                                    } shadow-sm`}>
+                                      {/* Call note */}
+                                      {call.note ? (
+                                        <p className="text-sm break-words">{call.note}</p>
+                                      ) : (
+                                        <p className="text-sm italic opacity-70">No notes recorded</p>
+                                      )}
+                                      
+                                      {/* Timestamp */}
+                                      <div className={`flex items-center justify-end gap-1 mt-1 text-xs ${
+                                        isCurrentUser ? 'text-blue-100' : 'text-gray-500'
+                                      }`}>
+                                        <span>{callDate.toLocaleTimeString('en-US', { 
+                                          hour: '2-digit', 
+                                          minute: '2-digit',
+                                          hour12: true 
+                                        })}</span>
+                                        {isCurrentUser && (
+                                          <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                                          </svg>
+                                        )}
+                                      </div>
+                                      
+                                      {/* Tail for chat bubble */}
+                                      <div className={`absolute bottom-0 w-3 h-3 ${
+                                        isCurrentUser 
+                                          ? 'bg-blue-500 right-0 transform translate-x-1 translate-y-1 rotate-45' 
+                                          : 'bg-gray-100 left-0 transform -translate-x-1 translate-y-1 rotate-45'
+                                      }`}></div>
+                                    </div>
+                                  </div> 
+                                    
+                                  {/* Current user label */}
+                                  {isCurrentUser && (
+                                    <div className="flex items-center justify-end gap-2 mt-1 px-1">
+                                      <span className="text-xs text-blue-600 font-medium">You</span>
+                                      <div className="w-6 h-6 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center text-white text-xs font-medium">
+                                        {(getCurrentUserInfo()?.name || 'U').charAt(0).toUpperCase()}
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
                               </div>
-                            ))}
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <div className="flex flex-col items-center justify-center h-full text-gray-400 p-8">
+                          <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+                            <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                            </svg>
                           </div>
-                        ) : (
-                          <div className="flex flex-col items-center justify-center max-h-[30vh] text-gray-500">
-                            <div className="text-center">
-                              <div className="text-lg font-medium mb-2">
-                                {data ? "No call history available" : "New lead - No calls yet"}
-                              </div>
-                              <div className="text-sm">
-                                {data ? "This lead has no recorded calls" : "Start making calls to see them here"}
-                              </div>
+                          <div className="text-center">
+                            <div className="text-lg font-medium mb-2 text-gray-600">
+                              {data ? "No call history available" : "New lead - No calls yet"}
+                            </div>
+                            <div className="text-sm text-gray-400">
+                              {data ? "This lead has no recorded calls" : "Start making calls to see them here"}
                             </div>
                           </div>
-                        )}
-                      </div>
+                        </div>
+                      )}
                     </div>
                   </CardContent>
                 </Card>
@@ -3278,7 +3451,7 @@ export function LeadsFullWidthCards({ data = null, viewMode = false, formData, h
       <Card className="border-0 shadow-md bg-white mt-8 mb-8">
         <CardHeader>
           <CardTitle className="text-xl text-gray-800">Notes & Calls</CardTitle>
-          <CardDescription>Additional notes and call history</CardDescription>
+          <p className="text-gray-600 text-sm">Additional notes and call history</p>
         </CardHeader>
         <CardContent>
           <div className="text-gray-500 text-center py-8">
