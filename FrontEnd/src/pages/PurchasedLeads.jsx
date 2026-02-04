@@ -5,6 +5,14 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { format } from "date-fns";
 import { Search, MoreVertical, RefreshCw, Eye, ChevronDown, AlertCircle, X } from "lucide-react";
 import { toast } from "react-hot-toast";
@@ -267,111 +275,110 @@ const PurchasedLeads = () => {
               </div>
               {/* Table */}
               <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b bg-gray-50">
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <Table className="w-full">
+                  <TableHeader>
+                    <TableRow className="border-b bg-gray-50">
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Lead ID
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Mediator
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Contact
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Type
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Location
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Date
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Stage
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Action
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody className="bg-white divide-y divide-gray-200">
                     {loading && purchasedLeads.length === 0 ? (
-                      <tr>
-                        <td colSpan="8" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
+                      <TableRow>
+                        <TableCell colSpan="8" className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
                           <div className="flex items-center justify-center space-x-2">
                             <RefreshCw className="h-4 w-4 animate-spin" />
                             <span>Loading leads...</span>
                           </div>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ) : error ? (
-                      <tr>
-                        <td colSpan="8" className="px-6 py-4 whitespace-nowrap text-sm text-red-500 text-center">
+                      <TableRow>
+                        <TableCell colSpan="8" className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-red-500 text-center">
                           <div className="flex items-center justify-center space-x-2">
                             <AlertCircle className="h-4 w-4" />
                             <span>{error}</span>
                           </div>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ) : filteredLeads.length === 0 ? (
-                      <tr>
-                        <td colSpan="8" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
+                      <TableRow>
+                        <TableCell colSpan="8" className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
                           No purchased leads found
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ) : (
                       paginatedLeads.map((lead) => (
-                        <tr key={lead._id} className="hover:bg-gray-50">
-                          <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                        <TableRow key={lead._id} className="hover:bg-gray-50">
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                             {lead.lead_id || 'N/A'}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                          </TableCell>
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                             {lead.mediatorName || 'N/A'}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                          </TableCell>
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                             {lead.contactNumber || 'N/A'}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                          </TableCell>
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                             {lead.leadType || 'N/A'}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                          </TableCell>
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                             {lead.location || 'N/A'}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                          </TableCell>
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                             {lead.date ? format(new Date(lead.date), 'MMM dd, yyyy') : 'N/A'}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${getStatusBadge(lead.lead_stage)}`}>
-                              {lead.lead_stage }
+                          </TableCell>
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap">
+                            <span className={`px-2 sm:px-2.5 py-1 rounded-full text-xs font-medium ${getStatusBadge(lead.lead_stage)}`}>
+                              {lead.lead_stage}
                             </span>
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                          <DropdownMenu>
-  <DropdownMenuTrigger asChild>
-    <Button variant="ghost" className="h-8 w-8 p-0">
-      <span className="sr-only">Open menu</span>
-      <MoreVertical className="h-4 w-4" />
-    </Button>
-  </DropdownMenuTrigger>
-
-  <DropdownMenuContent
-    align="end"
-    className="bg-white shadow-md border border-gray-200"
-  >
-    <DropdownMenuItem onClick={() => handleView(lead)}>
-      <Eye className="mr-2 h-4 w-4" />
-      <span>View</span>
-    </DropdownMenuItem>
-  </DropdownMenuContent>
-</DropdownMenu>
-                          </td>
-                        </tr>
+                          </TableCell>
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" className="h-8 w-8 p-0">
+                                  <span className="sr-only">Open menu</span>
+                                  <MoreVertical className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent
+                                align="end"
+                                className="bg-white shadow-md border border-gray-200"
+                              >
+                                <DropdownMenuItem onClick={() => handleView(lead)}>
+                                  <Eye className="mr-2 h-4 w-4" />
+                                  <span>View</span>
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </TableCell>
+                        </TableRow>
                       ))
                     )}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
               {/* Pagination */}
               {filteredLeads.length > 0 && (

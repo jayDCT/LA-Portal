@@ -11,6 +11,14 @@ import { Textarea } from "@/components/ui/textarea";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { useEntityAction } from "@/hooks/useEntityAction";
 import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -1151,132 +1159,126 @@ function Mediators() {
 
               {/* Table */}
               <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b bg-gray-50">
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <Table className="w-full">
+                  <TableHeader>
+                    <TableRow className="border-b bg-gray-50">
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         ID
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Name
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Type
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Phone
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Email
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Location
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Registered Date
-                      </th>
-                    
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Action
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody className="bg-white divide-y divide-gray-200">
                     {loading ? (
-                      <tr>
-                        <td colSpan="9" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
+                      <TableRow>
+                        <TableCell colSpan="8" className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
                           <div className="flex items-center justify-center space-x-2">
                             <RefreshCw className="h-4 w-4 animate-spin" />
                             <span>Loading mediators...</span>
                           </div>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ) : error ? (
-                      <tr>
-                        <td colSpan="9" className="px-6 py-4 whitespace-nowrap text-sm text-red-500 text-center">
+                      <TableRow>
+                        <TableCell colSpan="8" className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-red-500 text-center">
                           <div className="flex items-center justify-center space-x-2">
                             <X className="h-4 w-4" />
                             <span>Error: {error}</span>
                           </div>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ) : filteredMediators.length === 0 ? (
-                      <tr>
-                        <td colSpan="9" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
+                      <TableRow>
+                        <TableCell colSpan="8" className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
                           No mediators found
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ) : (
                       paginatedMediators.map((mediator) => (
-                        <tr key={mediator._id} className="hover:bg-gray-50">
-                          <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                        <TableRow key={mediator._id} className="hover:bg-gray-50">
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                             {mediator.mediator_id || 'N/A'}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                          </TableCell>
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                             {mediator.name || 'N/A'}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                          </TableCell>
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap">
+                            <span className="px-2 sm:px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
                               {mediator.category || 'N/A'}
                             </span>
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                          </TableCell>
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                             {mediator.phone_primary || 'N/A'}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                          </TableCell>
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                             {mediator.email || 'N/A'}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                          </TableCell>
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                             {mediator.location || 'N/A'}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                          </TableCell>
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                             {mediator.created_at ? new Date(mediator.created_at).toLocaleDateString('en-US', {
                               month: 'short',
                               day: '2-digit',
                               year: 'numeric'
                             }) : 'N/A'}
-                          </td>
-                        
-                          <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                          <DropdownMenu>
-  <DropdownMenuTrigger asChild>
-    <Button variant="ghost" className="h-8 w-8 p-0">
-      <span className="sr-only">Open menu</span>
-      <MoreVertical className="h-4 w-4" />
-    </Button>
-  </DropdownMenuTrigger>
-
-  <DropdownMenuContent
-    align="end"
-    className="bg-white text-gray-900 border border-gray-200 shadow-md"
-  >
-    <DropdownMenuItem onClick={() => handleView(mediator)}>
-      <Eye className="mr-2 h-4 w-4" />
-      <span>View</span>
-    </DropdownMenuItem>
-
-    <DropdownMenuItem onClick={() => handleEdit(mediator)}>
-      <Edit className="mr-2 h-4 w-4" />
-      <span>Edit</span>
-    </DropdownMenuItem>
-
-    <DropdownMenuItem
-      onClick={() => handleDeleteMediator(mediator)}
-      disabled={!canPerformAction(mediator, 'delete').enabled}
-      className="text-red-600 focus:bg-red-50"
-    >
-      <Trash2 className="mr-2 h-4 w-4" />
-      <span>Delete</span>
-    </DropdownMenuItem>
-  </DropdownMenuContent>
-</DropdownMenu>
-
-                          </td>
-                        </tr>
+                          </TableCell>
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" className="h-8 w-8 p-0">
+                                  <span className="sr-only">Open menu</span>
+                                  <MoreVertical className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent
+                                align="end"
+                                className="bg-white text-gray-900 border border-gray-200 shadow-md"
+                              >
+                                <DropdownMenuItem onClick={() => handleView(mediator)}>
+                                  <Eye className="mr-2 h-4 w-4" />
+                                  <span>View</span>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleEdit(mediator)}>
+                                  <Edit className="mr-2 h-4 w-4" />
+                                  <span>Edit</span>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={() => handleDeleteMediator(mediator)}
+                                  disabled={!canPerformAction(mediator, 'delete').enabled}
+                                  className="text-red-600 focus:bg-red-50"
+                                >
+                                  <Trash2 className="mr-2 h-4 w-4" />
+                                  <span>Delete</span>
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </TableCell>
+                        </TableRow>
                       ))
                     )}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
 
               {/* Pagination */}
