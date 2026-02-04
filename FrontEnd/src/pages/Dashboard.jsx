@@ -546,73 +546,41 @@ function Dashboard() {
         <section>
           <div className="p-3">
             <div className="mb-1 flex items-center gap-3">
-              {/* <div className="rounded-2xl bg-gradient-to-r from-slate-500 to-blue-500 p-3 shadow-lg">
-                <ClipboardList className="h-6 w-6 text-white" />
-              </div> */}
               <div>
                 <h3 className="text-lg font-bold text-slate-900">Lead Stages</h3>
-                {/* <p className="text-sm text-slate-700 font-medium">Detailed breakdown of lead progression</p> */}
               </div>
             </div>
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {Object.entries(leadStageCounts).map(([key, value]) => {
-                // Map field names to display labels
-                const labelMap = {
-                  'Enquired': 'Enquired',
-                  'Lead allocated': 'Lead Allocated',
-                  'Site visit': 'Site Visit',
-                  'Owner meet pending': 'Owner Meet Pending',
-                  'Critical overdue': 'Critical Overdue',
-                  'Management hot': 'Management Hot',
-                  'Step1': 'Step 1',
-                  'Hot': 'Hot',
-                  'Warm': 'Warm',
-                  'Cold': 'Cold'
-                };
-                
-                // Map field names to appropriate icons
-                const iconMap = {
-                  'Enquired': BadgeCheck,
-                  'Lead allocated': Users,
-                  'Site visit': FileText,
-                  'Owner meet pending': CalendarClock,
-                  'Critical overdue': AlertTriangle,
-                  'Management hot': BadgeCheck,
-                  'Step1': FileCheck2,
-                  'Hot': BadgeCheck,
-                  'Warm': CalendarClock,
-                  'Cold': AlertTriangle
-                };
-                
-                // Map field names to tones
-                const toneMap = {
-                  'Enquired': 'success',
-                  'Lead allocated': 'info',
-                  'Site visit': 'info',
-                  'Owner meet pending': 'warning',
-                  'Critical overdue': 'destructive',
-                  'Management hot': 'success',
-                  'Step1': 'info',
-                  'Hot': 'success',
-                  'Warm': 'warning',
-                  'Cold': 'destructive'
-                };
-                
-                const Icon = iconMap[key] || BadgeCheck;
-                const label = labelMap[key] || key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-                const tone = toneMap[key] || 'default';
-                
-                return (
-                  <div key={key} className="transform transition-all duration-300 hover:scale-105">
-                    <StatusCard 
-                      icon={Icon} 
-                      label={label} 
-                      value={value || 0} 
-                      tone={tone} 
-                    />
-                  </div>
-                );
-              })}
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <StatusCard 
+                icon={BadgeCheck} 
+                label="Enquired" 
+                value={leadStageCounts.Enquired || 0} 
+                tone="success" 
+              />
+              <StatusCard 
+                icon={FileText} 
+                label="Site Visit" 
+                value={leadStageCounts["Site visit"] || 0} 
+                tone="info" 
+              />
+              <StatusCard 
+                icon={AlertTriangle} 
+                label="Lost" 
+                value={leadStageCounts.Lost || 0} 
+                tone="destructive" 
+              />
+              <StatusCard 
+                icon={Users} 
+                label="Lead Allocated" 
+                value={leadStageCounts["Lead allocated"] || 0} 
+                tone="info" 
+              />
+              <StatusCard 
+                icon={Phone} 
+                label="First Called" 
+                value={leadStageCounts["First called"] || 0} 
+                tone="warning" 
+              />
             </div>
           </div>
         </section>
