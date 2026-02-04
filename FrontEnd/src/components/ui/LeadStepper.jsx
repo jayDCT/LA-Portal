@@ -21,7 +21,6 @@ const STAGES = [
 
 
 export default function LeadStepper({ stageName, currentStep = 1, onStepChange, className, isNewLead = false }) {
-  console.log('🔍 Debug - LeadStepper props:', { stageName, currentStep, onStepChange: !!onStepChange, isNewLead });
 
   // Normalize stageName to match against STAGES
   const findStepIndex = (name) => {
@@ -74,14 +73,6 @@ export default function LeadStepper({ stageName, currentStep = 1, onStepChange, 
     // New leads: use the step from stage name
     activeStep = stepFromStage || 1
   }
-
-  console.log('🔍 Debug - LeadStepper computed:', { 
-    stageName, 
-    stepFromStage: findStepIndex(stageName), 
-    currentStep, 
-    activeStep, 
-    isNewLead 
-  });
 
   const handleStepClick = (stepNumber) => {
     if (onStepChange) {
