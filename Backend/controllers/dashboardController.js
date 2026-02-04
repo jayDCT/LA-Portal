@@ -1,8 +1,10 @@
+import mongoose from "mongoose";
 import Lead from "../models/Lead.js";
+import Call from "../models/Call.js";
 
 export const getDashboardStats = async (req, res) => {
   try {
-    const { location, fromDate, toDate } = req.query;
+    const { location, fromDate, toDate, userId } = req.query;
     
     // Create a base match stage that will be used in all aggregations
     let matchStage = {};
@@ -22,6 +24,16 @@ export const getDashboardStats = async (req, res) => {
         dateFilter.$lte = new Date(toDate + 'T23:59:59.999Z'); // Include end date
       }
       matchStage.date = dateFilter;
+    }
+    
+    // Add userId filter if provided
+    if (userId) {
+      console.log(`Filtering dashboard data for userId: ${userId}`);
+      matchStage.$or = [
+        { created_by: new mongoose.Types.ObjectId(userId) },
+        { assignedTo: { $elemMatch: { user_id: userId } } }
+      ];
+      console.log('User filter matchStage:', JSON.stringify(matchStage, null, 2));
     }
     
     const dashboardData = await Lead.aggregate([
@@ -89,7 +101,103 @@ export const getDashboardStats = async (req, res) => {
       }
     ]);
 
+    // Separate aggregation for calls since they're in a different collection
+    let callsAggregation = {};
+    
+    try {
+      const callMatchStage = {};
+      
+      // Add location filter if provided
+      if (location) {
+        callMatchStage.location = location;
+      }
+      
+      // Add date range filter if provided (use callDate for calls)
+      if (fromDate || toDate) {
+        const dateFilter = {};
+        if (fromDate) {
+          dateFilter.$gte = new Date(fromDate);
+        }
+        if (toDate) {
+          dateFilter.$lte = new Date(toDate + 'T23:59:59.999Z');
+        }
+        callMatchStage.callDate = dateFilter;
+      }
+      
+      // Add userId filter if provided
+      if (userId) {
+        callMatchStage.$or = [
+          { created_by: new mongoose.Types.ObjectId(userId) },
+          { userId: userId }
+        ];
+      }
+      
+      // Get total calls
+      const totalCallsPipeline = Object.keys(callMatchStage).length > 0 
+        ? [{ $match: callMatchStage }, { $count: "count" }]
+        : [{ $count: "count" }];
+      
+      const totalCallsResult = await Call.aggregate(totalCallsPipeline);
+      
+      // Get today's calls (only if no date range filter is applied)
+      let todayCallsResult = [];
+      if (!fromDate && !toDate) {
+        const today = new Date();
+        const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const todayEnd = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+        
+        const todayCallsMatch = {
+          ...callMatchStage,
+          callDate: { $gte: todayStart, $lt: todayEnd }
+        };
+        
+        todayCallsResult = await Call.aggregate([
+          { $match: todayCallsMatch },
+          { $count: "count" }
+        ]);
+      }
+      
+      // Get yesterday's calls (only if no date range filter is applied)
+      let yesterdayCallsResult = [];
+      if (!fromDate && !toDate) {
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const yesterdayStart = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate());
+        const yesterdayEnd = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate() + 1);
+        
+        const yesterdayCallsMatch = {
+          ...callMatchStage,
+          callDate: { $gte: yesterdayStart, $lt: yesterdayEnd }
+        };
+        
+        yesterdayCallsResult = await Call.aggregate([
+          { $match: yesterdayCallsMatch },
+          { $count: "count" }
+        ]);
+      }
+      
+      callsAggregation = {
+        totalCalls: totalCallsResult,
+        todayCalls: todayCallsResult,
+        yesterdayCalls: yesterdayCallsResult
+      };
+      
+    } catch (callError) {
+      console.error("Calls aggregation error:", callError);
+      callsAggregation = {
+        totalCalls: [],
+        todayCalls: [],
+        yesterdayCalls: []
+      };
+    }
+
     const result = dashboardData[0];
+
+    console.log("Complete result object:", JSON.stringify(result, null, 2));
+    console.log("callsAggregation:", JSON.stringify(callsAggregation, null, 2));
+    console.log("totalCalls:", callsAggregation.totalCalls);
+    console.log("todayCalls:", callsAggregation.todayCalls);
+    console.log("yesterdayCalls:", callsAggregation.yesterdayCalls);
 
     // Convert arrays to key-value objects
     const formatCounts = (arr) =>
@@ -98,9 +206,21 @@ export const getDashboardStats = async (req, res) => {
         return acc;
       }, {});
 
-      console.log("approvedLeads",result.approvedLeads)
+    
+    // Create response message based on filters applied
+    let responseMessage = "Dashboard data fetched successfully";
+    if (userId) {
+      responseMessage += ` (filtered for userId: ${userId})`;
+    }
+    if (location) {
+      responseMessage += ` (location: ${location})`;
+    }
+    if (fromDate || toDate) {
+      responseMessage += ` (date range: ${fromDate || 'start'} to ${toDate || 'end'})`;
+    }
+    
     res.status(200).json({
-      message: "Dashboard data fetched successfully",
+      message: responseMessage,
       data: {
         leadStatusCounts: formatCounts(result.leadStatusCounts),
         leadStageCounts: formatCounts(result.leadStageCounts),
@@ -108,7 +228,16 @@ export const getDashboardStats = async (req, res) => {
         totals: {
           approvedLeads: result.approvedLeads[0]?.count || 0,
           pendingLeads: result.pendingLeads[0]?.count || 0,
-          purchasedLeads: result.purchasedLeads[0]?.count || 0
+          purchasedLeads: result.purchasedLeads[0]?.count || 0,
+          totalCalls: callsAggregation.totalCalls[0]?.count || 0,
+          todayCalls: callsAggregation.todayCalls[0]?.count || 0,
+          yesterdayCalls: callsAggregation.yesterdayCalls[0]?.count || 0
+        },
+        filters: {
+          userId: userId || null,
+          location: location || null,
+          fromDate: fromDate || null,
+          toDate: toDate || null
         }
       }
     });
