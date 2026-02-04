@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   Table,
@@ -165,9 +166,9 @@ function Users() {
     if (searchTerm) {
       filtered = filtered.filter(
         (user) =>
-          user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          (user.phone_number && user.phone_number.toLowerCase().includes(searchTerm.toLowerCase()))
+          user.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          user.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          (user.phone_number && String(user.phone_number).toLowerCase().includes(searchTerm.toLowerCase()))
       );
     }
 
@@ -395,104 +396,85 @@ function Users() {
             <Card className="bg-white shadow-sm">
               {/* Filters */}
               <div className="p-6 border-b flex flex-wrap gap-4 items-center">
-                <div className="relative flex-1 min-w-[250px]">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Input
-                        placeholder="Search users..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className={`pl-10 border-gray-300 ${fromDate || toDate ? 'w-[600px]' : ''}`}
-                        style={fromDate || toDate ? {} : {width: "600px"}}
-                      />
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      Search by name, email, or phone number
-                    </TooltipContent>
-                  </Tooltip>
+                <div className="relative flex-1 min-w-62.5">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
+                  <Input
+                    placeholder="Search users..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10 border-gray-300"
+                  />
                 </div>
 
+                {/* Location Filter */}
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">Location:</Label>
-                  <select
+                  <Select
                     value={locationFilter}
-                    onChange={(e) => setLocationFilter(e.target.value)}
-                    className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                    onValueChange={(value) => {
+                      setLocationFilter(value);
+                      setCurrentPage(1);
+                    }}
                   >
-                    <option value="all">All Locations</option>
-                    {uniqueLocations.map((location) => (
-                      <option key={location} value={location}>
-                        {location}
-                      </option>
-                    ))}
-                  </select>
+                    <SelectTrigger className="w-[150px] border-gray-300">
+                      <SelectValue placeholder="Select location" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-white border border-gray-200 shadow-lg">
+                      <SelectItem value="all">All Locations</SelectItem>
+                      {uniqueLocations.map((location) => (
+                        <SelectItem key={location} value={location}>
+                          {location}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Input
-                        type="date"
-                        value={fromDate}
-                        onChange={(e) => setFromDate(e.target.value)}
-                        className="w-[150px] border-gray-300"
-                        max={toDate || new Date().toISOString().split('T')[0]} // Prevent future dates and ensure From <= To
-                      />
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      Filter users created from this date
-                    </TooltipContent>
-                  </Tooltip>
+                  <Input
+                    type="date"
+                    value={fromDate}
+                    onChange={(e) => {
+                      setFromDate(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                    className="w-37.5 border-gray-300"
+                    max={toDate || new Date().toISOString().split('T')[0]}
+                  />
                 </div>
              
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">To:</Label>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Input
-                        type="date"
-                        value={toDate}
-                        onChange={(e) => setToDate(e.target.value)}
-                        className="w-[150px] border-gray-300"
-                        min={fromDate} // Ensure To >= From
-                        max={new Date().toISOString().split('T')[0]} // Prevent future dates
-                      />
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      Filter users created up to this date
-                    </TooltipContent>
-                  </Tooltip>
+                  <Input
+                    type="date"
+                    value={toDate}
+                    onChange={(e) => {
+                      setToDate(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                    className="w-37.5 border-gray-300"
+                    min={fromDate}
+                    max={new Date().toISOString().split('T')[0]}
+                  />
                 </div>
 
                 {/* Clear Date Filters Button */}
                 {(fromDate || toDate) && (
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
-                        onClick={() => {
-                          setFromDate("");
-                          setToDate("");
-                        }}
-                        disabled={loading}
-                        className="text-gray-600 border-gray-300"
-                      >
-                        <X className="h-4 w-4 mr-1" />
-                        Clear Dates
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      Clear all date filters
-                    </TooltipContent>
-                  </Tooltip>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => {
+                      setFromDate("");
+                      setToDate("");
+                      setCurrentPage(1);
+                    }}
+                    className="text-gray-600 border-gray-300"
+                  >
+                    <X className="h-4 w-4 mr-1" />
+                    Clear Dates
+                  </Button>
                 )}
-
-               
-
-               
               </div>
 
               {/* Table */}
