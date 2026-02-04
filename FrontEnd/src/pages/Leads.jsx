@@ -20,7 +20,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   const { mediators, loading: mediatorsLoading, fetched: mediatorsFetched, fetchMediators } = useMediators()
   const { users, loading: usersLoading, fetchUsers } = useUsers()
   const { masters, loading: stagesLoading, fetchStages } = useMaster()
-  const { formError, formLoading, clearFormError, getCurrentUserRole, setFormError, transformLeadPayload, submitLeadForm } = useLeads()
+  const { formError, formLoading, clearFormError, getCurrentUserRole, setFormError, transformLeadPayload, submitLeadForm, validateLeadForm } = useLeads()
   const { yieldResult, calculateYieldPercentage, updateYieldData, updateNestedYieldData } = useYield()
 
   // Helper function to check if a field is editable
@@ -417,6 +417,20 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       }
     }
 
+    // Validate call date and time when call notes are entered
+    const callNotesValue = dataToValidate.callNotes || (dataToValidate.calls?.[0]?.note) || "";
+    if (callNotesValue.trim()) {
+      const callDateValue = dataToValidate.callDate || (dataToValidate.calls?.[0]?.callDate) || "";
+      const callTimeValue = dataToValidate.callTime || (dataToValidate.calls?.[0]?.callTime) || "";
+      
+      if (!callDateValue) {
+        nextErrors.callDate = "Call date is required when call notes are entered";
+      }
+      if (!callTimeValue) {
+        nextErrors.callTime = "Call time is required when call notes are entered";
+      }
+    }
+
     return nextErrors
   }
 
@@ -618,7 +632,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     const hydratedData = {
       ...data,
       Area: data.area || "",
-      leadType: data.leadType || data.lead_type || "mediator", // Ensure leadType is properly mapped
+      leadType: data.leadType || data.lead_type || "mediator", // Ensure leadType is properly mapped ("hello")
       leadStatus: data.lead_status || "",
       lead_stage: data.lead_stage || "Enquired",
       mediatorId: data.mediatorId || "",
@@ -929,6 +943,21 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       };
     });
     setHasUnsavedChanges(true); // important
+
+    // Trigger real-time validation when call notes, date, or time are entered
+    if (field === 'note' || field === 'callDate' || field === 'callTime') {
+      const updatedFormData = {
+        ...formData,
+        calls: updatedCalls,
+        callNotes: field === 'note' ? value : formData.callNotes,
+        callDate: field === 'callDate' ? value : formData.callDate,
+        callTime: field === 'callTime' ? value : formData.callTime
+      };
+      
+      // Use the validation function from context
+      const validationErrors = validateLeadForm(updatedFormData);
+      setErrors(validationErrors);
+    }
   };
 
   // Update currentStep when assignedTo changes to sync with LeadStepper
@@ -2536,12 +2565,17 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                                 }
                               </div>
                             ) : (
-                              <Input
-                                type="date"
-                                value={formData.calls?.length > 0 && formData.calls[0].callDate ? String(formData.calls[0].callDate).slice(0, 10) : (formData.callDate ? String(formData.callDate).slice(0, 10) : "")}
-                                onChange={(e) => handleCallChange("callDate", e.target.value)}
-                                className="bg-gray-50/50"
-                              />
+                              <div>
+                                <Input
+                                  type="date"
+                                  value={formData.calls?.length > 0 && formData.calls[0].callDate ? String(formData.calls[0].callDate).slice(0, 10) : (formData.callDate ? String(formData.callDate).slice(0, 10) : "")}
+                                  onChange={(e) => handleCallChange("callDate", e.target.value)}
+                                  className={`bg-gray-50/50 ${errors.callDate ? "border-red-500" : ""}`}
+                                />
+                                {errors.callDate && (
+                                  <p className="text-red-500 text-xs mt-1">{errors.callDate}</p>
+                                )}
+                              </div>
                             )}
                           </div>
                           <div className="space-y-2">
@@ -2554,12 +2588,17 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                                 }
                               </div>
                             ) : (
-                              <Input
-                                type="time"
-                                value={formData.calls?.length > 0 && formData.calls[0].callTime ? formData.calls[0].callTime : (formData.callTime || "")}
-                                onChange={(e) => handleCallChange("callTime", e.target.value)}
-                                className="bg-gray-50/50"
-                              />
+                              <div>
+                                <Input
+                                  type="time"
+                                  value={formData.calls?.length > 0 && formData.calls[0].callTime ? formData.calls[0].callTime : (formData.callTime || "")}
+                                  onChange={(e) => handleCallChange("callTime", e.target.value)}
+                                  className={`bg-gray-50/50 ${errors.callTime ? "border-red-500" : ""}`}
+                                />
+                                {errors.callTime && (
+                                  <p className="text-red-500 text-xs mt-1">{errors.callTime}</p>
+                                )}
+                              </div>
                             )}
                           </div>
                         </div>
@@ -3127,7 +3166,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                                     {new Date(call.created_at || call.createdAt).toLocaleDateString()}
                                   </p>
                                   <span className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded-full">
-                                    {call.role || 'Call'}
+                                    {call.name && call.role ? `${call.name} (${call.role})` : call.role || 'Call'}
                                   </span>
                                 </div>
                                 <p className="text-xs text-gray-500 mt-1">

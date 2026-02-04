@@ -421,6 +421,20 @@ export const LeadsProvider = ({ children }) => {
       }
     }
 
+    // Validate call date and time when call notes are entered
+    const callNotesValue = formData.callNotes || (formData.calls?.[0]?.note) || "";
+    if (callNotesValue.trim()) {
+      const callDateValue = formData.callDate || (formData.calls?.[0]?.callDate) || "";
+      const callTimeValue = formData.callTime || (formData.calls?.[0]?.callTime) || "";
+      
+      if (!callDateValue) {
+        nextErrors.callDate = "Call date is required when call notes are entered";
+      }
+      if (!callTimeValue) {
+        nextErrors.callTime = "Call time is required when call notes are entered";
+      }
+    }
+
     return nextErrors
   }, []);
 
