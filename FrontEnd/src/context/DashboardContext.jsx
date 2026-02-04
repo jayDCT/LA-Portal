@@ -52,7 +52,30 @@ export const DashboardProvider = ({ children }) => {
 
   // Update filters and refetch data
   const updateFilters = (newFilters) => {
-    setFilters(prev => ({ ...prev, ...newFilters }));
+    console.log('Previous filters:', filters);
+    console.log('New filters received:', newFilters);
+    
+    // If location is not in newFilters, it means "All Locations" was selected
+    // So we should remove the location from filters
+    const updatedFilters = { ...filters };
+    
+    // Update all filters
+    Object.keys(newFilters).forEach(key => {
+      if (newFilters[key] !== undefined && newFilters[key] !== '') {
+        updatedFilters[key] = newFilters[key];
+      } else {
+        delete updatedFilters[key];
+      }
+    });
+    
+    // Specifically handle location - if not provided, remove it
+    if (!newFilters.location) {
+      delete updatedFilters.location;
+    }
+    
+    console.log('Final filters to apply:', updatedFilters);
+    setFilters(updatedFilters);
+    
     // Mark as initialized after first filter update
     if (!isInitialized) {
       setIsInitialized(true);

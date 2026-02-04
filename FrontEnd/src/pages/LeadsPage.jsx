@@ -22,7 +22,8 @@ import {
   Check,
   X,
   AlertCircle,
-  AlertTriangle
+  AlertTriangle,
+  Download
 } from "lucide-react";
 // import LeadStepper from "@/components/ui/LeadStepper"
 import Leads from "./Leads"
@@ -227,6 +228,119 @@ export default function LeadsPage() {
   const handleCancelDelete = () => {
     setDeleteModalOpen(false);
     setLeadToDelete(null);
+  };
+
+  // CSV Download Function
+  const handleDownloadCSV = () => {
+    try {
+      // Define CSV headers
+      const headers = [
+        'ID',
+        'Name',
+        'Phone',
+        'Location',
+        'Zone',
+        'Area',
+        'Property Type',
+        'Lead Stage',
+        'Lead Status',
+        'Source Category',
+        'Source',
+        'Extent',
+        'Unit',
+        'FSI',
+        'ASP',
+        'Revenue',
+        'Rate',
+        'Builder Share',
+        'Landmark',
+        'Frontage',
+        'Road Width',
+        'Registered Date',
+        'Remark'
+      ];
+
+      // Convert leads data to CSV rows
+      const csvRows = filteredLeads.map(lead => {
+        // Handle area field - it might be an object with value and unit
+        let areaValue = '';
+        if (lead.area) {
+          if (typeof lead.area === 'object') {
+            // If area is an object, try to extract value and unit
+            const value = lead.area.value || lead.areaValue || '';
+            const unit = lead.area.unit || lead.areaUnit || '';
+            areaValue = value && unit ? `${value} ${unit}` : value || '';
+          } else {
+            // If area is a string or number, use it directly
+            areaValue = String(lead.area);
+          }
+        }
+
+        return [
+          lead.lead_id || lead.id || '',
+          lead.mediatorName || lead.landName || '',
+          lead.contactNumber || '',
+          lead.location || '',
+          lead.zone || '',
+          areaValue,
+          lead.propertyType || '',
+          lead.lead_stage || '',
+          lead.lead_status || '',
+          lead.sourceCategory || '',
+          lead.source || '',
+          lead.extent || '',
+          lead.unit || '',
+          lead.fsi || '',
+          lead.asp || '',
+          lead.revenue || '',
+          lead.rate || '',
+          lead.builderShare || '',
+          lead.landmark || '',
+          lead.frontage || '',
+          lead.roadWidth || '',
+          lead.registeredDate || '',
+          lead.remark || ''
+        ];
+      });
+
+      // Combine headers and rows
+      const csvContent = [
+        headers.join(','),
+        ...csvRows.map(row => 
+          row.map(cell => {
+            // Escape cells containing commas, quotes, or newlines
+            const cellStr = String(cell).replace(/"/g, '""');
+            return cellStr.includes(',') || cellStr.includes('"') || cellStr.includes('\n') 
+              ? `"${cellStr}"` 
+              : cellStr;
+          }).join(',')
+        )
+      ].join('\n');
+
+      // Create blob and download
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      
+      link.setAttribute('href', url);
+      link.setAttribute('download', `leads_${new Date().toISOString().split('T')[0]}.csv`);
+      link.style.visibility = 'hidden';
+      
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      toast.success('CSV downloaded successfully', {
+        icon: <Download className="w-5 h-5 text-green-500" />,
+        duration: 2000
+      });
+    } catch (error) {
+      console.error('Failed to download CSV:', error);
+      toast.error('Failed to download CSV. Please try again.', {
+        icon: <AlertCircle className="w-5 h-5 text-red-500" />,
+        duration: 3000
+      });
+    }
   };
  
   const handleView = async (lead) => {
@@ -439,6 +553,18 @@ export default function LeadsPage() {
                     className="pl-10 border-gray-300"
                   />
                 </div>
+
+                {/* CSV Download Button */}
+                <Button
+                  variant="outline"
+                  onClick={handleDownloadCSV}
+                  disabled={filteredLeads.length === 0}
+                  className=" hover:bg-indigo-50"
+                  title="Download leads as CSV"
+                >
+                  <Download className="h-4 w-4 mr-2" />
+                  CSV
+                </Button>
 
                 {/* Location Filter */}
                 <div className="flex items-center gap-2">

@@ -121,7 +121,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     frontage: "",
     roadWidth: "",
     sspde: "No",
-    leadStatus: "warm",
+    leadStatus: "Warm",
     remark: "",
     lead_stage: "Enquired",
 
@@ -489,7 +489,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         frontage: "",
         roadWidth: "",
         sspde: "No",
-        leadStatus: "warm",
+        leadStatus: "Warm",
         remark: "",
         lead_stage: "Enquired",
 
@@ -1077,7 +1077,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       // Calculate site areas and get updated form data immediately
       const updatedFormData = calculateSiteAreasForPayload();
 
-      const leadPayload = transformLeadPayload(updatedFormData, data);
+      const leadPayload = transformLeadPayload(updatedFormData, data, users);
 
       const files = {
         ...(updatedFormData.checkFMBSketch && updatedFormData.fileFMBSketch ? { fmb_sketch: updatedFormData.fileFMBSketch } : {}),
@@ -1085,7 +1085,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         ...(formData.checkPattaChitta && formData.filePattaChitta ? { patta_chitta: formData.filePattaChitta } : {}),
       }
 
-      const result = await submitLeadForm(formData, data, files);
+      const result = await submitLeadForm(formData, data, files, users);
 
       // Call onSubmit if provided (for backward compatibility)
       if (onSubmit) {
