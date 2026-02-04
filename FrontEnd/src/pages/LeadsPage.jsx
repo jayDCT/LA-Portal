@@ -6,6 +6,14 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -233,73 +241,234 @@ export default function LeadsPage() {
   // CSV Download Function
   const handleDownloadCSV = () => {
     try {
-      // Define CSV headers
+      // Define comprehensive CSV headers - all possible fields
       const headers = [
         'ID',
-        'Name',
-        'Phone',
+        'Lead Type',
+        'Mediator/Owner Name',
+        'Contact Number',
         'Location',
         'Zone',
         'Area',
-        'Property Type',
-        'Lead Stage',
-        'Lead Status',
+        'Area Value',
+        'Area Unit',
+        'Land Name',
         'Source Category',
         'Source',
         'Extent',
         'Unit',
+        'Property Type',
         'FSI',
         'ASP',
         'Revenue',
+        'Transaction Type',
         'Rate',
         'Builder Share',
+        'Refundable',
+        'Non-Refundable',
         'Landmark',
         'Frontage',
         'Road Width',
+        'SSPDE',
+        'Lead Status',
+        'Lead Stage',
+        'Remark',
+        'Yield %',
+        'Assigned To',
+        'Assigned User',
+        'Inquired By',
+        'L1 Qualification',
+        'Director SV Status',
         'Registered Date',
-        'Remark'
+        'Last Updated',
+        // Competitor Analysis
+        'Competitor Developer Name',
+        'Competitor Project Name',
+        'Competitor Product Type',
+        'Competitor Location',
+        'Competitor Plot Size',
+        'Competitor Land Extent',
+        'Competitor Price Range',
+        'Competitor Approx Price',
+        'Competitor Approx Price/Cent',
+        'Competitor Total Units',
+        'Competitor Key Amenities',
+        'Competitor USP',
+        // Site Visit Checklist
+        'Check Land Location',
+        'Check Land Extent',
+        'Check Land Zone',
+        'Check Land Classification',
+        'Check Google Pin',
+        'Check Approach Road Width',
+        'Check Soil Type',
+        'Check Selling Price',
+        'Check Guideline Value',
+        'Check Location Selling Price',
+        'Check Marketing Price',
+        'Check Road Width',
+        'Check Total Saleable Area',
+        'Check Owner Name',
+        'Check Consultant Name',
+        'Check Notes',
+        'Check Projects',
+        'Check Google Location',
+        // Checkboxes
+        'EB Line',
+        'Quarry/Crusher',
+        'Govt Land Acquisition',
+        'Railway Track NOC',
+        'Bank Issues',
+        'Dumpyard/Quarry',
+        'Waterbody Nearby',
+        'Nearby HT Line',
+        'Temple Land',
+        'Future Govt Projects',
+        'Farm Land',
+        'Land Cleaning',
+        'Sub Division',
+        'Soil Test',
+        'Water List',
+        'FMB Sketch',
+        'Patta/Chitta'
       ];
 
-      // Convert leads data to CSV rows
+      // Convert leads data to CSV rows with all fields
       const csvRows = filteredLeads.map(lead => {
         // Handle area field - it might be an object with value and unit
         let areaValue = '';
+        let areaValueOnly = '';
+        let areaUnitOnly = '';
+        
         if (lead.area) {
           if (typeof lead.area === 'object') {
-            // If area is an object, try to extract value and unit
-            const value = lead.area.value || lead.areaValue || '';
-            const unit = lead.area.unit || lead.areaUnit || '';
-            areaValue = value && unit ? `${value} ${unit}` : value || '';
+            areaValueOnly = lead.area.value || lead.areaValue || '';
+            areaUnitOnly = lead.area.unit || lead.areaUnit || '';
+            areaValue = areaValueOnly && areaUnitOnly ? `${areaValueOnly} ${areaUnitOnly}` : areaValueOnly || '';
           } else {
-            // If area is a string or number, use it directly
             areaValue = String(lead.area);
           }
+        } else {
+          areaValueOnly = lead.areaValue || '';
+          areaUnitOnly = lead.areaUnit || '';
+          areaValue = areaValueOnly && areaUnitOnly ? `${areaValueOnly} ${areaUnitOnly}` : areaValueOnly || '';
         }
+
+        // Handle assignedTo - might be an array or string
+        let assignedToRole = '';
+        let assignedToUser = '';
+        if (Array.isArray(lead.assignedTo) && lead.assignedTo.length > 0) {
+          assignedToRole = lead.assignedTo[0].role || '';
+          assignedToUser = lead.assignedTo[0].user_id || lead.assignedTo[0].userName || '';
+        } else if (typeof lead.assignedTo === 'string') {
+          assignedToRole = lead.assignedTo;
+        }
+
+        // Get competitor analysis data
+        const competitor = Array.isArray(lead.competitorAnalysis) && lead.competitorAnalysis.length > 0 
+          ? lead.competitorAnalysis[0] 
+          : {};
+
+        // Get checklist data
+        const checklist = Array.isArray(lead.checkListPage) && lead.checkListPage.length > 0 
+          ? lead.checkListPage[0] 
+          : {};
+
+        // Helper function to convert Yes/No to readable format
+        const formatYesNo = (value) => {
+          if (!value) return '';
+          return String(value).toLowerCase() === 'yes' ? 'Yes' : 'No';
+        };
 
         return [
           lead.lead_id || lead.id || '',
+          lead.leadType || lead.lead_type || '',
           lead.mediatorName || lead.landName || '',
           lead.contactNumber || '',
           lead.location || '',
           lead.zone || '',
           areaValue,
-          lead.propertyType || '',
-          lead.lead_stage || '',
-          lead.lead_status || '',
+          areaValueOnly,
+          areaUnitOnly,
+          lead.landName || '',
           lead.sourceCategory || '',
           lead.source || '',
           lead.extent || '',
           lead.unit || '',
+          lead.propertyType || '',
           lead.fsi || '',
           lead.asp || '',
           lead.revenue || '',
+          lead.transactionType || '',
           lead.rate || '',
           lead.builderShare || '',
+          lead.refundable || '',
+          lead.nonRefundable || '',
           lead.landmark || '',
           lead.frontage || '',
           lead.roadWidth || '',
-          lead.registeredDate || '',
-          lead.remark || ''
+          lead.sspde || '',
+          lead.lead_status || lead.leadStatus || '',
+          lead.lead_stage || '',
+          lead.remark || lead.comment || '',
+          lead.yield || (lead.yieldCalculation?.yieldPercentage ? (lead.yieldCalculation.yieldPercentage * 100).toFixed(2) : ''),
+          assignedToRole,
+          assignedToUser,
+          lead.inquiredBy || '',
+          lead.L1_Qualification || '',
+          lead.directorSVStatus || '',
+          lead.registeredDate || formatDateWithFallback(lead.created_at || lead.createdAt),
+          formatDateWithFallback(lead.updated_at || lead.updatedAt),
+          // Competitor Analysis
+          competitor.developerName || '',
+          competitor.projectName || '',
+          competitor.productType || '',
+          competitor.location || '',
+          competitor.plotUnitSize || '',
+          competitor.landExtent || '',
+          competitor.priceRange || '',
+          competitor.approxPrice || '',
+          competitor.approxPriceCent || '',
+          competitor.totalPlotsUnits || '',
+          Array.isArray(competitor.keyAmenities) ? competitor.keyAmenities.join('; ') : (competitor.keyAmenities || ''),
+          competitor.uspPositioning || '',
+          // Site Visit Checklist
+          checklist.landLocation || '',
+          checklist.landExtent || '',
+          checklist.landZone || '',
+          checklist.classificationOfLand || '',
+          checklist.googlePin || '',
+          checklist.approachRoadWidth || '',
+          checklist.soilType || '',
+          checklist.sellingPrice || '',
+          checklist.guidelineValue || '',
+          checklist.locationSellingPrice || '',
+          checklist.marketingPrice || '',
+          checklist.roadWidth || '',
+          checklist.totalSaleableArea || '',
+          checklist.ownerName || '',
+          checklist.consultantName || '',
+          checklist.notes || '',
+          checklist.projects || '',
+          checklist.googleLocation || '',
+          // Checkboxes
+          formatYesNo(checklist.ebLine),
+          formatYesNo(checklist.quarryCrusher),
+          formatYesNo(checklist.govtLandAcquisition),
+          formatYesNo(checklist.railwayTrackNoc),
+          formatYesNo(checklist.bankIssues),
+          formatYesNo(checklist.dumpyardQuarryCheck),
+          formatYesNo(checklist.waterbodyNearby),
+          formatYesNo(checklist.nearbyHtLine),
+          formatYesNo(checklist.templeLand),
+          formatYesNo(checklist.futureGovtProjects),
+          formatYesNo(checklist.farmLand),
+          formatYesNo(checklist.landCleaning),
+          formatYesNo(checklist.subDivision),
+          formatYesNo(checklist.soilTest),
+          formatYesNo(checklist.waterList),
+          checklist.fmbSketchPath ? 'Yes' : '',
+          checklist.pattaChittaPath ? 'Yes' : ''
         ];
       });
 
@@ -554,17 +723,7 @@ export default function LeadsPage() {
                   />
                 </div>
 
-                {/* CSV Download Button */}
-                <Button
-                  variant="outline"
-                  onClick={handleDownloadCSV}
-                  disabled={filteredLeads.length === 0}
-                  className=" hover:bg-indigo-50"
-                  title="Download leads as CSV"
-                >
-                  <Download className="h-4 w-4 mr-2" />
-                  CSV
-                </Button>
+               
 
                 {/* Location Filter */}
                 <div className="flex items-center gap-2">
@@ -618,6 +777,17 @@ export default function LeadsPage() {
                     max={new Date().toISOString().split('T')[0]} // Prevent future dates
                   />
                 </div>
+                 {/* CSV Download Button */}
+                 <Button
+                  variant="outline"
+                  onClick={handleDownloadCSV}
+                  disabled={filteredLeads.length === 0}
+                  className=" hover:bg-indigo-50"
+                  title="Download leads as CSV"
+                >
+                  <Download className="h-4 w-4 mr-0" />
+                  
+                </Button>
 
                 {/* Clear Date Filters Button */}
                 {(dateFrom || dateTo) && (
@@ -638,32 +808,31 @@ export default function LeadsPage() {
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b bg-gray-50">
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Zone</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Property</th>
-                      <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Lead Stage</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
-                    {  console.log("paginatedLeads", paginatedLeads)}
+                <Table className="w-full">
+                  <TableHeader>
+                    <TableRow className="border-b bg-gray-50">
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Zone</TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Property</TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Lead Stage</TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody className="bg-white divide-y divide-gray-200">
+                    {console.log("paginatedLeads", paginatedLeads)}
                     {paginatedLeads.map((lead) => (
-                    
-                      <tr key={lead._id || lead.id || `lead-${Math.random()}`} className="hover:bg-gray-50 transition-colors">
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{lead.lead_id || lead.id || "—"}</td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{lead.name}</td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.phone}</td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.location || "—"}</td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.zone || "—"}</td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.property}</td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-center">
-                          <span className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${
+                      <TableRow key={lead._id || lead.id || `lead-${Math.random()}`} className="hover:bg-gray-50 transition-colors">
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-900">{lead.lead_id || lead.id || "—"}</TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-900">{lead.name}</TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.phone}</TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.location || "—"}</TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.zone || "—"}</TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.property}</TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-center">
+                          <span className={`inline-flex px-2 sm:px-3 py-1 rounded-full text-xs font-medium ${
                             String(lead.lead_stage) == "Enquired" ? "bg-blue-100 text-blue-700" :
                             String(lead.lead_stage) == "Lead allocated" ? "bg-purple-100 text-purple-700" :
                             String(lead.lead_stage) == "First called" ? "bg-green-100 text-green-700" :
@@ -671,12 +840,12 @@ export default function LeadsPage() {
                             String(lead.lead_stage) == "lost" ? "bg-red-100 text-red-700" :
                             String(lead.lead_stage) == "hold" ? "bg-amber-100 text-amber-700" :
                             String(lead.lead_stage) == "pending" ? "bg-orange-100 text-orange-700" :
-                            
                             "bg-gray-100 text-gray-700"
                           }`}>
-                            {lead.lead_stage || "—"}</span>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm">
+                            {lead.lead_stage || "—"}
+                          </span>
+                        </TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
@@ -709,30 +878,32 @@ export default function LeadsPage() {
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
 
               {/* {loading && <div className="text-center py-12 text-gray-500"><p>Loading leads...</p></div>} */}
               {error && <div className="text-center py-12 text-red-500"><p>Error: {error}</p></div>}
               {!loading && !error && filteredLeads.length === 0 && <div className="text-center py-12 text-gray-500"><p>No leads found matching your criteria.</p></div>}
 
-              <div className="px-6 py-4 border-t flex items-center justify-between">
-                <p className="text-sm text-gray-600">Showing {startIndex + 1} to {Math.min(endIndex, filteredLeads.length)} of {filteredLeads.length} results</p>
-                <div className="flex gap-2">
+              <div className="px-4 sm:px-6 py-4 border-t flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p className="text-sm text-gray-600 text-center sm:text-left">
+                  Showing {startIndex + 1} to {Math.min(endIndex, filteredLeads.length)} of {filteredLeads.length} results
+                </p>
+                <div className="flex gap-2 w-full sm:w-auto justify-center">
                   <Button 
                     variant="outline" 
                     size="sm" 
                     disabled={currentPage === 1}
                     onClick={() => setCurrentPage(currentPage - 1)}
-                    className="text-gray-700"
+                    className="text-gray-700 flex-1 sm:flex-initial"
                   >
                     Previous
                   </Button>
-                  <span className="px-3 py-1 text-sm text-gray-600 flex items-center">
+                  <span className="px-3 py-1 text-sm text-gray-600 flex items-center whitespace-nowrap">
                     Page {currentPage} of {totalPages}
                   </span>
                   <Button 
@@ -740,7 +911,7 @@ export default function LeadsPage() {
                     size="sm" 
                     disabled={currentPage === totalPages}
                     onClick={() => setCurrentPage(currentPage + 1)}
-                    className="text-gray-700"
+                    className="text-gray-700 flex-1 sm:flex-initial"
                   >
                     Next
                   </Button>
