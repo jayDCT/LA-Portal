@@ -3226,7 +3226,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
 
                 {/* CALL HISTORY - Chat Style */}
                 <Card className="max-h-[40vh] border-0 bg-white shadow-sm">
-                  <CardHeader className="bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-t-lg py-3">
+                  <CardHeader className="bg-white text-indigo-700 rounded-t-lg py-3">
                     <CardTitle className="text-md font-medium flex items-center gap-2">
                       <div className="w-2 h-2 bg-blue-300 rounded-full animate-pulse"></div>
                       Call History
