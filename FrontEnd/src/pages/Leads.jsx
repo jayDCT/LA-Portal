@@ -2603,8 +2603,10 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
               </div>
               {/* RIGHT COLUMN – YIELD CARD */}
               <div className="lg:col-span-4 space-y-3">
-                {/* YIELD CARD */}
-                <Card className="border-0 shadow-md bg-white sticky top-[80px] mt-2 mb-4 max-h-[40vh] flex flex-col z-50">
+                {/* SINGLE STICKY CONTAINER */}
+                <div className="sticky top-[80px] space-y-3 z-50">
+                  {/* YIELD CARD */}
+                  <Card className="border-0 shadow-md bg-white max-h-[40vh] flex flex-col">
                   <CardContent className="flex-1 overflow-y-auto">
 
 
@@ -2620,7 +2622,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                         </div>
                       </div>
                     )}
-
 
 
                     {!["tele_caller", "land_executive", "feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
@@ -2665,7 +2666,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                             </div>
                           </div>
                         </div>
-
 
 
                         {/* 2️⃣ Channel */}
@@ -3111,7 +3111,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                 </Card>
 
                 {/* CALL HISTORY */}
-                <Card className="max-h-[30vh] border-0 bg-white sticky top-[400px] z-40 mb-2">
+                <Card className="max-h-[30vh] border-0 bg-white">
                   <CardHeader>
                     <CardTitle className="text-md text-blue-800">Call History</CardTitle>
                   </CardHeader>
@@ -3157,6 +3157,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                     </div>
                   </CardContent>
                 </Card>
+                </div>
               </div>
             </div>
             {/* ===== TWO COLUMN ROW END ===== */}
