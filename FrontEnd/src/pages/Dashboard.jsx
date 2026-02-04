@@ -53,7 +53,8 @@ function DonutChart({ title, dateRange, total, segments, tone }) {
   return (
     <Card
       className={
-        "relative h-full overflow-hidden rounded-2xl transition-all duration-300 hover:shadow-xl before:absolute before:left-0 before:top-0 before:h-full before:w-1 " +
+        "relative h-full overflow-hidden rounded-2xl transition-all duration-300 hover:shadow-xl before:absolute before:left-0 before:top-0 before:h-full before:w-1 " 
+        +
         (toneStyles[tone] || toneStyles.indigo)
       }
     >
@@ -368,7 +369,7 @@ function Dashboard() {
   ];
 
   return (
-    <div className="min-h-full bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+    <div className="min-h-full bg-white">
       <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6">
         {/* HEADER + FILTERS */}
         <div className="mb-4 flex items-start justify-between">
@@ -492,7 +493,7 @@ function Dashboard() {
         </div>
 
         {/* DONUT CHARTS */}
-        <section className="mb-8">
+        <section className="mb-3 mt-2">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             {donutCards.map((d, index) => (
               <div key={d.title}>
@@ -503,15 +504,15 @@ function Dashboard() {
         </section>
 
         {/* WIDE CARDS */}
-        <section className="mb-0">
+        <section className="mb-1">
           {/* Leads Section */}
-          <div className="p-4">
-            <div className="mb-4 flex items-center gap-3">
+          <div className="p-2">
+            <div className="mb-1 flex items-center gap-3">
               {/* <div className="rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 p-3 shadow-lg">
                 <FileCheck2 className="h-6 w-6 text-white" />
               </div> */}
               <div>
-                <h3 className="text-xl font-bold text-amber-900">Leads Overview</h3>
+                <h3 className="text-lg font-bold text-amber-900">Leads Overview</h3>
                 {/* <p className="text-sm text-amber-700 font-medium">Track your lead pipeline performance</p> */}
               </div>
             </div>
@@ -523,13 +524,13 @@ function Dashboard() {
           </div>
 
           {/* Calls Section */}
-          <div className="p-4">
-            <div className="mb-4 flex items-center gap-3">
+          <div className="p-2">
+            <div className="mb-1 flex items-center gap-3">
               {/* <div className="rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500 p-3 shadow-lg">
                 <Phone className="h-6 w-6 text-white" />
               </div> */}
               <div>
-                <h3 className="text-xl font-bold text-purple-900">Call Activity</h3>
+                <h3 className="text-lg font-bold text-purple-900">Call Activity</h3>
                 {/* <p className="text-sm text-purple-700 font-medium">Monitor your communication metrics</p> */}
               </div>
             </div>
@@ -543,13 +544,13 @@ function Dashboard() {
 
         {/* STATUS CARDS */}
         <section>
-          <div className="p-4">
-            <div className="mb-4 flex items-center gap-3">
+          <div className="p-3">
+            <div className="mb-1 flex items-center gap-3">
               {/* <div className="rounded-2xl bg-gradient-to-r from-slate-500 to-blue-500 p-3 shadow-lg">
                 <ClipboardList className="h-6 w-6 text-white" />
               </div> */}
               <div>
-                <h3 className="text-xl font-bold text-slate-900">Lead Stages</h3>
+                <h3 className="text-lg font-bold text-slate-900">Lead Stages</h3>
                 {/* <p className="text-sm text-slate-700 font-medium">Detailed breakdown of lead progression</p> */}
               </div>
             </div>
