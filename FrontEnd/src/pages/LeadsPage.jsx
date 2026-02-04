@@ -554,17 +554,7 @@ export default function LeadsPage() {
                   />
                 </div>
 
-                {/* CSV Download Button */}
-                <Button
-                  variant="outline"
-                  onClick={handleDownloadCSV}
-                  disabled={filteredLeads.length === 0}
-                  className=" hover:bg-indigo-50"
-                  title="Download leads as CSV"
-                >
-                  <Download className="h-4 w-4 mr-2" />
-                  CSV
-                </Button>
+               
 
                 {/* Location Filter */}
                 <div className="flex items-center gap-2">
@@ -618,6 +608,17 @@ export default function LeadsPage() {
                     max={new Date().toISOString().split('T')[0]} // Prevent future dates
                   />
                 </div>
+                 {/* CSV Download Button */}
+                 <Button
+                  variant="outline"
+                  onClick={handleDownloadCSV}
+                  disabled={filteredLeads.length === 0}
+                  className=" hover:bg-indigo-50"
+                  title="Download leads as CSV"
+                >
+                  <Download className="h-4 w-4 mr-0" />
+                  
+                </Button>
 
                 {/* Clear Date Filters Button */}
                 {(dateFrom || dateTo) && (
