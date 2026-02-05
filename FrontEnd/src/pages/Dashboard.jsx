@@ -106,7 +106,7 @@ function DonutChart({ title, dateRange, total, segments, tone }) {
               <span className="text-xs text-slate-600">
                 {s.label}
               </span>
-              <span className="ml-3 text-xs font-bold text-slate-900">
+              <span className="ml-auto text-xs font-bold text-slate-900">
                 {s.value}
               </span>
             </div>

@@ -406,7 +406,7 @@ console.log("ln176",leadData)
     };
     // Create lead history record for assignment changes
     const createLeadHistory = async (leadId, currentRole, assignedTo, createdBy) => {
-      console.log(assignedTo,leadId ,currentRole,createdBy)
+      console.log("TESTTT",assignedTo,leadId ,currentRole,createdBy)
       try {
         // Only create history if assignedTo is not empty
         if (!assignedTo || (Array.isArray(assignedTo) && assignedTo.length === 0)) {
@@ -457,10 +457,9 @@ console.log("ln176",leadData)
     };
 
     const lead = await Lead.create(createPayload);
-
     // Create lead history record with assignTo data
-    const assignTo = leadData.assignTo || [];
-    console.log("ln463")
+    const assignTo = lead.assignedTo || [];
+    console.log("ln463", assignTo)
     await createLeadHistory(lead._id, currentRole, assignTo, createdBy);
     console.log("ln465")
 

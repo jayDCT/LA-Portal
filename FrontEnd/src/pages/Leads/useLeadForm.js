@@ -677,12 +677,12 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
         }
         return "";
       })(),
-      assignToUser: (() => {
-        if (Array.isArray(data.assignedTo) && data.assignedTo.length > 0) {
-          return data.assignedTo[0].user_id || "";
-        }
-        return "";
-      })(),
+      // assignToUser: (() => {
+      //   if (Array.isArray(data.assignedTo) && data.assignedTo.length > 0) {
+      //     return data.assignedTo[0].user_id || "";
+      //   }
+      //   return "";
+      // })(),
       currentRole: (() => {
         if (data.assignedTo && Array.isArray(data.assignedTo) && data.assignedTo.length > 0) {
           const leadCurrentRole = data.assignedTo[0].role;

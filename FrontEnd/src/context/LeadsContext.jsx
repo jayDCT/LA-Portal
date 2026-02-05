@@ -600,9 +600,10 @@ export const LeadsProvider = ({ children }) => {
       
       // For new leads, currentRole should always be 'tele_caller'
       // but update to match assignedTo role when assignment changes
-      const currentRoleForLead = formData.assignedTo || 'tele_caller';
-      const currentRoleUserInfo = getAssignedUserInfo(currentRoleForLead, null, users);
-
+      // const currentRoleForLead = formData.assignedTo || 'tele_caller';
+      // const currentRoleUserInfo = getAssignedUserInfo(currentRoleForLead, null, users);
+        const currentRoleUserInfo = getCurrentUserInfo()
+        console.log("currentRoleUserInfo :>> ", currentRoleUserInfo);
       const payload = {
         leadType: formData.leadType || "mediator",
         contactNumber: formData.contactNumber || "",
@@ -615,7 +616,7 @@ export const LeadsProvider = ({ children }) => {
         currentRole: [{
           user_id: currentRoleUserInfo.user_id,
           name: currentRoleUserInfo.name,
-          role: currentRoleForLead
+          role: currentRoleUserInfo.role
         }],
         assignedTo: [{
           user_id: assignedUserInfo.user_id,
