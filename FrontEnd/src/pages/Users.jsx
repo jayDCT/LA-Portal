@@ -921,7 +921,7 @@ function Users() {
                         }
                         className="cursor-pointer"
                       >
-                        Management MD 1st Level
+                        Management
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>

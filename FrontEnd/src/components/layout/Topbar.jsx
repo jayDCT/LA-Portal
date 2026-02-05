@@ -193,14 +193,14 @@ function Topbar() {
           </Sheet>
 
           {/* Desktop Title - Hidden on mobile */}
-          <div className="hidden md:block">
+          {/* <div className="hidden md:block">
             <div className="text-base font-bold text-indigo-700">{title}</div>
-          </div>
+          </div> */}
 
           {/* Mobile Title - Visible only on mobile */}
-          <div className="md:hidden">
+          {/* <div className="md:hidden">
             <div className="text-base font-bold text-indigo-700">{title}</div>
-          </div>
+          </div> */}
 
           <nav className="hidden md:flex items-center gap-1" aria-label="Primary">
             {allNavItemsWithAccess

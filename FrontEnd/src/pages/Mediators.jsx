@@ -1139,26 +1139,26 @@ function Mediators() {
                     max={new Date().toISOString().split('T')[0]} // Prevent future dates
                   />
                 </div>
-
+ 
                 {(dateFrom || dateTo) && (
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
+                  <Button
+                    variant="outline"
+                    size="sm"
                     onClick={() => {
                       setDateFrom("");
                       setDateTo("");
                     }}
                     className="w-full sm:w-auto text-xs sm:text-sm"
-                    className="text-gray-600 border-gray-300"
+                    // className="text-gray-600 border-gray-300"
                   >
                     <X className="h-4 w-4 mr-1" />
                     Clear Dates
                   </Button>
                 )}
-
+ 
                
               </div>
-
+ 
               {/* Table */}
               <div className="overflow-x-auto">
                 <Table className="w-full">
@@ -1282,7 +1282,7 @@ function Mediators() {
                   </TableBody>
                 </Table>
               </div>
-
+ 
               {/* Pagination */}
               <div className="px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between border-t border-gray-200 gap-3 sm:gap-0">
                 <div className="text-xs sm:text-sm text-gray-700 text-center sm:text-left">
@@ -1302,8 +1302,8 @@ function Mediators() {
                   <span className="px-2 sm:px-3 py-1 text-xs sm:text-sm text-gray-600 flex items-center whitespace-nowrap">
                     Page {currentPage} of {totalPages || 1}
                   </span>
-                  <Button 
-                    variant="outline" 
+                  <Button
+                    variant="outline"
                     size="sm"
                     onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
                     disabled={currentPage === totalPages || totalPages === 0}
@@ -1315,6 +1315,7 @@ function Mediators() {
               </div>
             </Card>
           </div>
+ 
         </div>
       )}
 

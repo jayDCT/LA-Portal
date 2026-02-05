@@ -126,7 +126,7 @@ function Profile() {
           <div>
             
             <h1 className="text-2xl font-bold text-indigo-600 tracking-tight">
-            Profile Settings
+            Profile 
                   </h1>
             <p className="text-gray-600 mt-1">Manage your account information and security settings</p>
           </div>
@@ -156,7 +156,7 @@ function Profile() {
                   </button> */}
                 </div>
                 <div className="pb-2 mb-5">
-                  <h2 className="text-2xl font-bold text-white-900">{profile.name.toUpperCase()  || 'Unknown User'}</h2>
+                  <h2 className="text-2xl font-bold text-white">{profile.name.toUpperCase()  || 'Unknown User'}</h2>
                   {/* <p className="text-gray-600 mt-1">{profile.email || 'No email available'}</p> */}
                   <div className="flex flex-wrap gap-2 mt-3">
                     <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border ${getRoleColor(profile.role)}`}>
@@ -189,7 +189,7 @@ function Profile() {
                   </DialogTrigger>
                   <DialogContent className="bg-white sm:max-w-160">
                     <DialogHeader>
-                      <DialogTitle className="text-xl font-semibold">Edit Profile Information</DialogTitle>
+                      <DialogTitle className="text-indigo-600 font-semibold">Edit Profile </DialogTitle>
                     </DialogHeader>
                     <div className="space-y-4 py-4">
                       <div className="space-y-2">
