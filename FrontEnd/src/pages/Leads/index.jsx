@@ -161,13 +161,13 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         'land_executive': 2,
         'analytics_team': 3,
         'feasibility_team': 4,
-        'field_study': 5,
-        'management': 6,
-        'l1_md': 7,
-        'cmo_cro': 8,
-        'legal': 9,
-        'liaison': 10,
-        'finance': 11,
+        'field_study': 5,       
+        'l1_md': 6,
+        'cmo_cro': 7,
+        'legal': 8,
+        'liaison': 9,
+        'finance': 10,
+        'management': 11,
         'admin': 12
       }
 
