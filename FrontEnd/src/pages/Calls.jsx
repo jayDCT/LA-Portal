@@ -475,9 +475,9 @@ export default function Calls() {
                                 >
                                     Prev
                                 </Button>
-                                <span className="px-2 py-1 bg-white border border-slate-200 rounded text-slate-600 flex items-center">
-                                    {currentPage} of {totalPages}
-                                </span>
+                                <span className="px-3 py-1 text-sm text-gray-600 flex items-center">
+                      Page {currentPage} of {totalPages || 1}
+                    </span>
                                 <Button
                                     variant="outline"
                                     size="sm"
