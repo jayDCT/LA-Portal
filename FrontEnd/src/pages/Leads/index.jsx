@@ -494,15 +494,17 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
 
             <div className="lg:col-span-4 space-y-3">
               <div className="sticky top-[80px] space-y-3 z-40">
-                <YieldCalculationCard
-                  formData={formData}
-                  viewMode={viewMode}
-                  data={data}
-                  yieldResult={yieldResult}
-                  handleChange={handleChange}
-                  handleCalculateYield={handleCalculateYield}
-                  getCurrentUserRole={getCurrentUserRole}
-                />
+                {!["tele_caller", "land_executive", "feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
+                  <YieldCalculationCard
+                    formData={formData}
+                    viewMode={viewMode}
+                    data={data}
+                    yieldResult={yieldResult}
+                    handleChange={handleChange}
+                    handleCalculateYield={handleCalculateYield}
+                    getCurrentUserRole={getCurrentUserRole}
+                  />
+                )}
 
                 <CallHistoryCard
                   calls={calls}
