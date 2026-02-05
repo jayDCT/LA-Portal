@@ -407,18 +407,47 @@ exports.createLead = async (req, res) => {
     // Create lead history record for assignment changes
     const createLeadHistory = async (leadId, currentRole, assignedTo, createdBy) => {
       try {
-        // Create history record for current role
+        // Only create history if assignedTo is not empty
+        if (!assignedTo || (Array.isArray(assignedTo) && assignedTo.length === 0)) {
+          console.log('Skipping lead history creation - assignedTo is empty');
+          return;
+        }
+
+        // Handle currentRole - if it's an array, use as is, if it's a string, convert to object
+        let currentRoleData = [];
+        if (Array.isArray(currentRole)) {
+          currentRoleData = currentRole;
+        } else if (typeof currentRole === 'string') {
+          currentRoleData = [{
+            user_id: req.user.user_id,
+            role: currentRole,
+            name: req.user.name || 'Unknown User'
+          }];
+        } else {
+          currentRoleData = [{
+            user_id: req.user.user_id,
+            role: 'user',
+            name: req.user.name || 'Unknown User'
+          }];
+        }
+
+        // Handle assignedTo - ensure it's an array of objects
+        let assignedToData = [];
+        if (Array.isArray(assignedTo)) {
+          assignedToData = assignedTo;
+        } else {
+          assignedToData = [];
+        }
+        
+        // Create history record
         await LeadHistory.create({
           leadId: leadId,
-          currentRole: [{
-            user_id: req.user.user_id,
-            role: currentRole || 'user',
-            name: req.user.name || 'Unknown User'
-          }],
-          assignedTo: assignedTo || [],
+          currentRole: currentRoleData,
+          assignedTo: assignedToData,
           createdBy: createdBy,
           createdAt: new Date()
         });
+        console.log('Lead history created successfully for lead:', leadId);
       } catch (error) {
         console.error('Error creating lead history:', error);
       }
@@ -680,18 +709,47 @@ exports.updateLead = async (req, res) => {
     // Create lead history record for assignment changes in update
     const updateLeadHistory = async (leadId, currentRole, assignedTo, updatedBy) => {
       try {
-        // Create history record for current role
+        // Only create history if assignedTo is not empty
+        if (!assignedTo || (Array.isArray(assignedTo) && assignedTo.length === 0)) {
+          console.log('Skipping lead history creation - assignedTo is empty');
+          return;
+        }
+
+        // Handle currentRole - if it's an array, use as is, if it's a string, convert to object
+        let currentRoleData = [];
+        if (Array.isArray(currentRole)) {
+          currentRoleData = currentRole;
+        } else if (typeof currentRole === 'string') {
+          currentRoleData = [{
+            user_id: req.user.user_id,
+            role: currentRole,
+            name: req.user.name || 'Unknown User'
+          }];
+        } else {
+          currentRoleData = [{
+            user_id: req.user.user_id,
+            role: 'user',
+            name: req.user.name || 'Unknown User'
+          }];
+        }
+
+        // Handle assignedTo - ensure it's an array of objects
+        let assignedToData = [];
+        if (Array.isArray(assignedTo)) {
+          assignedToData = assignedTo;
+        } else {
+          assignedToData = [];
+        }
+        
+        // Create history record
         await LeadHistory.create({
           leadId: leadId,
-          currentRole: [{
-            user_id: req.user.user_id,
-            role: currentRole || 'user',
-            name: req.user.name || 'Unknown User'
-          }],
-          assignedTo: assignedTo || [],
+          currentRole: currentRoleData,
+          assignedTo: assignedToData,
           createdBy: updatedBy,
           createdAt: new Date()
         });
+        console.log('Lead history created successfully for lead:', leadId);
       } catch (error) {
         console.error('Error creating lead history:', error);
       }
