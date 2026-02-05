@@ -13,6 +13,7 @@ export function BasicInformationCard({
   handleZoneChange,
   isFieldEditable,
   getCurrentUserRole,
+  canViewField,
   mediators,
   mediatorsLoading,
   users,
@@ -41,6 +42,7 @@ export function BasicInformationCard({
           handleZoneChange={handleZoneChange}
           isFieldEditable={isFieldEditable}
           getCurrentUserRole={getCurrentUserRole}
+          canViewField={canViewField}
           mediators={mediators}
           mediatorsLoading={mediatorsLoading}
           masters={masters}

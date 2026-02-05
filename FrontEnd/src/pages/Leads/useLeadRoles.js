@@ -4,6 +4,44 @@ import { useLeads } from "../../context/LeadsContext.jsx"
 export function useLeadRoles() {
   const { getCurrentUserRole } = useLeads()
 
+  const getEffectiveRole = (role) => {
+    if (!role) return role
+    if (role === "analytics_team" || role === "field_study") return "feasibility_team"
+    return role
+  }
+
+  const canViewSection = (sectionKey) => {
+    const role = getEffectiveRole(getCurrentUserRole())
+
+    if (role === "admin") return true
+
+    if (sectionKey === "call_history") {
+      return ["tele_caller", "land_executive", "management"].includes(role)
+    }
+
+    if (sectionKey === "notes_calls") {
+      return ["tele_caller", "land_executive", "management"].includes(role)
+    }
+
+    return true
+  }
+
+  const canViewField = (fieldKey) => {
+    const role = getEffectiveRole(getCurrentUserRole())
+
+    if (role === "admin") return true
+
+    if (fieldKey === "contactNumber") {
+      return ["tele_caller", "land_executive", "management"].includes(role)
+    }
+
+    if (fieldKey === "mediatorName") {
+      return ["tele_caller", "land_executive", "management"].includes(role)
+    }
+
+    return true
+  }
+
   const STATIC_ROLES = [
     "tele_caller",
     "land_executive",
@@ -61,6 +99,9 @@ export function useLeadRoles() {
     STATIC_ROLES,
     roleHierarchy,
     getFilteredStaticRoles,
-    canSelectRole
+    canSelectRole,
+    getEffectiveRole,
+    canViewSection,
+    canViewField
   }
 }

@@ -373,13 +373,19 @@ export const LeadsProvider = ({ children }) => {
   const validateLeadForm = useCallback((formData) => {
     const nextErrors = {}
 
-    if (!formData.contactNumber?.trim()) {
-      nextErrors.contactNumber = "Contact number is required"
-    } else if (!/^[+]?[0-9]{10,15}$/.test(formData.contactNumber.replace(/\s/g, ""))) {
-      nextErrors.contactNumber = "Invalid contact number format"
-    }
+    const roleRaw = getCurrentUserRole()
+    const effectiveRole = roleRaw === "analytics_team" || roleRaw === "field_study" ? "feasibility_team" : roleRaw
+    const canViewSensitiveContactFields = effectiveRole === "admin" || ["tele_caller", "land_executive", "management"].includes(effectiveRole)
 
-    if (!formData.mediatorName?.trim()) nextErrors.mediatorName = "Mediator/Owner name is required"
+    if (canViewSensitiveContactFields) {
+      if (!formData.contactNumber?.trim()) {
+        nextErrors.contactNumber = "Contact number is required"
+      } else if (!/^[+]?[0-9]{10,15}$/.test(formData.contactNumber.replace(/\s/g, ""))) {
+        nextErrors.contactNumber = "Invalid contact number format"
+      }
+
+      if (!formData.mediatorName?.trim()) nextErrors.mediatorName = "Mediator/Owner name is required"
+    }
     if (!formData.location) nextErrors.location = "Location is required"
     if (!formData.landName?.trim()) nextErrors.landName = "Land name is required"
     if (!formData.sourceCategory) nextErrors.sourceCategory = "Source category is required"
