@@ -383,8 +383,8 @@ function Dashboard() {
             </div>
           </div>
 
-          {/* RIGHT SIDE - Filters */}
-          <div className="flex items-center gap-3">
+        {/* RIGHT SIDE - Filters */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center lg:flex-nowrap">
             {/* Location */}
             <Select
               value={selectedLocation.id}
@@ -400,7 +400,7 @@ function Dashboard() {
               }}
               disabled={loading}
             >
-              <SelectTrigger className="w-[140px]">
+              <SelectTrigger className="w-full sm:w-[140px]">
                 <SelectValue placeholder="Location">
                   {selectedLocation.name}
                 </SelectValue>
@@ -413,41 +413,41 @@ function Dashboard() {
                 ))}
               </SelectContent>
             </Select>
-
+ 
             {/* From Date */}
-            <div className="flex items-center gap-2">
-              <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
-              <Input 
-                type="date" 
-                value={fromDate} 
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap w-8">From:</Label>
+              <Input
+                type="date"
+                value={fromDate}
                 onChange={(e) => {
                   setFromDate(e.target.value);
-                }} 
-                className="w-[150px] border-gray-300" 
+                }}
+                className="flex-1 sm:w-[130px] lg:w-[150px] border-gray-300 text-sm"
                 max={toDate || new Date().toISOString().split('T')[0]}
               />
             </div>
-
+ 
             {/* To Date */}
-            <div className="flex items-center gap-2">
-              <Label className="text-sm text-gray-600 whitespace-nowrap">To:</Label>
-              <Input 
-                type="date" 
-                value={toDate} 
+            <div className="flex items-center gap-2 w-full sm:w-auto mr-0 sm:mr-4">
+              <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap w-3">To:</Label>
+              <Input
+                type="date"
+                value={toDate}
                 onChange={(e) => {
                   setToDate(e.target.value);
-                }} 
-                className="w-[150px] border-gray-300" 
+                }}
+                className="flex-1 sm:w-[130px] lg:w-[150px] border-gray-300 text-sm"
                 min={fromDate}
                 max={new Date().toISOString().split('T')[0]}
               />
             </div>
-
+ 
             {/* Clear Date Filters Button */}
             {(fromDate || toDate) && (
-              <Button 
-                variant="outline" 
-                size="sm" 
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => {
                   setFromDate("");
                   setToDate("");
@@ -459,7 +459,7 @@ function Dashboard() {
                   });
                 }}
                 disabled={loading}
-                className="text-gray-600 border-gray-300"
+                className="text-gray-600 border-gray-300 w-full sm:w-auto"
               >
                 <X className="h-4 w-4 mr-1" />
                 Clear Dates
