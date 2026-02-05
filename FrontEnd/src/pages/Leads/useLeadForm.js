@@ -1,0 +1,549 @@
+// Custom hook for lead form state and logic
+import { useState, useEffect, useCallback } from "react"
+
+export function useLeadForm(data, calls, viewMode, editableFields, validateLeadForm) {
+  const [formData, setFormData] = useState({
+    leadType: "mediator",
+    contactNumber: "",
+    mediatorName: "",
+    mediatorId: "",
+    location: "",
+    zone: "",
+    area: "",
+    areaValue: "",
+    areaUnit: "hectare",
+    landName: "",
+    sourceCategory: "",
+    source: "",
+    extent: "",
+    unit: "",
+    propertyType: "",
+    fsi: "",
+    asp: "",
+    revenue: "",
+    transactionType: " ",
+    rate: "",
+    builderShare: "",
+    refundable: "",
+    nonRefundable: "",
+    landmark: "",
+    frontage: "",
+    roadWidth: "",
+    sspde: "No",
+    leadStatus: "Warm",
+    remark: "",
+    lead_stage: "Enquired",
+    yield: "",
+    competitorDeveloperName: "",
+    competitorProjectName: "",
+    competitorProductType: "",
+    competitorLocation: "",
+    competitorPlotSize: "",
+    competitorLandExtent: "",
+    competitorPriceRange: "",
+    competitorApproxPrice: "",
+    competitorApproxPriceCent: "",
+    competitorTotalUnits: "",
+    competitorKeyAmenities: "",
+    competitorUSP: "",
+    checkLandLocation: "",
+    checkLandExtent: "",
+    checkLandZone: "",
+    checkLandClassification: "",
+    checkGooglePin: "",
+    checkApproachRoadWidth: "",
+    checkSoilType: "",
+    checkSellingPrice: "",
+    checkGuidelineValue: "",
+    checkLocationSellingPrice: "",
+    checkMarketingPrice: "",
+    checkRoadWidth: "",
+    checkTotalSaleableArea: "",
+    checkOwnerName: "",
+    checkConsultantName: "",
+    checkNotes: "",
+    checkProjects: "",
+    checkGoogleLocation: "",
+    checkEBLine: false,
+    checkQuarryCrusher: false,
+    checkGovtLandAcquisition: false,
+    checkRailwayTrackNOC: false,
+    checkBankIssues: false,
+    checkDumpyardQuarry: false,
+    checkWaterbodyNearby: false,
+    checkNearbyHTLine: false,
+    checkTempleLand: false,
+    checkFutureGovtProjects: false,
+    checkFarmLand: false,
+    checkLandCleaning: false,
+    checkSubDivision: false,
+    checkSoilTest: false,
+    checkWaterList: false,
+    checkFMBSketch: false,
+    fileFMBSketch: null,
+    checkPattaChitta: false,
+    filePattaChitta: null,
+    currentRole: "",
+    assignedTo: "tele_caller",
+    assignToUser: "",
+    inquiredBy: "",
+    L1_Qualification: "",
+    directorSVStatus: "",
+    callDate: "",
+    callTime: "",
+    callNotes: "",
+    roadSiteArea: "",
+    osrSiteArea: "",
+    tnebSiteArea: "",
+    localBodySiteArea: "",
+    manualRoadArea: "",
+    osrManualRoadArea: "",
+    tnebManualRoadArea: "",
+    localBodyManualRoadArea: "",
+    osrPercentage: "10",
+    tnebPercentage: "0.5",
+    localBodyPercentage: "0.5",
+    channelWidth: "",
+    channelLength: "",
+    channelInBetween: "",
+    channelNearBoundary: "",
+    gasLineWidth: "",
+    gasLineLength: "",
+    gasLineInBetween: "",
+    gasLineNearBoundary: "",
+    htTowerLineWidth: "",
+    htTowerLineLength: "",
+    htTowerLineInBetween: "",
+    htTowerLineNearBoundary: "",
+    riverLength: "",
+    riverNearBoundary: "",
+    lakeLength: "",
+    lakeNearBoundary: "",
+    railwayBoundaryLength: "",
+    railwayBoundaryNearBoundary: "",
+    burialGroundLength: "",
+    burialGroundNearBoundary: "",
+    highwayLength: "",
+    highwayNearBoundary: "",
+  })
+
+  const [originalData, setOriginalData] = useState(null)
+  const [errors, setErrors] = useState({})
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const isFieldEditable = (fieldName) => {
+    if (viewMode) return false;
+    if (editableFields === null) return true;
+    return editableFields.includes(fieldName);
+  };
+
+  const calculateAreaInCents = useCallback(() => {
+    const areaValue = formData.areaValue;
+    const areaUnit = formData.areaUnit;
+
+    if (!areaValue || !areaUnit) return 0;
+
+    const value = parseFloat(areaValue);
+    if (isNaN(value) || value <= 0) return 0;
+
+    switch (areaUnit) {
+      case "cents":
+        return value;
+      case "acres":
+        return value * 100;
+      case "hectare":
+        return value * 247.105;
+      default:
+        return 0;
+    }
+  }, [formData.areaValue, formData.areaUnit]);
+
+  const isOSREligible = useCallback((areaValue, areaUnit) => {
+    if (!areaValue || !areaUnit) return false;
+
+    const value = parseFloat(areaValue);
+    if (isNaN(value) || value <= 0) return false;
+
+    let areaInCents;
+    switch (areaUnit) {
+      case "cents":
+        areaInCents = value;
+        break;
+      case "acres":
+        areaInCents = value * 100;
+        break;
+      case "hectare":
+        areaInCents = value * 247.105;
+        break;
+      default:
+        return false;
+    }
+
+    return areaInCents > 247.11;
+  }, []);
+
+  const populateSiteAreas = useCallback(() => {
+    const areaInCents = calculateAreaInCents();
+
+    if (areaInCents > 0) {
+      const siteAreaUpdates = {
+        roadSiteArea: areaInCents.toString(),
+        osrSiteArea: areaInCents.toString(),
+        tnebSiteArea: areaInCents.toString(),
+        localBodySiteArea: areaInCents.toString()
+      };
+
+      setFormData(prev => ({ ...prev, ...siteAreaUpdates }));
+      return siteAreaUpdates;
+    }
+    return {};
+  }, [calculateAreaInCents]);
+
+  const handleChange = useCallback((key, value) => {
+    setFormData(prev => ({ ...prev, [key]: value }))
+
+    if (errors[key]) {
+      setErrors(prev => {
+        const newErrors = { ...prev }
+        delete newErrors[key]
+        return newErrors
+      })
+    }
+
+    if (key === 'areaValue' || key === 'areaUnit') {
+      setTimeout(() => {
+        populateSiteAreas();
+      }, 0);
+    }
+  }, [errors, populateSiteAreas])
+
+  const handleMultipleChanges = (changes) => {
+    const newFormData = { ...formData, ...changes };
+    setFormData(newFormData);
+    setHasUnsavedChanges(true);
+  };
+
+  const handleCheckboxChange = (key, checked) => {
+    const newFormData = { ...formData, [key]: checked };
+    setFormData(newFormData);
+    setHasUnsavedChanges(true);
+  };
+
+  const handleCallChange = (field, value) => {
+    setFormData(prev => {
+      const updatedCalls = prev.calls ? [...prev.calls] : [];
+
+      if (updatedCalls.length > 0) {
+        updatedCalls[0] = { ...updatedCalls[0], [field]: value };
+      } else {
+        updatedCalls.push({ [field]: value });
+      }
+
+      return {
+        ...prev,
+        calls: updatedCalls,
+        callNotes: field === 'note' ? value : prev.callNotes,
+        callDate: field === 'callDate' ? value : prev.callDate,
+        callTime: field === 'callTime' ? value : prev.callTime
+      };
+    });
+    setHasUnsavedChanges(true);
+
+    if (field === 'note' || field === 'callDate' || field === 'callTime') {
+      const updatedFormData = {
+        ...formData,
+        callNotes: field === 'note' ? value : formData.callNotes,
+        callDate: field === 'callDate' ? value : formData.callDate,
+        callTime: field === 'callTime' ? value : formData.callTime
+      };
+      
+      const validationErrors = validateLeadForm(updatedFormData);
+      setErrors(validationErrors);
+    }
+  };
+
+  const handleFileChange = (key, file) => {
+    if (file) {
+      const validTypes = ['image/jpeg', 'image/png', 'application/pdf']
+      if (!validTypes.includes(file.type)) {
+        return
+      }
+
+      const maxSize = 5 * 1024 * 1024
+      if (file.size > maxSize) {
+        return
+      }
+    }
+    setFormData((prev) => ({ ...prev, [key]: file || null }))
+  }
+
+  const calculateSiteAreasForPayload = useCallback(() => {
+    const currentAreaValue = formData.areaValue;
+    const currentAreaUnit = formData.areaUnit;
+
+    let areaInCents = 0;
+    if (currentAreaValue && currentAreaUnit) {
+      const value = parseFloat(currentAreaValue);
+      if (!isNaN(value) && value > 0) {
+        switch (currentAreaUnit) {
+          case "cents":
+            areaInCents = value;
+            break;
+          case "acres":
+            areaInCents = value * 100;
+            break;
+          case "hectare":
+            areaInCents = value * 247.105;
+            break;
+          default:
+            areaInCents = 0;
+        }
+      }
+    }
+
+    if (areaInCents > 0) {
+      const siteAreaUpdates = {
+        roadSiteArea: areaInCents.toString(),
+        osrSiteArea: areaInCents.toString(),
+        tnebSiteArea: areaInCents.toString(),
+        localBodySiteArea: areaInCents.toString()
+      };
+
+      const updatedFormData = { ...formData, ...siteAreaUpdates };
+      return updatedFormData;
+    }
+
+    return formData;
+  }, [formData]);
+
+  const validateForm = (dataToValidate) => {
+    const nextErrors = {}
+
+    if (!dataToValidate.contactNumber?.trim()) {
+      nextErrors.contactNumber = "Contact number is required"
+    } else if (!/^[+]?[0-9]{10,15}$/.test(dataToValidate.contactNumber.replace(/\s/g, ""))) {
+      nextErrors.contactNumber = "Invalid contact number format"
+    }
+
+    if (!dataToValidate.mediatorName?.trim()) nextErrors.mediatorName = "Mediator/Owner name is required"
+    if (!dataToValidate.location) nextErrors.location = "Location is required"
+    if (!dataToValidate.landName?.trim()) nextErrors.landName = "Land name is required"
+    if (!dataToValidate.sourceCategory) nextErrors.sourceCategory = "Source category is required"
+    if (!dataToValidate.source) nextErrors.source = "Source is required"
+
+    ;["extent", "fsi", "asp", "revenue", "rate", "builderShare"].forEach((k) => {
+      const v = dataToValidate[k]
+      if (v && isNaN(parseFloat(v))) nextErrors[k] = `${k} must be a number`
+    })
+
+    const validateFile = (fileKey, file) => {
+      if (!file) return ""
+      const maxSize = 2 * 1024 * 1024
+      const allowed = ["image/jpeg", "image/jpg", "image/png"]
+      if (file.size > maxSize) return "File size must be less than 2MB"
+      if (!allowed.includes(file.type)) return "Invalid file type. Only JPG/PNG images are allowed"
+      return ""
+    }
+
+    if (dataToValidate.checkFMBSketch) {
+      if (!dataToValidate.fileFMBSketch) nextErrors.fileFMBSketch = "FMB Sketch file is required when checkbox is checked"
+      else {
+        const msg = validateFile("fileFMBSketch", dataToValidate.fileFMBSketch)
+        if (msg) nextErrors.fileFMBSketch = msg
+      }
+    }
+
+    if (dataToValidate.checkPattaChitta) {
+      if (!dataToValidate.filePattaChitta) nextErrors.filePattaChitta = "Patta/Chitta file is required when checkbox is checked"
+      else {
+        const msg = validateFile("filePattaChitta", dataToValidate.filePattaChitta)
+        if (msg) nextErrors.filePattaChitta = msg
+      }
+    }
+
+    const callNotesValue = dataToValidate.callNotes || (dataToValidate.calls?.[0]?.note) || "";
+    if (callNotesValue.trim()) {
+      const callDateValue = dataToValidate.callDate || (dataToValidate.calls?.[0]?.callDate) || "";
+      const callTimeValue = dataToValidate.callTime || (dataToValidate.calls?.[0]?.callTime) || "";
+      
+      if (!callDateValue) {
+        nextErrors.callDate = "Call date is required when call notes are entered";
+      }
+      if (!callTimeValue) {
+        nextErrors.callTime = "Call time is required when call notes are entered";
+      }
+    }
+
+    return nextErrors
+  }
+
+  useEffect(() => {
+    if (!data) return
+
+    const firstCompetitor = Array.isArray(data.competitorAnalysis) ? data.competitorAnalysis[0] : null
+    const firstChecklist = Array.isArray(data.checkListPage) ? data.checkListPage[0] : null
+
+    const safeCalls = calls && calls.length > 0 ? calls : (data.calls || []);
+    const latestCall = safeCalls.length > 0 ? safeCalls[0] : null;
+
+    const hydratedData = {
+      ...data,
+      Area: data.area || "",
+      leadType: data.leadType || data.lead_type || "mediator",
+      leadStatus: data.lead_status || "",
+      lead_stage: data.lead_stage || "Enquired",
+      mediatorId: data.mediatorId || "",
+      inquiredBy: data.inquiredBy || "",
+      L1_Qualification: data.L1_Qualification || "",
+      directorSVStatus: data.directorSVStatus || "",
+      callDate: latestCall ? new Date(latestCall.created_at || latestCall.createdAt).toISOString().slice(0, 10) : (data.callDate || ""),
+      callTime: latestCall ? new Date(latestCall.created_at || latestCall.createdAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : (data.callTime || ""),
+      callNotes: latestCall ? latestCall.note : (data.callNotes || ""),
+      calls: safeCalls,
+      areaValue: (data.yieldCalculation?.area?.value ?? data.areaValue)?.toString() ?? "",
+      areaUnit: data.yieldCalculation?.area?.unit ?? data.areaUnit ?? "hectare",
+      propertyType: data.propertyType || "",
+      fsi: data.fsi || "",
+      asp: data.asp || "",
+      revenue: data.revenue || "",
+      transactionType: data.transactionType || "",
+      rate: data.rate || "",
+      builderShare: data.builderShare || "",
+      refundable: data.refundable || "",
+      nonRefundable: data.nonRefundable || "",
+      landmark: data.landmark || "",
+      frontage: data.frontage || "",
+      roadWidth: data.roadWidth || "",
+      sspde: data.sspde || "No",
+      competitorDeveloperName: firstCompetitor?.developerName || "",
+      competitorProjectName: firstCompetitor?.projectName || "",
+      competitorProductType: firstCompetitor?.productType || "",
+      competitorLocation: firstCompetitor?.location || "",
+      competitorPlotSize: firstCompetitor?.plotUnitSize || "",
+      competitorLandExtent: firstCompetitor?.landExtent || "",
+      competitorPriceRange: firstCompetitor?.priceRange || "",
+      competitorApproxPrice: firstCompetitor?.approxPrice || "",
+      competitorApproxPriceCent: firstCompetitor?.approxPriceCent || "",
+      competitorTotalUnits: firstCompetitor?.totalPlotsUnits || "",
+      competitorKeyAmenities: Array.isArray(firstCompetitor?.keyAmenities) ? firstCompetitor.keyAmenities.join(", ") : "",
+      competitorUSP: firstCompetitor?.uspPositioning || "",
+      checkLandLocation: firstChecklist?.landLocation || "",
+      checkLandExtent: firstChecklist?.landExtent || "",
+      checkLandZone: firstChecklist?.landZone || "",
+      checkLandClassification: firstChecklist?.classificationOfLand || "",
+      checkGooglePin: firstChecklist?.googlePin || "",
+      checkApproachRoadWidth: firstChecklist?.approachRoadWidth || "",
+      checkSoilType: firstChecklist?.soilType || "",
+      checkSellingPrice: firstChecklist?.sellingPrice || "",
+      checkGuidelineValue: firstChecklist?.guidelineValue || "",
+      checkLocationSellingPrice: firstChecklist?.locationSellingPrice || "",
+      checkMarketingPrice: firstChecklist?.marketingPrice || "",
+      checkRoadWidth: firstChecklist?.roadWidth || "",
+      checkTotalSaleableArea: firstChecklist?.totalSaleableArea || "",
+      checkOwnerName: firstChecklist?.ownerName || "",
+      checkConsultantName: firstChecklist?.consultantName || "",
+      checkNotes: firstChecklist?.notes || "",
+      checkProjects: firstChecklist?.projects || "",
+      checkGoogleLocation: firstChecklist?.googleLocation || "",
+      checkEBLine: (firstChecklist?.ebLine || "").toLowerCase() === "yes",
+      checkQuarryCrusher: (firstChecklist?.quarryCrusher || "").toLowerCase() === "yes",
+      checkGovtLandAcquisition: (firstChecklist?.govtLandAcquisition || "").toLowerCase() === "yes",
+      checkRailwayTrackNOC: (firstChecklist?.railwayTrackNoc || "").toLowerCase() === "yes",
+      checkBankIssues: (firstChecklist?.bankIssues || "").toLowerCase() === "yes",
+      checkDumpyardQuarry: (firstChecklist?.dumpyardQuarryCheck || "").toLowerCase() === "yes",
+      checkWaterbodyNearby: (firstChecklist?.waterbodyNearby || "").toLowerCase() === "yes",
+      checkNearbyHTLine: (firstChecklist?.nearbyHtLine || "").toLowerCase() === "yes",
+      checkTempleLand: (firstChecklist?.templeLand || "").toLowerCase() === "yes",
+      checkFutureGovtProjects: (firstChecklist?.futureGovtProjects || "").toLowerCase() === "yes",
+      checkFarmLand: (firstChecklist?.farmLand || "").toLowerCase() === "yes",
+      checkLandCleaning: (firstChecklist?.landCleaning || "").toLowerCase() === "yes",
+      checkSubDivision: (firstChecklist?.subDivision || "").toLowerCase() === "yes",
+      checkSoilTest: (firstChecklist?.soilTest || "").toLowerCase() === "yes",
+      checkWaterList: (firstChecklist?.waterList || "").toLowerCase() === "yes",
+      checkFMBSketch: !!(firstChecklist?.fmbSketchPath),
+      checkPattaChitta: !!(firstChecklist?.pattaChittaPath),
+      channelWidth: (data.yieldCalculation?.inputs?.channel?.width ?? 0).toString(),
+      channelLength: (data.yieldCalculation?.inputs?.channel?.mannualLength ?? data.yieldCalculation?.inputs?.channel?.length ?? 0).toString(),
+      channelInBetween: (data.yieldCalculation?.inputs?.channel?.inBetweenSite ?? data.yieldCalculation?.inputs?.channel?.inBetween ?? 0).toString(),
+      channelNearBoundary: (data.yieldCalculation?.inputs?.channel?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.channel?.nearBoundary ?? 0).toString(),
+      gasLineWidth: (data.yieldCalculation?.inputs?.gasLine?.width ?? 0).toString(),
+      gasLineLength: (data.yieldCalculation?.inputs?.gasLine?.length ?? 0).toString(),
+      gasLineInBetween: (data.yieldCalculation?.inputs?.gasLine?.inBetweenSite ?? data.yieldCalculation?.inputs?.gasLine?.inBetween ?? 0).toString(),
+      gasLineNearBoundary: (data.yieldCalculation?.inputs?.gasLine?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.gasLine?.nearBoundary ?? 0).toString(),
+      htTowerLineWidth: (data.yieldCalculation?.inputs?.htTowerLine?.width ?? 0).toString(),
+      htTowerLineLength: (data.yieldCalculation?.inputs?.htTowerLine?.manualLength ?? data.yieldCalculation?.inputs?.htTowerLine?.length ?? 0).toString(),
+      htTowerLineInBetween: (data.yieldCalculation?.inputs?.htTowerLine?.inBetweenSite ?? data.yieldCalculation?.inputs?.htTowerLine?.inBetween ?? 0).toString(),
+      htTowerLineNearBoundary: (data.yieldCalculation?.inputs?.htTowerLine?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.htTowerLine?.nearBoundary ?? 0).toString(),
+      riverLength: (data.yieldCalculation?.inputs?.river?.length ?? 0).toString(),
+      riverNearBoundary: (data.yieldCalculation?.inputs?.river?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.river?.nearBoundary ?? 0).toString(),
+      lakeLength: (data.yieldCalculation?.inputs?.lake?.length ?? 0).toString(),
+      lakeNearBoundary: (data.yieldCalculation?.inputs?.lake?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.lake?.nearBoundary ?? 0).toString(),
+      railwayBoundaryLength: (data.yieldCalculation?.inputs?.railwayBoundary?.length ?? 0).toString(),
+      railwayBoundaryNearBoundary: (data.yieldCalculation?.inputs?.railwayBoundary?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.railwayBoundary?.nearBoundary ?? 0).toString(),
+      burialGroundLength: (data.yieldCalculation?.inputs?.burialGround?.length ?? 0).toString(),
+      burialGroundNearBoundary: (data.yieldCalculation?.inputs?.burialGround?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.burialGround?.nearBoundary ?? 0).toString(),
+      highwayLength: (data.yieldCalculation?.inputs?.highway?.length ?? 0).toString(),
+      highwayNearBoundary: (data.yieldCalculation?.inputs?.highway?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.highway?.nearBoundary ?? 0).toString(),
+      roadSiteArea: (data.yieldCalculation?.inputs?.roadArea?.siteArea ?? 0).toString(),
+      manualRoadArea: (data.yieldCalculation?.inputs?.roadArea?.manualRoadArea ?? 0).toString(),
+      osrSiteArea: (data.yieldCalculation?.inputs?.osr?.siteArea ?? 0).toString(),
+      osrManualRoadArea: (data.yieldCalculation?.inputs?.osr?.manualRoadArea ?? 0).toString(),
+      osrPercentage: (data.yieldCalculation?.inputs?.osr?.percentage ?? 10).toString(),
+      tnebSiteArea: (data.yieldCalculation?.inputs?.tneb?.siteArea ?? 0).toString(),
+      tnebManualRoadArea: (data.yieldCalculation?.inputs?.tneb?.manualRoadArea ?? 0).toString(),
+      tnebPercentage: (data.yieldCalculation?.inputs?.tneb?.percentage ?? 0.5).toString(),
+      localBodySiteArea: (data.yieldCalculation?.inputs?.localBody?.siteArea ?? 0).toString(),
+      localBodyManualRoadArea: (data.yieldCalculation?.inputs?.localBody?.manualRoadArea ?? 0).toString(),
+      localBodyPercentage: (data.yieldCalculation?.inputs?.localBody?.percentage ?? 0.5).toString(),
+      yield: data.yieldCalculation?.yieldPercentage ? (data.yieldCalculation.yieldPercentage * 100).toFixed(2) : "",
+      assignedTo: (() => {
+        if (Array.isArray(data.assignedTo) && data.assignedTo.length > 0) {
+          return data.assignedTo[0].role || "";
+        }
+        return "";
+      })(),
+      assignToUser: (() => {
+        if (Array.isArray(data.assignedTo) && data.assignedTo.length > 0) {
+          return data.assignedTo[0].user_id || "";
+        }
+        return "";
+      })(),
+      currentRole: (() => {
+        if (data.assignedTo && Array.isArray(data.assignedTo) && data.assignedTo.length > 0) {
+          const leadCurrentRole = data.assignedTo[0].role;
+          return leadCurrentRole || "";
+        }
+        return data.currentRole || "";
+      })(),
+    }
+
+    setFormData((prev) => ({ ...prev, ...hydratedData }))
+    setOriginalData(JSON.parse(JSON.stringify(hydratedData)))
+
+  }, [data?._id, calls?.length, calls?.[0]?._id, calls?.[0]?.updatedAt])
+
+  return {
+    formData,
+    setFormData,
+    originalData,
+    setOriginalData,
+    errors,
+    setErrors,
+    hasUnsavedChanges,
+    setHasUnsavedChanges,
+    isSubmitting,
+    setIsSubmitting,
+    handleChange,
+    handleMultipleChanges,
+    handleCheckboxChange,
+    handleCallChange,
+    handleFileChange,
+    validateForm,
+    isFieldEditable,
+    calculateAreaInCents,
+    populateSiteAreas,
+    calculateSiteAreasForPayload,
+    isOSREligible
+  }
+}

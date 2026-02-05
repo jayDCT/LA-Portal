@@ -1,0 +1,562 @@
+// Main Leads component - orchestrates all sub-components
+import { useState, useEffect, useCallback, useRef } from "react"
+import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
+import { useMediators } from "../../context/MediatorsContext.jsx"
+import { useUsers } from "../../context/UsersContext.jsx"
+import { useMaster } from "../../context/Mastercontext.jsx"
+import { useLeads } from "../../context/LeadsContext.jsx"
+import { useYield } from "../../context/YieldContext.jsx"
+import { ChevronLeft, AlertCircle } from "lucide-react"
+import LeadStepper from "@/components/ui/LeadStepper"
+import toast from "react-hot-toast"
+import { BasicInformationCard } from "./BasicInformationCard"
+import { CompetitorAnalysisCard } from "./CompetitorAnalysisCard"
+import { SiteVisitChecklistCard } from "./SiteVisitChecklistCard"
+import { NotesAndCallsCard } from "./NotesAndCallsCard"
+import { YieldCalculationCard } from "./YieldCalculationCard"
+import { CallHistoryCard } from "./CallHistoryCard"
+import { useLeadForm } from "./useLeadForm"
+import { useLeadRoles } from "./useLeadRoles"
+
+export default function Leads({ data = null, onSubmit, onClose, viewMode = false, currentStep, onStepChange, editableFields = null, stepperOnly = false, hideStepper = false, calls = [] }) {
+  const { mediators, loading: mediatorsLoading, fetched: mediatorsFetched, fetchMediators } = useMediators()
+  const { users, loading: usersLoading, fetchUsers } = useUsers()
+  const { masters, loading: stagesLoading, fetchStages } = useMaster()
+  const { formError, formLoading, clearFormError, getCurrentUserRole, getCurrentUserInfo, setFormError, transformLeadPayload, submitLeadForm, validateLeadForm } = useLeads()
+  const { yieldResult, calculateYieldPercentage, updateYieldData, updateNestedYieldData } = useYield()
+
+  const {
+    formData,
+    setFormData,
+    originalData,
+    setOriginalData,
+    errors,
+    setErrors,
+    hasUnsavedChanges,
+    setHasUnsavedChanges,
+    isSubmitting,
+    setIsSubmitting,
+    handleChange,
+    handleMultipleChanges,
+    handleCheckboxChange,
+    handleCallChange,
+    handleFileChange,
+    validateForm,
+    isFieldEditable,
+    calculateAreaInCents,
+    populateSiteAreas,
+    calculateSiteAreasForPayload,
+    isOSREligible
+  } = useLeadForm(data, calls, viewMode, editableFields, validateLeadForm)
+
+  const {
+    STATIC_ROLES,
+    roleHierarchy,
+    getFilteredStaticRoles,
+    canSelectRole
+  } = useLeadRoles()
+
+  const [currentStage, setCurrentStage] = useState("tele_caller");
+  const [stepperStageName, setStepperStageName] = useState(() => getCurrentUserRole() || 'tele_caller');
+  const [forceUpdate, setForceUpdate] = useState(0);
+
+  const stepperStageNameRef = useRef(stepperStageName);
+
+  useEffect(() => {
+    stepperStageNameRef.current = stepperStageName;
+  }, [stepperStageName]);
+
+  useEffect(() => {
+    const handleBeforeUnload = (e) => {
+      if (hasUnsavedChanges && !isSubmitting) {
+        e.preventDefault();
+        e.returnValue = 'You have unsaved changes. Are you sure you want to leave?';
+        return e.returnValue;
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [hasUnsavedChanges, isSubmitting]);
+
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        await fetchStages()
+
+        if (!mediatorsFetched && !mediatorsLoading && !mediators.length) {
+          try {
+            await fetchMediators()
+          } catch (err) {
+            console.error('Failed to load mediators:', err)
+            toast.error('Failed to load mediators. Some features may be limited.')
+          }
+        }
+
+        if (!usersLoading && !users.length) {
+          const usersToast = toast.loading('Loading users...')
+          try {
+            await fetchUsers()
+            toast.success('Users loaded successfully', { id: usersToast })
+          } catch (err) {
+            console.error('Failed to load users:', err)
+            toast.error('Failed to load users. Some features may be limited.', { id: usersToast })
+          }
+        }
+      } catch (error) {
+      }
+    };
+
+    loadData()
+  }, [])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (data && data.assignedTo) {
+        const assignedRole = Array.isArray(data.assignedTo) && data.assignedTo.length > 0 
+          ? data.assignedTo[0].role 
+          : data.assignedTo || "tele_caller";
+        setCurrentStage(assignedRole);
+        setStepperStageName(assignedRole);
+      } else {
+        const currentUserRole = getCurrentUserRole();
+        const initialRole = formData.assignedTo || currentUserRole;
+        setCurrentStage(initialRole);
+        setStepperStageName(initialRole);
+        
+        if (onStepChange) {
+          const roleToStepMap = {
+            'tele_caller': 1,
+            'land_executive': 2,
+            'analytics_team': 3,
+            'feasibility_team': 4,
+            'field_study_product_team': 5,
+            'l1_md': 6,
+            'cmo_cro': 7,
+            'legal': 8,
+            'liaison': 9,
+            'finance': 10,
+            'management_md_1st_level': 11,
+            'admin': 12
+          };
+          const stepNumber = roleToStepMap[initialRole];
+          if (stepNumber) {
+            onStepChange(stepNumber);
+          }
+        }
+      }
+    }, 100);
+
+    return () => clearTimeout(timer);
+  }, [data, formData.assignedTo, onStepChange]);
+
+  useEffect(() => {
+    if (formData.assignedTo && onStepChange) {
+      const roleToStepMap = {
+        'tele_caller': 1,
+        'land_executive': 2,
+        'analytics_team': 3,
+        'feasibility_team': 4,
+        'field_study_product_team': 5,
+        'management_md_1st_level': 6,
+        'l1_md': 7,
+        'cmo_cro': 8,
+        'legal': 9,
+        'liaison': 10,
+        'finance': 11,
+        'admin': 12
+      }
+
+      const stepNumber = roleToStepMap[formData.assignedTo]
+      if (stepNumber) {
+        setCurrentStage(formData.assignedTo);
+        setStepperStageName(formData.assignedTo);
+        
+        setForceUpdate(prev => prev + 1);
+        
+        setTimeout(() => {
+          onStepChange(stepNumber);
+        }, 10);
+      }
+    }
+  }, [formData.assignedTo, onStepChange]);
+
+  const handleLocationChange = (value) => {
+    setFormData((prev) => ({ ...prev, location: value, zone: "", area: "" }))
+  }
+
+  const handleZoneChange = (value) => {
+    setFormData((prev) => ({ ...prev, zone: value, area: "" }))
+  }
+
+  const handleCalculateYield = useCallback(() => {
+    const yieldData = {
+      area: {
+        value: parseFloat(formData.areaValue) || 0,
+        unit: formData.areaUnit || 'cents'
+      },
+      channel: {
+        width: parseFloat(formData.channelWidth) || 0,
+        manualLength: parseFloat(formData.channelLength) || 0,
+        inBetweenSite: parseFloat(formData.channelInBetween) || 0,
+        nearBySiteBoundary: parseFloat(formData.channelNearBoundary) || 0
+      },
+      gasLine: {
+        width: parseFloat(formData.gasLineWidth) || 0,
+        length: parseFloat(formData.gasLineLength) || 0,
+        inBetweenSite: parseFloat(formData.gasLineInBetween) || 0,
+        nearBySiteBoundary: parseFloat(formData.gasLineNearBoundary) || 0
+      },
+      htTowerLine: {
+        width: parseFloat(formData.htTowerLineWidth) || 0,
+        manualLength: parseFloat(formData.htTowerLineLength) || 0,
+        inBetweenSite: parseFloat(formData.htTowerLineInBetween) || 0,
+        nearBySiteBoundary: parseFloat(formData.htTowerLineNearBoundary) || 0
+      },
+      river: {
+        length: parseFloat(formData.riverLength) || 0,
+        nearBySiteBoundary: parseFloat(formData.riverNearBoundary) || 0
+      },
+      lake: {
+        length: parseFloat(formData.lakeLength) || 0,
+        nearBySiteBoundary: parseFloat(formData.lakeNearBoundary) || 0
+      },
+      railwayBoundary: {
+        length: parseFloat(formData.railwayBoundaryLength) || 0,
+        nearBySiteBoundary: parseFloat(formData.railwayBoundaryNearBoundary) || 0
+      },
+      burialGround: {
+        length: parseFloat(formData.burialGroundLength) || 0,
+        nearBySiteBoundary: parseFloat(formData.burialGroundNearBoundary) || 0
+      },
+      highway: {
+        length: parseFloat(formData.highwayLength) || 0,
+        nearBySiteBoundary: parseFloat(formData.highwayNearBoundary) || 0
+      },
+      roadArea: {
+        siteArea: parseFloat(formData.roadSiteArea) || 0,
+        manualRoadArea: parseFloat(formData.manualRoadArea) || 0
+      },
+      osr: isOSREligible(formData.areaValue, formData.areaUnit) ? {
+        siteArea: parseFloat(formData.osrSiteArea) || 0,
+        manualRoadArea: parseFloat(formData.osrManualRoadArea) || 0,
+        percentage: parseFloat(formData.osrPercentage) || 0
+      } : null,
+      tneb: {
+        siteArea: parseFloat(formData.tnebSiteArea) || 0,
+        manualRoadArea: parseFloat(formData.tnebManualRoadArea) || 0,
+        percentage: parseFloat(formData.tnebPercentage) || 0
+      },
+      localBody: {
+        siteArea: parseFloat(formData.localBodySiteArea) || 0,
+        manualRoadArea: parseFloat(formData.localBodyManualRoadArea) || 0,
+        percentage: parseFloat(formData.localBodyPercentage) || 0
+      }
+    };
+
+    Object.entries(yieldData).forEach(([key, value]) => {
+      if (value !== null && value !== undefined) {
+        if (typeof value === 'object' && !Array.isArray(value)) {
+          Object.entries(value).forEach(([subKey, subValue]) => {
+            updateNestedYieldData(key, subKey, subValue);
+          });
+        } else {
+          updateYieldData(key, value);
+        }
+      }
+    });
+
+    const result = calculateYieldPercentage(yieldData);
+
+  }, [
+    formData,
+    isOSREligible,
+    updateYieldData,
+    updateNestedYieldData,
+    calculateYieldPercentage,
+    yieldResult
+  ]);
+
+  const handleSubmit = async () => {
+    try {
+      setIsSubmitting(true);
+
+      const updatedFormData = calculateSiteAreasForPayload();
+
+      const leadPayload = transformLeadPayload(updatedFormData, data, users);
+
+      const files = {
+        ...(updatedFormData.checkFMBSketch && updatedFormData.fileFMBSketch ? { fmb_sketch: updatedFormData.fileFMBSketch } : {}),
+        ...(updatedFormData.checkPattaChitta && updatedFormData.filePattaChitta ? { patta_chitta: updatedFormData.filePattaChitta } : {}),
+        ...(formData.checkPattaChitta && formData.filePattaChitta ? { patta_chitta: formData.filePattaChitta } : {}),
+      }
+
+      const result = await submitLeadForm(formData, data, files, users);
+
+      if (onSubmit) {
+        try {
+          await onSubmit(leadPayload, files);
+
+          if (Object.keys(files).length > 0) {
+            toast.success('Files uploaded successfully', { duration: 2000 })
+          }
+        } catch (onSubmitError) {
+          throw onSubmitError
+        }
+      }
+    } catch (error) {
+      if (error.validationErrors) {
+        setErrors(error.validationErrors)
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  const getOptions = useCallback(
+    (type) => {
+      if (type === "location") return masters.locations.map((l) => ({ value: l.name, label: l.name }))
+      if (type === "region") {
+        if (!formData.location) return []
+        return masters.regions.filter((r) => r.location === formData.location).map((r) => ({ value: r.region, label: r.region }))
+      }
+      if (type === "zone") {
+        if (!formData.location || !formData.zone) return []
+        return masters.zones
+          .filter((z) => z.location === formData.location && z.region === formData.zone)
+          .map((z) => ({ value: z.zone, label: z.zone }))
+      }
+    },
+    [masters, formData.location, formData.zone],
+  )
+
+  const getFormWrapperClass = () => {
+    if (editableFields && editableFields.length > 0 && !editableFields.includes('*')) {
+      return 'restricted-edit-mode'
+    }
+    return ''
+  }
+
+  if (stepperOnly) {
+    return (
+      <div className="w-full">
+        <LeadStepper
+          key={`stepper-${formData.assignedTo || getCurrentUserRole() || 'tele_caller'}`}
+          stageName={(() => {
+            const assignedTo = formData.assignedTo;
+            const stepperStage = stepperStageName;
+            const currentUserRole = getCurrentUserRole();
+            const stageName = stepperStage || assignedTo || currentUserRole || 'tele_caller';
+            return stageName;
+          })()}
+          currentStep={currentStep}
+          className="w-full"
+          isNewLead={!data}
+        />
+      </div>
+    )
+  }
+
+  return (
+    <>
+      <style>{`
+      .restricted-edit-mode input:not([data-editable="true"]),
+      .restricted-edit-mode select:not([data-editable="true"]),
+      .restricted-edit-mode textarea:not([data-editable="true"]),
+      .restricted-edit-mode [role="combobox"]:not([data-editable="true"]) {
+        opacity: 0.5;
+        pointer-events: none;
+        cursor: not-allowed;
+      }
+      
+      input[type="number"]::-webkit-outer-spin-button,
+      input[type="number"]::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+      
+      input[type="number"] {
+        -moz-appearance: textfield;
+      }
+      
+      input[type="number"] {
+        scroll-behavior: auto;
+      }
+      
+      input[type="number"]:hover {
+        scroll-behavior: auto;
+      }
+    `}</style>
+
+      <div className={`min-h-screen bg-slate-50/50 p-2 md:p-2 ${getFormWrapperClass()}`}>
+        {!hideStepper && (
+          <div className="w-full">
+            <LeadStepper
+              key={`stepper-${formData.assignedTo || getCurrentUserRole() || 'tele_caller'}`}
+              stageName={formData.assignedTo || getCurrentUserRole() || 'tele_caller'}
+              currentStep={currentStep}
+              className="w-full"
+              isNewLead={!data}
+            />
+          </div>
+        )}
+
+        <div>
+          <div className="flex items-center justify-between mb-8">
+            <div className="flex items-center gap-4">
+              {onClose && (
+                <Button variant="outline" size="icon" onClick={onClose} className="bg-white shadow-sm hover:bg-gray-100">
+                  <ChevronLeft className="h-5 w-5 text-gray-600" />
+                </Button>
+              )}
+              <div>
+                <h1 className="text-2xl font-bold text-indigo-600 tracking-tight">
+                  {viewMode ? "View Lead" : data ? "Edit Lead" : "New Lead"}
+                </h1>
+                <p className="text-gray-500 text-sm mt-1">
+                  {viewMode ? "View the lead details below." : "Fill in the details below to create a new property lead"}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {formError && (
+            <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-center gap-3">
+              <AlertCircle className="h-5 w-5 text-red-600 shrink-0" />
+              <div className="flex-1">
+                <p className="text-red-800 font-medium">Error</p>
+                <p className="text-red-600 text-sm">{formError}</p>
+              </div>
+              <Button variant="ghost" size="sm" onClick={clearFormError} className="text-red-600 hover:text-red-800 hover:bg-red-100">
+                ×
+              </Button>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-8">
+              <BasicInformationCard
+                formData={formData}
+                viewMode={viewMode}
+                errors={errors}
+                handleChange={handleChange}
+                handleMultipleChanges={handleMultipleChanges}
+                handleLocationChange={handleLocationChange}
+                handleZoneChange={handleZoneChange}
+                isFieldEditable={isFieldEditable}
+                getCurrentUserRole={getCurrentUserRole}
+                mediators={mediators}
+                mediatorsLoading={mediatorsLoading}
+                users={users}
+                usersLoading={usersLoading}
+                masters={masters}
+                formLoading={formLoading}
+                getOptions={getOptions}
+                getFilteredStaticRoles={getFilteredStaticRoles}
+                canSelectRole={canSelectRole}
+              />
+
+              {!["tele_caller", "land_executive", "feasibility_team", "l1_md", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
+                <CompetitorAnalysisCard
+                  formData={formData}
+                  viewMode={viewMode}
+                  handleChange={handleChange}
+                />
+              )}
+
+              <SiteVisitChecklistCard
+                formData={formData}
+                viewMode={viewMode}
+                errors={errors}
+                data={data}
+                handleChange={handleChange}
+                handleCheckboxChange={handleCheckboxChange}
+                handleFileChange={handleFileChange}
+                getCurrentUserRole={getCurrentUserRole}
+              />
+
+              {!["feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
+                <NotesAndCallsCard
+                  formData={formData}
+                  viewMode={viewMode}
+                  errors={errors}
+                  calls={calls}
+                  handleChange={handleChange}
+                  handleCallChange={handleCallChange}
+                />
+              )}
+            </div>
+
+            <div className="lg:col-span-4 space-y-3">
+              <div className="sticky top-[80px] space-y-3 z-40">
+                <YieldCalculationCard
+                  formData={formData}
+                  viewMode={viewMode}
+                  data={data}
+                  yieldResult={yieldResult}
+                  handleChange={handleChange}
+                  handleCalculateYield={handleCalculateYield}
+                  getCurrentUserRole={getCurrentUserRole}
+                />
+
+                <CallHistoryCard
+                  calls={calls}
+                  getCurrentUserInfo={getCurrentUserInfo}
+                  data={data}
+                />
+              </div>
+            </div>
+          </div>
+
+          {!viewMode && (
+            <div className="flex justify-start gap-4 pb-2">
+              <Button
+                variant="outline"
+                size="lg"
+                onClick={onClose}
+                className="bg-white border-gray-300"
+                disabled={formLoading.submit}
+              >
+                Cancel
+              </Button>
+              <Button size="lg" onClick={handleSubmit} className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 shadow-lg" disabled={formLoading.submit}>
+                {formLoading.submit ? (
+                  <div className="flex items-center gap-2">
+                    {data ? "Updating..." : "Submitting..."}
+                  </div>
+                ) : (
+                  <>{data ? "Update Lead" : "Submit Lead"}</>
+                )}
+              </Button>
+            </div>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
+
+export function LeadsFullWidthCards({ data = null, viewMode = false, formData, handleChange, errors }) {
+  return (
+    <>
+      <Card className="border-0 shadow-md bg-white mt-2">
+        <div className="text-gray-500 text-center py-4">
+          Additional competitor analysis fields would be implemented here
+        </div>
+      </Card>
+
+      <Card className="border-0 shadow-md bg-white mt-8">
+        <div className="text-gray-500 text-center py-8">
+          Site Visit Checklist functionality would be implemented here
+        </div>
+      </Card>
+
+      <Card className="border-0 shadow-md bg-white mt-8 mb-8">
+        <div className="text-gray-500 text-center py-8">
+          Notes & Calls functionality would be implemented here
+        </div>
+      </Card>
+    </>
+  )
+}

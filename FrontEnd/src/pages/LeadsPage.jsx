@@ -34,7 +34,7 @@ import {
   Download
 } from "lucide-react";
 // import LeadStepper from "@/components/ui/LeadStepper"
-import Leads from "./Leads"
+import Leads from "./Leads/index"
 import { callsAPI, locationsAPI } from "../services/api"
 import { useLeads } from "../context/LeadsContext.jsx"
 import { getUserRole } from "../utils/authStorage"
