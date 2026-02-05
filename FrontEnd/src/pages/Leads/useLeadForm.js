@@ -131,6 +131,139 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
   const [errors, setErrors] = useState({})
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isHydrating, setIsHydrating] = useState(false)
+
+  // Reset form when no data (new lead)
+  useEffect(() => {
+    if (!data) {
+      setFormData({
+        leadType: "mediator",
+        contactNumber: "",
+        mediatorName: "",
+        mediatorId: "",
+        location: "",
+        zone: "",
+        area: "",
+        areaValue: "",
+        areaUnit: "hectare",
+        landName: "",
+        sourceCategory: "",
+        source: "",
+        extent: "",
+        unit: "",
+        propertyType: "",
+        fsi: "",
+        asp: "",
+        revenue: "",
+        transactionType: " ",
+        rate: "",
+        builderShare: "",
+        refundable: "",
+        nonRefundable: "",
+        landmark: "",
+        frontage: "",
+        roadWidth: "",
+        sspde: "No",
+        leadStatus: "Warm",
+        remark: "",
+        lead_stage: "Enquired",
+        yield: "",
+        competitorDeveloperName: "",
+        competitorProjectName: "",
+        competitorProductType: "",
+        competitorLocation: "",
+        competitorPlotSize: "",
+        competitorLandExtent: "",
+        competitorPriceRange: "",
+        competitorApproxPrice: "",
+        competitorApproxPriceCent: "",
+        competitorTotalUnits: "",
+        competitorKeyAmenities: "",
+        competitorUSP: "",
+        checkLandLocation: "",
+        checkLandExtent: "",
+        checkLandZone: "",
+        checkLandClassification: "",
+        checkGooglePin: "",
+        checkApproachRoadWidth: "",
+        checkSoilType: "",
+        checkSellingPrice: "",
+        checkGuidelineValue: "",
+        checkLocationSellingPrice: "",
+        checkMarketingPrice: "",
+        checkRoadWidth: "",
+        checkTotalSaleableArea: "",
+        checkOwnerName: "",
+        checkConsultantName: "",
+        checkNotes: "",
+        checkProjects: "",
+        checkGoogleLocation: "",
+        checkEBLine: false,
+        checkQuarryCrusher: false,
+        checkGovtLandAcquisition: false,
+        checkRailwayTrackNOC: false,
+        checkBankIssues: false,
+        checkDumpyardQuarry: false,
+        checkWaterbodyNearby: false,
+        checkNearbyHTLine: false,
+        checkTempleLand: false,
+        checkFutureGovtProjects: false,
+        checkFarmLand: false,
+        checkLandCleaning: false,
+        checkSubDivision: false,
+        checkSoilTest: false,
+        checkWaterList: false,
+        checkFMBSketch: false,
+        fileFMBSketch: null,
+        checkPattaChitta: false,
+        filePattaChitta: null,
+        currentRole: "",
+        assignedTo: "",
+        assignToUser: "",
+        inquiredBy: "",
+        L1_Qualification: "",
+        directorSVStatus: "",
+        callDate: "",
+        callTime: "",
+        callNotes: "",
+        roadSiteArea: "",
+        osrSiteArea: "",
+        tnebSiteArea: "",
+        localBodySiteArea: "",
+        manualRoadArea: "",
+        osrManualRoadArea: "",
+        tnebManualRoadArea: "",
+        localBodyManualRoadArea: "",
+        osrPercentage: "10",
+        tnebPercentage: "0.5",
+        localBodyPercentage: "0.5",
+        channelWidth: "",
+        channelLength: "",
+        channelInBetween: "",
+        channelNearBoundary: "",
+        gasLineWidth: "",
+        gasLineLength: "",
+        gasLineInBetween: "",
+        gasLineNearBoundary: "",
+        htTowerLineWidth: "",
+        htTowerLineLength: "",
+        htTowerLineInBetween: "",
+        htTowerLineNearBoundary: "",
+        riverLength: "",
+        riverNearBoundary: "",
+        lakeLength: "",
+        lakeNearBoundary: "",
+        railwayBoundaryLength: "",
+        railwayBoundaryNearBoundary: "",
+        burialGroundLength: "",
+        burialGroundNearBoundary: "",
+        highwayLength: "",
+        highwayNearBoundary: "",
+      })
+      setOriginalData(null)
+      setHasUnsavedChanges(false)
+    }
+  }, [data])
 
   const isFieldEditable = (fieldName) => {
     if (viewMode) return false;
@@ -221,13 +354,26 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
   const handleMultipleChanges = (changes) => {
     const newFormData = { ...formData, ...changes };
     setFormData(newFormData);
-    setHasUnsavedChanges(true);
+    if (!isHydrating) {
+      setHasUnsavedChanges(true);
+    }
+
+    // Auto-save draft (debounced) - commented out until saveFormDraft is implemented
+    // if (!viewMode && !data) {
+    //   clearTimeout(window.formDraftTimeout);
+    //   window.formDraftTimeout = setTimeout(() => {
+    //     setHasUnsavedChanges(true);
+    //     // saveFormDraft(newFormData);
+    //   }, 1000);
+    // }
   };
 
   const handleCheckboxChange = (key, checked) => {
     const newFormData = { ...formData, [key]: checked };
     setFormData(newFormData);
-    setHasUnsavedChanges(true);
+    if (!isHydrating) {
+      setHasUnsavedChanges(true);
+    }
   };
 
   const handleCallChange = (field, value) => {
@@ -248,7 +394,9 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
         callTime: field === 'callTime' ? value : prev.callTime
       };
     });
-    setHasUnsavedChanges(true);
+    if (!isHydrating) {
+      setHasUnsavedChanges(true);
+    }
 
     if (field === 'note' || field === 'callDate' || field === 'callTime') {
       const updatedFormData = {
@@ -267,13 +415,20 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
     if (file) {
       const validTypes = ['image/jpeg', 'image/png', 'application/pdf']
       if (!validTypes.includes(file.type)) {
+        // Import toast at the top of the file if not already imported
+        // toast.error('Invalid file type. Please upload a JPG, PNG, or PDF file.')
         return
       }
 
       const maxSize = 5 * 1024 * 1024
       if (file.size > maxSize) {
+        // toast.error('File size too large. Maximum size is 5MB.')
         return
       }
+
+      // toast.success(`${key === 'fileFMBSketch' ? 'FMB Sketch' : 'Patta/Chitta'} file selected: ${file.name}`, {
+      //   duration: 2000
+      // })
     }
     setFormData((prev) => ({ ...prev, [key]: file || null }))
   }
@@ -381,10 +536,29 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
   useEffect(() => {
     if (!data) return
 
+    setIsHydrating(true); // Start hydration
+
     const firstCompetitor = Array.isArray(data.competitorAnalysis) ? data.competitorAnalysis[0] : null
     const firstChecklist = Array.isArray(data.checkListPage) ? data.checkListPage[0] : null
 
-    const safeCalls = calls && calls.length > 0 ? calls : (data.calls || []);
+    // Logic to find latest call - preserve original calls array reference to prevent false change detection
+    const propCalls = calls && calls.length > 0 ? calls : (data.calls || []);
+
+    // Only update calls if they're actually different, not just during re-render
+    let safeCalls;
+    if (formData.calls && formData.calls.length === propCalls.length) {
+      // Check if calls are actually the same content-wise
+      const callsEqual = formData.calls.every((call, index) => {
+        const propCall = propCalls[index];
+        return call._id === propCall._id && 
+               call.note === propCall.note && 
+               call.created_at === propCall.created_at;
+      });
+      safeCalls = callsEqual ? formData.calls : propCalls;
+    } else {
+      safeCalls = propCalls;
+    }
+    
     const latestCall = safeCalls.length > 0 ? safeCalls[0] : null;
 
     const hydratedData = {
@@ -521,6 +695,8 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
     setFormData((prev) => ({ ...prev, ...hydratedData }))
     setOriginalData(JSON.parse(JSON.stringify(hydratedData)))
 
+    setIsHydrating(false); // End hydration
+
   }, [data?._id, calls?.length, calls?.[0]?._id, calls?.[0]?.updatedAt])
 
   return {
@@ -534,6 +710,7 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
     setHasUnsavedChanges,
     isSubmitting,
     setIsSubmitting,
+    isHydrating,
     handleChange,
     handleMultipleChanges,
     handleCheckboxChange,

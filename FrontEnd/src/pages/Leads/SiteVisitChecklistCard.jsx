@@ -14,7 +14,8 @@ export function SiteVisitChecklistCard({
   handleChange,
   handleCheckboxChange,
   handleFileChange,
-  getCurrentUserRole
+  getCurrentUserRole,
+  isFieldEditable
 }) {
   return (
     <Card className="border-0 shadow-md bg-white mt-8">
@@ -178,21 +179,21 @@ export function SiteVisitChecklistCard({
           <div>
             <SectionHeader title="Features & Constraints" icon={CheckCircle2} />
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              <CheckboxTile label="EB Line" checked={formData.checkEBLine} onChange={(c) => handleCheckboxChange("checkEBLine", c)} />
-              <CheckboxTile label="Quarry / Crusher" checked={formData.checkQuarryCrusher} onChange={(c) => handleCheckboxChange("checkQuarryCrusher", c)} />
-              <CheckboxTile label="Govt. Land Acquisition" checked={formData.checkGovtLandAcquisition} onChange={(c) => handleCheckboxChange("checkGovtLandAcquisition", c)} />
-              <CheckboxTile label="Railway Track NOC" checked={formData.checkRailwayTrackNOC} onChange={(c) => handleCheckboxChange("checkRailwayTrackNOC", c)} />
-              <CheckboxTile label="Bank Issues" checked={formData.checkBankIssues} onChange={(c) => handleCheckboxChange("checkBankIssues", c)} />
-              <CheckboxTile label="Dumpyard / Quarry" checked={formData.checkDumpyardQuarry} onChange={(c) => handleCheckboxChange("checkDumpyardQuarry", c)} />
-              <CheckboxTile label="Waterbody Nearby" checked={formData.checkWaterbodyNearby} onChange={(c) => handleCheckboxChange("checkWaterbodyNearby", c)} />
-              <CheckboxTile label="Nearby HT Line" checked={formData.checkNearbyHTLine} onChange={(c) => handleCheckboxChange("checkNearbyHTLine", c)} />
-              <CheckboxTile label="Temple Land" checked={formData.checkTempleLand} onChange={(c) => handleCheckboxChange("checkTempleLand", c)} />
-              <CheckboxTile label="Future Govt Projects" checked={formData.checkFutureGovtProjects} onChange={(c) => handleCheckboxChange("checkFutureGovtProjects", c)} />
-              <CheckboxTile label="Farm Land" checked={formData.checkFarmLand} onChange={(c) => handleCheckboxChange("checkFarmLand", c)} />
-              <CheckboxTile label="Land Cleaning" checked={formData.checkLandCleaning} onChange={(c) => handleCheckboxChange("checkLandCleaning", c)} />
-              <CheckboxTile label="Sub Division" checked={formData.checkSubDivision} onChange={(c) => handleCheckboxChange("checkSubDivision", c)} />
-              <CheckboxTile label="Soil Test" checked={formData.checkSoilTest} onChange={(c) => handleCheckboxChange("checkSoilTest", c)} />
-              <CheckboxTile label="Water List" checked={formData.checkWaterList} onChange={(c) => handleCheckboxChange("checkWaterList", c)} />
+              <CheckboxTile label="EB Line" checked={formData.checkEBLine} onChange={(c) => handleCheckboxChange("checkEBLine", c)} disabled={viewMode || !isFieldEditable('checkEBLine')} dataEditable={isFieldEditable('checkEBLine')} />
+              <CheckboxTile label="Quarry / Crusher" checked={formData.checkQuarryCrusher} onChange={(c) => handleCheckboxChange("checkQuarryCrusher", c)} disabled={viewMode || !isFieldEditable('checkQuarryCrusher')} dataEditable={isFieldEditable('checkQuarryCrusher')} />
+              <CheckboxTile label="Govt. Land Acquisition" checked={formData.checkGovtLandAcquisition} onChange={(c) => handleCheckboxChange("checkGovtLandAcquisition", c)} disabled={viewMode || !isFieldEditable('checkGovtLandAcquisition')} dataEditable={isFieldEditable('checkGovtLandAcquisition')} />
+              <CheckboxTile label="Railway Track NOC" checked={formData.checkRailwayTrackNOC} onChange={(c) => handleCheckboxChange("checkRailwayTrackNOC", c)} disabled={viewMode || !isFieldEditable('checkRailwayTrackNOC')} dataEditable={isFieldEditable('checkRailwayTrackNOC')} />
+              <CheckboxTile label="Bank Issues" checked={formData.checkBankIssues} onChange={(c) => handleCheckboxChange("checkBankIssues", c)} disabled={viewMode || !isFieldEditable('checkBankIssues')} dataEditable={isFieldEditable('checkBankIssues')} />
+              <CheckboxTile label="Dumpyard / Quarry" checked={formData.checkDumpyardQuarry} onChange={(c) => handleCheckboxChange("checkDumpyardQuarry", c)} disabled={viewMode || !isFieldEditable('checkDumpyardQuarry')} dataEditable={isFieldEditable('checkDumpyardQuarry')} />
+              <CheckboxTile label="Waterbody Nearby" checked={formData.checkWaterbodyNearby} onChange={(c) => handleCheckboxChange("checkWaterbodyNearby", c)} disabled={viewMode || !isFieldEditable('checkWaterbodyNearby')} dataEditable={isFieldEditable('checkWaterbodyNearby')} />
+              <CheckboxTile label="Nearby HT Line" checked={formData.checkNearbyHTLine} onChange={(c) => handleCheckboxChange("checkNearbyHTLine", c)} disabled={viewMode || !isFieldEditable('checkNearbyHTLine')} dataEditable={isFieldEditable('checkNearbyHTLine')} />
+              <CheckboxTile label="Temple Land" checked={formData.checkTempleLand} onChange={(c) => handleCheckboxChange("checkTempleLand", c)} disabled={viewMode || !isFieldEditable('checkTempleLand')} dataEditable={isFieldEditable('checkTempleLand')} />
+              <CheckboxTile label="Future Govt Projects" checked={formData.checkFutureGovtProjects} onChange={(c) => handleCheckboxChange("checkFutureGovtProjects", c)} disabled={viewMode || !isFieldEditable('checkFutureGovtProjects')} dataEditable={isFieldEditable('checkFutureGovtProjects')} />
+              <CheckboxTile label="Farm Land" checked={formData.checkFarmLand} onChange={(c) => handleCheckboxChange("checkFarmLand", c)} disabled={viewMode || !isFieldEditable('checkFarmLand')} dataEditable={isFieldEditable('checkFarmLand')} />
+              <CheckboxTile label="Land Cleaning" checked={formData.checkLandCleaning} onChange={(c) => handleCheckboxChange("checkLandCleaning", c)} disabled={viewMode || !isFieldEditable('checkLandCleaning')} dataEditable={isFieldEditable('checkLandCleaning')} />
+              <CheckboxTile label="Sub Division" checked={formData.checkSubDivision} onChange={(c) => handleCheckboxChange("checkSubDivision", c)} disabled={viewMode || !isFieldEditable('checkSubDivision')} dataEditable={isFieldEditable('checkSubDivision')} />
+              <CheckboxTile label="Soil Test" checked={formData.checkSoilTest} onChange={(c) => handleCheckboxChange("checkSoilTest", c)} disabled={viewMode || !isFieldEditable('checkSoilTest')} dataEditable={isFieldEditable('checkSoilTest')} />
+              <CheckboxTile label="Water List" checked={formData.checkWaterList} onChange={(c) => handleCheckboxChange("checkWaterList", c)} disabled={viewMode || !isFieldEditable('checkWaterList')} dataEditable={isFieldEditable('checkWaterList')} />
             </div>
           </div>
         )}
@@ -208,7 +209,8 @@ export function SiteVisitChecklistCard({
                   checked={formData.checkFMBSketch}
                   onChange={(e) => handleCheckboxChange("checkFMBSketch", e.target.checked)}
                   className="w-5 h-5 text-indigo-600 rounded"
-                  disabled={viewMode}
+                  disabled={viewMode || !isFieldEditable('checkFMBSketch')}
+                  data-editable={isFieldEditable('checkFMBSketch') ? "true" : undefined}
                 />
                 <span className="font-semibold text-gray-700">FMB Sketch Available</span>
               </div>
@@ -250,7 +252,8 @@ export function SiteVisitChecklistCard({
                   checked={formData.checkPattaChitta}
                   onChange={(e) => handleCheckboxChange("checkPattaChitta", e.target.checked)}
                   className="w-5 h-5 text-indigo-600 rounded"
-                  disabled={viewMode}
+                  disabled={viewMode || !isFieldEditable('checkPattaChitta')}
+                  data-editable={isFieldEditable('checkPattaChitta') ? "true" : undefined}
                 />
                 <span className="font-semibold text-gray-700">Patta / Chitta Available</span>
               </div>

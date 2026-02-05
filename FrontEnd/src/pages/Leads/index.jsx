@@ -37,6 +37,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     setHasUnsavedChanges,
     isSubmitting,
     setIsSubmitting,
+    isHydrating,
     handleChange,
     handleMultipleChanges,
     handleCheckboxChange,
@@ -131,13 +132,13 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
             'land_executive': 2,
             'analytics_team': 3,
             'feasibility_team': 4,
-            'field_study_product_team': 5,
+            'field_study': 5,
             'l1_md': 6,
             'cmo_cro': 7,
             'legal': 8,
             'liaison': 9,
             'finance': 10,
-            'management_md_1st_level': 11,
+            'management': 11,
             'admin': 12
           };
           const stepNumber = roleToStepMap[initialRole];
@@ -158,8 +159,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         'land_executive': 2,
         'analytics_team': 3,
         'feasibility_team': 4,
-        'field_study_product_team': 5,
-        'management_md_1st_level': 6,
+        'field_study': 5,
+        'management': 6,
         'l1_md': 7,
         'cmo_cro': 8,
         'legal': 9,
@@ -361,7 +362,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   return (
     <>
       <style>{`
-      .restricted-edit-mode input:not([data-editable="true"]),
+      .restricted-edit-mode input:not([data-editable="true"]):not([type="checkbox"]):not([type="file"]),
       .restricted-edit-mode select:not([data-editable="true"]),
       .restricted-edit-mode textarea:not([data-editable="true"]),
       .restricted-edit-mode [role="combobox"]:not([data-editable="true"]) {
@@ -370,6 +371,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         cursor: not-allowed;
       }
       
+      /* Hide number input arrows */
       input[type="number"]::-webkit-outer-spin-button,
       input[type="number"]::-webkit-inner-spin-button {
         -webkit-appearance: none;
@@ -380,6 +382,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         -moz-appearance: textfield;
       }
       
+      /* Prevent scroll wheel behavior on number inputs */
       input[type="number"] {
         scroll-behavior: auto;
       }
@@ -474,6 +477,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                 handleCheckboxChange={handleCheckboxChange}
                 handleFileChange={handleFileChange}
                 getCurrentUserRole={getCurrentUserRole}
+                isFieldEditable={isFieldEditable}
               />
 
               {!["feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (

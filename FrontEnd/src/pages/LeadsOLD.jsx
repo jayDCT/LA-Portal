@@ -32,7 +32,7 @@
 
 //   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
 //   const [isSubmitting, setIsSubmitting] = useState(false);
-
+//   const [isHydrating, setIsHydrating] = useState(false);
 
 //   const STATIC_ROLES = [
 //     "tele_caller",
@@ -93,7 +93,7 @@
 //   }
 
 //   const [currentStage, setCurrentStage] = useState("tele_caller");
-//   const [stepperStageName, setStepperStageName] = useState(() => getCurrentUserRole() || 'tele_caller');
+//   const [stepperStageName, setStepperStageName] = useState("tele_caller");
 //   const [forceUpdate, setForceUpdate] = useState(0);
 
 //   const stepperStageNameRef = useRef(stepperStageName);
@@ -194,7 +194,6 @@
 //     checkPattaChitta: false,
 //     filePattaChitta: null,
 
-//     currentRole: "",
 //     assignedTo: "tele_caller",
 //     assignToUser: "", // New field for specific user assignment
 //     inquiredBy: "", // New field for inquiry status (only enabled when leadStatus is "Pending"/Enquired)
@@ -576,7 +575,6 @@
 //         checkPattaChitta: false,
 //         filePattaChitta: null,
 
-//         currentRole: userRole,
 //         assignedTo: "",
 //         assignToUser: "",
 //         inquiredBy: "",
@@ -636,8 +634,24 @@
 //     const firstCompetitor = Array.isArray(data.competitorAnalysis) ? data.competitorAnalysis[0] : null
 //     const firstChecklist = Array.isArray(data.checkListPage) ? data.checkListPage[0] : null
 
-//     // Logic to find latest call
-//     const safeCalls = calls && calls.length > 0 ? calls : (data.calls || []);
+//     // Logic to find latest call - preserve original calls array reference to prevent false change detection
+//     const propCalls = calls && calls.length > 0 ? calls : (data.calls || []);
+
+//     // Only update calls if they're actually different, not just during re-render
+//     let safeCalls;
+//     if (formData.calls && formData.calls.length === propCalls.length) {
+//       // Check if calls are actually the same content-wise
+//       const callsEqual = formData.calls.every((call, index) => {
+//         const propCall = propCalls[index];
+//         return call._id === propCall._id && 
+//                call.note === propCall.note && 
+//                call.created_at === propCall.created_at;
+//       });
+//       safeCalls = callsEqual ? formData.calls : propCalls;
+//     } else {
+//       safeCalls = propCalls;
+//     }
+    
 //     const latestCall = safeCalls.length > 0 ? safeCalls[0] : null;
 
 //     const hydratedData = {
@@ -650,9 +664,9 @@
 //       inquiredBy: data.inquiredBy || "",
 //       L1_Qualification: data.L1_Qualification || "",
 //       directorSVStatus: data.directorSVStatus || "",
-//       callDate: latestCall ? new Date(latestCall.created_at || latestCall.createdAt).toISOString().slice(0, 10) : (data.callDate || ""),
-//       callTime: latestCall ? new Date(latestCall.created_at || latestCall.createdAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : (data.callTime || ""),
-//       callNotes: latestCall ? latestCall.note : (data.callNotes || ""),
+//       callDate: "",
+//       callTime: "",
+//       callNotes: "",
 
 //       // Store calls in formData to allow editing specific call objects
 //       calls: safeCalls,
@@ -791,20 +805,6 @@
 //         }
 //         return "";
 //       })(),
-//       currentRole: (() => {
-
-
-//         // For view/edit modes, currentRole should be the lead's current workflow stage (assignedTo)
-//         if (data.assignedTo && Array.isArray(data.assignedTo) && data.assignedTo.length > 0) {
-//           const leadCurrentRole = data.assignedTo[0].role;
-
-//           return leadCurrentRole || "";
-//         }
-
-//         // Fallback to currentRole field if assignedTo is not available
-
-//         return data.currentRole || "";
-//       })(), // Use lead's current workflow stage for edit/view modes
 //     }
 
 //     setFormData((prev) => ({ ...prev, ...hydratedData }))
@@ -812,7 +812,9 @@
 //     // Store original data for change tracking (deep clone to avoid reference issues)
 //     setOriginalData(JSON.parse(JSON.stringify(hydratedData)))
 
-//   }, [data?._id, calls?.length, calls?.[0]?._id, calls?.[0]?.updatedAt]) // Re-run when data ID or calls change (using IDs/length to avoid reference loops)
+//     setIsHydrating(false); // End hydration
+
+//   }, [data]) // Re-run whenever a fresh lead object is provided (prevents stale call notes)
 
 //   // Calculate area in cents from areaValue and areaUnit
 //   const calculateAreaInCents = useCallback(() => {
@@ -874,6 +876,30 @@
 //     return {};
 //   }, [calculateAreaInCents, updateNestedYieldData]);
 
+//   // Helper function to get role value display without causing infinite loops
+//   const getRoleValueDisplay = useCallback((assignedTo) => {
+//     const roleValue = Array.isArray(assignedTo) ? assignedTo[0]?.role : assignedTo;
+//     return roleValue ? (typeof roleValue === 'string' ? roleValue.replace(/_/g, ' ') : String(roleValue)) : "-";
+//   }, []);
+
+//   // Helper function to get assignToUser value without causing infinite loops
+//   const getAssignToUserValue = useCallback((assignToUser) => {
+//     if (!assignToUser) return "";
+
+//     // If it's already a string, use it
+//     if (typeof assignToUser === 'string') {
+//       return assignToUser;
+//     }
+
+//     // If it's an object, extract the ID
+//     if (typeof assignToUser === 'object') {
+//       const id = String(assignToUser._id || assignToUser.user_id || assignToUser.id || "");
+//       return id;
+//     }
+
+//     return String(assignToUser);
+//   }, []);
+
 //   const handleChange = useCallback((key, value) => {
 //     if (key === 'assignedTo') {
 //       // assignedTo changed
@@ -898,29 +924,22 @@
 //     }
 //   }, [errors, populateSiteAreas])
 
+//   const handleCheckboxChange = useCallback((key, checked) => {
+//     handleChange(key, checked)
+//   }, [handleChange])
+
 //   const handleMultipleChanges = (changes) => {
 //     const newFormData = { ...formData, ...changes };
 //     setFormData(newFormData);
-//     setHasUnsavedChanges(true);
-
-//     // Auto-save draft (debounced)
-//     if (!viewMode && !data) {
-//       clearTimeout(window.formDraftTimeout);
-//       window.formDraftTimeout = setTimeout(() => {
-//         saveFormDraft(newFormData);
-//       }, 1000);
+//     if (!isHydrating) {
+//       setHasUnsavedChanges(true);
 //     }
-//   };
-
-//   const handleCheckboxChange = (key, checked) => {
-//     const newFormData = { ...formData, [key]: checked };
-//     setFormData(newFormData);
-//     setHasUnsavedChanges(true);
 
 //     // Auto-save draft (debounced)
 //     if (!viewMode && !data) {
 //       clearTimeout(window.formDraftTimeout);
 //       window.formDraftTimeout = setTimeout(() => {
+//     setHasUnsavedChanges(true);
 //         saveFormDraft(newFormData);
 //       }, 1000);
 //     }
@@ -956,7 +975,9 @@
 //         callTime: field === 'callTime' ? value : prev.callTime
 //       };
 //     });
-//     setHasUnsavedChanges(true); // important
+//     if (!isHydrating) {
+//       setHasUnsavedChanges(true); // important
+//     }
 
 //     // Trigger real-time validation when call notes, date, or time are entered
 //     if (field === 'note' || field === 'callDate' || field === 'callTime') {
@@ -985,9 +1006,8 @@
 //         setCurrentStage(assignedRole);
 //         setStepperStageName(assignedRole); // Set stepper stage name for edit mode
 //       } else {
-//         // Create mode: use current user's role as default, or form's assignedTo if set
-//         const currentUserRole = getCurrentUserRole();
-//         const initialRole = formData.assignedTo || currentUserRole;
+//         // Create mode: always start with 'tele_caller' for new leads
+//         const initialRole = "tele_caller";
 //         setCurrentStage(initialRole);
 //         setStepperStageName(initialRole); // Set stepper stage name
         
@@ -1014,48 +1034,12 @@
 //         }
 //       }
 //     }, 100); // 100ms delay
-
 //     return () => clearTimeout(timer);
-//   }, [data, formData.assignedTo, onStepChange]);
-
-//   // Update currentStep when assignedTo changes to sync with LeadStepper
-//   useEffect(() => {
-//     if (formData.assignedTo && onStepChange) {
-//       const roleToStepMap = {
-//         'tele_caller': 1,
-//         'land_executive': 2,
-//         'analytics_team': 3,
-//         'feasibility_team': 4,
-//         'field_study_product_team': 5,
-//         'management_md_1st_level': 6,
-//         'l1_md': 7,
-//         'cmo_cro': 8,
-//         'legal': 9,
-//         'liaison': 10,
-//         'finance': 11,
-//         'admin': 12
-//       }
-
-//       const stepNumber = roleToStepMap[formData.assignedTo]
-//       if (stepNumber) {
-//         setCurrentStage(formData.assignedTo);
-//         setStepperStageName(formData.assignedTo); // Update stepper stage name
-        
-//         // Force a re-render to ensure LeadStepper gets the latest value
-//         setForceUpdate(prev => prev + 1);
-        
-//         // Small delay to ensure state update completes before calling onStepChange
-//         setTimeout(() => {
-//           onStepChange(stepNumber);
-//         }, 10);
-//       }
-//     }
-//   }, [formData.assignedTo, onStepChange]);
+//   }, [data, onStepChange]); // Remove formData.assignedTo to prevent circular updates
 
 //   const handleLocationChange = (value) => {
 //     setFormData((prev) => ({ ...prev, location: value, zone: "", area: "" }))
 //   }
-
 //   const handleZoneChange = (value) => {
 //     setFormData((prev) => ({ ...prev, zone: value, area: "" }))
 //   }
@@ -1203,18 +1187,26 @@
 //   )
 
 //   // CheckboxTile component for consistent checkbox styling
-//   const CheckboxTile = ({ label, checked, onChange, disabled = false }) => (
-//     <div className={`flex items-center space-x-3 p-3 border rounded-lg transition-all ${
+//   const CheckboxTile = ({ label, checked, onChange, disabled = false, dataEditable = false }) => (
+//     <div
+//       className={`flex items-center space-x-3 p-3 border rounded-lg transition-all ${
 //       checked 
 //         ? 'bg-indigo-50 border-indigo-200' 
 //         : 'bg-gray-50 border-gray-200 hover:bg-gray-100'
-//     } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}>
+//     } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+//       onClick={() => {
+//         if (disabled) return
+//         onChange(!checked)
+//       }}
+//     >
 //       <input
 //         type="checkbox"
 //         checked={checked}
 //         onChange={(e) => onChange(e.target.checked)}
 //         disabled={disabled}
+//         data-editable={dataEditable ? "true" : undefined}
 //         className="w-4 h-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 focus:ring-2"
+//         onClick={(e) => e.stopPropagation()}
 //       />
 //       <label className={`text-sm font-medium ${
 //         checked ? 'text-indigo-900' : 'text-gray-700'
@@ -1227,7 +1219,7 @@
 //   return (
 //     <>
 //       <style>{`
-//       .restricted-edit-mode input:not([data-editable="true"]),
+//       .restricted-edit-mode input:not([data-editable="true"]):not([type="checkbox"]):not([type="file"]),
 //       .restricted-edit-mode select:not([data-editable="true"]),
 //       .restricted-edit-mode textarea:not([data-editable="true"]),
 //       .restricted-edit-mode [role="combobox"]:not([data-editable="true"]) {
@@ -1974,65 +1966,54 @@
 //                         )}
 //                       </div>
 //                     )}
-
-//                     {/* ===== NEW FIELDS: Current Role, Assigned To, Assign To ===== */}
-//                     {/* 3x3 Grid Layout for Role Assignment Fields */}
+//                     {/* Current Role - Always shows 'tele_caller' (read-only) */}
 //                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-//                       {/* Current Role - Visible field (auto-fetched from localStorage) */}
 //                       <div className="space-y-2">
 //                         <Label className="text-gray-700 font-medium">Current Role</Label>
-//                         {viewMode ? (
-//                           <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
-//                             {(() => {
-//                               const roleValue = Array.isArray(formData.currentRole) ? formData.currentRole[0]?.role : formData.currentRole;
-//                               return roleValue && typeof roleValue === 'string' ? roleValue.replace(/_/g, ' ') : roleValue || "-";
-//                             })()}
-//                           </div>
-//                         ) : (
-//                           <Input
-//                             value={formData.currentRole && typeof formData.currentRole === 'string' ? formData.currentRole.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : ""}
-//                             onChange={(e) => handleChange("currentRole", e.target.value)}
-//                             disabled
-//                             className="bg-gray-50/50"
-//                             placeholder="Current role (auto-fetched)"
-//                           />
-//                         )}
+//                         <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
+//                           tele_caller
+//                         </div>
 //                       </div>
 
 //                       {/* Assigned To - Role Dropdown */}
 //                       <div className="space-y-2">
-//                         <Label className="text-gray-700 font-medium">Assigned To (Role)</Label>
+//                         <Label className="text-gray-700 font-medium">Assigned To (Role) <span className="text-red-500">*</span></Label>
 //                         {viewMode ? (
 //                           <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
-//                             {(() => {
-//                               const roleValue = Array.isArray(formData.assignedTo) ? formData.assignedTo[0]?.role : formData.assignedTo;
-//                               return roleValue ? (typeof roleValue === 'string' ? roleValue.replace(/_/g, ' ') : String(roleValue)) : "-";
-//                             })()}
+//                             {getRoleValueDisplay(formData.assignedTo)}
 //                           </div>
 //                         ) : (
-//                           <Select value={formData.assignedTo} onValueChange={(v) => handleChange("assignedTo", v)}>
-//                             <SelectTrigger className="bg-gray-50/50">
-//                               <SelectValue placeholder="Select Role" />
-//                             </SelectTrigger>
-//                             <SelectContent className="bg-white z-50 shadow-lg">
-//                               {getFilteredStaticRoles().map((role) => {
-//                                 const isSameRole = !canSelectRole(role)
-//                                 return (
-//                                   <SelectItem
-//                                     key={role}
-//                                     value={role}
-//                                     disabled={isSameRole}
-//                                     className={isSameRole ? "opacity-50 cursor-not-allowed" : ""}
-//                                   >
-//                                     {isSameRole
-//                                       ? `${role && typeof role === 'string' ? role.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'Unknown Role'} (Can't select - same role)`
-//                                       : role && typeof role === 'string' ? role.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'Unknown Role'
-//                                     }
-//                                   </SelectItem>
-//                                 )
-//                               })}
-//                             </SelectContent>
-//                           </Select>
+//                           <>
+//                             <Select value={formData.assignedTo} onValueChange={(v) => handleChange("assignedTo", v)}>
+//                               <SelectTrigger className={`bg-gray-50/50 ${errors.assignedTo ? "border-red-500" : ""}`}>
+//                                 <SelectValue placeholder="Select Role" />
+//                               </SelectTrigger>
+//                               <SelectContent className="bg-white z-50 shadow-lg">
+//                                 {getFilteredStaticRoles().map((role) => {
+//                                   const isSameRole = !canSelectRole(role)
+//                                   return (
+//                                     <SelectItem
+//                                       key={role}
+//                                       value={role}
+//                                       disabled={isSameRole}
+//                                       className={isSameRole ? "opacity-50 cursor-not-allowed" : ""}
+//                                     >
+//                                       {isSameRole
+//                                         ? `${role && typeof role === 'string' ? role.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'Unknown Role'} (Can't select - same role)`
+//                                         : role && typeof role === 'string' ? role.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'Unknown Role'
+//                                       }
+//                                     </SelectItem>
+//                                   )
+//                                 })}
+//                               </SelectContent>
+//                             </Select>
+//                             {errors.assignedTo && !viewMode && (
+//                               <p className="text-red-500 text-sm flex items-center gap-1">
+//                                 <AlertCircle className="h-4 w-4" />
+//                                 {errors.assignedTo}
+//                               </p>
+//                             )}
+//                           </>
 //                         )}
 //                       </div>
 
@@ -2044,48 +2025,24 @@
 //                             <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
 //                               {(() => {
 //                                 const assignToUserId = formData.assignToUser;
-//                                 console.log('View mode - assignToUserId:', assignToUserId, 'type:', typeof assignToUserId);
 //                                 if (!assignToUserId) return "-";
 
 //                                 // If it's already a string ID, find the user
 //                                 if (typeof assignToUserId === 'string') {
 //                                   const user = users.find(u => (u._id || u.user_id || u.id) === assignToUserId);
-//                                   console.log('Found user for ID:', user);
 //                                   return user ? user.name : assignToUserId;
 //                                 }
 
 //                                 // If it's an object, get the name
 //                                 if (typeof assignToUserId === 'object') {
-//                                   console.log('assignToUserId is object, using name:', assignToUserId.name);
 //                                   return assignToUserId.name || String(assignToUserId._id || assignToUserId.user_id || assignToUserId.id || "-");
 //                                 }
 
-//                                 console.log('assignToUserId is unexpected type, converting to string');
 //                                 return String(assignToUserId);
 //                               })()}
 //                             </div>
 //                           ) : (
-//                             <Select value={(() => {
-//                               const assignToUser = formData.assignToUser;
-//                               console.log('Select value calculation - assignToUser:', assignToUser, 'type:', typeof assignToUser);
-//                               if (!assignToUser) return "";
-
-//                               // If it's already a string, use it
-//                               if (typeof assignToUser === 'string') {
-//                                 console.log('Using string value:', assignToUser);
-//                                 return assignToUser;
-//                               }
-
-//                               // If it's an object, extract the ID
-//                               if (typeof assignToUser === 'object') {
-//                                 const id = String(assignToUser._id || assignToUser.user_id || assignToUser.id || "");
-//                                 console.log('Extracted ID from object:', id);
-//                                 return id;
-//                               }
-
-//                               console.log('Unexpected type, converting to string:', String(assignToUser));
-//                               return String(assignToUser);
-//                             })()} onValueChange={(v) => handleChange("assignToUser", v)}>
+//                             <Select value={getAssignToUserValue(formData.assignToUser)} onValueChange={(v) => handleChange("assignToUser", v)}>
 //                               <SelectTrigger className="bg-gray-50/50">
 //                                 {usersLoading ? (
 //                                   <div className="flex items-center gap-2">
@@ -2422,21 +2379,21 @@
 //                       <div>
 //                         <SectionHeader title="Features & Constraints" icon={CheckCircle2} />
 //                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-//                           <CheckboxTile label="EB Line" checked={formData.checkEBLine} onChange={(c) => handleCheckboxChange("checkEBLine", c)} />
-//                           <CheckboxTile label="Quarry / Crusher" checked={formData.checkQuarryCrusher} onChange={(c) => handleCheckboxChange("checkQuarryCrusher", c)} />
-//                           <CheckboxTile label="Govt. Land Acquisition" checked={formData.checkGovtLandAcquisition} onChange={(c) => handleCheckboxChange("checkGovtLandAcquisition", c)} />
-//                           <CheckboxTile label="Railway Track NOC" checked={formData.checkRailwayTrackNOC} onChange={(c) => handleCheckboxChange("checkRailwayTrackNOC", c)} />
-//                           <CheckboxTile label="Bank Issues" checked={formData.checkBankIssues} onChange={(c) => handleCheckboxChange("checkBankIssues", c)} />
-//                           <CheckboxTile label="Dumpyard / Quarry" checked={formData.checkDumpyardQuarry} onChange={(c) => handleCheckboxChange("checkDumpyardQuarry", c)} />
-//                           <CheckboxTile label="Waterbody Nearby" checked={formData.checkWaterbodyNearby} onChange={(c) => handleCheckboxChange("checkWaterbodyNearby", c)} />
-//                           <CheckboxTile label="Nearby HT Line" checked={formData.checkNearbyHTLine} onChange={(c) => handleCheckboxChange("checkNearbyHTLine", c)} />
-//                           <CheckboxTile label="Temple Land" checked={formData.checkTempleLand} onChange={(c) => handleCheckboxChange("checkTempleLand", c)} />
-//                           <CheckboxTile label="Future Govt Projects" checked={formData.checkFutureGovtProjects} onChange={(c) => handleCheckboxChange("checkFutureGovtProjects", c)} />
-//                           <CheckboxTile label="Farm Land" checked={formData.checkFarmLand} onChange={(c) => handleCheckboxChange("checkFarmLand", c)} />
-//                           <CheckboxTile label="Land Cleaning" checked={formData.checkLandCleaning} onChange={(c) => handleCheckboxChange("checkLandCleaning", c)} />
-//                           <CheckboxTile label="Sub Division" checked={formData.checkSubDivision} onChange={(c) => handleCheckboxChange("checkSubDivision", c)} />
-//                           <CheckboxTile label="Soil Test" checked={formData.checkSoilTest} onChange={(c) => handleCheckboxChange("checkSoilTest", c)} />
-//                           <CheckboxTile label="Water List" checked={formData.checkWaterList} onChange={(c) => handleCheckboxChange("checkWaterList", c)} />
+//                           <CheckboxTile label="EB Line" checked={formData.checkEBLine} onChange={(c) => handleCheckboxChange("checkEBLine", c)} disabled={viewMode || !isFieldEditable('checkEBLine')} dataEditable={isFieldEditable('checkEBLine')} />
+//                           <CheckboxTile label="Quarry / Crusher" checked={formData.checkQuarryCrusher} onChange={(c) => handleCheckboxChange("checkQuarryCrusher", c)} disabled={viewMode || !isFieldEditable('checkQuarryCrusher')} dataEditable={isFieldEditable('checkQuarryCrusher')} />
+//                           <CheckboxTile label="Govt. Land Acquisition" checked={formData.checkGovtLandAcquisition} onChange={(c) => handleCheckboxChange("checkGovtLandAcquisition", c)} disabled={viewMode || !isFieldEditable('checkGovtLandAcquisition')} dataEditable={isFieldEditable('checkGovtLandAcquisition')} />
+//                           <CheckboxTile label="Railway Track NOC" checked={formData.checkRailwayTrackNOC} onChange={(c) => handleCheckboxChange("checkRailwayTrackNOC", c)} disabled={viewMode || !isFieldEditable('checkRailwayTrackNOC')} dataEditable={isFieldEditable('checkRailwayTrackNOC')} />
+//                           <CheckboxTile label="Bank Issues" checked={formData.checkBankIssues} onChange={(c) => handleCheckboxChange("checkBankIssues", c)} disabled={viewMode || !isFieldEditable('checkBankIssues')} dataEditable={isFieldEditable('checkBankIssues')} />
+//                           <CheckboxTile label="Dumpyard / Quarry" checked={formData.checkDumpyardQuarry} onChange={(c) => handleCheckboxChange("checkDumpyardQuarry", c)} disabled={viewMode || !isFieldEditable('checkDumpyardQuarry')} dataEditable={isFieldEditable('checkDumpyardQuarry')} />
+//                           <CheckboxTile label="Waterbody Nearby" checked={formData.checkWaterbodyNearby} onChange={(c) => handleCheckboxChange("checkWaterbodyNearby", c)} disabled={viewMode || !isFieldEditable('checkWaterbodyNearby')} dataEditable={isFieldEditable('checkWaterbodyNearby')} />
+//                           <CheckboxTile label="Nearby HT Line" checked={formData.checkNearbyHTLine} onChange={(c) => handleCheckboxChange("checkNearbyHTLine", c)} disabled={viewMode || !isFieldEditable('checkNearbyHTLine')} dataEditable={isFieldEditable('checkNearbyHTLine')} />
+//                           <CheckboxTile label="Temple Land" checked={formData.checkTempleLand} onChange={(c) => handleCheckboxChange("checkTempleLand", c)} disabled={viewMode || !isFieldEditable('checkTempleLand')} dataEditable={isFieldEditable('checkTempleLand')} />
+//                           <CheckboxTile label="Future Govt Projects" checked={formData.checkFutureGovtProjects} onChange={(c) => handleCheckboxChange("checkFutureGovtProjects", c)} disabled={viewMode || !isFieldEditable('checkFutureGovtProjects')} dataEditable={isFieldEditable('checkFutureGovtProjects')} />
+//                           <CheckboxTile label="Farm Land" checked={formData.checkFarmLand} onChange={(c) => handleCheckboxChange("checkFarmLand", c)} disabled={viewMode || !isFieldEditable('checkFarmLand')} dataEditable={isFieldEditable('checkFarmLand')} />
+//                           <CheckboxTile label="Land Cleaning" checked={formData.checkLandCleaning} onChange={(c) => handleCheckboxChange("checkLandCleaning", c)} disabled={viewMode || !isFieldEditable('checkLandCleaning')} dataEditable={isFieldEditable('checkLandCleaning')} />
+//                           <CheckboxTile label="Sub Division" checked={formData.checkSubDivision} onChange={(c) => handleCheckboxChange("checkSubDivision", c)} disabled={viewMode || !isFieldEditable('checkSubDivision')} dataEditable={isFieldEditable('checkSubDivision')} />
+//                           <CheckboxTile label="Soil Test" checked={formData.checkSoilTest} onChange={(c) => handleCheckboxChange("checkSoilTest", c)} disabled={viewMode || !isFieldEditable('checkSoilTest')} dataEditable={isFieldEditable('checkSoilTest')} />
+//                           <CheckboxTile label="Water List" checked={formData.checkWaterList} onChange={(c) => handleCheckboxChange("checkWaterList", c)} disabled={viewMode || !isFieldEditable('checkWaterList')} dataEditable={isFieldEditable('checkWaterList')} />
 //                         </div>
 //                       </div>
 //                     )}
@@ -2451,10 +2408,12 @@
 //                               checked={formData.checkFMBSketch}
 //                               onChange={(e) => handleCheckboxChange("checkFMBSketch", e.target.checked)}
 //                               className="w-5 h-5 text-indigo-600 rounded"
-//                               disabled={viewMode}
+//                               disabled={viewMode || !isFieldEditable('checkFMBSketch')}
+//                               data-editable={isFieldEditable('checkFMBSketch') ? "true" : undefined}
 //                             />
 //                             <span className="font-semibold text-gray-700">FMB Sketch Available</span>
 //                           </div>
+
 //                           {formData.checkFMBSketch && (
 //                             <div className="mt-4 animate-in fade-in slide-in-from-top-2">
 //                               {viewMode && data?.checkListPage?.[0]?.fmbSketchPath ? (
@@ -2493,10 +2452,12 @@
 //                               checked={formData.checkPattaChitta}
 //                               onChange={(e) => handleCheckboxChange("checkPattaChitta", e.target.checked)}
 //                               className="w-5 h-5 text-indigo-600 rounded"
-//                               disabled={viewMode}
+//                               disabled={viewMode || !isFieldEditable('checkPattaChitta')}
+//                               data-editable={isFieldEditable('checkPattaChitta') ? "true" : undefined}
 //                             />
 //                             <span className="font-semibold text-gray-700">Patta / Chitta Available</span>
 //                           </div>
+
 //                           {formData.checkPattaChitta && (
 //                             <div className="mt-4 animate-in fade-in slide-in-from-top-2">
 //                               {viewMode && data?.checkListPage?.[0]?.pattaChittaPath ? (
@@ -2609,7 +2570,7 @@
 //                               <div>
 //                                 <Input
 //                                   type="date"
-//                                   value={formData.calls?.length > 0 && formData.calls[0].callDate ? String(formData.calls[0].callDate).slice(0, 10) : (formData.callDate ? String(formData.callDate).slice(0, 10) : "")}
+//                                   value={formData.callDate || ""}
 //                                   onChange={(e) => handleCallChange("callDate", e.target.value)}
 //                                   className={`bg-gray-50/50 ${errors.callDate ? "border-red-500" : ""}`}
 //                                   max={new Date().toISOString().split('T')[0]} // Prevent future dates
@@ -2633,9 +2594,9 @@
 //                               <div>
 //                                 <Input
 //                                   type="time"
-//                                   value={formData.calls?.length > 0 && formData.calls[0].callTime ? formData.calls[0].callTime : (formData.callTime || "")}
+//                                   value={formData.callTime || ""}
 //                                   onChange={(e) => {
-//   const callDateValue = formData.calls?.length > 0 && formData.calls[0].callDate ? formData.calls[0].callDate : formData.callDate;
+//   const callDateValue = formData.callDate;
 //   const selectedTime = e.target.value;
   
 //   // Check if selected date is today and time is in the future
@@ -2659,7 +2620,7 @@
 // }}
 //                                   className={`bg-gray-50/50 ${errors.callTime ? "border-red-500" : ""}`}
 //                                   max={(() => {
-//                                     const callDateValue = formData.calls?.length > 0 && formData.calls[0].callDate ? formData.calls[0].callDate : formData.callDate;
+//                                     const callDateValue = formData.callDate;
 //                                     if (callDateValue) {
 //                                       const selectedDate = new Date(callDateValue);
 //                                       const today = new Date();
@@ -2686,7 +2647,7 @@
 //                           ) : (
 //                             <Input
 //                               type="text"
-//                               value={formData.calls?.length > 0 && formData.calls[0].note ? formData.calls[0].note : (formData.callNotes || "")}
+//                               value={formData.callNotes || ""}
 //                               onChange={(e) => handleCallChange("note", e.target.value)}
 //                               placeholder="Enter call notes..."
 //                               className="bg-gray-50/50"
@@ -2719,9 +2680,10 @@
 //               <div className="lg:col-span-4 space-y-3">
 //                 {/* SINGLE STICKY CONTAINER */}
 //                 <div className="sticky top-[80px] space-y-3 z-40">
-//                   {/* YIELD CARD */}
-//                   <Card className="border-0 shadow-md bg-white max-h-[35vh] flex flex-col">
-//                   <CardContent className="flex-1 overflow-y-auto p-4">
+//                   {/* YIELD CARD - Hidden for specific roles */}
+//                   {!["tele_caller", "land_executive", "feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
+//                     <Card className="border-0 shadow-md bg-white max-h-[35vh] flex flex-col">
+//                     <CardContent className="flex-1 overflow-y-auto p-4">
 
 
 //                     {/* YIELD - Hidden for specific roles */}
@@ -3223,6 +3185,7 @@
 //                       </div>
 //                     )}</CardContent>
 //                 </Card>
+//               )}
 
 //                 {/* CALL HISTORY - Chat Style */}
 //                 <Card className="max-h-[40vh] border-0 bg-white shadow-sm">
@@ -3462,4 +3425,3 @@
 //     </>
 //   )
 // } 
-

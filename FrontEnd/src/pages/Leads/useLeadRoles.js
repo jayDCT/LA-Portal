@@ -9,13 +9,13 @@ export function useLeadRoles() {
     "land_executive",
     "analytics_team",
     "feasibility_team",
-    "field_study_product_team",
+    "field_study",
     "l1_md",
     "cmo_cro",
     "legal",
     "liaison",
     "finance",
-    "management_md_1st_level",
+    "management",
     "admin"
   ]
 
@@ -30,7 +30,7 @@ export function useLeadRoles() {
     'legal': 8,
     'liaison': 9,
     'finance': 10,
-    'management_md_1st_level': 11,
+    'management': 11,
     'admin': 12
   }
 

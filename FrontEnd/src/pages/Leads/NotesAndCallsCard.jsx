@@ -39,10 +39,10 @@ export function NotesAndCallsCard({
                 <div>
                   <Input
                     type="date"
-                    value={formData.calls?.length > 0 && formData.calls[0].callDate ? String(formData.calls[0].callDate).slice(0, 10) : (formData.callDate ? String(formData.callDate).slice(0, 10) : "")}
+                    value={formData.callDate || ""}
                     onChange={(e) => handleCallChange("callDate", e.target.value)}
                     className={`bg-gray-50/50 ${errors.callDate ? "border-red-500" : ""}`}
-                    max={new Date().toISOString().split('T')[0]}
+                    max={new Date().toISOString().split('T')[0]} // Prevent future dates
                   />
                   {errors.callDate && (
                     <p className="text-red-500 text-xs mt-1">{errors.callDate}</p>
@@ -63,11 +63,12 @@ export function NotesAndCallsCard({
                 <div>
                   <Input
                     type="time"
-                    value={formData.calls?.length > 0 && formData.calls[0].callTime ? formData.calls[0].callTime : (formData.callTime || "")}
+                    value={formData.callTime || ""}
                     onChange={(e) => {
-                      const callDateValue = formData.calls?.length > 0 && formData.calls[0].callDate ? formData.calls[0].callDate : formData.callDate;
+                      const callDateValue = formData.callDate;
                       const selectedTime = e.target.value;
                       
+                      // Check if selected date is today and time is in the future
                       if (callDateValue && selectedTime) {
                         const selectedDate = new Date(callDateValue);
                         const today = new Date();
@@ -77,7 +78,8 @@ export function NotesAndCallsCard({
                           const selectedDateTime = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate(), hours || 0, minutes || 0);
                           
                           if (selectedDateTime > today) {
-                            e.target.value = formData.callTime || "";
+                            // Prevent future time selection
+                            e.target.value = formData.callTime || ""; // Reset to previous value
                             return;
                           }
                         }
@@ -87,15 +89,15 @@ export function NotesAndCallsCard({
                     }}
                     className={`bg-gray-50/50 ${errors.callTime ? "border-red-500" : ""}`}
                     max={(() => {
-                      const callDateValue = formData.calls?.length > 0 && formData.calls[0].callDate ? formData.calls[0].callDate : formData.callDate;
+                      const callDateValue = formData.callDate;
                       if (callDateValue) {
                         const selectedDate = new Date(callDateValue);
                         const today = new Date();
                         if (selectedDate.toDateString() === today.toDateString()) {
-                          return today.toTimeString().slice(0, 5);
+                          return today.toTimeString().slice(0, 5); // Current time in HH:MM format
                         }
                       }
-                      return "";
+                      return ""; // No max for past dates
                     })()}
                   />
                   {errors.callTime && (
@@ -114,7 +116,7 @@ export function NotesAndCallsCard({
             ) : (
               <Input
                 type="text"
-                value={formData.calls?.length > 0 && formData.calls[0].note ? formData.calls[0].note : (formData.callNotes || "")}
+                value={formData.callNotes || ""}
                 onChange={(e) => handleCallChange("note", e.target.value)}
                 placeholder="Enter call notes..."
                 className="bg-gray-50/50"
