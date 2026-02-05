@@ -516,7 +516,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
           </div>
 
           {!viewMode && (
-            <div className="flex justify-start gap-4 pb-2">
+            <div className="flex justify-start gap-4 pb-2 mt-6">
               <Button
                 variant="outline"
                 size="lg"
