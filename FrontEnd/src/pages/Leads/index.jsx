@@ -55,7 +55,9 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     STATIC_ROLES,
     roleHierarchy,
     getFilteredStaticRoles,
-    canSelectRole
+    canSelectRole,
+    canViewSection,
+    canViewField
   } = useLeadRoles()
 
   const [currentStage, setCurrentStage] = useState("tele_caller");
@@ -437,86 +439,85 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
             </div>
           )}
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-8">
-              <BasicInformationCard
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-8">
+            <BasicInformationCard
+              formData={formData}
+              viewMode={viewMode}
+              errors={errors}
+              handleChange={handleChange}
+              handleMultipleChanges={handleMultipleChanges}
+              handleLocationChange={handleLocationChange}
+              handleZoneChange={handleZoneChange}
+              isFieldEditable={isFieldEditable}
+              getCurrentUserRole={getCurrentUserRole}
+              canViewField={canViewField}
+              mediators={mediators}
+              mediatorsLoading={mediatorsLoading}
+              users={users}
+              usersLoading={usersLoading}
+              masters={masters}
+              formLoading={formLoading}
+              getOptions={getOptions}
+              getFilteredStaticRoles={getFilteredStaticRoles}
+              canSelectRole={canSelectRole}
+            />
+
+            {!["tele_caller", "land_executive", "feasibility_team", "l1_md", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
+              <CompetitorAnalysisCard
+                formData={formData}
+                viewMode={viewMode}
+                handleChange={handleChange}
+              />
+            )}
+
+            <SiteVisitChecklistCard
+              formData={formData}
+              viewMode={viewMode}
+              errors={errors}
+              data={data}
+              handleChange={handleChange}
+              handleCheckboxChange={handleCheckboxChange}
+              handleFileChange={handleFileChange}
+              getCurrentUserRole={getCurrentUserRole}
+              isFieldEditable={isFieldEditable}
+            />
+
+            {canViewSection("notes_calls") && (
+              <NotesAndCallsCard
                 formData={formData}
                 viewMode={viewMode}
                 errors={errors}
+                calls={calls}
                 handleChange={handleChange}
-                handleMultipleChanges={handleMultipleChanges}
-                handleLocationChange={handleLocationChange}
-                handleZoneChange={handleZoneChange}
-                isFieldEditable={isFieldEditable}
-                getCurrentUserRole={getCurrentUserRole}
-                mediators={mediators}
-                mediatorsLoading={mediatorsLoading}
-                users={users}
-                usersLoading={usersLoading}
-                masters={masters}
-                formLoading={formLoading}
-                getOptions={getOptions}
-                getFilteredStaticRoles={getFilteredStaticRoles}
-                canSelectRole={canSelectRole}
+                handleCallChange={handleCallChange}
               />
+            )}
+          </div>
 
-              {!["tele_caller", "land_executive", "feasibility_team", "l1_md", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
-                <CompetitorAnalysisCard
+          <div className="lg:col-span-4 space-y-3">
+            <div className="sticky top-[80px] space-y-3 z-40">
+              {!["tele_caller", "land_executive", "feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
+                <YieldCalculationCard
                   formData={formData}
                   viewMode={viewMode}
+                  data={data}
+                  yieldResult={yieldResult}
                   handleChange={handleChange}
+                  handleCalculateYield={handleCalculateYield}
+                  getCurrentUserRole={getCurrentUserRole}
                 />
               )}
 
-              <SiteVisitChecklistCard
-                formData={formData}
-                viewMode={viewMode}
-                errors={errors}
-                data={data}
-                handleChange={handleChange}
-                handleCheckboxChange={handleCheckboxChange}
-                handleFileChange={handleFileChange}
-                getCurrentUserRole={getCurrentUserRole}
-                isFieldEditable={isFieldEditable}
-              />
-
-              {!["feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
-                <NotesAndCallsCard
-                  formData={formData}
-                  viewMode={viewMode}
-                  errors={errors}
-                  calls={calls}
-                  handleChange={handleChange}
-                  handleCallChange={handleCallChange}
-                />
-              )}
-            </div>
-
-            <div className="lg:col-span-4 space-y-3">
-              <div className="sticky top-[80px] space-y-3 z-40">
-                {!["tele_caller", "land_executive", "feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
-                  <YieldCalculationCard
-                    formData={formData}
-                    viewMode={viewMode}
-                    data={data}
-                    yieldResult={yieldResult}
-                    handleChange={handleChange}
-                    handleCalculateYield={handleCalculateYield}
-                    getCurrentUserRole={getCurrentUserRole}
-                  />
-                )}
-
+              {canViewSection("call_history") && (
                 <CallHistoryCard
                   calls={calls}
                   getCurrentUserInfo={getCurrentUserInfo}
                   data={data}
                 />
-              </div>
+              )}
             </div>
           </div>
-
-          {!viewMode && (
-            <div className="flex justify-start gap-4 pb-2">
               <Button
                 variant="outline"
                 size="lg"
@@ -536,7 +537,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                 )}
               </Button>
             </div>
-          )}
+        
         </div>
       </div>
     </>

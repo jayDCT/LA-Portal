@@ -14,6 +14,7 @@ export function BasicInfoFields({
   handleZoneChange,
   isFieldEditable,
   getCurrentUserRole,
+  canViewField,
   mediators,
   mediatorsLoading,
   masters,
@@ -55,7 +56,7 @@ export function BasicInfoFields({
       </div>
 
       {/* Contact Number */}
-      {!["feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
+      {canViewField("contactNumber") && (
         <div className="space-y-2">
           <Label>Contact Number <span className="text-red-500">*</span></Label>
           {viewMode ? (
@@ -81,47 +82,49 @@ export function BasicInfoFields({
       )}
 
       {/* Mediator/Owner Name */}
-      <div className="space-y-2">
-        <Label>{formData.leadType === "owner" ? "Owner Name" : "Mediator Name"}</Label>
-        {viewMode ? (
-          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-            {formData.mediatorName || "-"}
-          </div>
-        ) : formData.leadType === "owner" ? (
-          <Input
-            value={formData.mediatorName}
-            onChange={(e) => handleChange("mediatorName", e.target.value)}
-            className={errors.mediatorName ? "border-red-500 focus:border-red-500" : ""}
-            placeholder="Enter owner name"
-          />
-        ) : (
-          <Select value={formData.mediatorName} onValueChange={(v) => handleChange("mediatorName", v)}>
-            <SelectTrigger className={errors.mediatorName ? "border-red-500 focus:border-red-500" : ""}>
-              {mediatorsLoading ? (
-                <div className="flex items-center gap-2">
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <SelectValue placeholder="Loading..." />
-                </div>
-              ) : (
-                <SelectValue placeholder="Select Mediator" />
-              )}
-            </SelectTrigger>
-            <SelectContent className="bg-white z-50 shadow-lg">
-              {mediators.map((m) => (
-                <SelectItem key={m._id || m.id} value={m.name}>
-                  {m.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
-        {errors.mediatorName && !viewMode && (
-          <p className="text-red-500 text-sm flex items-center gap-1">
-            <AlertCircle className="h-4 w-4" />
-            {errors.mediatorName}
-          </p>
-        )}
-      </div>
+      {canViewField("mediatorName") && (
+        <div className="space-y-2">
+          <Label>{formData.leadType === "owner" ? "Owner Name" : "Mediator Name"}</Label>
+          {viewMode ? (
+            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+              {formData.mediatorName || "-"}
+            </div>
+          ) : formData.leadType === "owner" ? (
+            <Input
+              value={formData.mediatorName}
+              onChange={(e) => handleChange("mediatorName", e.target.value)}
+              className={errors.mediatorName ? "border-red-500 focus:border-red-500" : ""}
+              placeholder="Enter owner name"
+            />
+          ) : (
+            <Select value={formData.mediatorName} onValueChange={(v) => handleChange("mediatorName", v)}>
+              <SelectTrigger className={errors.mediatorName ? "border-red-500 focus:border-red-500" : ""}>
+                {mediatorsLoading ? (
+                  <div className="flex items-center gap-2">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <SelectValue placeholder="Loading..." />
+                  </div>
+                ) : (
+                  <SelectValue placeholder="Select Mediator" />
+                )}
+              </SelectTrigger>
+              <SelectContent className="bg-white z-50 shadow-lg">
+                {mediators.map((m) => (
+                  <SelectItem key={m._id || m.id} value={m.name}>
+                    {m.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+          {errors.mediatorName && !viewMode && (
+            <p className="text-red-500 text-sm flex items-center gap-1">
+              <AlertCircle className="h-4 w-4" />
+              {errors.mediatorName}
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Location */}
       {!["finance"].includes(getCurrentUserRole()) && (
