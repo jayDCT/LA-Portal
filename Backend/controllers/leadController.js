@@ -896,25 +896,9 @@ exports.getAllLeads = async (req, res) => {
 
  if (userId) {
 
-      // Get lead IDs from LeadHistory where user is assignedTo
+      // Query for leads assigned to user directly from leads table
 
-      const assignedLeadIds = await LeadHistory.find({
-
-        'assignedTo.user_id': userId
-
-      }).distinct('leadId');
-
-      
-
-      // Query for leads created by user OR assigned to user via LeadHistory
-
-      query.$or = [
-
-        { created_by: userId },
-
-        { _id: { $in: assignedLeadIds } }
-
-      ];
+      query.assignedTo = { $elemMatch: { user_id: userId } };
 
     }
 
@@ -961,22 +945,28 @@ exports.getPendingLeads = async (req, res) => {
     }
 
     // If userId is provided, filter leads created by user or assigned to user
-    if (userId) {
-      // Get lead IDs from LeadHistory where user is assignedTo
+    // if (userId) {
+    //   // Get lead IDs from LeadHistory where user is assignedTo
 
-      const assignedLeadIds = await LeadHistory.find({
-        'assignedTo.user_id': userId
-      }).distinct('leadId');
+    //   const assignedLeadIds = await LeadHistory.find({
+    //     'assignedTo.user_id': userId
+    //   }).distinct('leadId');
 
 
-      // Query for leads created by user OR assigned to user via LeadHistory
-      query.$or = [
-        { created_by: userId },
-        { _id: { $in: assignedLeadIds } }
-      ];
+    //   // Query for leads created by user OR assigned to user via LeadHistory
+    //   query.$or = [
+    //     { created_by: userId },
+    //     { _id: { $in: assignedLeadIds } }
+    //   ];
+    // }
+
+if (userId) {
+
+      // Query for leads assigned to user directly from leads table
+
+      query.assignedTo = { $elemMatch: { user_id: userId } };
+
     }
-
-
     const leads = await Lead.find(query)
       .sort({ created_at: -1 });
 
@@ -1022,27 +1012,34 @@ exports.getApprovedLeads = async (req, res) => {
 
     }
 
-     if (userId) {
+    //  if (userId) {
 
-      // Get lead IDs from LeadHistory where user is assignedTo
+    //   // Get lead IDs from LeadHistory where user is assignedTo
 
-      const assignedLeadIds = await LeadHistory.find({
+    //   const assignedLeadIds = await LeadHistory.find({
 
-        'assignedTo.user_id': userId
+    //     'assignedTo.user_id': userId
 
-      }).distinct('leadId');
+    //   }).distinct('leadId');
 
       
 
-      // Query for leads created by user OR assigned to user via LeadHistory
+    //   // Query for leads created by user OR assigned to user via LeadHistory
 
-      query.$or = [
+    //   query.$or = [
 
-        { created_by: userId },
+    //     { created_by: userId },
 
-        { _id: { $in: assignedLeadIds } }
+    //     { _id: { $in: assignedLeadIds } }
 
-      ];
+    //   ];
+
+    // }
+    if (userId) {
+
+      // Query for leads assigned to user directly from leads table
+
+      query.assignedTo = { $elemMatch: { user_id: userId } };
 
     }
     const leads = await Lead.find(query)
@@ -1097,30 +1094,37 @@ exports.getPurchasedLeads = async (req, res) => {
 
     }
 
-     if (userId) {
+    //  if (userId) {
 
-      // Get lead IDs from LeadHistory where user is assignedTo
+    //   // Get lead IDs from LeadHistory where user is assignedTo
 
-      const assignedLeadIds = await LeadHistory.find({
+    //   const assignedLeadIds = await LeadHistory.find({
 
-        'assignedTo.user_id': userId
+    //     'assignedTo.user_id': userId
 
-      }).distinct('leadId');
+    //   }).distinct('leadId');
 
       
 
-      // Query for leads created by user OR assigned to user via LeadHistory
+    //   // Query for leads created by user OR assigned to user via LeadHistory
 
-      query.$or = [
+    //   query.$or = [
 
-        { created_by: userId },
+    //     { created_by: userId },
 
-        { _id: { $in: assignedLeadIds } }
+    //     { _id: { $in: assignedLeadIds } }
 
-      ];
+    //   ];
+
+    // }
+
+    if (userId) {
+
+      // Query for leads assigned to user directly from leads table
+
+      query.assignedTo = { $elemMatch: { user_id: userId } };
 
     }
-
     const leads = await Lead.find(query).sort({ created_at: -1 });
 
 
