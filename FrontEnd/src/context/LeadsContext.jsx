@@ -345,7 +345,6 @@ export const LeadsProvider = ({ children }) => {
       );
 
       if (selectedUser) {
-        console.log('🔍 Found selected user:', selectedUser);
         return {
           user_id: selectedUserId,
           name: selectedUser.name || `User ${selectedUserId}`,
@@ -367,7 +366,6 @@ export const LeadsProvider = ({ children }) => {
       role: roleValue
     };
 
-    console.log('🔍 getAssignedUserInfo result:', result);
     return result;
   }, [getCurrentUserRole]);
 
@@ -386,6 +384,10 @@ export const LeadsProvider = ({ children }) => {
     if (!formData.landName?.trim()) nextErrors.landName = "Land name is required"
     if (!formData.sourceCategory) nextErrors.sourceCategory = "Source category is required"
     if (!formData.source) nextErrors.source = "Source is required"
+    
+    // assignedTo is required for new leads
+    if (!formData.assignedTo) nextErrors.assignedTo = "Assigned to role is required"
+    
     // Numeric fields validation
     const numericFields = ["extent", "fsi", "asp", "revenue", "rate", "builderShare"]
     if (numericFields && Array.isArray(numericFields)) {
@@ -588,10 +590,13 @@ export const LeadsProvider = ({ children }) => {
 
     // For new leads, send all fields
     if (!originalData) {
-      const currentUserInfo = getCurrentUserInfo();
-      const assignedUserInfo = getAssignedUserInfo(formData.assignedTo || currentRoleValue, formData.assignToUser, users);
- 
-     
+      const assignedUserInfo = getAssignedUserInfo(formData.assignedTo || 'tele_caller', formData.assignToUser, users);
+      
+      // For new leads, currentRole should always be 'tele_caller'
+      // but update to match assignedTo role when assignment changes
+      const currentRoleForLead = formData.assignedTo || 'tele_caller';
+      const currentRoleUserInfo = getAssignedUserInfo(currentRoleForLead, null, users);
+
       const payload = {
         leadType: formData.leadType || "mediator",
         contactNumber: formData.contactNumber || "",
@@ -602,9 +607,9 @@ export const LeadsProvider = ({ children }) => {
         sourceCategory: formData.sourceCategory || "",
         source: formData.source || "",
         currentRole: [{
-          user_id: currentUserInfo.user_id,
-          name: currentUserInfo.name,
-          role: currentUserInfo.role
+          user_id: currentRoleUserInfo.user_id,
+          name: currentRoleUserInfo.name,
+          role: currentRoleForLead
         }],
         assignedTo: [{
           user_id: assignedUserInfo.user_id,
@@ -615,7 +620,6 @@ export const LeadsProvider = ({ children }) => {
         checkListPage,
       }
 
-      console.log('payload:', payload);
       // Add optional fields
       const optionalFields = [
         'mediatorId', 'zone', 'unit', 'propertyType', 'fsi', 'asp', 'revenue',
@@ -733,20 +737,10 @@ export const LeadsProvider = ({ children }) => {
         manualRoadArea: parseFloat(formData.manualRoadArea) || 0
       }
 
-      console.log('🔍 transformLeadPayload - roadArea values:', {
-        roadSiteArea_from_form: formData.roadSiteArea,
-        parsed_roadSiteArea: parseFloat(formData.roadSiteArea),
-        final_roadSiteArea: parseFloat(formData.roadSiteArea) || 0
-      });
 
       // OSR data - use calculated areaInCents instead of form value
       const osrPercentage = parseFloat(formData.osrPercentage) || 0;
 
-      console.log('🔍 transformLeadPayload - OSR values:', {
-        osrSiteArea_from_form: formData.osrSiteArea,
-        calculated_areaInCents: areaInCents,
-        final_osrSiteArea: areaInCents
-      });
 
       payload.osr = {
         siteArea: areaInCents,
@@ -757,11 +751,6 @@ export const LeadsProvider = ({ children }) => {
       // TNEB data - use calculated areaInCents instead of form value
       const tnebPercentage = parseFloat(formData.tnebPercentage) || 0;
 
-      console.log('🔍 transformLeadPayload - TNEB values:', {
-        tnebSiteArea_from_form: formData.tnebSiteArea,
-        calculated_areaInCents: areaInCents,
-        final_tnebSiteArea: areaInCents
-      });
 
       payload.tneb = {
         siteArea: areaInCents,
@@ -772,11 +761,6 @@ export const LeadsProvider = ({ children }) => {
       // Local Body data - use calculated areaInCents instead of form value
       const localBodyPercentage = parseFloat(formData.localBodyPercentage) || 0;
 
-      console.log('🔍 transformLeadPayload - Local Body values:', {
-        localBodySiteArea_from_form: formData.localBodySiteArea,
-        calculated_areaInCents: areaInCents,
-        final_localBodySiteArea: areaInCents
-      });
 
       payload.localBody = {
         siteArea: areaInCents,
@@ -802,9 +786,7 @@ export const LeadsProvider = ({ children }) => {
       // Only add to payload if the value is not empty or if it actually changed
       if (hasChanged && normalizedCurrent !== "") {
         payload[fieldName] = normalizedCurrent
-        console.log(`📝 Adding to payload: ${fieldName} = ${normalizedCurrent}`)
       } else {
-        console.log(`⏭️ Skipping ${fieldName}: current="${normalizedCurrent}", original="${normalizedOriginal}", changed=${hasChanged}`)
       }
     }
 
@@ -933,7 +915,6 @@ export const LeadsProvider = ({ children }) => {
 
       if (currentValue !== originalValue.toString()) {
         yieldCalculationChanged = true
-        console.log(`📝 Yield field changed: ${field}, current="${currentValue}", original="${originalValue}"`)
       }
     })
 
