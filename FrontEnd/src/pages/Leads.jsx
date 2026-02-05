@@ -1247,10 +1247,10 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         </div>
       ) : (
         /* Full Form Mode */
-        <div className={`min-h-screen bg-slate-50/50 p-2 md:p-2 ${getFormWrapperClass()}`}>
+        <div className={`min-h-screen bg-slate-50/50 p-2 sm:p-4 md:p-6 ${getFormWrapperClass()}`}>
           {/* Lead Stepper - Full Width (conditionally hidden) */}
           {!hideStepper && (
-            <div className="w-full">
+            <div className="w-full mb-4 sm:mb-6">
               <LeadStepper
                 key={`stepper-${formData.assignedTo || getCurrentUserRole() || 'tele_caller'}`}
                 stageName={formData.assignedTo || getCurrentUserRole() || 'tele_caller'}
@@ -1263,18 +1263,18 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
 
           <div>
 
-            <div className="flex items-center justify-between mb-8">
-              <div className="flex items-center gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 sm:mb-6 md:mb-8 gap-4">
+              <div className="flex items-center gap-3 sm:gap-4">
                 {onClose && (
-                  <Button variant="outline" size="icon" onClick={onClose} className="bg-white shadow-sm hover:bg-gray-100">
+                  <Button variant="outline" size="icon" onClick={onClose} className="bg-white shadow-sm hover:bg-gray-100 flex-shrink-0">
                     <ChevronLeft className="h-5 w-5 text-gray-600" />
                   </Button>
                 )}
-                <div>
-                  <h1 className="text-2xl font-bold text-indigo-600 tracking-tight">
+                <div className="min-w-0">
+                  <h1 className="text-xl sm:text-2xl font-bold text-indigo-600 tracking-tight truncate">
                     {viewMode ? "View Lead" : data ? "Edit Lead" : "New Lead"}
                   </h1>
-                  <p className="text-gray-500 text-sm mt-1">
+                  <p className="text-gray-500 text-xs sm:text-sm mt-1">
                     {viewMode ? "View the lead details below." : "Fill in the details below to create a new property lead"}
                   </p>
                 </div>
@@ -1282,40 +1282,40 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
             </div>
 
             {formError && (
-              <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-center gap-3">
-                <AlertCircle className="h-5 w-5 text-red-600 shrink-0" />
-                <div className="flex-1">
-                  <p className="text-red-800 font-medium">Error</p>
-                  <p className="text-red-600 text-sm">{formError}</p>
+              <div className="mb-4 sm:mb-6 p-3 sm:p-4 bg-red-50 border border-red-200 rounded-lg flex items-start sm:items-center gap-3">
+                <AlertCircle className="h-5 w-5 text-red-600 shrink-0 mt-0.5 sm:mt-0" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-red-800 font-medium text-sm sm:text-base">Error</p>
+                  <p className="text-red-600 text-xs sm:text-sm break-words">{formError}</p>
                 </div>
-                <Button variant="ghost" size="sm" onClick={clearFormError} className="text-red-600 hover:text-red-800 hover:bg-red-100">
+                <Button variant="ghost" size="sm" onClick={clearFormError} className="text-red-600 hover:text-red-800 hover:bg-red-100 flex-shrink-0">
                   ×
                 </Button>
               </div>
             )}
 
             {/* ===== TWO COLUMN ROW START ===== */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
               {/* LEFT COLUMN – BASIC INFO */}
               <div className="lg:col-span-8">
                 <Card className="border-0 shadow-md bg-white overflow-hidden">
 
                   <div className="h-2 bg-indigo-500 w-full" />
-                  <CardHeader>
-                    <CardTitle className="text-xl text-gray-800">Basic Information</CardTitle>
-                    <CardDescription>Primary contact and property details.</CardDescription>
+                  <CardHeader className="px-4 sm:px-6">
+                    <CardTitle className="text-lg sm:text-xl text-gray-800">Basic Information</CardTitle>
+                    <CardDescription className="text-xs sm:text-sm">Primary contact and property details.</CardDescription>
                   </CardHeader>
-                  <CardContent className="space-y-6">
+                  <CardContent className="space-y-4 sm:space-y-6 px-4 sm:px-6">
                     {/* 3x3 Grid Layout for Basic Information */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
                       <div className="space-y-2">
-                        <Label className="text-gray-700">Lead Type</Label>
+                        <Label className="text-sm sm:text-base text-gray-700">Lead Type</Label>
                         {viewMode || !isFieldEditable('leadType') ? (
-                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
+                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize text-sm sm:text-base">
                             {formData.leadType || "-"}
                           </div>
                         ) : (
-                          <div className="flex gap-2 p-1 bg-gray-100 rounded-lg w-fit">
+                          <div className="flex gap-2 p-1 bg-gray-100 rounded-lg w-full sm:w-fit">
                             {["mediator", "owner"].map((type) => (
                               <button
                                 key={type}
@@ -1328,7 +1328,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                                   }
                                   handleMultipleChanges(changes);
                                 }}
-                                className={`px-4 py-2 rounded-md text-sm font-medium transition-all cursor-pointer ${formData.leadType === type
+                                className={`flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-md text-xs sm:text-sm font-medium transition-all cursor-pointer ${formData.leadType === type
                                   ? "bg-indigo-600 text-white shadow-sm"
                                   : "bg-transparent text-gray-600 hover:bg-gray-200"
                                   }`}
@@ -1344,9 +1344,9 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                       {!["feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
                         <div>
                           <div className="space-y-2">
-                            <Label>Contact Number <span className="text-red-500">*</span></Label>
+                            <Label className="text-sm sm:text-base">Contact Number <span className="text-red-500">*</span></Label>
                             {viewMode ? (
-                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center text-sm sm:text-base">
                                 {formData.contactNumber || "-"}
                               </div>
                             ) : (
@@ -1354,13 +1354,13 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                                 type="number"
                                 value={formData.contactNumber}
                                 onChange={(e) => handleChange("contactNumber", e.target.value)}
-                                className={errors.contactNumber ? "border-red-500 focus:border-red-500" : ""}
+                                className={`text-sm sm:text-base ${errors.contactNumber ? "border-red-500 focus:border-red-500" : ""}`}
                                 placeholder="+91 XXXXX XXXXX"
                               />
                             )}
                             {errors.contactNumber && !viewMode && errors.contactNumber.trim() && (
-                              <p className="text-red-500 text-sm flex items-center gap-1">
-                                <AlertCircle className="h-4 w-4" />
+                              <p className="text-red-500 text-xs sm:text-sm flex items-center gap-1">
+                                <AlertCircle className="h-3 w-3 sm:h-4 sm:w-4" />
                                 {errors.contactNumber}
                               </p>
                             )}
@@ -3312,20 +3312,20 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
             </div>
             {/* ===== TWO COLUMN ROW END ===== */}
             {!viewMode && (
-              <div className="flex justify-start gap-4 pb-2">
+              <div className="flex flex-col sm:flex-row justify-start gap-3 sm:gap-4 pb-2 px-2 sm:px-0">
                 <Button
                   variant="outline"
                   size="lg"
                   onClick={onClose}
-                  className="bg-white border-gray-300"
+                  className="bg-white border-gray-300 w-full sm:w-auto"
                   disabled={formLoading.submit}
                 >
                   Cancel
                 </Button>
-                <Button size="lg" onClick={handleSubmit} className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 shadow-lg" disabled={formLoading.submit}>
+                <Button size="lg" onClick={handleSubmit} className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 sm:px-8 shadow-lg w-full sm:w-auto" disabled={formLoading.submit}>
                   {formLoading.submit ? (
-                    <div className="flex items-center gap-2">
-                      
+                    <div className="flex items-center justify-center gap-2">
+                      <Loader2 className="h-4 w-4 animate-spin" />
                       {data ? "Updating..." : "Submitting..."}
                     </div>
                   ) : (
