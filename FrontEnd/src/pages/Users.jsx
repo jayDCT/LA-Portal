@@ -917,11 +917,11 @@ function Users() {
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         onClick={() =>
-                          setFormData({ ...formData, role: "management_md_1st_level" })
+                          setFormData({ ...formData, role: "management" })
                         }
                         className="cursor-pointer"
                       >
-                        Management MD 1st Level
+                        Management
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>

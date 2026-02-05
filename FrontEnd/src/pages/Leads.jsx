@@ -39,13 +39,13 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     "land_executive",
     "analytics_team",
     "feasibility_team",
-    "field_study_product_team",
+    "field_study",
     "l1_md",
     "cmo_cro",
     "legal",
     "liaison",
     "finance",
-     "management_md_1st_level",
+     "management",
     "admin"
   ]
 
@@ -55,13 +55,13 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     'land_executive': 2,
     'analytics_team': 3,
     'feasibility_team': 4,
-    'field_study_product_team': 5,
+    'field_study': 5,
     'l1_md': 6,
     'cmo_cro': 7,
     'legal': 8,
     'liaison': 9,
     'finance': 10,
-    'management_md_1st_level': 11,
+    'management': 11,
     'admin': 12
   }
 
