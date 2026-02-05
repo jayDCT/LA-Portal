@@ -32,7 +32,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
 
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
+  const [isHydrating, setIsHydrating] = useState(false);
 
   const STATIC_ROLES = [
     "tele_caller",
@@ -634,8 +634,24 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     const firstCompetitor = Array.isArray(data.competitorAnalysis) ? data.competitorAnalysis[0] : null
     const firstChecklist = Array.isArray(data.checkListPage) ? data.checkListPage[0] : null
 
-    // Logic to find latest call
-    const safeCalls = calls && calls.length > 0 ? calls : (data.calls || []);
+    // Logic to find latest call - preserve original calls array reference to prevent false change detection
+    const propCalls = calls && calls.length > 0 ? calls : (data.calls || []);
+
+    // Only update calls if they're actually different, not just during re-render
+    let safeCalls;
+    if (formData.calls && formData.calls.length === propCalls.length) {
+      // Check if calls are actually the same content-wise
+      const callsEqual = formData.calls.every((call, index) => {
+        const propCall = propCalls[index];
+        return call._id === propCall._id && 
+               call.note === propCall.note && 
+               call.created_at === propCall.created_at;
+      });
+      safeCalls = callsEqual ? formData.calls : propCalls;
+    } else {
+      safeCalls = propCalls;
+    }
+    
     const latestCall = safeCalls.length > 0 ? safeCalls[0] : null;
 
     const hydratedData = {
@@ -648,9 +664,9 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       inquiredBy: data.inquiredBy || "",
       L1_Qualification: data.L1_Qualification || "",
       directorSVStatus: data.directorSVStatus || "",
-      callDate: latestCall ? new Date(latestCall.created_at || latestCall.createdAt).toISOString().slice(0, 10) : (data.callDate || ""),
-      callTime: latestCall ? new Date(latestCall.created_at || latestCall.createdAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : (data.callTime || ""),
-      callNotes: latestCall ? latestCall.note : (data.callNotes || ""),
+      callDate: "",
+      callTime: "",
+      callNotes: "",
 
       // Store calls in formData to allow editing specific call objects
       calls: safeCalls,
@@ -796,7 +812,9 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     // Store original data for change tracking (deep clone to avoid reference issues)
     setOriginalData(JSON.parse(JSON.stringify(hydratedData)))
 
-  }, [data?._id]) // Only re-run when data ID changes
+    setIsHydrating(false); // End hydration
+
+  }, [data]) // Re-run whenever a fresh lead object is provided (prevents stale call notes)
 
   // Calculate area in cents from areaValue and areaUnit
   const calculateAreaInCents = useCallback(() => {
@@ -906,29 +924,22 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     }
   }, [errors, populateSiteAreas])
 
+  const handleCheckboxChange = useCallback((key, checked) => {
+    handleChange(key, checked)
+  }, [handleChange])
+
   const handleMultipleChanges = (changes) => {
     const newFormData = { ...formData, ...changes };
     setFormData(newFormData);
-    setHasUnsavedChanges(true);
-
-    // Auto-save draft (debounced)
-    if (!viewMode && !data) {
-      clearTimeout(window.formDraftTimeout);
-      window.formDraftTimeout = setTimeout(() => {
-        saveFormDraft(newFormData);
-      }, 1000);
+    if (!isHydrating) {
+      setHasUnsavedChanges(true);
     }
-  };
-
-  const handleCheckboxChange = (key, checked) => {
-    const newFormData = { ...formData, [key]: checked };
-    setFormData(newFormData);
-    setHasUnsavedChanges(true);
 
     // Auto-save draft (debounced)
     if (!viewMode && !data) {
       clearTimeout(window.formDraftTimeout);
       window.formDraftTimeout = setTimeout(() => {
+    setHasUnsavedChanges(true);
         saveFormDraft(newFormData);
       }, 1000);
     }
@@ -964,7 +975,9 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         callTime: field === 'callTime' ? value : prev.callTime
       };
     });
-    setHasUnsavedChanges(true); // important
+    if (!isHydrating) {
+      setHasUnsavedChanges(true); // important
+    }
 
     // Trigger real-time validation when call notes, date, or time are entered
     if (field === 'note' || field === 'callDate' || field === 'callTime') {
@@ -1022,7 +1035,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       }
     }, 100); // 100ms delay
     return () => clearTimeout(timer);
-  }, [formData.assignedTo, onStepChange]); // Remove roleHierarchy from dependencies
+  }, [data, onStepChange]); // Remove formData.assignedTo to prevent circular updates
 
   const handleLocationChange = (value) => {
     setFormData((prev) => ({ ...prev, location: value, zone: "", area: "" }))
@@ -1174,18 +1187,26 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   )
 
   // CheckboxTile component for consistent checkbox styling
-  const CheckboxTile = ({ label, checked, onChange, disabled = false }) => (
-    <div className={`flex items-center space-x-3 p-3 border rounded-lg transition-all ${
+  const CheckboxTile = ({ label, checked, onChange, disabled = false, dataEditable = false }) => (
+    <div
+      className={`flex items-center space-x-3 p-3 border rounded-lg transition-all ${
       checked 
         ? 'bg-indigo-50 border-indigo-200' 
         : 'bg-gray-50 border-gray-200 hover:bg-gray-100'
-    } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}>
+    } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+      onClick={() => {
+        if (disabled) return
+        onChange(!checked)
+      }}
+    >
       <input
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
         disabled={disabled}
+        data-editable={dataEditable ? "true" : undefined}
         className="w-4 h-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 focus:ring-2"
+        onClick={(e) => e.stopPropagation()}
       />
       <label className={`text-sm font-medium ${
         checked ? 'text-indigo-900' : 'text-gray-700'
@@ -1198,7 +1219,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   return (
     <>
       <style>{`
-      .restricted-edit-mode input:not([data-editable="true"]),
+      .restricted-edit-mode input:not([data-editable="true"]):not([type="checkbox"]):not([type="file"]),
       .restricted-edit-mode select:not([data-editable="true"]),
       .restricted-edit-mode textarea:not([data-editable="true"]),
       .restricted-edit-mode [role="combobox"]:not([data-editable="true"]) {
@@ -2358,21 +2379,21 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                       <div>
                         <SectionHeader title="Features & Constraints" icon={CheckCircle2} />
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                          <CheckboxTile label="EB Line" checked={formData.checkEBLine} onChange={(c) => handleCheckboxChange("checkEBLine", c)} disabled={viewMode} />
-                          <CheckboxTile label="Quarry / Crusher" checked={formData.checkQuarryCrusher} onChange={(c) => handleCheckboxChange("checkQuarryCrusher", c)} disabled={viewMode} />
-                          <CheckboxTile label="Govt. Land Acquisition" checked={formData.checkGovtLandAcquisition} onChange={(c) => handleCheckboxChange("checkGovtLandAcquisition", c)} disabled={viewMode} />
-                          <CheckboxTile label="Railway Track NOC" checked={formData.checkRailwayTrackNOC} onChange={(c) => handleCheckboxChange("checkRailwayTrackNOC", c)} disabled={viewMode} />
-                          <CheckboxTile label="Bank Issues" checked={formData.checkBankIssues} onChange={(c) => handleCheckboxChange("checkBankIssues", c)} disabled={viewMode} />
-                          <CheckboxTile label="Dumpyard / Quarry" checked={formData.checkDumpyardQuarry} onChange={(c) => handleCheckboxChange("checkDumpyardQuarry", c)} disabled={viewMode} />
-                          <CheckboxTile label="Waterbody Nearby" checked={formData.checkWaterbodyNearby} onChange={(c) => handleCheckboxChange("checkWaterbodyNearby", c)} disabled={viewMode} />
-                          <CheckboxTile label="Nearby HT Line" checked={formData.checkNearbyHTLine} onChange={(c) => handleCheckboxChange("checkNearbyHTLine", c)} disabled={viewMode} />
-                          <CheckboxTile label="Temple Land" checked={formData.checkTempleLand} onChange={(c) => handleCheckboxChange("checkTempleLand", c)} disabled={viewMode} />
-                          <CheckboxTile label="Future Govt Projects" checked={formData.checkFutureGovtProjects} onChange={(c) => handleCheckboxChange("checkFutureGovtProjects", c)} disabled={viewMode} />
-                          <CheckboxTile label="Farm Land" checked={formData.checkFarmLand} onChange={(c) => handleCheckboxChange("checkFarmLand", c)} disabled={viewMode} />
-                          <CheckboxTile label="Land Cleaning" checked={formData.checkLandCleaning} onChange={(c) => handleCheckboxChange("checkLandCleaning", c)} disabled={viewMode} />
-                          <CheckboxTile label="Sub Division" checked={formData.checkSubDivision} onChange={(c) => handleCheckboxChange("checkSubDivision", c)} disabled={viewMode} />
-                          <CheckboxTile label="Soil Test" checked={formData.checkSoilTest} onChange={(c) => handleCheckboxChange("checkSoilTest", c)} disabled={viewMode} />
-                          <CheckboxTile label="Water List" checked={formData.checkWaterList} onChange={(c) => handleCheckboxChange("checkWaterList", c)} disabled={viewMode} />
+                          <CheckboxTile label="EB Line" checked={formData.checkEBLine} onChange={(c) => handleCheckboxChange("checkEBLine", c)} disabled={viewMode || !isFieldEditable('checkEBLine')} dataEditable={isFieldEditable('checkEBLine')} />
+                          <CheckboxTile label="Quarry / Crusher" checked={formData.checkQuarryCrusher} onChange={(c) => handleCheckboxChange("checkQuarryCrusher", c)} disabled={viewMode || !isFieldEditable('checkQuarryCrusher')} dataEditable={isFieldEditable('checkQuarryCrusher')} />
+                          <CheckboxTile label="Govt. Land Acquisition" checked={formData.checkGovtLandAcquisition} onChange={(c) => handleCheckboxChange("checkGovtLandAcquisition", c)} disabled={viewMode || !isFieldEditable('checkGovtLandAcquisition')} dataEditable={isFieldEditable('checkGovtLandAcquisition')} />
+                          <CheckboxTile label="Railway Track NOC" checked={formData.checkRailwayTrackNOC} onChange={(c) => handleCheckboxChange("checkRailwayTrackNOC", c)} disabled={viewMode || !isFieldEditable('checkRailwayTrackNOC')} dataEditable={isFieldEditable('checkRailwayTrackNOC')} />
+                          <CheckboxTile label="Bank Issues" checked={formData.checkBankIssues} onChange={(c) => handleCheckboxChange("checkBankIssues", c)} disabled={viewMode || !isFieldEditable('checkBankIssues')} dataEditable={isFieldEditable('checkBankIssues')} />
+                          <CheckboxTile label="Dumpyard / Quarry" checked={formData.checkDumpyardQuarry} onChange={(c) => handleCheckboxChange("checkDumpyardQuarry", c)} disabled={viewMode || !isFieldEditable('checkDumpyardQuarry')} dataEditable={isFieldEditable('checkDumpyardQuarry')} />
+                          <CheckboxTile label="Waterbody Nearby" checked={formData.checkWaterbodyNearby} onChange={(c) => handleCheckboxChange("checkWaterbodyNearby", c)} disabled={viewMode || !isFieldEditable('checkWaterbodyNearby')} dataEditable={isFieldEditable('checkWaterbodyNearby')} />
+                          <CheckboxTile label="Nearby HT Line" checked={formData.checkNearbyHTLine} onChange={(c) => handleCheckboxChange("checkNearbyHTLine", c)} disabled={viewMode || !isFieldEditable('checkNearbyHTLine')} dataEditable={isFieldEditable('checkNearbyHTLine')} />
+                          <CheckboxTile label="Temple Land" checked={formData.checkTempleLand} onChange={(c) => handleCheckboxChange("checkTempleLand", c)} disabled={viewMode || !isFieldEditable('checkTempleLand')} dataEditable={isFieldEditable('checkTempleLand')} />
+                          <CheckboxTile label="Future Govt Projects" checked={formData.checkFutureGovtProjects} onChange={(c) => handleCheckboxChange("checkFutureGovtProjects", c)} disabled={viewMode || !isFieldEditable('checkFutureGovtProjects')} dataEditable={isFieldEditable('checkFutureGovtProjects')} />
+                          <CheckboxTile label="Farm Land" checked={formData.checkFarmLand} onChange={(c) => handleCheckboxChange("checkFarmLand", c)} disabled={viewMode || !isFieldEditable('checkFarmLand')} dataEditable={isFieldEditable('checkFarmLand')} />
+                          <CheckboxTile label="Land Cleaning" checked={formData.checkLandCleaning} onChange={(c) => handleCheckboxChange("checkLandCleaning", c)} disabled={viewMode || !isFieldEditable('checkLandCleaning')} dataEditable={isFieldEditable('checkLandCleaning')} />
+                          <CheckboxTile label="Sub Division" checked={formData.checkSubDivision} onChange={(c) => handleCheckboxChange("checkSubDivision", c)} disabled={viewMode || !isFieldEditable('checkSubDivision')} dataEditable={isFieldEditable('checkSubDivision')} />
+                          <CheckboxTile label="Soil Test" checked={formData.checkSoilTest} onChange={(c) => handleCheckboxChange("checkSoilTest", c)} disabled={viewMode || !isFieldEditable('checkSoilTest')} dataEditable={isFieldEditable('checkSoilTest')} />
+                          <CheckboxTile label="Water List" checked={formData.checkWaterList} onChange={(c) => handleCheckboxChange("checkWaterList", c)} disabled={viewMode || !isFieldEditable('checkWaterList')} dataEditable={isFieldEditable('checkWaterList')} />
                         </div>
                       </div>
                     )}
@@ -2387,10 +2408,12 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                               checked={formData.checkFMBSketch}
                               onChange={(e) => handleCheckboxChange("checkFMBSketch", e.target.checked)}
                               className="w-5 h-5 text-indigo-600 rounded"
-                              disabled={viewMode}
+                              disabled={viewMode || !isFieldEditable('checkFMBSketch')}
+                              data-editable={isFieldEditable('checkFMBSketch') ? "true" : undefined}
                             />
                             <span className="font-semibold text-gray-700">FMB Sketch Available</span>
                           </div>
+
                           {formData.checkFMBSketch && (
                             <div className="mt-4 animate-in fade-in slide-in-from-top-2">
                               {viewMode && data?.checkListPage?.[0]?.fmbSketchPath ? (
@@ -2429,10 +2452,12 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                               checked={formData.checkPattaChitta}
                               onChange={(e) => handleCheckboxChange("checkPattaChitta", e.target.checked)}
                               className="w-5 h-5 text-indigo-600 rounded"
-                              disabled={viewMode}
+                              disabled={viewMode || !isFieldEditable('checkPattaChitta')}
+                              data-editable={isFieldEditable('checkPattaChitta') ? "true" : undefined}
                             />
                             <span className="font-semibold text-gray-700">Patta / Chitta Available</span>
                           </div>
+
                           {formData.checkPattaChitta && (
                             <div className="mt-4 animate-in fade-in slide-in-from-top-2">
                               {viewMode && data?.checkListPage?.[0]?.pattaChittaPath ? (
@@ -2545,7 +2570,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                               <div>
                                 <Input
                                   type="date"
-                                  value={formData.calls?.length > 0 && formData.calls[0].callDate ? String(formData.calls[0].callDate).slice(0, 10) : (formData.callDate ? String(formData.callDate).slice(0, 10) : "")}
+                                  value={formData.callDate || ""}
                                   onChange={(e) => handleCallChange("callDate", e.target.value)}
                                   className={`bg-gray-50/50 ${errors.callDate ? "border-red-500" : ""}`}
                                   max={new Date().toISOString().split('T')[0]} // Prevent future dates
@@ -2569,9 +2594,9 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                               <div>
                                 <Input
                                   type="time"
-                                  value={formData.calls?.length > 0 && formData.calls[0].callTime ? formData.calls[0].callTime : (formData.callTime || "")}
+                                  value={formData.callTime || ""}
                                   onChange={(e) => {
-  const callDateValue = formData.calls?.length > 0 && formData.calls[0].callDate ? formData.calls[0].callDate : formData.callDate;
+  const callDateValue = formData.callDate;
   const selectedTime = e.target.value;
   
   // Check if selected date is today and time is in the future
@@ -2595,7 +2620,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
 }}
                                   className={`bg-gray-50/50 ${errors.callTime ? "border-red-500" : ""}`}
                                   max={(() => {
-                                    const callDateValue = formData.calls?.length > 0 && formData.calls[0].callDate ? formData.calls[0].callDate : formData.callDate;
+                                    const callDateValue = formData.callDate;
                                     if (callDateValue) {
                                       const selectedDate = new Date(callDateValue);
                                       const today = new Date();
@@ -2622,7 +2647,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                           ) : (
                             <Input
                               type="text"
-                              value={formData.calls?.length > 0 && formData.calls[0].note ? formData.calls[0].note : (formData.callNotes || "")}
+                              value={formData.callNotes || ""}
                               onChange={(e) => handleCallChange("note", e.target.value)}
                               placeholder="Enter call notes..."
                               className="bg-gray-50/50"
