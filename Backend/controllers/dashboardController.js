@@ -29,9 +29,22 @@ export const getDashboardStats = async (req, res) => {
     // Add userId filter if provided
     if (userId) {
       console.log(`Filtering dashboard data for userId: ${userId}`);
+      
+      // Get lead IDs from LeadHistory where user is assignedTo
+      const assignedLeadIds = await LeadHistory.find({
+        'assignedTo.user_id': userId
+      }).distinct('leadId');
+      
+      console.log('Assigned lead IDs from LeadHistory:', assignedLeadIds);
+      
+      // Convert string IDs to ObjectId for MongoDB matching
+      const assignedLeadObjectIds = assignedLeadIds.map(id => new mongoose.Types.ObjectId(id));
+      
+      // Filter leads by both: assigned in leads table OR assigned in LeadHistory OR created by user
       matchStage.$or = [
-        { created_by: new mongoose.Types.ObjectId(userId) },
-        { assignedTo: { $elemMatch: { user_id: userId } } }
+        { assignedTo: { $elemMatch: { user_id: userId } } },  // Old condition - direct in leads table
+        { _id: { $in: assignedLeadObjectIds } },              // New condition - from LeadHistory
+        { created_by: new mongoose.Types.ObjectId(userId) }    // New condition - created by user
       ];
       console.log('User filter matchStage:', JSON.stringify(matchStage, null, 2));
     }

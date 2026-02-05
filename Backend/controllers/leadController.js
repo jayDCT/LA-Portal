@@ -407,18 +407,47 @@ exports.createLead = async (req, res) => {
     // Create lead history record for assignment changes
     const createLeadHistory = async (leadId, currentRole, assignedTo, createdBy) => {
       try {
-        // Create history record for current role
+        // Only create history if assignedTo is not empty
+        if (!assignedTo || (Array.isArray(assignedTo) && assignedTo.length === 0)) {
+          console.log('Skipping lead history creation - assignedTo is empty');
+          return;
+        }
+
+        // Handle currentRole - if it's an array, use as is, if it's a string, convert to object
+        let currentRoleData = [];
+        if (Array.isArray(currentRole)) {
+          currentRoleData = currentRole;
+        } else if (typeof currentRole === 'string') {
+          currentRoleData = [{
+            user_id: req.user.user_id,
+            role: currentRole,
+            name: req.user.name || 'Unknown User'
+          }];
+        } else {
+          currentRoleData = [{
+            user_id: req.user.user_id,
+            role: 'user',
+            name: req.user.name || 'Unknown User'
+          }];
+        }
+
+        // Handle assignedTo - ensure it's an array of objects
+        let assignedToData = [];
+        if (Array.isArray(assignedTo)) {
+          assignedToData = assignedTo;
+        } else {
+          assignedToData = [];
+        }
+        
+        // Create history record
         await LeadHistory.create({
           leadId: leadId,
-          currentRole: [{
-            user_id: req.user.user_id,
-            role: currentRole || 'user',
-            name: req.user.name || 'Unknown User'
-          }],
-          assignedTo: assignedTo || [],
+          currentRole: currentRoleData,
+          assignedTo: assignedToData,
           createdBy: createdBy,
           createdAt: new Date()
         });
+        console.log('Lead history created successfully for lead:', leadId);
       } catch (error) {
         console.error('Error creating lead history:', error);
       }
@@ -680,24 +709,55 @@ exports.updateLead = async (req, res) => {
     // Create lead history record for assignment changes in update
     const updateLeadHistory = async (leadId, currentRole, assignedTo, updatedBy) => {
       try {
-        // Create history record for current role
+        // Only create history if assignedTo is not empty
+        if (!assignedTo || (Array.isArray(assignedTo) && assignedTo.length === 0)) {
+          console.log('Skipping lead history creation - assignedTo is empty');
+          return;
+        }
+
+        // Handle currentRole - if it's an array, use as is, if it's a string, convert to object
+        let currentRoleData = [];
+        if (Array.isArray(currentRole)) {
+          currentRoleData = currentRole;
+        } else if (typeof currentRole === 'string') {
+          currentRoleData = [{
+            user_id: req.user.user_id,
+            role: currentRole,
+            name: req.user.name || 'Unknown User'
+          }];
+        } else {
+          currentRoleData = [{
+            user_id: req.user.user_id,
+            role: 'user',
+            name: req.user.name || 'Unknown User'
+          }];
+        }
+
+        // Handle assignedTo - ensure it's an array of objects
+        let assignedToData = [];
+        if (Array.isArray(assignedTo)) {
+          assignedToData = assignedTo;
+        } else {
+          assignedToData = [];
+        }
+        
+        // Create history record
         await LeadHistory.create({
           leadId: leadId,
-          currentRole: [{
-            user_id: req.user.user_id,
-            role: currentRole || 'user',
-            name: req.user.name || 'Unknown User'
-          }],
-          assignedTo: assignedTo || [],
+          currentRole: currentRoleData,
+          assignedTo: assignedToData,
           createdBy: updatedBy,
           createdAt: new Date()
         });
+        console.log('Lead history created successfully for lead:', leadId);
       } catch (error) {
         console.error('Error creating lead history:', error);
       }
     };
 
-    await updateLeadHistory(leadId, lead.currentRole, lead.assignedTo, req.user.user_id);
+    // Use assignTo from updateData if provided, otherwise use existing lead.assignedTo
+    const updatedAssignTo = updateData.assignTo !== undefined ? updateData.assignTo : lead.assignedTo;
+    await updateLeadHistory(leadId, lead.currentRole, updatedAssignTo, req.user.user_id);
 
     const leadObj = lead.toObject();
     
@@ -836,25 +896,9 @@ exports.getAllLeads = async (req, res) => {
 
  if (userId) {
 
-      // Get lead IDs from LeadHistory where user is assignedTo
+      // Query for leads assigned to user directly from leads table
 
-      const assignedLeadIds = await LeadHistory.find({
-
-        'assignedTo.user_id': userId
-
-      }).distinct('leadId');
-
-      
-
-      // Query for leads created by user OR assigned to user via LeadHistory
-
-      query.$or = [
-
-        { created_by: userId },
-
-        { _id: { $in: assignedLeadIds } }
-
-      ];
+      query.assignedTo = { $elemMatch: { user_id: userId } };
 
     }
 
@@ -901,22 +945,28 @@ exports.getPendingLeads = async (req, res) => {
     }
 
     // If userId is provided, filter leads created by user or assigned to user
-    if (userId) {
-      // Get lead IDs from LeadHistory where user is assignedTo
+    // if (userId) {
+    //   // Get lead IDs from LeadHistory where user is assignedTo
 
-      const assignedLeadIds = await LeadHistory.find({
-        'assignedTo.user_id': userId
-      }).distinct('leadId');
+    //   const assignedLeadIds = await LeadHistory.find({
+    //     'assignedTo.user_id': userId
+    //   }).distinct('leadId');
 
 
-      // Query for leads created by user OR assigned to user via LeadHistory
-      query.$or = [
-        { created_by: userId },
-        { _id: { $in: assignedLeadIds } }
-      ];
+    //   // Query for leads created by user OR assigned to user via LeadHistory
+    //   query.$or = [
+    //     { created_by: userId },
+    //     { _id: { $in: assignedLeadIds } }
+    //   ];
+    // }
+
+if (userId) {
+
+      // Query for leads assigned to user directly from leads table
+
+      query.assignedTo = { $elemMatch: { user_id: userId } };
+
     }
-
-
     const leads = await Lead.find(query)
       .sort({ created_at: -1 });
 
@@ -962,27 +1012,34 @@ exports.getApprovedLeads = async (req, res) => {
 
     }
 
-     if (userId) {
+    //  if (userId) {
 
-      // Get lead IDs from LeadHistory where user is assignedTo
+    //   // Get lead IDs from LeadHistory where user is assignedTo
 
-      const assignedLeadIds = await LeadHistory.find({
+    //   const assignedLeadIds = await LeadHistory.find({
 
-        'assignedTo.user_id': userId
+    //     'assignedTo.user_id': userId
 
-      }).distinct('leadId');
+    //   }).distinct('leadId');
 
       
 
-      // Query for leads created by user OR assigned to user via LeadHistory
+    //   // Query for leads created by user OR assigned to user via LeadHistory
 
-      query.$or = [
+    //   query.$or = [
 
-        { created_by: userId },
+    //     { created_by: userId },
 
-        { _id: { $in: assignedLeadIds } }
+    //     { _id: { $in: assignedLeadIds } }
 
-      ];
+    //   ];
+
+    // }
+    if (userId) {
+
+      // Query for leads assigned to user directly from leads table
+
+      query.assignedTo = { $elemMatch: { user_id: userId } };
 
     }
     const leads = await Lead.find(query)
@@ -1037,30 +1094,37 @@ exports.getPurchasedLeads = async (req, res) => {
 
     }
 
-     if (userId) {
+    //  if (userId) {
 
-      // Get lead IDs from LeadHistory where user is assignedTo
+    //   // Get lead IDs from LeadHistory where user is assignedTo
 
-      const assignedLeadIds = await LeadHistory.find({
+    //   const assignedLeadIds = await LeadHistory.find({
 
-        'assignedTo.user_id': userId
+    //     'assignedTo.user_id': userId
 
-      }).distinct('leadId');
+    //   }).distinct('leadId');
 
       
 
-      // Query for leads created by user OR assigned to user via LeadHistory
+    //   // Query for leads created by user OR assigned to user via LeadHistory
 
-      query.$or = [
+    //   query.$or = [
 
-        { created_by: userId },
+    //     { created_by: userId },
 
-        { _id: { $in: assignedLeadIds } }
+    //     { _id: { $in: assignedLeadIds } }
 
-      ];
+    //   ];
+
+    // }
+
+    if (userId) {
+
+      // Query for leads assigned to user directly from leads table
+
+      query.assignedTo = { $elemMatch: { user_id: userId } };
 
     }
-
     const leads = await Lead.find(query).sort({ created_at: -1 });
 
 
