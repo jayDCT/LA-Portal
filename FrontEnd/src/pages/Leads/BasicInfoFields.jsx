@@ -547,8 +547,8 @@ export function BasicInfoFields({
                       {stage.name}
                     </SelectItem>
                   ))}
-                  {/* Show Purchased option only when current stage is Approved */}
-                  {isFieldEditable('lead_stage') && formData.lead_stage === "Approved" && (
+                  {/* Show Purchased option when current stage is Approved OR when current value is Purchased */}
+                  {isFieldEditable('lead_stage') && (formData.lead_stage === "Approved" || formData.lead_stage === "Purchased") && (
                     <SelectItem value="Purchased">Purchased</SelectItem>
                   )}
                 </>
