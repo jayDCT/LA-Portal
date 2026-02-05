@@ -206,9 +206,9 @@ export default function ApprovedLeads() {
     <div className="flex-1 space-y-6 p-0">
       {isViewMode ? (
         /* VIEW MODE - Use the Leads component with viewMode */
-        <div className="min-h-screen bg-gray-50 p-4">
+        <div className="min-h-screen bg-gray-50 p-2 sm:p-4">
           {/* Lead Stepper - Full Width Outside Grid */}
-          <div className="bg-white rounded-t-lg shadow-md px-6 py-4 mb-0">
+          <div className="bg-white rounded-t-lg shadow-md px-3 sm:px-6 py-3 sm:py-4 mb-0">
             <Leads
               data={selectedLead}
               currentStep={currentStep}
@@ -217,7 +217,7 @@ export default function ApprovedLeads() {
             />
           </div>
           <div className="w-full">
-            <div className="bg-white rounded-lg shadow-md p-6 rounded-t-none">
+            <div className="bg-white rounded-lg shadow-md p-3 sm:p-6 rounded-t-none">
               <Leads
                 data={selectedLead}
                 viewMode={true}
@@ -235,9 +235,9 @@ export default function ApprovedLeads() {
         </div>
       ) : isEditMode ? (
         /* EDIT MODE - Use the Leads component with editMode */
-        <div className="min-h-screen bg-gray-50 p-4">
+        <div className="min-h-screen bg-gray-50 p-2 sm:p-4">
           {/* Lead Stepper - Full Width Outside Grid */}
-          <div className="bg-white rounded-t-lg shadow-md px-6 py-4 mb-0">
+          <div className="bg-white rounded-t-lg shadow-md px-3 sm:px-6 py-3 sm:py-4 mb-0">
             <Leads
               data={selectedLead}
               currentStep={currentStep}
@@ -246,7 +246,7 @@ export default function ApprovedLeads() {
             />
           </div>
           <div className="w-full">
-            <div className="bg-white rounded-lg shadow-md p-6 rounded-t-none">
+            <div className="bg-white rounded-lg shadow-md p-3 sm:p-6 rounded-t-none">
               <Leads
                 data={selectedLead}
                 editMode={true}

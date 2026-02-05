@@ -161,9 +161,9 @@ const PurchasedLeads = () => {
     <div className="flex-1 space-y-6 p-0">
       {isViewMode ? (
         /* VIEW MODE - Use the Leads component with viewMode */
-        <div className="min-h-screen bg-gray-50 p-4">
+        <div className="min-h-screen bg-gray-50 p-2 sm:p-4">
           {/* Lead Stepper - Full Width Outside Grid */}
-          <div className="bg-white rounded-t-lg shadow-md px-6 py-4 mb-0">
+          <div className="bg-white rounded-t-lg shadow-md px-3 sm:px-6 py-3 sm:py-4 mb-0">
             <Leads
               data={selectedLead}
               currentStep={currentStep}
@@ -172,7 +172,7 @@ const PurchasedLeads = () => {
             />
           </div>
           <div className="w-full">
-            <div className="bg-white rounded-lg shadow-md p-6 rounded-t-none">
+            <div className="bg-white rounded-lg shadow-md p-3 sm:p-6 rounded-t-none">
               <Leads
                 data={selectedLead}
                 viewMode={true}
@@ -192,20 +192,19 @@ const PurchasedLeads = () => {
         /* Main page content when not viewing */
         <div className="min-h-screen bg-gray-50">
           {/* Header */}
-          <div className="bg-white border-b px-8 py-4">
-            <div className="flex items-center justify-between max-w-[1600px] mx-auto">
-              <div>
-                <h1 className="text-2xl font-semibold text-indigo-700">Purchased Leads</h1>
-                <p className="text-sm text-gray-500 mt-1">Purchased leads list · Last updated today</p>
+          <div className="bg-white border-b px-4 sm:px-8 py-3 sm:py-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between max-w-[1600px] mx-auto gap-3 sm:gap-0">
+              <div className="w-full sm:w-auto">
+                <h1 className="text-xl sm:text-2xl font-semibold text-indigo-700">Purchased Leads</h1>
+                <p className="text-xs sm:text-sm text-gray-500 mt-1">Purchased leads list · Last updated today</p>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
                 <Button
                   variant="ghost"
-                  className="text-gray-700"
+                  className="text-gray-700 flex-1 sm:flex-initial text-sm sm:text-base"
                   onClick={fetchPurchasedLeads}
                   disabled={loading}
                 >
-                  {/* <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} /> */}
                   Refresh
                 </Button>
               </div>
@@ -213,10 +212,10 @@ const PurchasedLeads = () => {
           </div>
  
           {/* Main Content */}
-          <div className="max-w-[1600px] mx-auto px-8 py-6">
+          <div className="max-w-[1600px] mx-auto px-4 sm:px-8 py-4 sm:py-6">
             <Card className="bg-white shadow-sm">
               {/* Filters */}
-              <div className="p-6 border-b flex flex-wrap gap-4 items-center">
+              <div className="p-3 sm:p-6 border-b flex flex-wrap gap-3 sm:gap-4 items-center">
                 <div className="relative flex-1 min-w-[250px]">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                   <Input

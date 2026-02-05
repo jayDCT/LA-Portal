@@ -633,9 +633,9 @@ export default function LeadsPage() {
   return (
     <div>
     {(open || isViewMode) ? (
-      <div className="min-h-screen bg-gray-50 p-4">
+      <div className="min-h-screen bg-gray-50 p-2 sm:p-4">
         {/* Lead Stepper - Full Width Outside Grid - Shows for both new and existing leads */}
-        <div className="bg-white rounded-t-lg shadow-md px-6 py-4 mb-0">
+        <div className="bg-white rounded-t-lg shadow-md px-3 sm:px-6 py-3 sm:py-4 mb-0">
           <Leads
             data={open ? selectedLead : viewLead}
             currentStep={currentStep}
@@ -644,7 +644,7 @@ export default function LeadsPage() {
           />
         </div>
         <div className="w-full">
-          <div className="bg-white rounded-lg shadow-md p-6 rounded-t-none">
+          <div className="bg-white rounded-lg shadow-md p-3 sm:p-6 rounded-t-none">
             <Leads
               data={open ? selectedLead : viewLead}
               viewMode={!open}
@@ -662,16 +662,16 @@ export default function LeadsPage() {
     ) : (
         /* Main page content when not editing or viewing */
         <div className="min-h-screen bg-gray-50">
-          <div className="bg-white border-b px-8 py-4">
-            <div className="flex items-center justify-between max-w-400 mx-auto">
-              <div>
-                <h1 className="text-2xl font-semibold text-indigo-700">Leads</h1>
-                <p className="text-sm text-gray-500 mt-1">Leads list · Last updated today</p>
+          <div className="bg-white border-b px-4 sm:px-8 py-3 sm:py-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between max-w-400 mx-auto gap-3 sm:gap-0">
+              <div className="w-full sm:w-auto">
+                <h1 className="text-xl sm:text-2xl font-semibold text-indigo-700">Leads</h1>
+                <p className="text-xs sm:text-sm text-gray-500 mt-1">Leads list · Last updated today</p>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
                 <Button 
                   variant="ghost" 
-                  className="text-gray-700" 
+                  className="text-gray-700 flex-1 sm:flex-initial text-sm sm:text-base" 
                   onClick={async () => {
                     // const loadingToast = toast.loading('Refreshing leads...');
                     try {
@@ -698,7 +698,7 @@ export default function LeadsPage() {
                 </Button>
                 {canCreateLead && (
                   <Button 
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white" 
+                    className="bg-indigo-600 hover:bg-indigo-700 text-white flex-1 sm:flex-initial text-sm sm:text-base" 
                     onClick={handleCreate}
                     title="Create new lead"
                   >
@@ -710,24 +710,24 @@ export default function LeadsPage() {
             </div>
           </div>
 
-          <div className="max-w-400 mx-auto px-8 py-6">
+          <div className="max-w-400 mx-auto px-4 sm:px-8 py-4 sm:py-6">
             <Card className="bg-white shadow-sm">
-              <div className="p-6 border-b flex flex-wrap gap-4 items-center">
-                <div className="relative flex-1 min-w-62.5">
+              <div className="p-3 sm:p-6 border-b flex flex-wrap gap-3 sm:gap-4 items-center">
+                <div className="relative flex-1 min-w-full sm:min-w-62.5">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
                   <Input
                     placeholder="Search leads..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 border-gray-300"
+                    className="pl-10 border-gray-300 text-sm sm:text-base"
                   />
                 </div>
 
                
 
                 {/* Location Filter */}
-                <div className="flex items-center gap-2">
-                  <Label className="text-sm text-gray-600 whitespace-nowrap">Location:</Label>
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap">Location:</Label>
                   <Select
                     value={selectedLocation}
                     onValueChange={(value) => {
@@ -735,7 +735,7 @@ export default function LeadsPage() {
                       setCurrentPage(1); // Reset to first page when filter changes
                     }}
                   >
-                    <SelectTrigger className="w-[150px] border-gray-300">
+                    <SelectTrigger className="w-full sm:w-[150px] border-gray-300 text-sm sm:text-base">
                       <SelectValue placeholder="Select location" />
                     </SelectTrigger>
                     <SelectContent className="bg-white border border-gray-200 shadow-lg">
@@ -749,8 +749,8 @@ export default function LeadsPage() {
                   </Select>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap">From:</Label>
                   <Input 
                     type="date" 
                     value={dateFrom} 
@@ -758,13 +758,13 @@ export default function LeadsPage() {
                       setDateFrom(e.target.value);
                       setCurrentPage(1); // Reset to first page when filter changes
                     }} 
-                    className="w-37.5 border-gray-300" 
+                    className="w-full sm:w-37.5 border-gray-300 text-sm sm:text-base" 
                     max={dateTo || new Date().toISOString().split('T')[0]} // Prevent future dates and ensure From <= To
                   />
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <Label className="text-sm text-gray-600 whitespace-nowrap">To:</Label>
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap">To:</Label>
                   <Input 
                     type="date" 
                     value={dateTo} 
@@ -772,7 +772,7 @@ export default function LeadsPage() {
                       setDateTo(e.target.value);
                       setCurrentPage(1); // Reset to first page when filter changes
                     }} 
-                    className="w-37.5 border-gray-300" 
+                    className="w-full sm:w-37.5 border-gray-300 text-sm sm:text-base" 
                     min={dateFrom} // Ensure To >= From
                     max={new Date().toISOString().split('T')[0]} // Prevent future dates
                   />
@@ -782,11 +782,11 @@ export default function LeadsPage() {
                   variant="outline"
                   onClick={handleDownloadCSV}
                   disabled={filteredLeads.length === 0}
-                  className=" hover:bg-indigo-50"
+                  className="hover:bg-indigo-50 w-full sm:w-auto text-sm sm:text-base"
                   title="Download leads as CSV"
                 >
-                  <Download className="h-4 w-4 mr-0" />
-                  
+                  <Download className="h-4 w-4 mr-0 sm:mr-2" />
+                  <span className="sm:inline hidden">Download</span>
                 </Button>
 
                 {/* Clear Date Filters Button */}
@@ -799,7 +799,7 @@ export default function LeadsPage() {
                       setDateTo("");
                       setCurrentPage(1);
                     }}
-                    className="text-gray-600 border-gray-300"
+                    className="text-gray-600 border-gray-300 w-full sm:w-auto text-xs sm:text-sm"
                   >
                     <X className="h-4 w-4 mr-1" />
                     Clear Dates
@@ -889,8 +889,8 @@ export default function LeadsPage() {
               {error && <div className="text-center py-12 text-red-500"><p>Error: {error}</p></div>}
               {!loading && !error && filteredLeads.length === 0 && <div className="text-center py-12 text-gray-500"><p>No leads found matching your criteria.</p></div>}
 
-              <div className="px-4 sm:px-6 py-4 border-t flex flex-col sm:flex-row items-center justify-between gap-4">
-                <p className="text-sm text-gray-600 text-center sm:text-left">
+              <div className="px-4 sm:px-6 py-4 border-t flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
+                <p className="text-xs sm:text-sm text-gray-600 text-center sm:text-left">
                   Showing {startIndex + 1} to {Math.min(endIndex, filteredLeads.length)} of {filteredLeads.length} results
                 </p>
                 <div className="flex gap-2 w-full sm:w-auto justify-center">
@@ -899,11 +899,11 @@ export default function LeadsPage() {
                     size="sm" 
                     disabled={currentPage === 1}
                     onClick={() => setCurrentPage(currentPage - 1)}
-                    className="text-gray-700 flex-1 sm:flex-initial"
+                    className="text-gray-700 flex-1 sm:flex-initial text-xs sm:text-sm"
                   >
                     Previous
                   </Button>
-                  <span className="px-3 py-1 text-sm text-gray-600 flex items-center whitespace-nowrap">
+                  <span className="px-2 sm:px-3 py-1 text-xs sm:text-sm text-gray-600 flex items-center whitespace-nowrap">
                     Page {currentPage} of {totalPages}
                   </span>
                   <Button 
@@ -911,7 +911,7 @@ export default function LeadsPage() {
                     size="sm" 
                     disabled={currentPage === totalPages}
                     onClick={() => setCurrentPage(currentPage + 1)}
-                    className="text-gray-700 flex-1 sm:flex-initial"
+                    className="text-gray-700 flex-1 sm:flex-initial text-xs sm:text-sm"
                   >
                     Next
                   </Button>
