@@ -404,7 +404,31 @@ exports.createLead = async (req, res) => {
       // yields: yieldsToStore,
       yieldCalculation: yieldCalculationPlain
     };
+    // Create lead history record for assignment changes
+    const createLeadHistory = async (leadId, currentRole, assignedTo, createdBy) => {
+      try {
+        // Create history record for current role
+        await LeadHistory.create({
+          leadId: leadId,
+          currentRole: [{
+            user_id: req.user.user_id,
+            role: currentRole || 'user',
+            name: req.user.name || 'Unknown User'
+          }],
+          assignedTo: assignedTo || [],
+          createdBy: createdBy,
+          createdAt: new Date()
+        });
+      } catch (error) {
+        console.error('Error creating lead history:', error);
+      }
+    };
+
     const lead = await Lead.create(createPayload);
+
+    // Create lead history record with assignTo data
+    const assignTo = leadData.assignTo || [];
+    await createLeadHistory(lead._id, currentRole, assignTo, createdBy);
 
     // Create call record if userId is provided
 
@@ -652,6 +676,28 @@ exports.updateLead = async (req, res) => {
         message: "Lead not found"
       });
     }
+
+    // Create lead history record for assignment changes in update
+    const updateLeadHistory = async (leadId, currentRole, assignedTo, updatedBy) => {
+      try {
+        // Create history record for current role
+        await LeadHistory.create({
+          leadId: leadId,
+          currentRole: [{
+            user_id: req.user.user_id,
+            role: currentRole || 'user',
+            name: req.user.name || 'Unknown User'
+          }],
+          assignedTo: assignedTo || [],
+          createdBy: updatedBy,
+          createdAt: new Date()
+        });
+      } catch (error) {
+        console.error('Error creating lead history:', error);
+      }
+    };
+
+    await updateLeadHistory(leadId, lead.currentRole, lead.assignedTo, req.user.user_id);
 
     const leadObj = lead.toObject();
     
