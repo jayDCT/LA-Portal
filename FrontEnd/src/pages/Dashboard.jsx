@@ -538,29 +538,31 @@ function Dashboard() {
                 value={leadStageCounts.Enquired || 0}
                 tone="success" 
               />
-              <StatusCard 
-                icon={FileText} 
-                label="Site Visit" 
-                value={leadStageCounts["Site visit"] || 0} 
-                tone="info" 
-              />
-              <StatusCard 
-                icon={AlertTriangle} 
-                label="Lost" 
-                value={leadStageCounts.Lost || 0} 
-                tone="destructive" 
-              />
-              <StatusCard 
+                <StatusCard 
                 icon={Users} 
                 label="Lead Allocated" 
                 value={leadStageCounts["Lead allocated"] || 0} 
                 tone="info" 
               />
               <StatusCard 
+                icon={FileText} 
+                label="Site Visit" 
+                value={leadStageCounts["Site visit"] || 0} 
+                tone="info" 
+              />
+            
+            
+              <StatusCard 
                 icon={Phone} 
                 label="First Called" 
                 value={leadStageCounts["First called"] || 0} 
                 tone="warning" 
+              />
+                <StatusCard 
+                icon={AlertTriangle} 
+                label="Lost" 
+                value={leadStageCounts.Lost || 0} 
+                tone="destructive" 
               />
             </div>
           </div>
