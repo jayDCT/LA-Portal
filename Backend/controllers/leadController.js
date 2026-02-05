@@ -697,7 +697,9 @@ exports.updateLead = async (req, res) => {
       }
     };
 
-    await updateLeadHistory(leadId, lead.currentRole, lead.assignedTo, req.user.user_id);
+    // Use assignTo from updateData if provided, otherwise use existing lead.assignedTo
+    const updatedAssignTo = updateData.assignTo !== undefined ? updateData.assignTo : lead.assignedTo;
+    await updateLeadHistory(leadId, lead.currentRole, updatedAssignTo, req.user.user_id);
 
     const leadObj = lead.toObject();
     
