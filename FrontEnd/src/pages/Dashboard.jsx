@@ -58,8 +58,8 @@ function DonutChart({ title, dateRange, total, segments, tone }) {
         (toneStyles[tone] || toneStyles.indigo)
       }
     >
-      <CardHeader className="pb-2 px-4 sm:px-6">
-        <CardTitle className="text-sm sm:text-base font-bold text-slate-800">
+      <CardHeader className="pb-2">
+        <CardTitle className="text-sm font-bold text-slate-800">
           {title}
         </CardTitle>
         <CardDescription className="text-xs text-slate-500">
@@ -67,8 +67,8 @@ function DonutChart({ title, dateRange, total, segments, tone }) {
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="px-4 sm:px-6">
-        <div className="relative h-32 sm:h-40">
+      <CardContent>
+        <div className="relative h-40">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie
@@ -76,8 +76,8 @@ function DonutChart({ title, dateRange, total, segments, tone }) {
                 dataKey="value"
                 cx="50%"
                 cy="50%"
-                innerRadius={45}
-                outerRadius={60}
+                innerRadius={55}
+                outerRadius={75}
               >
                 {segments.map((s, i) => (
                   <Cell key={i} fill={s.color} />
@@ -87,7 +87,7 @@ function DonutChart({ title, dateRange, total, segments, tone }) {
           </ResponsiveContainer>
 
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <div className="text-xl sm:text-2xl font-bold text-slate-900">
+            <div className="text-2xl font-bold text-slate-900">
               {total}
             </div>
             <div className="text-xs text-slate-500">
@@ -96,17 +96,17 @@ function DonutChart({ title, dateRange, total, segments, tone }) {
           </div>
         </div>
 
-        <div className="mt-3 sm:mt-4 grid grid-cols-2 gap-2">
+        <div className="mt-4 grid grid-cols-2 gap-2">
           {segments.map((s) => (
             <div key={s.label} className="flex items-center gap-2">
               <span
-                className="h-2.5 w-2.5 rounded-full shadow-sm flex-shrink-0"
+                className="h-2.5 w-2.5 rounded-full shadow-sm"
                 style={{ backgroundColor: s.color }}
               />
-              <span className="text-xs text-slate-600 truncate">
+              <span className="text-xs text-slate-600">
                 {s.label}
               </span>
-              <span className="ml-auto text-xs font-bold text-slate-900 flex-shrink-0">
+              <span className="ml-auto text-xs font-bold text-slate-900">
                 {s.value}
               </span>
             </div>
@@ -136,14 +136,14 @@ function StatusCard({ icon: Icon, label, value, tone }) {
 
   return (
     <div className={cardStyles[tone] || cardStyles.info}>
-      <div className="p-3 sm:p-4">
-        <div className="flex items-center space-x-2 sm:space-x-3">
-          <div className={`p-1.5 sm:p-2 rounded-lg ${iconStyles[tone] || iconStyles.info}`}>
-            <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
+      <div className="p-4">
+        <div className="flex items-center space-x-3">
+          <div className={`p-2 rounded-lg ${iconStyles[tone] || iconStyles.info}`}>
+            <Icon className="h-5 w-5" />
           </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs sm:text-sm font-medium text-gray-600 truncate">{label}</p>
-            <p className="text-lg sm:text-xl font-semibold text-gray-900">{value}</p>
+          <div>
+            <p className="text-sm font-medium text-gray-600">{label}</p>
+            <p className="text-xl font-semibold text-gray-900">{value}</p>
           </div>
         </div>
       </div>
@@ -155,12 +155,12 @@ function StatusCard({ icon: Icon, label, value, tone }) {
 
 function WideMetricCard({ icon: Icon, label, value, tone = "default" }) {
   const cardStyles = {
-    default: "relative overflow-hidden rounded-2xl border border-gray-200 bg-gradient-to-br from-white/90 to-white/50 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 before:absolute before:left-0 before:top-0 before:h-full before:w-1 before:bg-gray-500",
-    success: "relative overflow-hidden rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/90 to-green-50/90 shadow-lg hover:shadow-xl hover:shadow-emerald-500/20 transition-all duration-300 hover:scale-105 before:absolute before:left-0 before:top-0 before:h-full before:w-1 before:bg-emerald-500",
-    warning: "relative overflow-hidden rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50/90 to-orange-50/90 shadow-lg hover:shadow-xl hover:shadow-amber-500/20 transition-all duration-300 hover:scale-105 before:absolute before:left-0 before:top-0 before:h-full before:w-1 before:bg-amber-500", 
-    info: "relative overflow-hidden rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50/90 to-sky-50/90 shadow-lg hover:shadow-xl hover:shadow-blue-500/20 transition-all duration-300 hover:scale-105 before:absolute before:left-0 before:top-0 before:h-full before:w-1 before:bg-blue-500",
-    destructive: "relative overflow-hidden rounded-2xl border border-red-200 bg-gradient-to-br from-red-50/90 to-rose-50/90 shadow-lg hover:shadow-xl hover:shadow-red-500/20 transition-all duration-300 hover:scale-105 before:absolute before:left-0 before:top-0 before:h-full before:w-1 before:bg-red-500",
-    purple: "relative overflow-hidden rounded-2xl border border-purple-200 bg-gradient-to-br from-purple-50/90 to-violet-50/90 shadow-lg hover:shadow-xl hover:shadow-purple-500/20 transition-all duration-300 hover:scale-105 before:absolute before:left-0 before:top-0 before:h-full before:w-1 before:bg-purple-500"
+    default: "relative overflow-hidden rounded-2xl   bg-gradient-to-br from-white/90 to-white/50 hover:shadow-xl transition-all duration-300 hover:scale-105 before:absolute before:left-0 before:top-0 before:h-full before:w-1 before:bg-gray-500",
+    success: "relative overflow-hidden rounded-2xl  bg-gradient-to-br from-emerald-50/90 to-green-50/90 hover:shadow-xl hover:shadow-emerald-500/20 transition-all duration-300 hover:scale-105 before:absolute before:left-0 before:top-0 before:h-full before:w-1 before:bg-emerald-500",
+    warning: "relative overflow-hidden rounded-2xl   bg-gradient-to-br from-amber-50/90 to-orange-50/90 hover:shadow-xl hover:shadow-amber-500/20 transition-all duration-300 hover:scale-105 before:absolute before:left-0 before:top-0 before:h-full before:w-1 before:bg-amber-500", 
+    info: "relative overflow-hidden rounded-2xl   bg-gradient-to-br from-blue-50/90 to-sky-50/90 hover:shadow-xl hover:shadow-blue-500/20 transition-all duration-300 hover:scale-105 before:absolute before:left-0 before:top-0 before:h-full before:w-1 before:bg-blue-500",
+    destructive: "relative overflow-hidden rounded-2xl  bg-gradient-to-br from-red-50/90 to-rose-50/90 hover:shadow-xl hover:shadow-red-500/20 transition-all duration-300 hover:scale-105 before:absolute before:left-0 before:top-0 before:h-full before:w-1 before:bg-red-500",
+    purple: "relative overflow-hidden rounded-2xl  bg-gradient-to-br from-purple-50/90 to-violet-50/90 hover:shadow-xl hover:shadow-purple-500/20 transition-all duration-300 hover:scale-105 before:absolute before:left-0 before:top-0 before:h-full before:w-1 before:bg-purple-500"
   };
 
   const iconStyles = {
@@ -174,14 +174,14 @@ function WideMetricCard({ icon: Icon, label, value, tone = "default" }) {
 
   return (
     <div className={cardStyles[tone] || cardStyles.default}>
-      <div className="p-4 sm:p-5 lg:p-6">
+      <div className="p-6">
         <div className="flex items-center justify-between">
-          <div className="min-w-0 flex-1">
-            <p className="text-xs sm:text-sm font-medium text-gray-600 truncate">{label}</p>
-            <p className="text-xl sm:text-2xl font-semibold text-gray-900 mt-1">{value}</p>
+          <div>
+            <p className="text-sm font-medium text-gray-600">{label}</p>
+            <p className="text-2xl font-semibold text-gray-900 mt-1">{value}</p>
           </div>
-          <div className={`p-2 sm:p-3 rounded-lg ${iconStyles[tone] || iconStyles.default} flex-shrink-0 ml-2`}>
-            <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
+          <div className={`p-3 rounded-lg ${iconStyles[tone] || iconStyles.default}`}>
+            <Icon className="h-6 w-6" />
           </div>
         </div>
       </div>
@@ -370,21 +370,21 @@ function Dashboard() {
 
   return (
     <div className="min-h-full bg-white">
-      <div className="mx-auto max-w-[1400px] px-3 py-3 sm:px-4 lg:px-6">
+      <div className="mx-auto max-w-[1400px] px-4 py-3 sm:px-6">
         {/* HEADER + FILTERS */}
-        <div className="mb-4 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div className="mb-1 flex items-start justify-between">
           {/* LEFT SIDE - Title */}
-          <div className="flex-shrink-0">
-            <div className="text-xl sm:text-2xl font-bold text-indigo-700">
+          <div>
+            <div className="text-xl font-bold text-indigo-700">
               Dashboard
             </div>
-            <div className="text-xs sm:text-sm text-slate-500">
+            <div className="text-sm text-slate-500">
               CRM Analytics Overview
             </div>
           </div>
 
           {/* RIGHT SIDE - Filters */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center lg:flex-nowrap">
+          <div className="flex items-center gap-3">
             {/* Location */}
             <Select
               value={selectedLocation.id}
@@ -400,7 +400,7 @@ function Dashboard() {
               }}
               disabled={loading}
             >
-              <SelectTrigger className="w-full sm:w-[140px]">
+              <SelectTrigger className="w-[140px]">
                 <SelectValue placeholder="Location">
                   {selectedLocation.name}
                 </SelectValue>
@@ -415,29 +415,29 @@ function Dashboard() {
             </Select>
 
             {/* From Date */}
-            <div className="flex items-center gap-2 w-full sm:w-auto">
-              <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap w-12">From:</Label>
+            <div className="flex items-center gap-2">
+              <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
               <Input 
                 type="date" 
                 value={fromDate} 
                 onChange={(e) => {
                   setFromDate(e.target.value);
                 }} 
-                className="flex-1 sm:w-[130px] lg:w-[150px] border-gray-300 text-sm" 
+                className="w-[150px] border-gray-300" 
                 max={toDate || new Date().toISOString().split('T')[0]}
               />
             </div>
 
             {/* To Date */}
-            <div className="flex items-center gap-2 w-full sm:w-auto mr-0 sm:mr-4">
-              <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap w-12">To:</Label>
+            <div className="flex items-center gap-2">
+              <Label className="text-sm text-gray-600 whitespace-nowrap">To:</Label>
               <Input 
                 type="date" 
                 value={toDate} 
                 onChange={(e) => {
                   setToDate(e.target.value);
                 }} 
-                className="flex-1 sm:w-[130px] lg:w-[150px] border-gray-300 text-sm" 
+                className="w-[150px] border-gray-300" 
                 min={fromDate}
                 max={new Date().toISOString().split('T')[0]}
               />
@@ -459,7 +459,7 @@ function Dashboard() {
                   });
                 }}
                 disabled={loading}
-                className="text-gray-600 border-gray-300 w-full sm:w-auto"
+                className="text-gray-600 border-gray-300"
               >
                 <X className="h-4 w-4 mr-1" />
                 Clear Dates
@@ -469,7 +469,7 @@ function Dashboard() {
         </div>
 
         {/* FILTERS */}
-        <div className="flex flex-col gap-4 mb-4">
+        <div className="flex flex-col gap-4">
           <div className="flex justify-end items-center">
             {/* <DashboardFilters filters={filters} setFilters={setFilters} /> */}
             <Button
@@ -485,17 +485,16 @@ function Dashboard() {
                 }
               }}
               disabled={loading}
-              className="h-8 px-3 sm:px-4 text-xs sm:text-sm bg-white/60 border-slate-200 hover:bg-white/80 text-slate-600 hover:text-slate-800 transition-all duration-200 shadow-sm"
+              className="h-8 px-4 bg-white/60 border-slate-200 hover:bg-white/80 text-slate-600 hover:text-slate-800 transition-all duration-200 shadow-sm"
             >
-              <RefreshCw className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
               Refresh
             </Button>
           </div>
         </div>
 
         {/* DONUT CHARTS */}
-        <section className="mb-4 sm:mb-6">
-          <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <section className="mb-3 mt-2">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             {donutCards.map((d, index) => (
               <div key={d.title}>
                 <DonutChart {...d} />
@@ -506,15 +505,19 @@ function Dashboard() {
         
 
         {/* WIDE CARDS */}
-        <section className="mb-4 sm:mb-6">
+        <section className="mb-1">
           {/* Leads Section */}
-          <div className="p-2 sm:p-3">
-            <div className="mb-3 sm:mb-4 flex items-center gap-3">
+          <div className="p-2">
+            <div className="mb-1 flex items-center gap-3">
+              {/* <div className="rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 p-3 shadow-lg">
+                <FileCheck2 className="h-6 w-6 text-white" />
+              </div> */}
               <div>
-                <h3 className="text-base sm:text-lg font-bold text-amber-900">Leads Overview</h3>
+                <h3 className="text-lg font-bold text-amber-900">Leads Overview</h3>
+                {/* <p className="text-sm text-amber-700 font-medium">Track your lead pipeline performance</p> */}
               </div>
             </div>
-            <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
               <WideMetricCard icon={FileCheck2} label="Pending Leads" value={totals.pendingLeads} tone="warning" />
               <WideMetricCard icon={Users} label="Approved Leads" value={totals.approvedLeads} tone="success" />
               <WideMetricCard icon={FileCheck2} label="Purchased Leads" value={purchasedLeadsCount} tone="info" />
@@ -522,13 +525,13 @@ function Dashboard() {
           </div>
 
           <section>
-          <div className="p-2 sm:p-3">
-            <div className="mb-3 sm:mb-4 flex items-center gap-3">
+          <div className="p-3">
+            <div className="mb-1 flex items-center gap-3">
               <div>
-                <h3 className="text-base sm:text-lg font-bold text-slate-900">Lead Stages</h3>
+                <h3 className="text-lg font-bold text-slate-900">Lead Stages</h3>
               </div>
             </div>
-            <div className="grid grid-cols-1 gap-4 sm:gap-5 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
               <StatusCard 
                 icon={BadgeCheck} 
                 label="Enquired" 
@@ -563,13 +566,17 @@ function Dashboard() {
           </div>
         </section>
           {/* Calls Section */}
-          <div className="p-2 sm:p-3">
-            <div className="mb-3 sm:mb-4 flex items-center gap-3">
+          <div className="p-2">
+            <div className="mb-1 flex items-center gap-3">
+              {/* <div className="rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500 p-3 shadow-lg">
+                <Phone className="h-6 w-6 text-white" />
+              </div> */}
               <div>
-                <h3 className="text-base sm:text-lg font-bold text-purple-900">Call Activity</h3>
+                <h3 className="text-lg font-bold text-purple-900">Call Activity</h3>
+                {/* <p className="text-sm text-purple-700 font-medium">Monitor your communication metrics</p> */}
               </div>
             </div>
-            <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
               <WideMetricCard icon={Phone} label="Total Calls" value={totalCallsCount} tone="purple" />
               <WideMetricCard icon={Phone} label="Today's Calls" value={todayCallsCount} tone="info" />
               <WideMetricCard icon={Phone} label="Yesterday's Calls" value={yesterdayCallsCount} tone="destructive" />
