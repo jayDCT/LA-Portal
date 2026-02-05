@@ -185,10 +185,26 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
 
   const handleLocationChange = (value) => {
     setFormData((prev) => ({ ...prev, location: value, zone: "", area: "" }))
+    // Clear location error when value is selected
+    if (errors.location) {
+      setErrors(prev => {
+        const newErrors = { ...prev }
+        delete newErrors.location
+        return newErrors
+      })
+    }
   }
 
   const handleZoneChange = (value) => {
     setFormData((prev) => ({ ...prev, zone: value, area: "" }))
+    // Clear zone error when value is selected
+    if (errors.zone) {
+      setErrors(prev => {
+        const newErrors = { ...prev }
+        delete newErrors.zone
+        return newErrors
+      })
+    }
   }
 
   const handleCalculateYield = useCallback(() => {
