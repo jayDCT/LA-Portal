@@ -341,6 +341,13 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     return ''
   }
 
+  const isYieldVisible = () => {
+    const role = getCurrentUserRole()
+    return !["tele_caller", "land_executive", "feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(role)
+  }
+
+  const showRightColumn = isYieldVisible() || canViewSection("call_history")
+
   if (stepperOnly) {
     return (
       <div className="w-full">
@@ -440,7 +447,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
           )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-8">
+          <div className={showRightColumn ? "lg:col-span-8" : "lg:col-span-12"}>
             <BasicInformationCard
               formData={formData}
               viewMode={viewMode}
@@ -495,29 +502,35 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
             )}
           </div>
 
-          <div className="lg:col-span-4 space-y-3">
-            <div className="sticky top-[80px] space-y-3 z-40">
-              {!["tele_caller", "land_executive", "feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
-                <YieldCalculationCard
-                  formData={formData}
-                  viewMode={viewMode}
-                  data={data}
-                  yieldResult={yieldResult}
-                  handleChange={handleChange}
-                  handleCalculateYield={handleCalculateYield}
-                  getCurrentUserRole={getCurrentUserRole}
-                />
-              )}
+          {showRightColumn && (
+            <div className="lg:col-span-4 space-y-3">
+              <div className="sticky top-[80px] space-y-3 z-40">
+                {isYieldVisible() && (
+                  <YieldCalculationCard
+                    formData={formData}
+                    viewMode={viewMode}
+                    data={data}
+                    yieldResult={yieldResult}
+                    handleChange={handleChange}
+                    handleCalculateYield={handleCalculateYield}
+                    getCurrentUserRole={getCurrentUserRole}
+                  />
+                )}
 
-              {canViewSection("call_history") && (
-                <CallHistoryCard
-                  calls={calls}
-                  getCurrentUserInfo={getCurrentUserInfo}
-                  data={data}
-                />
-              )}
+                {canViewSection("call_history") && (
+                  <CallHistoryCard
+                    calls={calls}
+                    getCurrentUserInfo={getCurrentUserInfo}
+                    data={data}
+                  />
+                )}
+              </div>
             </div>
-          </div>
+          )}
+        </div>
+
+          {!viewMode && (
+            <div className="flex justify-start gap-4 pb-2">
               <Button
                 variant="outline"
                 size="lg"
@@ -527,7 +540,12 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
               >
                 Cancel
               </Button>
-              <Button size="lg" onClick={handleSubmit} className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 shadow-lg" disabled={formLoading.submit}>
+              <Button
+                size="lg"
+                onClick={handleSubmit}
+                className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 shadow-lg"
+                disabled={formLoading.submit}
+              >
                 {formLoading.submit ? (
                   <div className="flex items-center gap-2">
                     {data ? "Updating..." : "Submitting..."}
@@ -537,7 +555,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                 )}
               </Button>
             </div>
-        
+          )}
         </div>
       </div>
     </>
