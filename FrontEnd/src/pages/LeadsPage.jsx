@@ -1760,8 +1760,8 @@ export default function LeadsPage() {
                   className="hover:bg-indigo-50 w-full sm:w-auto text-sm sm:text-base"
                   title="Download leads as CSV"
                 >
-                  <Download className="h-4 w-4 mr-0 sm:mr-2" />
-                  <span className="sm:inline hidden">Download</span>
+                  <Download className="h-4 w-4 mr-0 sm:mr-0" />
+                  {/* <span className="sm:inline hidden">Download</span>x */}
                 </Button>
  
                 {/* Clear Date Filters Button */}
