@@ -662,16 +662,16 @@ export default function LeadsPage() {
     ) : (
         /* Main page content when not editing or viewing */
         <div className="min-h-screen bg-gray-50">
-          <div className="bg-white border-b px-8 py-4">
-            <div className="flex items-center justify-between max-w-400 mx-auto">
-              <div>
-                <h1 className="text-2xl font-semibold text-indigo-700">Leads</h1>
-                <p className="text-sm text-gray-500 mt-1">Leads list · Last updated today</p>
+          <div className="bg-white border-b px-4 sm:px-6 lg:px-8 py-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 max-w-400 mx-auto">
+              <div className="min-w-0">
+                <h1 className="text-xl sm:text-2xl font-semibold text-indigo-700 truncate">Leads</h1>
+                <p className="text-xs sm:text-sm text-gray-500 mt-1">Leads list · Last updated today</p>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 sm:gap-3">
                 <Button 
                   variant="ghost" 
-                  className="text-gray-700" 
+                  className="text-gray-700 text-sm flex-1 sm:flex-initial" 
                   onClick={async () => {
                     // const loadingToast = toast.loading('Refreshing leads...');
                     try {
@@ -698,7 +698,7 @@ export default function LeadsPage() {
                 </Button>
                 {canCreateLead && (
                   <Button 
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white" 
+                    className="bg-indigo-600 hover:bg-indigo-700 text-white text-sm flex-1 sm:flex-initial" 
                     onClick={handleCreate}
                     title="Create new lead"
                   >
@@ -710,129 +710,141 @@ export default function LeadsPage() {
             </div>
           </div>
 
-          <div className="max-w-400 mx-auto px-8 py-6">
+          <div className="max-w-400 mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
             <Card className="bg-white shadow-sm">
-              <div className="p-6 border-b flex flex-wrap gap-4 items-center">
-                <div className="relative flex-1 min-w-62.5">
+              <div className="p-3 sm:p-4 lg:p-6 border-b flex flex-col gap-3 sm:gap-4">
+                {/* Search Bar - Full Width */}
+                <div className="relative w-full">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
                   <Input
                     placeholder="Search leads..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 border-gray-300"
+                    className="pl-10 border-gray-300 text-sm"
                   />
                 </div>
 
-               
+                {/* Filters Row - Responsive Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  {/* Location Filter */}
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                    <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap">Location:</Label>
+                    <Select
+                      value={selectedLocation}
+                      onValueChange={(value) => {
+                        setSelectedLocation(value);
+                        setCurrentPage(1); // Reset to first page when filter changes
+                      }}
+                    >
+                      <SelectTrigger className="w-full sm:w-[150px] border-gray-300 text-sm">
+                        <SelectValue placeholder="Select location" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-white border border-gray-200 shadow-lg">
+                        <SelectItem value="all">All Locations</SelectItem>
+                        {uniqueLeadLocations.map((location, index) => (
+                          <SelectItem key={index} value={location}>
+                            {location}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
 
-                {/* Location Filter */}
-                <div className="flex items-center gap-2">
-                  <Label className="text-sm text-gray-600 whitespace-nowrap">Location:</Label>
-                  <Select
-                    value={selectedLocation}
-                    onValueChange={(value) => {
-                      setSelectedLocation(value);
-                      setCurrentPage(1); // Reset to first page when filter changes
-                    }}
-                  >
-                    <SelectTrigger className="w-[150px] border-gray-300">
-                      <SelectValue placeholder="Select location" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-white border border-gray-200 shadow-lg">
-                      <SelectItem value="all">All Locations</SelectItem>
-                      {uniqueLeadLocations.map((location, index) => (
-                        <SelectItem key={index} value={location}>
-                          {location}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  {/* From Date */}
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                    <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap">From:</Label>
+                    <Input 
+                      type="date" 
+                      value={dateFrom} 
+                      onChange={(e) => {
+                        setDateFrom(e.target.value);
+                        setCurrentPage(1); // Reset to first page when filter changes
+                      }} 
+                      className="w-full sm:w-37.5 border-gray-300 text-sm" 
+                      max={dateTo || new Date().toISOString().split('T')[0]} // Prevent future dates and ensure From <= To
+                    />
+                  </div>
+
+                  {/* To Date */}
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                    <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap">To:</Label>
+                    <Input 
+                      type="date" 
+                      value={dateTo} 
+                      onChange={(e) => {
+                        setDateTo(e.target.value);
+                        setCurrentPage(1); // Reset to first page when filter changes
+                      }} 
+                      className="w-full sm:w-37.5 border-gray-300 text-sm" 
+                      min={dateFrom} // Ensure To >= From
+                      max={new Date().toISOString().split('T')[0]} // Prevent future dates
+                    />
+                  </div>
+
+                  {/* Action Buttons */}
+                  <div className="flex gap-2">
+                    {/* CSV Download Button */}
+                    <Button
+                      variant="outline"
+                      onClick={handleDownloadCSV}
+                      disabled={filteredLeads.length === 0}
+                      className="hover:bg-indigo-50 flex-1 sm:flex-initial text-sm"
+                      title="Download leads as CSV"
+                    >
+                      <Download className="h-4 w-4 sm:mr-2" />
+                      <span className="hidden sm:inline">Download</span>
+                    </Button>
+
+                    {/* Clear Date Filters Button */}
+                    {(dateFrom || dateTo) && (
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        onClick={() => {
+                          setDateFrom("");
+                          setDateTo("");
+                          setCurrentPage(1);
+                        }}
+                        className="text-gray-600 border-gray-300 flex-1 sm:flex-initial text-xs sm:text-sm"
+                      >
+                        <X className="h-3 w-3 sm:h-4 sm:w-4 sm:mr-1" />
+                        <span className="hidden sm:inline">Clear</span>
+                      </Button>
+                    )}
+                  </div>
                 </div>
-
-                <div className="flex items-center gap-2">
-                  <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
-                  <Input 
-                    type="date" 
-                    value={dateFrom} 
-                    onChange={(e) => {
-                      setDateFrom(e.target.value);
-                      setCurrentPage(1); // Reset to first page when filter changes
-                    }} 
-                    className="w-37.5 border-gray-300" 
-                    max={dateTo || new Date().toISOString().split('T')[0]} // Prevent future dates and ensure From <= To
-                  />
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <Label className="text-sm text-gray-600 whitespace-nowrap">To:</Label>
-                  <Input 
-                    type="date" 
-                    value={dateTo} 
-                    onChange={(e) => {
-                      setDateTo(e.target.value);
-                      setCurrentPage(1); // Reset to first page when filter changes
-                    }} 
-                    className="w-37.5 border-gray-300" 
-                    min={dateFrom} // Ensure To >= From
-                    max={new Date().toISOString().split('T')[0]} // Prevent future dates
-                  />
-                </div>
-                 {/* CSV Download Button */}
-                 <Button
-                  variant="outline"
-                  onClick={handleDownloadCSV}
-                  disabled={filteredLeads.length === 0}
-                  className=" hover:bg-indigo-50"
-                  title="Download leads as CSV"
-                >
-                  <Download className="h-4 w-4 mr-0" />
-                  
-                </Button>
-
-                {/* Clear Date Filters Button */}
-                {(dateFrom || dateTo) && (
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    onClick={() => {
-                      setDateFrom("");
-                      setDateTo("");
-                      setCurrentPage(1);
-                    }}
-                    className="text-gray-600 border-gray-300"
-                  >
-                    <X className="h-4 w-4 mr-1" />
-                    Clear Dates
-                  </Button>
-                )}
               </div>
 
               <div className="overflow-x-auto">
                 <Table className="w-full">
                   <TableHeader>
                     <TableRow className="border-b bg-gray-50">
-                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</TableHead>
-                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</TableHead>
-                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</TableHead>
-                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</TableHead>
-                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Zone</TableHead>
-                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Property</TableHead>
-                      <TableHead className="px-3 sm:px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Lead Stage</TableHead>
-                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</TableHead>
+                      <TableHead className="px-2 sm:px-4 lg:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</TableHead>
+                      <TableHead className="px-2 sm:px-4 lg:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</TableHead>
+                      <TableHead className="hidden sm:table-cell px-2 sm:px-4 lg:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</TableHead>
+                      <TableHead className="hidden md:table-cell px-2 sm:px-4 lg:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</TableHead>
+                      <TableHead className="hidden lg:table-cell px-2 sm:px-4 lg:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Zone</TableHead>
+                      <TableHead className="hidden lg:table-cell px-2 sm:px-4 lg:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Property</TableHead>
+                      <TableHead className="px-2 sm:px-4 lg:px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Stage</TableHead>
+                      <TableHead className="px-2 sm:px-4 lg:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody className="bg-white divide-y divide-gray-200">
                     {console.log("paginatedLeads", paginatedLeads)}
                     {paginatedLeads.map((lead) => (
                       <TableRow key={lead._id || lead.id || `lead-${Math.random()}`} className="hover:bg-gray-50 transition-colors">
-                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-900">{lead.lead_id || lead.id || "—"}</TableCell>
-                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-900">{lead.name}</TableCell>
-                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.phone}</TableCell>
-                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.location || "—"}</TableCell>
-                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.zone || "—"}</TableCell>
-                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.property}</TableCell>
-                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-center">
-                          <span className={`inline-flex px-2 sm:px-3 py-1 rounded-full text-xs font-medium ${
+                        <TableCell className="px-2 sm:px-4 lg:px-6 py-3 sm:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-900">{lead.lead_id || lead.id || "—"}</TableCell>
+                        <TableCell className="px-2 sm:px-4 lg:px-6 py-3 sm:py-4 text-xs sm:text-sm text-gray-900">
+                          <div className="max-w-[150px] sm:max-w-none truncate">{lead.name}</div>
+                          {/* Show phone on mobile below name */}
+                          <div className="sm:hidden text-xs text-gray-500 mt-1">{lead.phone}</div>
+                        </TableCell>
+                        <TableCell className="hidden sm:table-cell px-2 sm:px-4 lg:px-6 py-3 sm:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-600">{lead.phone}</TableCell>
+                        <TableCell className="hidden md:table-cell px-2 sm:px-4 lg:px-6 py-3 sm:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-600">{lead.location || "—"}</TableCell>
+                        <TableCell className="hidden lg:table-cell px-2 sm:px-4 lg:px-6 py-3 sm:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-600">{lead.zone || "—"}</TableCell>
+                        <TableCell className="hidden lg:table-cell px-2 sm:px-4 lg:px-6 py-3 sm:py-4 whitespace-nowrap text-xs sm:text-sm text-gray-600">{lead.property}</TableCell>
+                        <TableCell className="px-2 sm:px-4 lg:px-6 py-3 sm:py-4 whitespace-nowrap text-xs sm:text-sm text-center">
+                          <span className={`inline-flex px-1.5 sm:px-2 lg:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-medium ${
                             String(lead.lead_stage) == "Enquired" ? "bg-blue-100 text-blue-700" :
                             String(lead.lead_stage) == "Lead allocated" ? "bg-purple-100 text-purple-700" :
                             String(lead.lead_stage) == "First called" ? "bg-green-100 text-green-700" :
@@ -842,38 +854,39 @@ export default function LeadsPage() {
                             String(lead.lead_stage) == "pending" ? "bg-orange-100 text-orange-700" :
                             "bg-gray-100 text-gray-700"
                           }`}>
-                            {lead.lead_stage || "—"}
+                            <span className="hidden sm:inline">{lead.lead_stage || "—"}</span>
+                            <span className="sm:hidden">{(lead.lead_stage || "—").substring(0, 3)}</span>
                           </span>
                         </TableCell>
-                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm">
+                        <TableCell className="px-2 sm:px-4 lg:px-6 py-3 sm:py-4 whitespace-nowrap text-xs sm:text-sm">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                                <MoreVertical className="h-4 w-4" />
+                              <Button variant="ghost" size="sm" className="h-7 w-7 sm:h-8 sm:w-8 p-0">
+                                <MoreVertical className="h-3 w-3 sm:h-4 sm:w-4" />
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="bg-white border shadow-lg">
                               <DropdownMenuItem 
                                 onClick={() => handleView(lead)} 
-                                className="cursor-pointer"
+                                className="cursor-pointer text-xs sm:text-sm"
                                 disabled={isFetchingLead}
                               >
-                                <Eye className="h-4 w-4 mr-2" />
+                                <Eye className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
                                 View
                               </DropdownMenuItem>
                               <DropdownMenuItem 
                                 onClick={() => handleEdit(lead)} 
-                                className="cursor-pointer"
+                                className="cursor-pointer text-xs sm:text-sm"
                                 disabled={isFetchingLead}
                               >
-                                <Edit className="h-4 w-4 mr-2" />
+                                <Edit className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
                                 Edit
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 onClick={() => handleDeleteLead(lead)}
-                                className="cursor-pointer text-red-600 hover:bg-red-50"
+                                className="cursor-pointer text-red-600 hover:bg-red-50 text-xs sm:text-sm"
                               >
-                                <Trash2 className="h-4 w-4 mr-2" />
+                                <Trash2 className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
                                 Delete
                               </DropdownMenuItem>
                             </DropdownMenuContent>
@@ -886,11 +899,11 @@ export default function LeadsPage() {
               </div>
 
               {/* {loading && <div className="text-center py-12 text-gray-500"><p>Loading leads...</p></div>} */}
-              {error && <div className="text-center py-12 text-red-500"><p>Error: {error}</p></div>}
-              {!loading && !error && filteredLeads.length === 0 && <div className="text-center py-12 text-gray-500"><p>No leads found matching your criteria.</p></div>}
+              {error && <div className="text-center py-8 sm:py-12 text-red-500 text-sm"><p>Error: {error}</p></div>}
+              {!loading && !error && filteredLeads.length === 0 && <div className="text-center py-8 sm:py-12 text-gray-500 text-sm"><p>No leads found matching your criteria.</p></div>}
 
-              <div className="px-4 sm:px-6 py-4 border-t flex flex-col sm:flex-row items-center justify-between gap-4">
-                <p className="text-sm text-gray-600 text-center sm:text-left">
+              <div className="px-3 sm:px-4 lg:px-6 py-3 sm:py-4 border-t flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
+                <p className="text-xs sm:text-sm text-gray-600 text-center sm:text-left">
                   Showing {startIndex + 1} to {Math.min(endIndex, filteredLeads.length)} of {filteredLeads.length} results
                 </p>
                 <div className="flex gap-2 w-full sm:w-auto justify-center">
@@ -899,11 +912,11 @@ export default function LeadsPage() {
                     size="sm" 
                     disabled={currentPage === 1}
                     onClick={() => setCurrentPage(currentPage - 1)}
-                    className="text-gray-700 flex-1 sm:flex-initial"
+                    className="text-gray-700 flex-1 sm:flex-initial text-xs sm:text-sm"
                   >
                     Previous
                   </Button>
-                  <span className="px-3 py-1 text-sm text-gray-600 flex items-center whitespace-nowrap">
+                  <span className="px-2 sm:px-3 py-1 text-xs sm:text-sm text-gray-600 flex items-center whitespace-nowrap">
                     Page {currentPage} of {totalPages}
                   </span>
                   <Button 
@@ -911,7 +924,7 @@ export default function LeadsPage() {
                     size="sm" 
                     disabled={currentPage === totalPages}
                     onClick={() => setCurrentPage(currentPage + 1)}
-                    className="text-gray-700 flex-1 sm:flex-initial"
+                    className="text-gray-700 flex-1 sm:flex-initial text-xs sm:text-sm"
                   >
                     Next
                   </Button>
@@ -924,30 +937,30 @@ export default function LeadsPage() {
       
       {/* Simple Delete Confirmation Modal */}
       {deleteModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="relative w-full max-w-md mx-4 bg-white rounded-lg shadow-xl">
-            <div className="p-6">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
-                <AlertTriangle className="h-6 w-6 text-red-600" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="relative w-full max-w-md bg-white rounded-lg shadow-xl">
+            <div className="p-4 sm:p-6">
+              <div className="mx-auto flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-red-100">
+                <AlertTriangle className="h-5 w-5 sm:h-6 sm:w-6 text-red-600" />
               </div>
-              <h3 className="mt-4 text-lg font-semibold text-center text-gray-900">
+              <h3 className="mt-3 sm:mt-4 text-base sm:text-lg font-semibold text-center text-gray-900">
                 Delete Lead
               </h3>
-              <p className="mt-2 text-sm text-center text-gray-600">
+              <p className="mt-2 text-xs sm:text-sm text-center text-gray-600">
                 Are you sure you want to delete "{leadToDelete?.mediatorName || 'this lead'}"? This action cannot be undone.
               </p>
-              <div className="mt-6 flex gap-3">
+              <div className="mt-4 sm:mt-6 flex flex-col sm:flex-row gap-3">
                 <Button
                   onClick={handleCancelDelete}
                   variant="outline"
-                  className="flex-1"
+                  className="flex-1 text-sm"
                 >
                   Cancel
                 </Button>
                 <Button
                   onClick={handleConfirmDelete}
                   variant="destructive"
-                  className="flex-1"
+                  className="flex-1 text-sm"
                 >
                   Delete
                 </Button>
