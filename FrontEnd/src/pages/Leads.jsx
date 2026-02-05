@@ -93,7 +93,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   }
 
   const [currentStage, setCurrentStage] = useState("tele_caller");
-  const [stepperStageName, setStepperStageName] = useState(() => getCurrentUserRole() || 'tele_caller');
+  const [stepperStageName, setStepperStageName] = useState("tele_caller");
   const [forceUpdate, setForceUpdate] = useState(0);
 
   const stepperStageNameRef = useRef(stepperStageName);
@@ -194,7 +194,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     checkPattaChitta: false,
     filePattaChitta: null,
 
-    currentRole: "",
     assignedTo: "tele_caller",
     assignToUser: "", // New field for specific user assignment
     inquiredBy: "", // New field for inquiry status (only enabled when leadStatus is "Pending"/Enquired)
@@ -576,7 +575,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         checkPattaChitta: false,
         filePattaChitta: null,
 
-        currentRole: userRole,
         assignedTo: "",
         assignToUser: "",
         inquiredBy: "",
@@ -791,20 +789,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         }
         return "";
       })(),
-      currentRole: (() => {
-
-
-        // For view/edit modes, currentRole should be the lead's current workflow stage (assignedTo)
-        if (data.assignedTo && Array.isArray(data.assignedTo) && data.assignedTo.length > 0) {
-          const leadCurrentRole = data.assignedTo[0].role;
-
-          return leadCurrentRole || "";
-        }
-
-        // Fallback to currentRole field if assignedTo is not available
-
-        return data.currentRole || "";
-      })(), // Use lead's current workflow stage for edit/view modes
     }
 
     setFormData((prev) => ({ ...prev, ...hydratedData }))
@@ -812,7 +796,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     // Store original data for change tracking (deep clone to avoid reference issues)
     setOriginalData(JSON.parse(JSON.stringify(hydratedData)))
 
-  }, [data?._id, calls?.length, calls?.[0]?._id, calls?.[0]?.updatedAt]) // Re-run when data ID or calls change (using IDs/length to avoid reference loops)
+  }, [data?._id]) // Only re-run when data ID changes
 
   // Calculate area in cents from areaValue and areaUnit
   const calculateAreaInCents = useCallback(() => {
@@ -873,6 +857,30 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     }
     return {};
   }, [calculateAreaInCents, updateNestedYieldData]);
+
+  // Helper function to get role value display without causing infinite loops
+  const getRoleValueDisplay = useCallback((assignedTo) => {
+    const roleValue = Array.isArray(assignedTo) ? assignedTo[0]?.role : assignedTo;
+    return roleValue ? (typeof roleValue === 'string' ? roleValue.replace(/_/g, ' ') : String(roleValue)) : "-";
+  }, []);
+
+  // Helper function to get assignToUser value without causing infinite loops
+  const getAssignToUserValue = useCallback((assignToUser) => {
+    if (!assignToUser) return "";
+
+    // If it's already a string, use it
+    if (typeof assignToUser === 'string') {
+      return assignToUser;
+    }
+
+    // If it's an object, extract the ID
+    if (typeof assignToUser === 'object') {
+      const id = String(assignToUser._id || assignToUser.user_id || assignToUser.id || "");
+      return id;
+    }
+
+    return String(assignToUser);
+  }, []);
 
   const handleChange = useCallback((key, value) => {
     if (key === 'assignedTo') {
@@ -985,9 +993,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         setCurrentStage(assignedRole);
         setStepperStageName(assignedRole); // Set stepper stage name for edit mode
       } else {
-        // Create mode: use current user's role as default, or form's assignedTo if set
-        const currentUserRole = getCurrentUserRole();
-        const initialRole = formData.assignedTo || currentUserRole;
+        // Create mode: always start with 'tele_caller' for new leads
+        const initialRole = "tele_caller";
         setCurrentStage(initialRole);
         setStepperStageName(initialRole); // Set stepper stage name
         
@@ -1014,48 +1021,12 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         }
       }
     }, 100); // 100ms delay
-
     return () => clearTimeout(timer);
-  }, [data, formData.assignedTo, onStepChange]);
-
-  // Update currentStep when assignedTo changes to sync with LeadStepper
-  useEffect(() => {
-    if (formData.assignedTo && onStepChange) {
-      const roleToStepMap = {
-        'tele_caller': 1,
-        'land_executive': 2,
-        'analytics_team': 3,
-        'feasibility_team': 4,
-        'field_study_product_team': 5,
-        'management_md_1st_level': 6,
-        'l1_md': 7,
-        'cmo_cro': 8,
-        'legal': 9,
-        'liaison': 10,
-        'finance': 11,
-        'admin': 12
-      }
-
-      const stepNumber = roleToStepMap[formData.assignedTo]
-      if (stepNumber) {
-        setCurrentStage(formData.assignedTo);
-        setStepperStageName(formData.assignedTo); // Update stepper stage name
-        
-        // Force a re-render to ensure LeadStepper gets the latest value
-        setForceUpdate(prev => prev + 1);
-        
-        // Small delay to ensure state update completes before calling onStepChange
-        setTimeout(() => {
-          onStepChange(stepNumber);
-        }, 10);
-      }
-    }
-  }, [formData.assignedTo, onStepChange]);
+  }, [formData.assignedTo, onStepChange]); // Remove roleHierarchy from dependencies
 
   const handleLocationChange = (value) => {
     setFormData((prev) => ({ ...prev, location: value, zone: "", area: "" }))
   }
-
   const handleZoneChange = (value) => {
     setFormData((prev) => ({ ...prev, zone: value, area: "" }))
   }
@@ -1974,65 +1945,54 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                         )}
                       </div>
                     )}
-
-                    {/* ===== NEW FIELDS: Current Role, Assigned To, Assign To ===== */}
-                    {/* 3x3 Grid Layout for Role Assignment Fields */}
+                    {/* Current Role - Always shows 'tele_caller' (read-only) */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                      {/* Current Role - Visible field (auto-fetched from localStorage) */}
                       <div className="space-y-2">
                         <Label className="text-gray-700 font-medium">Current Role</Label>
-                        {viewMode ? (
-                          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
-                            {(() => {
-                              const roleValue = Array.isArray(formData.currentRole) ? formData.currentRole[0]?.role : formData.currentRole;
-                              return roleValue && typeof roleValue === 'string' ? roleValue.replace(/_/g, ' ') : roleValue || "-";
-                            })()}
-                          </div>
-                        ) : (
-                          <Input
-                            value={formData.currentRole && typeof formData.currentRole === 'string' ? formData.currentRole.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : ""}
-                            onChange={(e) => handleChange("currentRole", e.target.value)}
-                            disabled
-                            className="bg-gray-50/50"
-                            placeholder="Current role (auto-fetched)"
-                          />
-                        )}
+                        <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
+                          tele_caller
+                        </div>
                       </div>
 
                       {/* Assigned To - Role Dropdown */}
                       <div className="space-y-2">
-                        <Label className="text-gray-700 font-medium">Assigned To (Role)</Label>
+                        <Label className="text-gray-700 font-medium">Assigned To (Role) <span className="text-red-500">*</span></Label>
                         {viewMode ? (
                           <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
-                            {(() => {
-                              const roleValue = Array.isArray(formData.assignedTo) ? formData.assignedTo[0]?.role : formData.assignedTo;
-                              return roleValue ? (typeof roleValue === 'string' ? roleValue.replace(/_/g, ' ') : String(roleValue)) : "-";
-                            })()}
+                            {getRoleValueDisplay(formData.assignedTo)}
                           </div>
                         ) : (
-                          <Select value={formData.assignedTo} onValueChange={(v) => handleChange("assignedTo", v)}>
-                            <SelectTrigger className="bg-gray-50/50">
-                              <SelectValue placeholder="Select Role" />
-                            </SelectTrigger>
-                            <SelectContent className="bg-white z-50 shadow-lg">
-                              {getFilteredStaticRoles().map((role) => {
-                                const isSameRole = !canSelectRole(role)
-                                return (
-                                  <SelectItem
-                                    key={role}
-                                    value={role}
-                                    disabled={isSameRole}
-                                    className={isSameRole ? "opacity-50 cursor-not-allowed" : ""}
-                                  >
-                                    {isSameRole
-                                      ? `${role && typeof role === 'string' ? role.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'Unknown Role'} (Can't select - same role)`
-                                      : role && typeof role === 'string' ? role.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'Unknown Role'
-                                    }
-                                  </SelectItem>
-                                )
-                              })}
-                            </SelectContent>
-                          </Select>
+                          <>
+                            <Select value={formData.assignedTo} onValueChange={(v) => handleChange("assignedTo", v)}>
+                              <SelectTrigger className={`bg-gray-50/50 ${errors.assignedTo ? "border-red-500" : ""}`}>
+                                <SelectValue placeholder="Select Role" />
+                              </SelectTrigger>
+                              <SelectContent className="bg-white z-50 shadow-lg">
+                                {getFilteredStaticRoles().map((role) => {
+                                  const isSameRole = !canSelectRole(role)
+                                  return (
+                                    <SelectItem
+                                      key={role}
+                                      value={role}
+                                      disabled={isSameRole}
+                                      className={isSameRole ? "opacity-50 cursor-not-allowed" : ""}
+                                    >
+                                      {isSameRole
+                                        ? `${role && typeof role === 'string' ? role.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'Unknown Role'} (Can't select - same role)`
+                                        : role && typeof role === 'string' ? role.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'Unknown Role'
+                                      }
+                                    </SelectItem>
+                                  )
+                                })}
+                              </SelectContent>
+                            </Select>
+                            {errors.assignedTo && !viewMode && (
+                              <p className="text-red-500 text-sm flex items-center gap-1">
+                                <AlertCircle className="h-4 w-4" />
+                                {errors.assignedTo}
+                              </p>
+                            )}
+                          </>
                         )}
                       </div>
 
@@ -2044,48 +2004,24 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                             <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                               {(() => {
                                 const assignToUserId = formData.assignToUser;
-                                console.log('View mode - assignToUserId:', assignToUserId, 'type:', typeof assignToUserId);
                                 if (!assignToUserId) return "-";
 
                                 // If it's already a string ID, find the user
                                 if (typeof assignToUserId === 'string') {
                                   const user = users.find(u => (u._id || u.user_id || u.id) === assignToUserId);
-                                  console.log('Found user for ID:', user);
                                   return user ? user.name : assignToUserId;
                                 }
 
                                 // If it's an object, get the name
                                 if (typeof assignToUserId === 'object') {
-                                  console.log('assignToUserId is object, using name:', assignToUserId.name);
                                   return assignToUserId.name || String(assignToUserId._id || assignToUserId.user_id || assignToUserId.id || "-");
                                 }
 
-                                console.log('assignToUserId is unexpected type, converting to string');
                                 return String(assignToUserId);
                               })()}
                             </div>
                           ) : (
-                            <Select value={(() => {
-                              const assignToUser = formData.assignToUser;
-                              console.log('Select value calculation - assignToUser:', assignToUser, 'type:', typeof assignToUser);
-                              if (!assignToUser) return "";
-
-                              // If it's already a string, use it
-                              if (typeof assignToUser === 'string') {
-                                console.log('Using string value:', assignToUser);
-                                return assignToUser;
-                              }
-
-                              // If it's an object, extract the ID
-                              if (typeof assignToUser === 'object') {
-                                const id = String(assignToUser._id || assignToUser.user_id || assignToUser.id || "");
-                                console.log('Extracted ID from object:', id);
-                                return id;
-                              }
-
-                              console.log('Unexpected type, converting to string:', String(assignToUser));
-                              return String(assignToUser);
-                            })()} onValueChange={(v) => handleChange("assignToUser", v)}>
+                            <Select value={getAssignToUserValue(formData.assignToUser)} onValueChange={(v) => handleChange("assignToUser", v)}>
                               <SelectTrigger className="bg-gray-50/50">
                                 {usersLoading ? (
                                   <div className="flex items-center gap-2">
@@ -2719,9 +2655,10 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
               <div className="lg:col-span-4 space-y-3">
                 {/* SINGLE STICKY CONTAINER */}
                 <div className="sticky top-[80px] space-y-3 z-40">
-                  {/* YIELD CARD */}
-                  <Card className="border-0 shadow-md bg-white max-h-[35vh] flex flex-col">
-                  <CardContent className="flex-1 overflow-y-auto p-4">
+                  {/* YIELD CARD - Hidden for specific roles */}
+                  {!["tele_caller", "land_executive", "feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
+                    <Card className="border-0 shadow-md bg-white max-h-[35vh] flex flex-col">
+                    <CardContent className="flex-1 overflow-y-auto p-4">
 
 
                     {/* YIELD - Hidden for specific roles */}
@@ -3223,6 +3160,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                       </div>
                     )}</CardContent>
                 </Card>
+              )}
 
                 {/* CALL HISTORY - Chat Style */}
                 <Card className="max-h-[40vh] border-0 bg-white shadow-sm">
