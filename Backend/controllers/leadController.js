@@ -173,7 +173,7 @@ exports.createLead = async (req, res) => {
 
     } = leadData;
 
-
+console.log("ln176",leadData)
 
     // file paths
 
@@ -406,6 +406,7 @@ exports.createLead = async (req, res) => {
     };
     // Create lead history record for assignment changes
     const createLeadHistory = async (leadId, currentRole, assignedTo, createdBy) => {
+      console.log(assignedTo,leadId ,currentRole,createdBy)
       try {
         // Only create history if assignedTo is not empty
         if (!assignedTo || (Array.isArray(assignedTo) && assignedTo.length === 0)) {
@@ -418,6 +419,7 @@ exports.createLead = async (req, res) => {
         if (Array.isArray(currentRole)) {
           currentRoleData = currentRole;
         } else if (typeof currentRole === 'string') {
+          //mistake update
           currentRoleData = [{
             user_id: req.user.user_id,
             role: currentRole,
@@ -438,7 +440,7 @@ exports.createLead = async (req, res) => {
         } else {
           assignedToData = [];
         }
-        
+        console.log("ln442")
         // Create history record
         await LeadHistory.create({
           leadId: leadId,
@@ -447,6 +449,7 @@ exports.createLead = async (req, res) => {
           createdBy: createdBy,
           createdAt: new Date()
         });
+        console.log("ln451")
         console.log('Lead history created successfully for lead:', leadId);
       } catch (error) {
         console.error('Error creating lead history:', error);
@@ -457,7 +460,9 @@ exports.createLead = async (req, res) => {
 
     // Create lead history record with assignTo data
     const assignTo = leadData.assignTo || [];
+    console.log("ln463")
     await createLeadHistory(lead._id, currentRole, assignTo, createdBy);
+    console.log("ln465")
 
     // Create call record if userId is provided
 
