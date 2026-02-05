@@ -18,7 +18,7 @@ import { Search, MoreVertical, RefreshCw, Eye, ChevronDown, AlertCircle, X } fro
 import { toast } from "react-hot-toast";
 import { formatCallDate } from "@/utils/dateUtils";
 import { useLeads } from "../context/LeadsContext";
-import Leads from "./Leads";
+import Leads from "./Leads/index";
 import LeadStepper from "@/components/ui/LeadStepper";
 import { getToken } from "@/utils/authStorage";
 

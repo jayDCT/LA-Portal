@@ -1182,4 +1182,3 @@ export const LeadsProvider = ({ children }) => {
 };
 
 export default LeadsContext;
-

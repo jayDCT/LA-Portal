@@ -34,7 +34,7 @@ import {
   Download
 } from "lucide-react";
 // import LeadStepper from "@/components/ui/LeadStepper"
-import Leads from "./Leads"
+import Leads from "./Leads/index"
 import { callsAPI, locationsAPI } from "../services/api"
 import { useLeads } from "../context/LeadsContext.jsx"
 import { getUserRole } from "../utils/authStorage"
@@ -123,8 +123,8 @@ export default function LeadsPage() {
           'land_executive': 2,
           'analytics_team': 3,
           'feasibility_team': 4,
-          'field_study_product_team': 5,
-          'management_md_1st_level': 6,
+          'field_study': 5,
+          'management': 6,
           'l1_md': 7,
           'cmo_cro': 8,
           'legal': 9,
