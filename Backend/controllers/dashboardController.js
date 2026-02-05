@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import Lead from "../models/Lead.js";
+import LeadHistory from "../models/LeadHistory.js";
 import Call from "../models/Call.js";
 
 export const getDashboardStats = async (req, res) => {
