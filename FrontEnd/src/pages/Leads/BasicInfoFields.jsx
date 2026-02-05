@@ -540,21 +540,19 @@ export function BasicInfoFields({
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="bg-white z-50 shadow-lg">
-              {isFieldEditable('lead_stage') && formData.lead_stage === "Approved" ? (
-                <SelectItem value="Purchased">Purchased</SelectItem>
-              ) : (
+              {masters.stages && masters.stages.length > 0 ? (
                 <>
-                  {masters.stages && masters.stages.length > 0 ? (
-                    <>
-                      {masters.stages.map((stage) => (
-                        <SelectItem key={stage.id || stage.stage_id} value={stage.name}>
-                          {stage.name}
-                        </SelectItem>
-                      ))}
-                    </>
-                  ) : null}
+                  {masters.stages.map((stage) => (
+                    <SelectItem key={stage.id || stage.stage_id} value={stage.name}>
+                      {stage.name}
+                    </SelectItem>
+                  ))}
+                  {/* Show Purchased option only when current stage is Approved */}
+                  {isFieldEditable('lead_stage') && formData.lead_stage === "Approved" && (
+                    <SelectItem value="Purchased">Purchased</SelectItem>
+                  )}
                 </>
-              )}
+              ) : null}
             </SelectContent>
           </Select>
         )}

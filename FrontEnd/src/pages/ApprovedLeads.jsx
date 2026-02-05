@@ -18,6 +18,7 @@ import { Search, MoreVertical, RefreshCw, Eye, ChevronDown, AlertCircle, X ,Edit
 import { toast } from "react-hot-toast";
 import { formatCallDate } from "@/utils/dateUtils";
 import { useLeads } from "../context/LeadsContext";
+import { callsAPI } from "../services/api";
 import Modal from "@/components/ui/modal";
 import Leads from "../pages/Leads";
 import LeadStepper from "@/components/ui/LeadStepper";
@@ -47,6 +48,7 @@ export default function ApprovedLeads() {
   const [locationFilter, setLocationFilter] = useState("all");
   const [currentStep, setCurrentStep] = useState(1);
   const [currentPage, setCurrentPage] = useState(1);
+  const [calls, setCalls] = useState([]);
   const itemsPerPage = 10;//checked
  
   const leadComments = [
@@ -59,13 +61,31 @@ export default function ApprovedLeads() {
   const handleView = (lead) => {
     setSelectedLead(lead);
     setIsViewMode(true);
-    // Don't open modal for view mode - this prevents the popup from showing
+    // Fetch calls for this lead
+    fetchCallsForLead(lead._id || lead.id);
   };
 
   const handleEdit = (lead) => {
     setSelectedLead(lead);
     setIsEditMode(true);
     setIsViewMode(false);
+    // Fetch calls for this lead
+    fetchCallsForLead(lead._id || lead.id);
+  };
+
+  const fetchCallsForLead = async (leadId) => {
+    try {
+      const allCalls = await callsAPI.getAll();
+      const filteredCalls = allCalls.filter(c => {
+        if (!c.leadId) return false;
+        if (typeof c.leadId === 'object') return c.leadId._id === leadId;
+        return c.leadId === leadId;
+      });
+      setCalls(filteredCalls);
+    } catch (err) {
+      console.error('Failed to fetch calls:', err);
+      setCalls([]);
+    }
   };
 
   // Reset to page 1 when filters change
@@ -187,69 +207,60 @@ export default function ApprovedLeads() {
       {isViewMode ? (
         /* VIEW MODE - Use the Leads component with viewMode */
         <div className="min-h-screen bg-gray-50 p-4">
+          {/* Lead Stepper - Full Width Outside Grid */}
+          <div className="bg-white rounded-t-lg shadow-md px-6 py-4 mb-0">
+            <Leads
+              data={selectedLead}
+              currentStep={currentStep}
+              onStepChange={setCurrentStep}
+              stepperOnly={true}
+            />
+          </div>
           <div className="w-full">
-            <div className="bg-white rounded-lg shadow-md p-6">
-              {/* LeadStepper - Full width */}
-              <div className="mb-6">
-                <LeadStepper
-                  stageName={
-                    selectedLead?.leadStatus ||
-                    selectedLead?.stageName ||
-                    selectedLead?.lead_stage ||
-                    "Tele Caller"
-                  }
-                  currentStep={currentStep}
-                  onStepChange={setCurrentStep}
-                  className="w-full"
-                />
-              </div>
-             
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="lg:col-span-2">
-                  <Leads
-                    data={selectedLead}
-                    viewMode={true}
-                    onClose={() => setIsViewMode(false)}
-                  />
-                </div>
- 
-                {/* Right-side calls and notes thread (show when viewing) */}
-            
-              </div>
+            <div className="bg-white rounded-lg shadow-md p-6 rounded-t-none">
+              <Leads
+                data={selectedLead}
+                viewMode={true}
+                onClose={() => {
+                  setIsViewMode(false);
+                  setCalls([]);
+                }}
+                currentStep={currentStep}
+                onStepChange={setCurrentStep}
+                hideStepper={true}
+                calls={calls}
+              />
             </div>
           </div>
         </div>
       ) : isEditMode ? (
         /* EDIT MODE - Use the Leads component with editMode */
         <div className="min-h-screen bg-gray-50 p-4">
+          {/* Lead Stepper - Full Width Outside Grid */}
+          <div className="bg-white rounded-t-lg shadow-md px-6 py-4 mb-0">
+            <Leads
+              data={selectedLead}
+              currentStep={currentStep}
+              onStepChange={setCurrentStep}
+              stepperOnly={true}
+            />
+          </div>
           <div className="w-full">
-            <div className="bg-white rounded-lg shadow-md p-6">
-              {/* LeadStepper - Full width */}
-              <div className="mb-6">
-                <LeadStepper
-                  stageName={
-                    selectedLead?.leadStatus ||
-                    selectedLead?.stageName ||
-                    selectedLead?.lead_stage ||
-                    "Tele Caller"
-                  }
-                  currentStep={currentStep}
-                  onStepChange={setCurrentStep}
-                  className="w-full"
-                />
-              </div>
-             
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="lg:col-span-2">
-                  <Leads
-                    data={selectedLead}
-                    editMode={true}
-                    editableFields={["lead_stage"]}
-                    onClose={() => setIsEditMode(false)}
-                    onSubmit={handleEditSubmit}
-                  />
-                </div>
-              </div>
+            <div className="bg-white rounded-lg shadow-md p-6 rounded-t-none">
+              <Leads
+                data={selectedLead}
+                editMode={true}
+                editableFields={["lead_stage"]}
+                onClose={() => {
+                  setIsEditMode(false);
+                  setCalls([]);
+                }}
+                onSubmit={handleEditSubmit}
+                currentStep={currentStep}
+                onStepChange={setCurrentStep}
+                hideStepper={true}
+                calls={calls}
+              />
             </div>
           </div>
         </div>
