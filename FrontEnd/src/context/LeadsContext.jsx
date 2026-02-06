@@ -754,6 +754,12 @@ export const LeadsProvider = ({ children }) => {
           name: assignedUserInfo.name,
           role: assignedUserInfo.role
         }],
+        // Also send as assignTo for backend compatibility
+        assignTo: [{
+          user_id: assignedUserInfo.user_id,
+          name: assignedUserInfo.name,
+          role: assignedUserInfo.role
+        }],
         competitorAnalysis,
         checkListPage,
       }
@@ -948,15 +954,29 @@ export const LeadsProvider = ({ children }) => {
     const currentUserInfo = getCurrentUserInfo();
     const assignedUserInfo = getAssignedUserInfo(formData.assignedTo || currentRoleValue, formData.assignToUser, users);
    
-    // Ensure we're comparing role strings properly
-    const originalCurrentRole = Array.isArray(originalData?.currentRole) ? originalData.currentRole[0]?.role : originalData?.currentRole;
-    const originalAssignedRole = Array.isArray(originalData?.assignedTo) ? originalData.assignedTo[0]?.role : originalData?.assignedTo;
+    // Ensure we're comparing role strings properly - handle all data formats
+    const getRoleFromData = (data) => {
+      if (!data) return null;
+      if (Array.isArray(data) && data.length > 0) return data[0]?.role || null;
+      if (typeof data === 'object' && data !== null) return data.role || null;
+      if (typeof data === 'string') return data;
+      return null;
+    };
+    
+    const originalCurrentRole = getRoleFromData(originalData?.currentRole);
+    const originalAssignedRole = getRoleFromData(originalData?.assignedTo);
+    const newAssignedRole = assignedUserInfo?.role;
 
     if (!originalCurrentRole || originalCurrentRole !== currentUserInfo.role) {
       payload.currentRole = [currentUserInfo];
     }
-    if (!originalAssignedRole || originalAssignedRole !== assignedUserInfo.role) {
+    
+    // Always send assignment if there's no original assignment or if role changed
+    // This ensures leads created without assignment will get properly assigned on edit
+    if (!originalAssignedRole || originalAssignedRole !== newAssignedRole || formData.assignToUser) {
       payload.assignedTo = [assignedUserInfo];
+      // Also send as assignTo for backend compatibility (backend looks for this field)
+      payload.assignTo = [assignedUserInfo];
     }
 
 
