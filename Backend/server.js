@@ -39,7 +39,6 @@ app.get("/", (req, res) => {
 });
 
 app.get("/test", (req, res) => {
-  console.log("🔥 Test endpoint hit!");
   res.json({ message: "Test endpoint working!", timestamp: new Date() });
 });
 

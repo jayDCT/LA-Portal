@@ -304,8 +304,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       const updatedFormData = calculateSiteAreasForPayload();
 
       const leadPayload = transformLeadPayload(updatedFormData, data, users);
-      alert("leadPayload called")
-console.log('leadPayload :>> ', leadPayload);
       const files = {
         ...(updatedFormData.checkFMBSketch && updatedFormData.fileFMBSketch ? { fmb_sketch: updatedFormData.fileFMBSketch } : {}),
         ...(updatedFormData.checkPattaChitta && updatedFormData.filePattaChitta ? { patta_chitta: updatedFormData.filePattaChitta } : {}),
@@ -316,7 +314,6 @@ console.log('leadPayload :>> ', leadPayload);
 
       if (onSubmit) {
         try {
-          alert("onsubmit called")
           await onSubmit(leadPayload, files);
 
           if (Object.keys(files).length > 0) {

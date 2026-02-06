@@ -628,9 +628,7 @@ export const authAPI = {
 
 // Dashboard API
 export const dashboardAPI = {
-  // Get dashboard data with optional filters
   getDashboardData: async (filters = {}) => {
-    console.log('filters :>> ', filters);
     const params = new URLSearchParams();
     
     // Add query parameters if provided
@@ -644,11 +642,8 @@ export const dashboardAPI = {
     }
     
     const queryString = params.toString() ? `?${params}` : '';
-    console.log('Dashboard API request URL:', `/dashboard${queryString}`);
     const response = await apiRequest(`/dashboard${queryString}`);
-    
-    // The API returns { data: {...} }
-    // We want to return the data object
+
     return response.data || response;
   },
 };

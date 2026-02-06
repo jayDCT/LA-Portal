@@ -173,7 +173,6 @@ exports.createLead = async (req, res) => {
 
     } = leadData;
 
-console.log("ln176",leadData)
 
     // file paths
 
@@ -406,11 +405,9 @@ console.log("ln176",leadData)
     };
     // Create lead history record for assignment changes
     const createLeadHistory = async (leadId, currentRole, assignedTo, createdBy) => {
-      console.log("TESTTT",assignedTo,leadId ,currentRole,createdBy)
       try {
         // Only create history if assignedTo is not empty
         if (!assignedTo || (Array.isArray(assignedTo) && assignedTo.length === 0)) {
-          console.log('Skipping lead history creation - assignedTo is empty');
           return;
         }
 
@@ -440,7 +437,6 @@ console.log("ln176",leadData)
         } else {
           assignedToData = [];
         }
-        console.log("ln442")
         // Create history record
         await LeadHistory.create({
           leadId: leadId,
@@ -449,8 +445,6 @@ console.log("ln176",leadData)
           createdBy: createdBy,
           createdAt: new Date()
         });
-        console.log("ln451")
-        console.log('Lead history created successfully for lead:', leadId);
       } catch (error) {
         console.error('Error creating lead history:', error);
       }
@@ -459,9 +453,7 @@ console.log("ln176",leadData)
     const lead = await Lead.create(createPayload);
     // Create lead history record with assignTo data
     const assignTo = lead.assignedTo || [];
-    console.log("ln463", assignTo)
     await createLeadHistory(lead._id, currentRole, assignTo, createdBy);
-    console.log("ln465")
 
     // Create call record if userId is provided
 
@@ -715,7 +707,6 @@ exports.updateLead = async (req, res) => {
       try {
         // Only create history if assignedTo is not empty
         if (!assignedTo || (Array.isArray(assignedTo) && assignedTo.length === 0)) {
-          console.log('Skipping lead history creation - assignedTo is empty');
           return;
         }
 
@@ -753,7 +744,6 @@ exports.updateLead = async (req, res) => {
           createdBy: updatedBy,
           createdAt: new Date()
         });
-        console.log('Lead history created successfully for lead:', leadId);
       } catch (error) {
         console.error('Error creating lead history:', error);
       }

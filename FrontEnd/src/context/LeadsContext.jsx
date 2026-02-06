@@ -603,7 +603,6 @@ export const LeadsProvider = ({ children }) => {
       // const currentRoleForLead = formData.assignedTo || 'tele_caller';
       // const currentRoleUserInfo = getAssignedUserInfo(currentRoleForLead, null, users);
         const currentRoleUserInfo = getCurrentUserInfo()
-        console.log("currentRoleUserInfo :>> ", currentRoleUserInfo);
       const payload = {
         leadType: formData.leadType || "mediator",
         contactNumber: formData.contactNumber || "",

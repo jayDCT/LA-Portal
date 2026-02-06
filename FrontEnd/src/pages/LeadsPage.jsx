@@ -823,7 +823,6 @@ export default function LeadsPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody className="bg-white divide-y divide-gray-200">
-                    {console.log("paginatedLeads", paginatedLeads)}
                     {paginatedLeads.map((lead) => (
                       <TableRow key={lead._id || lead.id || `lead-${Math.random()}`} className="hover:bg-gray-50 transition-colors">
                         <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-900">{lead.lead_id || lead.id || "—"}</TableCell>

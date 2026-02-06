@@ -292,7 +292,6 @@ export const getDashboardStats = async (req, res) => {
    
     // Add userId and role filter if provided
     if (userId) {
-      console.log(`Filtering dashboard data for userId: ${userId}, role: ${role}`);
      
       if (role === 'tele_caller') {
         // For tele_caller role: check leads created by user OR assigned in LeadHistory
@@ -301,7 +300,6 @@ export const getDashboardStats = async (req, res) => {
           'assignedTo.user_id': userId
         }).distinct('leadId');
        
-        console.log('Assigned lead IDs from LeadHistory:', assignedLeadIds);
        
         // Convert string IDs to ObjectId for MongoDB matching
         const assignedLeadObjectIds = assignedLeadIds.map(id => new mongoose.Types.ObjectId(id));
@@ -317,7 +315,6 @@ export const getDashboardStats = async (req, res) => {
           'assignedTo.user_id': userId
         }).distinct('leadId');
        
-        console.log('Assigned lead IDs from LeadHistory:', assignedLeadIds);
        
         // Convert string IDs to ObjectId for MongoDB matching
         const assignedLeadObjectIds = assignedLeadIds.map(id => new mongoose.Types.ObjectId(id));
@@ -326,7 +323,6 @@ export const getDashboardStats = async (req, res) => {
         matchStage._id = { $in: assignedLeadObjectIds };
       }
      
-      console.log('User filter matchStage:', JSON.stringify(matchStage, null, 2));
     }
    
     const dashboardData = await Lead.aggregate([

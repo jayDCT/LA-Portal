@@ -34,7 +34,6 @@ export const DashboardProvider = ({ children }) => {
   const getUserFromStorage = () => {
     const userId = getUserId();
     let userRole = getUserRole();
-    console.log("useerRole,userId :>> ", userRole, userId);
     // Fallback: try to get userRole from stored user data
     if (!userRole) {
       const userData = getUserData();
@@ -42,14 +41,12 @@ export const DashboardProvider = ({ children }) => {
         try {
           const parsedUser = JSON.parse(userData);
           userRole = parsedUser.role;
-          console.log('Got userRole from stored user data:', userRole);
         } catch (error) {
           console.error('Failed to parse user data for role:', error);
         }
       }
     }
     
-    console.log('Retrieved from storage - userId:', userId, 'userRole:', userRole);
     return { userId, userRole };
   };
 
@@ -76,10 +73,8 @@ export const DashboardProvider = ({ children }) => {
       if (userRole !== 'admin' && userId) {
         finalFilters.userId = userId;
         finalFilters.role = userRole;
-        console.log('Auto-adding userId for non-ADMIN user:', userId);
       }
       
-      console.log('Final dashboard filters:', finalFilters);
       const response = await dashboardAPI.getDashboardData(finalFilters);
       setDashboardData(response);
     } catch (err) {
@@ -93,11 +88,7 @@ export const DashboardProvider = ({ children }) => {
 
   // Update filters and refetch data
   const updateFilters = (newFilters) => {
-    console.log('Previous filters:', filters);
-    console.log('New filters received:', newFilters);
-    
-    // If location is not in newFilters, it means "All Locations" was selected
-    // So we should remove the location from filters
+
     const updatedFilters = { ...filters };
     
     // Update all filters
@@ -114,7 +105,6 @@ export const DashboardProvider = ({ children }) => {
       delete updatedFilters.location;
     }
     
-    console.log('Final filters to apply:', updatedFilters);
     setFilters(updatedFilters);
     
     // Mark as initialized after first filter update

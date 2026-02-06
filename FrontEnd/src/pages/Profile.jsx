@@ -38,9 +38,7 @@ function Profile() {
     try {
       // Use id, user_id or _id whichever is available
       const userId = profile.id || profile.user_id || profile._id;
-      
-      console.log('Profile object:', profile);
-      console.log('Extracted userId:', userId);
+
       
       if (!userId) {
         throw new Error('User ID not found in profile data');
