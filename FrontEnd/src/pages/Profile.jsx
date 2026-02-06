@@ -11,6 +11,7 @@ import { useAuth } from "../context/AuthContext";
 import { usersAPI } from "../services/api";
 import PhoneInput from "@/components/ui/PhoneInput";
 import { formatDisplayDate } from "@/utils/dateUtils";
+import toast from "react-hot-toast";
 
 function Profile() {
   const { user, loading } = useAuth();
@@ -66,10 +67,16 @@ function Profile() {
       }
 
       setIsEditDialogOpen(false);
-      alert("Profile updated successfully!");
+      toast.success("Profile updated successfully!", {
+        duration: 3000,
+        position: "top-right",
+      });
     } catch (error) {
       console.error('Error updating profile:', error);
-      alert("Failed to update profile: " + error.message);
+      toast.error(error.message || "Failed to update profile", {
+        duration: 4000,
+        position: "top-right",
+      });
     }
   };
 
