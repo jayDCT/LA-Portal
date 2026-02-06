@@ -548,6 +548,7 @@ function Mediators() {
                   </Label>
                   <Input
                     id="aadhaarNumber"
+                    type="number"
                     value={formData.aadhaarNumber}
                     onChange={(e) => handleInputChange("aadhaarNumber", e.target.value)}
                     placeholder="Enter Aadhaar number"
