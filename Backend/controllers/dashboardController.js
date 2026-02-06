@@ -357,7 +357,7 @@ export const getDashboardStats = async (req, res) => {
             ...(Object.keys(matchStage).length ? [{ $match: matchStage }] : []),
             {
               $group: {
-                _id: "$currentRole.role",
+                _id: "$assignedTo.role",
                 count: { $sum: 1 }
               }
             }

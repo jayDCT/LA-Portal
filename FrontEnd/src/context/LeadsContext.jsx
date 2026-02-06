@@ -524,7 +524,7 @@ export const LeadsProvider = ({ children }) => {
     if (!formData.source) nextErrors.source = "Source is required"
     
     // assignedTo is required for new leads
-    if (!formData.assignedTo) nextErrors.assignedTo = "Assigned to role is required"
+    // if (!formData.assignedTo) nextErrors.assignedTo = "Assigned to role is required"
     
     // Numeric fields validation
     const numericFields = ["extent", "fsi", "asp", "revenue", "rate", "builderShare"]

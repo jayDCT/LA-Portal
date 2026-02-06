@@ -40,7 +40,7 @@ export function RoleAssignmentFields({
 
       {/* Assigned To - Role Dropdown */}
       <div className="space-y-2">
-        <Label className="text-gray-700 font-medium">Assigned To (Role)</Label>
+        <Label className="text-gray-700 font-medium">Assigned To(Role)<span className="text-red-500">*</span></Label>
         {viewMode ? (
           <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
             {(() => {
@@ -78,7 +78,7 @@ export function RoleAssignmentFields({
       {/* Assign To - User Dropdown based on selected role */}
       {formData.assignedTo && (
         <div className="space-y-2">
-          <Label className="text-gray-700 font-medium">Assign To (User)</Label>
+          <Label className="text-gray-700 font-medium">Assign To(User) <span className="text-red-500">*</span></Label>
           {viewMode ? (
             <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
               {(() => {

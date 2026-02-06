@@ -302,15 +302,15 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       setIsSubmitting(true);
 
       // Validation: If role is selected, user must also be selected
-      if (formData.assignedTo && !formData.assignToUser) {
-        toast.error('Please select a user for the assigned role before submitting', {
-          icon: '⚠️',
-          duration: 4000
-        });
-        setErrors(prev => ({ ...prev, assignToUser: 'Please select a user for this role' }));
-        setIsSubmitting(false);
-        return;
-      }
+      // if (formData.assignedTo && !formData.assignToUser) {
+      //   toast.error('Please select a user for the assigned role before submitting', {
+      //     icon: '⚠️',
+      //     duration: 4000
+      //   });
+      //   setErrors(prev => ({ ...prev, assignToUser: 'Please select a user for this role' }));
+      //   setIsSubmitting(false);
+      //   return;
+      // }
 
       const updatedFormData = calculateSiteAreasForPayload();
 
