@@ -49,7 +49,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 
 function Mediators() {
   const { mediators, loading, error, fetchMediators, refetchMediators, createMediator, updateMediator, deleteMediator } = useMediators();
-  const { masters, fetchTypes } = useMaster();
+  const { masters, fetchTypes, fetchLocations } = useMaster();
   const [open, setOpen] = useState(false);
   const [selectedMediator, setSelectedMediator] = useState(null);
   const [viewMediator, setViewMediator] = useState(null);
@@ -67,6 +67,7 @@ function Mediators() {
   useEffect(() => {
     fetchMediators();
     fetchTypes();
+    fetchLocations();
   }, []);
 
   // Reset to page 1 when filters change
@@ -581,15 +582,19 @@ function Mediators() {
                       align="end"
                       className="w-[--radix-dropdown-menu-trigger-width] bg-white border-slate-200 shadow-lg"
                     >
-                      {["Mumbai", "Delhi", "Bangalore", "Chennai"].map((city) => (
-                        <DropdownMenuItem
-                          key={city}
-                          onClick={() => handleInputChange("location", city)}
-                          className="cursor-pointer hover:bg-indigo-50 focus:bg-indigo-50 transition-colors"
-                        >
-                          {city}
-                        </DropdownMenuItem>
-                      ))}
+                      {masters.locations && masters.locations.length > 0 ? (
+                        masters.locations.map((loc) => (
+                          <DropdownMenuItem
+                            key={loc.id}
+                            onSelect={() => handleInputChange("location", loc.name)}
+                            className="cursor-pointer hover:bg-indigo-50 focus:bg-indigo-50 transition-colors"
+                          >
+                            {loc.name}
+                          </DropdownMenuItem>
+                        ))
+                      ) : (
+                        <DropdownMenuItem disabled>No locations available</DropdownMenuItem>
+                      )}
                     </DropdownMenuContent>
                   </DropdownMenu>
                   {errors.location && (
