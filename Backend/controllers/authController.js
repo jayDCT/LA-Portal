@@ -60,7 +60,7 @@ exports.login = async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
-        phone_number: user.phone_number,
+        phone_number: user.phone_number,//add this field to map it to frontend 
         location: user.location,
         status: user.status,
         firstLogin: isFirstLogin
