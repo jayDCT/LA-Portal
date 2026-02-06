@@ -22,6 +22,26 @@ export const LeadsProvider = ({ children }) => {
   const [formError, setFormError] = useState(null);
   const [masters, setMasters] = useState({ locations: [], regions: [], zones: [] });
 
+  const getEffectiveAssignedTo = useCallback((lead) => {
+    if (!lead) return lead;
+
+    const direct = lead.assignedTo;
+    if (Array.isArray(direct) && direct.length > 0) return direct;
+    if (direct && typeof direct === 'object' && !Array.isArray(direct) && (direct.user_id || direct.role)) return direct;
+    if (typeof direct === 'string' && direct) return direct;
+
+    const history = lead.history;
+    if (!Array.isArray(history) || history.length === 0) return direct;
+
+    const sorted = [...history].sort((a, b) => {
+      const aT = new Date(a?.createdAt || a?.created_at || 0).getTime();
+      const bT = new Date(b?.createdAt || b?.created_at || 0).getTime();
+      return bT - aT;
+    });
+
+    return sorted[0]?.assignedTo ?? direct;
+  }, []);
+
   const fetchLeads = async () => {
     try {
       // setLoading(true);
@@ -36,21 +56,61 @@ export const LeadsProvider = ({ children }) => {
         const currentUserRole = getCurrentUserRole();
 
         leadsData = leadsData.filter(lead => {
+          const effectiveAssignedTo = getEffectiveAssignedTo(lead);
           // User can see lead if they created it
           if (lead.created_by === currentUserInfo.user_id) {
+            // Special rule: tele_caller should NOT see leads they created once assigned to someone else
+            if (currentUserRole === 'tele_caller') {
+              const isUnassigned =
+                !effectiveAssignedTo ||
+                (Array.isArray(effectiveAssignedTo) && effectiveAssignedTo.length === 0) ||
+                (typeof effectiveAssignedTo === 'object' && !Array.isArray(effectiveAssignedTo) && !effectiveAssignedTo?.user_id && !effectiveAssignedTo?.role);
+
+              if (isUnassigned) return true;
+
+              // assignedTo is an array of user assignments
+              if (Array.isArray(effectiveAssignedTo)) {
+                // If it contains any assignment to someone else, tele_caller should not see it
+                const hasOtherAssignee = effectiveAssignedTo.some(
+                  (assignment) => assignment?.user_id && assignment.user_id !== currentUserInfo.user_id
+                );
+
+                const hasOtherRole = effectiveAssignedTo.some(
+                  (assignment) => assignment?.role && assignment.role !== 'tele_caller'
+                );
+
+                if (hasOtherAssignee || hasOtherRole) return false;
+
+                return effectiveAssignedTo.some(assignment => assignment?.user_id === currentUserInfo.user_id);
+              }
+
+              // assignedTo is a single object assignment
+              if (typeof effectiveAssignedTo === 'object') {
+                if (effectiveAssignedTo?.role && effectiveAssignedTo.role !== 'tele_caller') return false;
+                return effectiveAssignedTo?.user_id === currentUserInfo.user_id;
+              }
+
+              // assignedTo is a role string
+              if (typeof effectiveAssignedTo === 'string') {
+                return effectiveAssignedTo === 'tele_caller';
+              }
+
+              return false;
+            }
+
             return true;
           }
           
           // User can see lead if it's currently assigned to them specifically (by user_id)
-          if (lead.assignedTo && Array.isArray(lead.assignedTo)) {
-            return lead.assignedTo.some(assignment => 
+          if (effectiveAssignedTo && Array.isArray(effectiveAssignedTo)) {
+            return effectiveAssignedTo.some(assignment => 
               assignment.user_id === currentUserInfo.user_id
             );
           }
 
           // Handle case where assignedTo is a single object
-          if (lead.assignedTo && typeof lead.assignedTo === 'object') {
-            return lead.assignedTo.user_id === currentUserInfo.user_id;
+          if (effectiveAssignedTo && typeof effectiveAssignedTo === 'object') {
+            return effectiveAssignedTo.user_id === currentUserInfo.user_id;
           }
 
           return false;
@@ -80,21 +140,57 @@ export const LeadsProvider = ({ children }) => {
         const currentUserRole = getCurrentUserRole();
 
         approvedLeadsData = approvedLeadsData.filter(lead => {
+          const effectiveAssignedTo = getEffectiveAssignedTo(lead);
           // User can see lead if they created it
           if (lead.created_by === currentUserInfo.user_id) {
+            // Special rule: tele_caller should NOT see leads they created once assigned to someone else
+            if (currentUserRole === 'tele_caller') {
+              const isUnassigned =
+                !effectiveAssignedTo ||
+                (Array.isArray(effectiveAssignedTo) && effectiveAssignedTo.length === 0) ||
+                (typeof effectiveAssignedTo === 'object' && !Array.isArray(effectiveAssignedTo) && !effectiveAssignedTo?.user_id && !effectiveAssignedTo?.role);
+
+              if (isUnassigned) return true;
+
+              // assignedTo is an array of user assignments
+              if (Array.isArray(effectiveAssignedTo)) {
+                const hasOtherAssignee = effectiveAssignedTo.some(
+                  (assignment) => assignment?.user_id && assignment.user_id !== currentUserInfo.user_id
+                );
+                const hasOtherRole = effectiveAssignedTo.some(
+                  (assignment) => assignment?.role && assignment.role !== 'tele_caller'
+                );
+                if (hasOtherAssignee || hasOtherRole) return false;
+                return effectiveAssignedTo.some(assignment => assignment?.user_id === currentUserInfo.user_id);
+              }
+
+              // assignedTo is a single object assignment
+              if (typeof effectiveAssignedTo === 'object') {
+                if (effectiveAssignedTo?.role && effectiveAssignedTo.role !== 'tele_caller') return false;
+                return effectiveAssignedTo?.user_id === currentUserInfo.user_id;
+              }
+
+              // assignedTo is a role string
+              if (typeof effectiveAssignedTo === 'string') {
+                return effectiveAssignedTo === 'tele_caller';
+              }
+
+              return false;
+            }
+
             return true;
           }
           
           // User can see lead if it's currently assigned to them specifically (by user_id)
-          if (lead.assignedTo && Array.isArray(lead.assignedTo)) {
-            return lead.assignedTo.some(assignment => 
+          if (effectiveAssignedTo && Array.isArray(effectiveAssignedTo)) {
+            return effectiveAssignedTo.some(assignment => 
               assignment.user_id === currentUserInfo.user_id
             );
           }
 
           // Handle case where assignedTo is a single object
-          if (lead.assignedTo && typeof lead.assignedTo === 'object') {
-            return lead.assignedTo.user_id === currentUserInfo.user_id;
+          if (effectiveAssignedTo && typeof effectiveAssignedTo === 'object') {
+            return effectiveAssignedTo.user_id === currentUserInfo.user_id;
           }
 
           return false;
@@ -123,21 +219,57 @@ export const LeadsProvider = ({ children }) => {
         const currentUserRole = getCurrentUserRole();
 
         purchasedLeadsData = purchasedLeadsData.filter(lead => {
+          const effectiveAssignedTo = getEffectiveAssignedTo(lead);
           // User can see lead if they created it
           if (lead.created_by === currentUserInfo.user_id) {
+            // Special rule: tele_caller should NOT see leads they created once assigned to someone else
+            if (currentUserRole === 'tele_caller') {
+              const isUnassigned =
+                !effectiveAssignedTo ||
+                (Array.isArray(effectiveAssignedTo) && effectiveAssignedTo.length === 0) ||
+                (typeof effectiveAssignedTo === 'object' && !Array.isArray(effectiveAssignedTo) && !effectiveAssignedTo?.user_id && !effectiveAssignedTo?.role);
+
+              if (isUnassigned) return true;
+
+              // assignedTo is an array of user assignments
+              if (Array.isArray(effectiveAssignedTo)) {
+                const hasOtherAssignee = effectiveAssignedTo.some(
+                  (assignment) => assignment?.user_id && assignment.user_id !== currentUserInfo.user_id
+                );
+                const hasOtherRole = effectiveAssignedTo.some(
+                  (assignment) => assignment?.role && assignment.role !== 'tele_caller'
+                );
+                if (hasOtherAssignee || hasOtherRole) return false;
+                return effectiveAssignedTo.some(assignment => assignment?.user_id === currentUserInfo.user_id);
+              }
+
+              // assignedTo is a single object assignment
+              if (typeof effectiveAssignedTo === 'object') {
+                if (effectiveAssignedTo?.role && effectiveAssignedTo.role !== 'tele_caller') return false;
+                return effectiveAssignedTo?.user_id === currentUserInfo.user_id;
+              }
+
+              // assignedTo is a role string
+              if (typeof effectiveAssignedTo === 'string') {
+                return effectiveAssignedTo === 'tele_caller';
+              }
+
+              return false;
+            }
+
             return true;
           }
           
           // User can see lead if it's currently assigned to them specifically (by user_id)
-          if (lead.assignedTo && Array.isArray(lead.assignedTo)) {
-            return lead.assignedTo.some(assignment => 
+          if (effectiveAssignedTo && Array.isArray(effectiveAssignedTo)) {
+            return effectiveAssignedTo.some(assignment => 
               assignment.user_id === currentUserInfo.user_id
             );
           }
 
           // Handle case where assignedTo is a single object
-          if (lead.assignedTo && typeof lead.assignedTo === 'object') {
-            return lead.assignedTo.user_id === currentUserInfo.user_id;
+          if (effectiveAssignedTo && typeof effectiveAssignedTo === 'object') {
+            return effectiveAssignedTo.user_id === currentUserInfo.user_id;
           }
 
           return false;
