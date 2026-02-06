@@ -13,7 +13,7 @@ import ChangePassword from "@/pages/auth/ChangePassword";
 import FirstTimePasswordChange from "@/pages/auth/FirstTimePasswordChange";
 import ApprovedLeads from "@/pages/ApprovedLeads";
 import PurchasedLeads from "@/pages/PurchasedLeads";
-import Leads from "@/pages/Leads";
+import Leads from "@/pages/Leads/index";
 import Unauthorized from "@/pages/Unauthorized";
 import Calls from "@/pages/Calls";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";

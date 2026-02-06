@@ -18,7 +18,8 @@ import { Search, MoreVertical, RefreshCw, Eye, ChevronDown, AlertCircle, X } fro
 import { toast } from "react-hot-toast";
 import { formatCallDate } from "@/utils/dateUtils";
 import { useLeads } from "../context/LeadsContext";
-import Leads from "./Leads";
+import { callsAPI } from "../services/api";
+import Leads from "./Leads/index";
 import LeadStepper from "@/components/ui/LeadStepper";
 import { getToken } from "@/utils/authStorage";
 
@@ -45,6 +46,7 @@ const PurchasedLeads = () => {
   const [dateTo, setDateTo] = useState("");
   const [currentStep, setCurrentStep] = useState(1);
   const [currentPage, setCurrentPage] = useState(1);
+  const [calls, setCalls] = useState([]);
   const itemsPerPage = 10;//checked
  
   const leadComments = [
@@ -71,7 +73,23 @@ const PurchasedLeads = () => {
   const handleView = (lead) => {
     setSelectedLead(lead);
     setIsViewMode(true);
-    // Don't open modal for view mode - this prevents the popup from showing
+    // Fetch calls for this lead
+    fetchCallsForLead(lead._id || lead.id);
+  };
+
+  const fetchCallsForLead = async (leadId) => {
+    try {
+      const allCalls = await callsAPI.getAll();
+      const filteredCalls = allCalls.filter(c => {
+        if (!c.leadId) return false;
+        if (typeof c.leadId === 'object') return c.leadId._id === leadId;
+        return c.leadId === leadId;
+      });
+      setCalls(filteredCalls);
+    } catch (err) {
+      console.error('Failed to fetch calls:', err);
+      setCalls([]);
+    }
   };
 
   const filteredLeads = purchasedLeads.filter((lead) => {
@@ -143,36 +161,30 @@ const PurchasedLeads = () => {
     <div className="flex-1 space-y-6 p-0">
       {isViewMode ? (
         /* VIEW MODE - Use the Leads component with viewMode */
-        <div className="min-h-screen bg-gray-50 p-4">
+        <div className="min-h-screen bg-gray-50 p-2 sm:p-4">
+          {/* Lead Stepper - Full Width Outside Grid */}
+          <div className="bg-white rounded-t-lg shadow-md px-3 sm:px-6 py-3 sm:py-4 mb-0">
+            <Leads
+              data={selectedLead}
+              currentStep={currentStep}
+              onStepChange={setCurrentStep}
+              stepperOnly={true}
+            />
+          </div>
           <div className="w-full">
-            <div className="bg-white rounded-lg shadow-md p-6">
-              {/* LeadStepper - Full width */}
-              <div className="mb-6">
-                <LeadStepper
-                  stageName={
-                    selectedLead?.leadStatus ||
-                    selectedLead?.stageName ||
-                    selectedLead?.lead_stage ||
-                    "Tele Caller"
-                  }
-                  currentStep={currentStep}
-                  onStepChange={setCurrentStep}
-                  className="w-full"
-                />
-              </div>
- 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="lg:col-span-2">
-                  <Leads
-                    data={selectedLead}
-                    viewMode={true}
-                    onClose={() => setIsViewMode(false)}
-                  />
-                </div>
- 
-                {/* Right-side calls and notes thread (show when viewing) */}
-                
-              </div>
+            <div className="bg-white rounded-lg shadow-md p-3 sm:p-6 rounded-t-none">
+              <Leads
+                data={selectedLead}
+                viewMode={true}
+                onClose={() => {
+                  setIsViewMode(false);
+                  setCalls([]);
+                }}
+                currentStep={currentStep}
+                onStepChange={setCurrentStep}
+                hideStepper={true}
+                calls={calls}
+              />
             </div>
           </div>
         </div>
@@ -180,20 +192,19 @@ const PurchasedLeads = () => {
         /* Main page content when not viewing */
         <div className="min-h-screen bg-gray-50">
           {/* Header */}
-          <div className="bg-white border-b px-8 py-4">
-            <div className="flex items-center justify-between max-w-[1600px] mx-auto">
-              <div>
-                <h1 className="text-2xl font-semibold text-indigo-700">Purchased Leads</h1>
-                <p className="text-sm text-gray-500 mt-1">Purchased leads list · Last updated today</p>
+          <div className="bg-white border-b px-4 sm:px-8 py-3 sm:py-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between max-w-[1600px] mx-auto gap-3 sm:gap-0">
+              <div className="w-full sm:w-auto">
+                <h1 className="text-xl sm:text-2xl font-semibold text-indigo-700">Purchased Leads</h1>
+                <p className="text-xs sm:text-sm text-gray-500 mt-1">Purchased leads list · Last updated today</p>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
                 <Button
                   variant="ghost"
-                  className="text-gray-700"
+                  className="text-gray-700 flex-1 sm:flex-initial text-sm sm:text-base"
                   onClick={fetchPurchasedLeads}
                   disabled={loading}
                 >
-                  {/* <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} /> */}
                   Refresh
                 </Button>
               </div>
@@ -201,25 +212,25 @@ const PurchasedLeads = () => {
           </div>
  
           {/* Main Content */}
-          <div className="max-w-[1600px] mx-auto px-8 py-6">
+          <div className="max-w-[1600px] mx-auto px-4 sm:px-8 py-4 sm:py-6">
             <Card className="bg-white shadow-sm">
               {/* Filters */}
-              <div className="p-6 border-b flex flex-wrap gap-4 items-center">
-                <div className="relative flex-1 min-w-[250px]">
+              <div className="p-3 sm:p-6 border-b flex flex-wrap gap-3 sm:gap-4 items-center">
+                <div className="relative flex-1 min-w-full sm:min-w-[250px]">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                   <Input
                     placeholder="Search leads..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 border-gray-300"
+                    className="pl-10 border-gray-300 text-sm sm:text-base"
                   />
                 </div>
-                 <div className="flex items-center gap-2">
-                  <Label className="text-sm text-gray-600 whitespace-nowrap">Location:</Label>
+                 <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap">Location:</Label>
                   <select
                     value={locationFilter}
                     onChange={(e) => setLocationFilter(e.target.value)}
-                    className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                    className="w-full sm:w-auto px-3 py-2 border border-gray-300 rounded-md text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                   >
                     <option value="all">All Locations</option>
                     {uniqueLocations.map((location) => (
@@ -229,28 +240,28 @@ const PurchasedLeads = () => {
                     ))}
                   </select>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap">From:</Label>
                   <Input 
                     type="date" 
                     value={dateFrom} 
                     onChange={(e) => {
                       setDateFrom(e.target.value);
                     }} 
-                    className="w-[150px] border-gray-300" 
+                    className="w-full sm:w-[150px] border-gray-300 text-sm sm:text-base" 
                     max={dateTo || new Date().toISOString().split('T')[0]} // Prevent future dates and ensure From <= To
                   />
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <Label className="text-sm text-gray-600 whitespace-nowrap">To:</Label>
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap">To:</Label>
                   <Input 
                     type="date" 
                     value={dateTo} 
                     onChange={(e) => {
                       setDateTo(e.target.value);
                     }} 
-                    className="w-[150px] border-gray-300" 
+                    className="w-full sm:w-[150px] border-gray-300 text-sm sm:text-base" 
                     min={dateFrom} // Ensure To >= From
                     max={new Date().toISOString().split('T')[0]} // Prevent future dates
                   />
@@ -264,6 +275,7 @@ const PurchasedLeads = () => {
                       setDateFrom("");
                       setDateTo("");
                     }}
+                    className="w-full sm:w-auto text-xs sm:text-sm"
                     className="text-gray-600 border-gray-300"
                   >
                     <X className="h-4 w-4 mr-1" />
@@ -382,29 +394,22 @@ const PurchasedLeads = () => {
               </div>
               {/* Pagination */}
               {filteredLeads.length > 0 && (
-                <div className="px-6 py-3 flex items-center justify-between border-t border-gray-200">
-                  <div className="text-sm text-gray-700">
+                <div className="px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between border-t border-gray-200 gap-3 sm:gap-0">
+                  <div className="text-xs sm:text-sm text-gray-700 text-center sm:text-left">
                     Showing <span className="font-medium">{startIndex + 1}</span> to <span className="font-medium">{Math.min(endIndex, filteredLeads.length)}</span> of{' '}
                     <span className="font-medium">{filteredLeads.length}</span> results
                   </div>
-                  <div className="flex space-x-2">
-                    {/* <Button 
-                      variant="outline" 
-                      size="sm" 
-                      onClick={() => setCurrentPage(1)}
-                      disabled={currentPage === 1}
-                    >
-                      First
-                    </Button> */}
+                  <div className="flex gap-2 w-full sm:w-auto justify-center">
                     <Button 
                       variant="outline" 
                       size="sm" 
                       onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                       disabled={currentPage === 1}
+                      className="flex-1 sm:flex-initial text-xs sm:text-sm"
                     >
                       Previous
                     </Button>
-                    <span className="px-3 py-1 text-sm text-gray-600 flex items-center">
+                    <span className="px-2 sm:px-3 py-1 text-xs sm:text-sm text-gray-600 flex items-center whitespace-nowrap">
                       Page {currentPage} of {totalPages || 1}
                     </span>
                     <Button 
@@ -412,17 +417,10 @@ const PurchasedLeads = () => {
                       size="sm"
                       onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
                       disabled={currentPage === totalPages || totalPages === 0}
+                      className="flex-1 sm:flex-initial text-xs sm:text-sm"
                     >
                       Next
                     </Button>
-                    {/* <Button 
-                      variant="outline" 
-                      size="sm"
-                      onClick={() => setCurrentPage(totalPages)}
-                      disabled={currentPage === totalPages || totalPages === 0}
-                    >
-                      Last
-                    </Button> */}
                   </div>
                 </div>
               )}

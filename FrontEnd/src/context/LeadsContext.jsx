@@ -373,13 +373,19 @@ export const LeadsProvider = ({ children }) => {
   const validateLeadForm = useCallback((formData) => {
     const nextErrors = {}
 
-    if (!formData.contactNumber?.trim()) {
-      nextErrors.contactNumber = "Contact number is required"
-    } else if (!/^[+]?[0-9]{10,15}$/.test(formData.contactNumber.replace(/\s/g, ""))) {
-      nextErrors.contactNumber = "Invalid contact number format"
-    }
+    const roleRaw = getCurrentUserRole()
+    const effectiveRole = roleRaw === "analytics_team" || roleRaw === "field_study" ? "feasibility_team" : roleRaw
+    const canViewSensitiveContactFields = effectiveRole === "admin" || ["tele_caller", "land_executive", "management"].includes(effectiveRole)
 
-    if (!formData.mediatorName?.trim()) nextErrors.mediatorName = "Mediator/Owner name is required"
+    if (canViewSensitiveContactFields) {
+      if (!formData.contactNumber?.trim()) {
+        nextErrors.contactNumber = "Contact number is required"
+      } else if (!/^[+]?[0-9]{10,15}$/.test(formData.contactNumber.replace(/\s/g, ""))) {
+        nextErrors.contactNumber = "Invalid contact number format"
+      }
+
+      if (!formData.mediatorName?.trim()) nextErrors.mediatorName = "Mediator/Owner name is required"
+    }
     if (!formData.location) nextErrors.location = "Location is required"
     if (!formData.landName?.trim()) nextErrors.landName = "Land name is required"
     if (!formData.sourceCategory) nextErrors.sourceCategory = "Source category is required"
@@ -594,9 +600,10 @@ export const LeadsProvider = ({ children }) => {
       
       // For new leads, currentRole should always be 'tele_caller'
       // but update to match assignedTo role when assignment changes
-      const currentRoleForLead = formData.assignedTo || 'tele_caller';
-      const currentRoleUserInfo = getAssignedUserInfo(currentRoleForLead, null, users);
-
+      // const currentRoleForLead = formData.assignedTo || 'tele_caller';
+      // const currentRoleUserInfo = getAssignedUserInfo(currentRoleForLead, null, users);
+        const currentRoleUserInfo = getCurrentUserInfo()
+        console.log("currentRoleUserInfo :>> ", currentRoleUserInfo);
       const payload = {
         leadType: formData.leadType || "mediator",
         contactNumber: formData.contactNumber || "",
@@ -609,7 +616,7 @@ export const LeadsProvider = ({ children }) => {
         currentRole: [{
           user_id: currentRoleUserInfo.user_id,
           name: currentRoleUserInfo.name,
-          role: currentRoleForLead
+          role: currentRoleUserInfo.role
         }],
         assignedTo: [{
           user_id: assignedUserInfo.user_id,
@@ -645,7 +652,14 @@ export const LeadsProvider = ({ children }) => {
       // ✅ Always send lead_status separately (from form lead_stage)
       payload.lead_status = formData.leadStatus || null
 
-      if (formData.callNotes) {
+      // Only create new call if there are actual call notes AND no existing calls
+      // or if user explicitly adds new notes to empty call notes field
+      const hasExistingCalls = formData.calls && formData.calls.length > 0;
+      const hasNewCallNotes = formData.callNotes && formData.callNotes.trim();
+      const latestCall = hasExistingCalls ? formData.calls[0] : null;
+      const isUpdatingExistingCall = hasExistingCalls && latestCall && latestCall.note !== formData.callNotes;
+      
+      if (hasNewCallNotes && (!hasExistingCalls || isUpdatingExistingCall)) {
         payload.note = formData.callNotes
         const currentUser = getCurrentUserInfo()
         payload.userId = currentUser.user_id
@@ -837,18 +851,21 @@ export const LeadsProvider = ({ children }) => {
       formData.leadStatus,
       originalData?.leadStatus
     )
-    addIfChanged('note', formData.callNotes, originalData?.callNotes)
 
-    // Include additional call details if note is changing, matching create logic
-    if (formData.callNotes !== originalData?.callNotes) {
+    // Calls/Notes: ONLY send note when user actually entered call notes.
+    // Sending an empty note triggers backend default ("Lead updated") and creates noisy call entries.
+    const latestOriginalCall = originalData?.calls?.[0]
+    const originalCallNote = latestOriginalCall?.note || originalData?.callNotes || ""
+    const trimmedCallNotes = (formData.callNotes || "").trim()
+
+    if (trimmedCallNotes && trimmedCallNotes !== String(originalCallNote || "").trim()) {
+      payload.note = trimmedCallNotes
       const currentUser = getCurrentUserInfo()
       payload.userId = currentUser.user_id
       payload.role = currentUser.role
-      payload.name = currentUser.name || formData.mediatorName || 'Unknown User'
-
-      // Ensure date/time are sent if they exist, even if not changed (context for the call update)
-      payload.callDate = formData.callDate || originalData?.callDate
-      payload.callTime = formData.callTime || originalData?.callTime
+      payload.name = currentUser.name || formData.mediatorName || "Unknown User"
+      payload.callDate = formData.callDate
+      payload.callTime = formData.callTime
     }
 
     // Check structured data
@@ -884,12 +901,32 @@ export const LeadsProvider = ({ children }) => {
       payload.checkListPage = checkListPage
     }
 
-    // Check calls
+    // Check calls - compare content instead of reference
     if (formData.calls && Array.isArray(formData.calls)) {
       const originalCalls = originalData?.calls || []
       const currentCalls = formData.calls
-      if (JSON.stringify(currentCalls) !== JSON.stringify(originalCalls)) {
-        payload.calls = currentCalls
+      
+      // Only update if calls actually changed content-wise
+      let callsChanged = false;
+      if (currentCalls.length !== originalCalls.length) {
+        callsChanged = true;
+      } else {
+        for (let i = 0; i < currentCalls.length; i++) {
+          const currentCall = currentCalls[i];
+          const originalCall = originalCalls[i];
+          
+          if (!originalCall || 
+              currentCall._id !== originalCall._id ||
+              currentCall.note !== originalCall.note ||
+              currentCall.created_at !== originalCall.created_at) {
+            callsChanged = true;
+            break;
+          }
+        }
+      }
+      
+      if (callsChanged) {
+        payload.calls = currentCalls;
       }
     }
 
@@ -1152,4 +1189,3 @@ export const LeadsProvider = ({ children }) => {
 };
 
 export default LeadsContext;
-
