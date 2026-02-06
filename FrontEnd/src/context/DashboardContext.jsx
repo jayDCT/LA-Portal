@@ -34,7 +34,7 @@ export const DashboardProvider = ({ children }) => {
   const getUserFromStorage = () => {
     const userId = getUserId();
     let userRole = getUserRole();
-    
+    console.log("useerRole,userId :>> ", userRole, userId);
     // Fallback: try to get userRole from stored user data
     if (!userRole) {
       const userData = getUserData();
@@ -75,6 +75,7 @@ export const DashboardProvider = ({ children }) => {
       const finalFilters = { ...dashboardFilters };
       if (userRole !== 'admin' && userId) {
         finalFilters.userId = userId;
+        finalFilters.role = userRole;
         console.log('Auto-adding userId for non-ADMIN user:', userId);
       }
       
