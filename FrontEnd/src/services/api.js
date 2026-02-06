@@ -630,13 +630,14 @@ export const authAPI = {
 export const dashboardAPI = {
   // Get dashboard data with optional filters
   getDashboardData: async (filters = {}) => {
+    console.log('filters :>> ', filters);
     const params = new URLSearchParams();
     
     // Add query parameters if provided
     if (filters.fromDate) params.append('fromDate', filters.fromDate);
     if (filters.toDate) params.append('toDate', filters.toDate);
     if (filters.userId) params.append('userId', filters.userId);
-    
+    if (filters.role) params.append('role', filters.role);
     // Only add location parameter if it's not 'all' and not empty
     if (filters.location && filters.location !== 'all' && filters.location.trim() !== '') {
       params.append('location', filters.location);

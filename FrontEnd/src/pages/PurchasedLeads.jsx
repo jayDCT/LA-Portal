@@ -276,7 +276,7 @@ const PurchasedLeads = () => {
                       setDateTo("");
                     }}
                     className="w-full sm:w-auto text-xs sm:text-sm"
-                    className="text-gray-600 border-gray-300"
+                    // className="text-gray-600 border-gray-300"
                   >
                     <X className="h-4 w-4 mr-1" />
                     Clear Dates
