@@ -5,7 +5,7 @@ import Call from "../models/Call.js";
 
 export const getDashboardStats = async (req, res) => {
   try {
-    const { location, fromDate, toDate, userId } = req.query;
+    const { location, fromDate, toDate, userId, role } = req.query;
     
     // Create a base match stage that will be used in all aggregations
     let matchStage = {};
@@ -27,26 +27,42 @@ export const getDashboardStats = async (req, res) => {
       matchStage.date = dateFilter;
     }
     
-    // Add userId filter if provided
+    // Add userId and role filter if provided
     if (userId) {
-      console.log(`Filtering dashboard data for userId: ${userId}`);
+      console.log(`Filtering dashboard data for userId: ${userId}, role: ${role}`);
       
-      // Get lead IDs from LeadHistory where user is assignedTo
-      const assignedLeadIds = await LeadHistory.find({
-        'assignedTo.user_id': userId
-      }).distinct('leadId');
+      if (role === 'tele_caller') {
+        // For tele_caller role: check leads created by user OR assigned in LeadHistory
+        // Get lead IDs from LeadHistory where user is assignedTo
+        const assignedLeadIds = await LeadHistory.find({
+          'assignedTo.user_id': userId
+        }).distinct('leadId');
+        
+        console.log('Assigned lead IDs from LeadHistory:', assignedLeadIds);
+        
+        // Convert string IDs to ObjectId for MongoDB matching
+        const assignedLeadObjectIds = assignedLeadIds.map(id => new mongoose.Types.ObjectId(id));
+        
+        // Filter leads by: created by user OR assigned in LeadHistory
+        matchStage.$or = [
+          { created_by: new mongoose.Types.ObjectId(userId) },    // Created by user
+          { _id: { $in: assignedLeadObjectIds } }                // Assigned in LeadHistory
+        ];
+      } else {
+        // For other roles: check only LeadHistory assignments
+        const assignedLeadIds = await LeadHistory.find({
+          'assignedTo.user_id': userId
+        }).distinct('leadId');
+        
+        console.log('Assigned lead IDs from LeadHistory:', assignedLeadIds);
+        
+        // Convert string IDs to ObjectId for MongoDB matching
+        const assignedLeadObjectIds = assignedLeadIds.map(id => new mongoose.Types.ObjectId(id));
+        
+        // Filter leads only by assignments in LeadHistory
+        matchStage._id = { $in: assignedLeadObjectIds };
+      }
       
-      console.log('Assigned lead IDs from LeadHistory:', assignedLeadIds);
-      
-      // Convert string IDs to ObjectId for MongoDB matching
-      const assignedLeadObjectIds = assignedLeadIds.map(id => new mongoose.Types.ObjectId(id));
-      
-      // Filter leads by both: assigned in leads table OR assigned in LeadHistory OR created by user
-      matchStage.$or = [
-        { assignedTo: { $elemMatch: { user_id: userId } } },  // Old condition - direct in leads table
-        { _id: { $in: assignedLeadObjectIds } },              // New condition - from LeadHistory
-        { created_by: new mongoose.Types.ObjectId(userId) }    // New condition - created by user
-      ];
       console.log('User filter matchStage:', JSON.stringify(matchStage, null, 2));
     }
     
@@ -140,10 +156,10 @@ export const getDashboardStats = async (req, res) => {
       
       // Add userId filter if provided
       if (userId) {
-        callMatchStage.$or = [
-          { created_by: new mongoose.Types.ObjectId(userId) },
-          { userId: userId }
-        ];
+          callMatchStage.$or = [
+            { created_by: new mongoose.Types.ObjectId(userId) },
+            { userId: userId }
+          ];
       }
       
       // Get total calls
@@ -218,7 +234,11 @@ export const getDashboardStats = async (req, res) => {
     // Create response message based on filters applied
     let responseMessage = "Dashboard data fetched successfully";
     if (userId) {
-      responseMessage += ` (filtered for userId: ${userId})`;
+      responseMessage += ` (filtered for userId: ${userId}`;
+      if (role) {
+        responseMessage += `, role: ${role}`;
+      }
+      responseMessage += `)`;
     }
     if (location) {
       responseMessage += ` (location: ${location})`;
@@ -243,6 +263,7 @@ export const getDashboardStats = async (req, res) => {
         },
         filters: {
           userId: userId || null,
+          role: role || null,
           location: location || null,
           fromDate: fromDate || null,
           toDate: toDate || null
