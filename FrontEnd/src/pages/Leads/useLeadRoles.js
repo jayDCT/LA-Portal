@@ -62,7 +62,7 @@ export function useLeadRoles() {
     'land_executive': 2,
     'analytics_team': 3,
     'feasibility_team': 4,
-    'field_study_product_team': 5,
+    'field_study': 5,
     'l1_md': 6,
     'cmo_cro': 7,
     'legal': 8,

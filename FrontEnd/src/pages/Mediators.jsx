@@ -447,7 +447,7 @@ function Mediators() {
                     label={
                       <span className="text-slate-700 font-medium flex items-center gap-2">
                         <Phone className="h-4 w-4 text-slate-500" />
-                        Phone Primary <span className="text-red-500">*</span>
+                        Primary Phone Number: <span className="text-red-500">*</span>
                       </span>
                     }
                     value={formData.phonePrimary}
@@ -470,7 +470,7 @@ function Mediators() {
                     label={
                       <span className="text-slate-700 font-medium flex items-center gap-2">
                         <Phone className="h-4 w-4 text-slate-500" />
-                        Phone Secondary
+                        Secondary Phone Number:
                       </span>
                     }
                     value={formData.phoneSecondary}
