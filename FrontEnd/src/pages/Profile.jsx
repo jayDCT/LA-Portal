@@ -14,7 +14,7 @@ import { formatDisplayDate } from "@/utils/dateUtils";
 import toast from "react-hot-toast";
 
 function Profile() {
-  const { user, loading } = useAuth();
+  const { user, loading, updateUserProfile } = useAuth();
   const navigate = useNavigate();
   const [profile, setProfile] = useState(user || {});
 
@@ -58,6 +58,12 @@ function Profile() {
           id: profile.id || profile.user_id || profile._id
         };
         setProfile(updatedProfile);
+        
+        // Update the AuthContext and storage
+        updateUserProfile({
+          name: editForm.name,
+          phone_number: editForm.phone_number
+        });
         
         // Update the edit form with the new values
         setEditForm({
