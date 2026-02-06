@@ -1,4 +1,5 @@
 const Mediator = require("../models/Mediator");
+const { uploadFileToS3, deleteFileFromS3 } = require("../config/s3");
 
 exports.createMediator = async (req, res) => {
   try {
@@ -32,7 +33,11 @@ exports.createMediator = async (req, res) => {
       });
     }
 
-        const mediator = await Mediator.create({
+    // Upload files to S3
+    const panUploadUrl = await uploadFileToS3(req.files.pan_upload[0], 'mediator-docs/pan');
+    const aadharUploadUrl = await uploadFileToS3(req.files.aadhar_upload[0], 'mediator-docs/aadhar');
+
+    const mediator = await Mediator.create({
       name,
       email,
       phone_primary,
@@ -40,8 +45,8 @@ exports.createMediator = async (req, res) => {
       category,
       pan_number,
       aadhar_number,
-      pan_upload: req.files.pan_upload[0].path,
-      aadhar_upload: req.files.aadhar_upload[0].path,
+      pan_upload: panUploadUrl,
+      aadhar_upload: aadharUploadUrl,
       location,
       linked_executive,
       mediator_type,
@@ -69,6 +74,13 @@ exports.updateMediator = async (req, res) => {
   try {
     const { mediatorId } = req.params;
 
+    // Parse JSON data from form-data field 'data' or fallback to req.body for backward compatibility
+    const jsonData = req.body.data ? JSON.parse(req.body.data) : req.body;
+    
+    console.log('Parsed jsonData:', jsonData);
+    console.log('Address field type:', typeof jsonData.address);
+    console.log('Address field value:', jsonData.address);
+
     const mediator = await Mediator.findById(mediatorId);
     if (!mediator) {
       return res.status(404).json({
@@ -78,18 +90,32 @@ exports.updateMediator = async (req, res) => {
 
     // Handle PAN upload update
     if (req.files?.pan_upload) {
-      if (mediator.pan_upload && fs.existsSync(mediator.pan_upload)) {
-        fs.unlinkSync(mediator.pan_upload);
+      // Delete old PAN file from S3 if exists
+      if (mediator.pan_upload) {
+        try {
+          await deleteFileFromS3(mediator.pan_upload);
+        } catch (error) {
+          console.error('Error deleting old PAN file:', error);
+        }
       }
-      mediator.pan_upload = req.files.pan_upload[0].path;
+      // Upload new PAN file to S3
+      const panUploadUrl = await uploadFileToS3(req.files.pan_upload[0], 'mediator-docs/pan');
+      mediator.pan_upload = panUploadUrl;
     }
 
     // Handle Aadhar upload update
     if (req.files?.aadhar_upload) {
-      if (mediator.aadhar_upload && fs.existsSync(mediator.aadhar_upload)) {
-        fs.unlinkSync(mediator.aadhar_upload);
+      // Delete old Aadhar file from S3 if exists
+      if (mediator.aadhar_upload) {
+        try {
+          await deleteFileFromS3(mediator.aadhar_upload);
+        } catch (error) {
+          console.error('Error deleting old Aadhar file:', error);
+        }
       }
-      mediator.aadhar_upload = req.files.aadhar_upload[0].path;
+      // Upload new Aadhar file to S3
+      const aadharUploadUrl = await uploadFileToS3(req.files.aadhar_upload[0], 'mediator-docs/aadhar');
+      mediator.aadhar_upload = aadharUploadUrl;
     }
 
     // Update other fields
@@ -108,14 +134,23 @@ exports.updateMediator = async (req, res) => {
     ];
 
     editableFields.forEach(field => {
-      if (req.body[field] !== undefined) {
-        mediator[field] = req.body[field];
+      if (jsonData[field] !== undefined) {
+        mediator[field] = jsonData[field];
       }
     });
 
-    // Address update (JSON string)
-    if (req.body.address) {
-      mediator.address = JSON.parse(req.body.address);
+    // Address update
+    if (jsonData.address) {
+      try {
+        // If address is a string, parse it to validate, then stringify back for storage
+        // If address is already an object, stringify it for storage
+        let addressObj = typeof jsonData.address === 'string' ? JSON.parse(jsonData.address) : jsonData.address;
+        mediator.address = JSON.stringify(addressObj);
+      } catch (error) {
+        console.error('Error parsing address:', error);
+        // If parsing fails, store as empty object string
+        mediator.address = JSON.stringify({});
+      }
     }
 
     // Update updated_by and updated_at fields
@@ -147,12 +182,20 @@ exports.softDeleteMediator = async (req, res) => {
       });
     }
 
-    // Delete uploaded files if they exist
-    if (mediator.pan_upload && fs.existsSync(mediator.pan_upload)) {
-      fs.unlinkSync(mediator.pan_upload);
+    // Delete files from S3 if they exist
+    if (mediator.pan_upload) {
+      try {
+        await deleteFileFromS3(mediator.pan_upload);
+      } catch (error) {
+        console.error('Error deleting PAN file:', error);
+      }
     }
-    if (mediator.aadhar_upload && fs.existsSync(mediator.aadhar_upload)) {
-      fs.unlinkSync(mediator.aadhar_upload);
+    if (mediator.aadhar_upload) {
+      try {
+        await deleteFileFromS3(mediator.aadhar_upload);
+      } catch (error) {
+        console.error('Error deleting Aadhar file:', error);
+      }
     }
 
     // Permanently delete the record

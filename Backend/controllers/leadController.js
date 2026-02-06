@@ -4,6 +4,7 @@ const Lead = require("../models/Lead").default;
 const LeadHistory = require("../models/LeadHistory");
 const Call = require("../models/Call");
 const { calculateLeadYield } = require("../utils/leadYieldCalculator");
+const { uploadFileToS3, deleteFileFromS3 } = require("../config/s3");
 
 // Helper function to calculate yields
 // const calculateYields = (leadData, userId) => {
@@ -169,27 +170,39 @@ exports.createLead = async (req, res) => {
 
       callTime,
 
+      fmbSketchPath,
+
+      pattaChittaPath,
+
       ...restLeadData
 
     } = leadData;
 
 console.log("ln176",leadData)
 
-    // file paths
+    // Handle file uploads to S3
+    let uploadedFmbSketchPath = fmbSketchPath;
+    let uploadedPattaChittaPath = pattaChittaPath;
+    
+    try {
+      if (req.files?.fmb_sketch?.[0]) {
+        uploadedFmbSketchPath = await uploadFileToS3(req.files.fmb_sketch[0], 'lead-docs/fmb-sketch');
+      }
+      
+      if (req.files?.patta_chitta?.[0]) {
+        uploadedPattaChittaPath = await uploadFileToS3(req.files.patta_chitta[0], 'lead-docs/patta-chitta');
+      }
+    } catch (error) {
+      console.error('Error uploading files to S3:', error);
+      return res.status(500).json({
+        message: "File upload failed",
+        error: error.message
+      });
+    }
 
-    const fmbSketchPath =
-
-      req.files?.fmb_sketch?.[0]?.path || "";
 
 
-
-    const pattaChittaPath =
-
-      req.files?.patta_chitta?.[0]?.path || "";
-
-
-
-    // 🧾 checklist
+    // checklist
 
     const formattedCheckListPage = Array.isArray(checkListPage)
 
@@ -197,9 +210,9 @@ console.log("ln176",leadData)
 
         ...item,
 
-        fmbSketchPath,
+        fmbSketchPath: uploadedFmbSketchPath,
 
-        pattaChittaPath
+        pattaChittaPath: uploadedPattaChittaPath
 
       }))
 
@@ -401,6 +414,8 @@ console.log("ln176",leadData)
       lead_stage: lead_stage,
       currentRole: currentRole,
       created_by: createdBy,
+      fmbSketchPath: uploadedFmbSketchPath,
+      pattaChittaPath: uploadedPattaChittaPath,
       // yields: yieldsToStore,
       yieldCalculation: yieldCalculationPlain
     };
@@ -530,6 +545,26 @@ exports.updateLead = async (req, res) => {
     }
 
     const { leadId } = req.params;
+
+    // Handle file uploads to S3
+    let fmbSketchPath = "";
+    let pattaChittaPath = "";
+
+    try {
+      if (req.files?.fmb_sketch?.[0]) {
+        fmbSketchPath = await uploadFileToS3(req.files.fmb_sketch[0], 'lead-docs/fmb-sketch');
+      }
+      
+      if (req.files?.patta_chitta?.[0]) {
+        pattaChittaPath = await uploadFileToS3(req.files.patta_chitta[0], 'lead-docs/patta-chitta');
+      }
+    } catch (error) {
+      console.error('Error uploading files to S3:', error);
+      return res.status(500).json({
+        message: "File upload failed",
+        error: error.message
+      });
+    }
 
     let updateData = typeof req.body.data === "string"
       ? JSON.parse(req.body.data || "{}")
