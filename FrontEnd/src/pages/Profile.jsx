@@ -21,7 +21,7 @@ function Profile() {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [editForm, setEditForm] = useState({
     name: profile.name || '',
-    phone: profile.phone_number || ''
+    phone_number: profile.phone_number || ''
   });
 
   useEffect(() => {
@@ -29,7 +29,7 @@ function Profile() {
       setProfile(user);
       setEditForm({
         name: user.name || '',
-        phone: user.phone_number || ''
+        phone_number: user.phone_number || ''
       });
     }
   }, [user]);
@@ -52,7 +52,7 @@ function Profile() {
         const updatedProfile = {
           ...profile,
           name: editForm.name,
-          phone_number: editForm.phone,
+          phone_number: editForm.phone_number,
           // Preserve the id field from the original profile
           id: profile.id || profile.user_id || profile._id
         };
@@ -61,7 +61,7 @@ function Profile() {
         // Update the edit form with the new values
         setEditForm({
           name: editForm.name,
-          phone: editForm.phone
+          phone_number: editForm.phone_number
         });
       }
 
@@ -202,8 +202,8 @@ function Profile() {
                       <div className="space-y-2">
                         <PhoneInput
                           label="Phone Number"
-                          value={editForm.phone}
-                          onChange={(value) => setEditForm({ ...editForm, phone: value })}
+                          value={editForm.phone_number}
+                          onChange={(value) => setEditForm({ ...editForm, phone_number: value })}
                           placeholder="Enter your phone number"
                           required={false}
                           showValidation={true}
