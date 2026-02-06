@@ -5,7 +5,16 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Search, Plus, Edit, Trash2, Eye, MoreVertical, RefreshCw, ChevronLeft, X } from "lucide-react";
 import { useUsers } from "../context/UsersContext";
 import { useMaster } from "../context/Mastercontext";
@@ -157,9 +166,9 @@ function Users() {
     if (searchTerm) {
       filtered = filtered.filter(
         (user) =>
-          user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          (user.phone_number && user.phone_number.toLowerCase().includes(searchTerm.toLowerCase()))
+          user.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          user.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          (user.phone_number && String(user.phone_number).toLowerCase().includes(searchTerm.toLowerCase()))
       );
     }
 
@@ -387,171 +396,146 @@ function Users() {
             <Card className="bg-white shadow-sm">
               {/* Filters */}
               <div className="p-6 border-b flex flex-wrap gap-4 items-center">
-                <div className="relative flex-1 min-w-[250px]">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Input
-                        placeholder="Search users..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className={`pl-10 border-gray-300 ${fromDate || toDate ? 'w-[600px]' : ''}`}
-                        style={fromDate || toDate ? {} : {width: "600px"}}
-                      />
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      Search by name, email, or phone number
-                    </TooltipContent>
-                  </Tooltip>
+                <div className="relative flex-1 min-w-62.5">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
+                  <Input
+                    placeholder="Search users..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10 border-gray-300"
+                  />
                 </div>
 
+                {/* Location Filter */}
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">Location:</Label>
-                  <select
+                  <Select
                     value={locationFilter}
-                    onChange={(e) => setLocationFilter(e.target.value)}
-                    className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                    onValueChange={(value) => {
+                      setLocationFilter(value);
+                      setCurrentPage(1);
+                    }}
                   >
-                    <option value="all">All Locations</option>
-                    {uniqueLocations.map((location) => (
-                      <option key={location} value={location}>
-                        {location}
-                      </option>
-                    ))}
-                  </select>
+                    <SelectTrigger className="w-[150px] border-gray-300">
+                      <SelectValue placeholder="Select location" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-white border border-gray-200 shadow-lg">
+                      <SelectItem value="all">All Locations</SelectItem>
+                      {uniqueLocations.map((location) => (
+                        <SelectItem key={location} value={location}>
+                          {location}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Input
-                        type="date"
-                        value={fromDate}
-                        onChange={(e) => setFromDate(e.target.value)}
-                        className="w-[150px] border-gray-300"
-                        max={toDate || new Date().toISOString().split('T')[0]} // Prevent future dates and ensure From <= To
-                      />
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      Filter users created from this date
-                    </TooltipContent>
-                  </Tooltip>
+                  <Input
+                    type="date"
+                    value={fromDate}
+                    onChange={(e) => {
+                      setFromDate(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                    className="w-37.5 border-gray-300"
+                    max={toDate || new Date().toISOString().split('T')[0]}
+                  />
                 </div>
              
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">To:</Label>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Input
-                        type="date"
-                        value={toDate}
-                        onChange={(e) => setToDate(e.target.value)}
-                        className="w-[150px] border-gray-300"
-                        min={fromDate} // Ensure To >= From
-                        max={new Date().toISOString().split('T')[0]} // Prevent future dates
-                      />
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      Filter users created up to this date
-                    </TooltipContent>
-                  </Tooltip>
+                  <Input
+                    type="date"
+                    value={toDate}
+                    onChange={(e) => {
+                      setToDate(e.target.value);
+                      setCurrentPage(1);
+                    }}
+                    className="w-37.5 border-gray-300"
+                    min={fromDate}
+                    max={new Date().toISOString().split('T')[0]}
+                  />
                 </div>
 
                 {/* Clear Date Filters Button */}
                 {(fromDate || toDate) && (
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
-                        onClick={() => {
-                          setFromDate("");
-                          setToDate("");
-                        }}
-                        disabled={loading}
-                        className="text-gray-600 border-gray-300"
-                      >
-                        <X className="h-4 w-4 mr-1" />
-                        Clear Dates
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      Clear all date filters
-                    </TooltipContent>
-                  </Tooltip>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => {
+                      setFromDate("");
+                      setToDate("");
+                      setCurrentPage(1);
+                    }}
+                    className="text-gray-600 border-gray-300"
+                  >
+                    <X className="h-4 w-4 mr-1" />
+                    Clear Dates
+                  </Button>
                 )}
-
-               
-
-               
               </div>
 
               {/* Table */}
               <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b bg-gray-50">
-                      {/* <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        ID
-                      </th> */}
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <Table className="w-full">
+                  <TableHeader>
+                    <TableRow className="border-b bg-gray-50">
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Name
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Role
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Phone
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Email
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Location
-                      </th>
-                      <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Status
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Registered Date
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Action
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody className="bg-white divide-y divide-gray-200">
                     {paginatedUsers.map((user) => (
-                      <tr
+                      <TableRow
                         key={user.user_id}
                         className="hover:bg-gray-50 transition-colors"
                       >
-                        {/* <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                          {user.user_id}
-                        </td> */}
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                           {user.name}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm">
+                        </TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm">
                           <span
-                            className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${getCategoryColor(
+                            className={`inline-flex px-2 sm:px-3 py-1 rounded-full text-xs font-medium ${getCategoryColor(
                               user.role
                             )} capitalize`}
                           >
                             {user.role}
                           </span>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                        </TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                           {user.phone_number}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                        </TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                           {user.email}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                        </TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                           {user.location || 'N/A'}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm">
+                        </TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm">
                           <div className="flex items-center justify-center gap-3">
                             <Tooltip>
                               <TooltipTrigger asChild>
@@ -601,15 +585,15 @@ function Users() {
                               </TooltipContent>
                             </Tooltip>
                           </div>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                        </TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                           {user.created_at ? new Date(user.created_at).toLocaleDateString('en-US', { 
                             month: 'short', 
                             day: '2-digit', 
                             year: 'numeric' 
                           }) : '-'}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm">
+                        </TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm">
                           <DropdownMenu>
                             <Tooltip>
                               <TooltipTrigger asChild>
@@ -660,11 +644,11 @@ function Users() {
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
 
               {loading && (
@@ -933,11 +917,11 @@ function Users() {
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         onClick={() =>
-                          setFormData({ ...formData, role: "management_md_1st_level" })
+                          setFormData({ ...formData, role: "management" })
                         }
                         className="cursor-pointer"
                       >
-                        Management MD 1st Level
+                        Management
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>

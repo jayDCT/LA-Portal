@@ -107,6 +107,7 @@ function Topbar() {
     <header className="sticky top-0 z-30 h-16 border-b border-border bg-white shadow-sm">
       <div className="flex h-full items-center justify-between gap-4 px-4 sm:px-6">
         <div className="flex items-center gap-3">
+          {/* Mobile Menu Button */}
           <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
             <SheetTrigger asChild>
               <Button
@@ -115,16 +116,16 @@ function Topbar() {
                 className="md:hidden"
                 aria-label="Open navigation"
               >
-                <Menu />
+                <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="border-r border-indigo-700 bg-indigo-700 p-0 text-white">
+            <SheetContent side="left" className="border-r border-indigo-700 bg-indigo-700 p-0 text-white w-[280px]">
               <div className="flex h-16 items-center border-b border-indigo-600/60 px-4">
-                <Link to="/dashboard" className="text-sm font-semibold text-white">
-                  Casa LLA
+                <Link to="/pages/dashboard" className="text-sm font-semibold text-white" onClick={() => setMobileNavOpen(false)}>
+                  Land Lead Aggregation
                 </Link>
               </div>
-              {/* <nav className=" ms-5 px-3 py-4" aria-label="Primary">
+              <nav className="px-3 py-4" aria-label="Primary">
                 <div className="space-y-1">
                   {allNavItemsWithAccess
                     .filter((item) => !item.disabled) // Hide disabled items completely
@@ -150,15 +151,55 @@ function Topbar() {
                       );
                     })}
                 </div>
-              </nav> */}
+              </nav>
+              
+              {/* Documents Section */}
+              <div className="border-t border-indigo-600/60 px-3 py-4">
+                <div className="px-3 text-[11px] font-semibold tracking-wider text-white/80 mb-2">
+                  DOCUMENTS
+                </div>
+                <div className="space-y-1">
+                  <Link
+                    to="/pages/documents#policies"
+                    onClick={() => setMobileNavOpen(false)}
+                    className="group flex items-center gap-3 rounded-full px-3 py-2 text-sm font-medium text-white/90 hover:bg-indigo-500/15 hover:text-white transition-colors"
+                  >
+                    Policies
+                  </Link>
+                  <Link
+                    to="/pages/documents#cmda-master-plan"
+                    onClick={() => setMobileNavOpen(false)}
+                    className="group flex items-center gap-3 rounded-full px-3 py-2 text-sm font-medium text-white/90 hover:bg-indigo-500/15 hover:text-white transition-colors"
+                  >
+                    CMDA Master Plan
+                  </Link>
+                  <Link
+                    to="/pages/documents#wikimapia"
+                    onClick={() => setMobileNavOpen(false)}
+                    className="group flex items-center gap-3 rounded-full px-3 py-2 text-sm font-medium text-white/90 hover:bg-indigo-500/15 hover:text-white transition-colors"
+                  >
+                    Wikimapia
+                  </Link>
+                  <Link
+                    to="/pages/documents#guideline-value"
+                    onClick={() => setMobileNavOpen(false)}
+                    className="group flex items-center gap-3 rounded-full px-3 py-2 text-sm font-medium text-white/90 hover:bg-indigo-500/15 hover:text-white transition-colors"
+                  >
+                    Guideline Value
+                  </Link>
+                </div>
+              </div>
             </SheetContent>
           </Sheet>
 
-          {/* <div className="flex flex-col">
+          {/* Desktop Title - Hidden on mobile */}
+          {/* <div className="hidden md:block">
             <div className="text-base font-bold text-indigo-700">{title}</div>
-            <div className="hidden text-xs text-slate-500 sm:block">
-              Analytics dashboard
-            </div>
+          </div> */}
+
+          {/* Mobile Title - Visible only on mobile */}
+          {/* <div className="md:hidden">
+            <div className="text-base font-bold text-indigo-700">{title}</div>
           </div> */}
 
           <nav className="hidden md:flex items-center gap-1" aria-label="Primary">

@@ -1,7 +1,7 @@
 import { getToken, clearAllAuthData } from '../utils/authStorage';
 
-const API_BASE_URL = 'http://13.201.132.94:5000/api';
-// const API_BASE_URL = 'http://localhost:5000/api';
+// const API_BASE_URL = 'http://13.201.132.94:5000/api';
+const API_BASE_URL = 'http://localhost:5000/api';
 const REQUEST_TIMEOUT = 30000; // 30 seconds
 const MAX_RETRIES = 2;
 
@@ -628,14 +628,14 @@ export const authAPI = {
 
 // Dashboard API
 export const dashboardAPI = {
-  // Get dashboard data with optional filters
   getDashboardData: async (filters = {}) => {
     const params = new URLSearchParams();
     
     // Add query parameters if provided
     if (filters.fromDate) params.append('fromDate', filters.fromDate);
     if (filters.toDate) params.append('toDate', filters.toDate);
-    
+    if (filters.userId) params.append('userId', filters.userId);
+    if (filters.role) params.append('role', filters.role);
     // Only add location parameter if it's not 'all' and not empty
     if (filters.location && filters.location !== 'all' && filters.location.trim() !== '') {
       params.append('location', filters.location);
@@ -643,9 +643,7 @@ export const dashboardAPI = {
     
     const queryString = params.toString() ? `?${params}` : '';
     const response = await apiRequest(`/dashboard${queryString}`);
-    
-    // The API returns { data: {...} }
-    // We want to return the data object
+
     return response.data || response;
   },
 };

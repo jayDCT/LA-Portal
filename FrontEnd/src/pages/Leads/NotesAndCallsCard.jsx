@@ -1,0 +1,302 @@
+// Notes and Calls Card Component
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import { Label } from "@/components/ui/label"
+import { useState, useEffect, useMemo } from "react"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+
+// Helper to check if a date is today
+const isToday = (dateString) => {
+  if (!dateString) return false;
+  const date = new Date(dateString);
+  const today = new Date();
+  return date.toDateString() === today.toDateString();
+};
+
+// Helper to get current time values
+const getCurrentTimeValues = () => {
+  const now = new Date();
+  let hours = now.getHours();
+  const minutes = now.getMinutes();
+  const ampm = hours >= 12 ? 'PM' : 'AM';
+  hours = hours % 12;
+  hours = hours ? hours : 12;
+  return { hours, minutes, ampm };
+};
+
+// Convert 12h to 24h format
+const to24Hour = (hours, ampm) => {
+  let h = parseInt(hours, 10);
+  if (ampm === 'PM' && h !== 12) h += 12;
+  if (ampm === 'AM' && h === 12) h = 0;
+  return h;
+};
+
+// Format time to HH:MM
+const formatTime = (hours, minutes, ampm) => {
+  const h = to24Hour(hours, ampm);
+  return `${String(h).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+};
+
+export function NotesAndCallsCard({
+  formData,
+  viewMode,
+  errors,
+  calls,
+  handleChange,
+  handleCallChange
+}) {
+  // State to track current time for validation
+  const [currentTime, setCurrentTime] = useState(getCurrentTimeValues());
+  const [timeError, setTimeError] = useState("");
+  
+  // Parse formData.callTime into components
+  const parseTime = (timeString) => {
+    if (!timeString) return { hours: "12", minutes: "00", ampm: "AM" };
+    const [h, m] = timeString.split(':').map(Number);
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    const hours = h % 12 || 12;
+    return { hours: String(hours), minutes: String(m).padStart(2, '0'), ampm };
+  };
+  
+  const timeComponents = useMemo(() => parseTime(formData.callTime), [formData.callTime]);
+  
+  // Update current time every minute
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentTime(getCurrentTimeValues());
+    }, 60000);
+    return () => clearInterval(interval);
+  }, []);
+  
+  // Get max date (today) in YYYY-MM-DD format
+  const maxDate = new Date().toISOString().split('T')[0];
+  
+  // Check if a time is in the future (for today only)
+  const isFutureTime = (hours, minutes, ampm) => {
+    if (!isToday(formData.callDate)) return false;
+    const selectedHour24 = to24Hour(hours, ampm);
+    const currentHour24 = to24Hour(currentTime.hours, currentTime.ampm);
+    
+    if (selectedHour24 > currentHour24) return true;
+    if (selectedHour24 === currentHour24 && parseInt(minutes) > currentTime.minutes) return true;
+    return false;
+  };
+  
+  // Handle time component changes
+  const handleTimeChange = (component, value) => {
+    const newComponents = { ...timeComponents, [component]: value };
+    
+    // Check if new time is in the future
+    if (isFutureTime(newComponents.hours, newComponents.minutes, newComponents.ampm)) {
+      setTimeError("Cannot select future time");
+      return;
+    }
+    
+    setTimeError("");
+    const timeString = formatTime(newComponents.hours, newComponents.minutes, newComponents.ampm);
+    handleCallChange("callTime", timeString);
+  };
+  return (
+    <Card className="border-0 shadow-md bg-white mt-8 mb-8">
+      <CardHeader>
+        <CardTitle className="text-xl text-gray-800">Notes & Calls</CardTitle>
+        <CardDescription>Additional notes and call history</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        {/* Calls Section */}
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label className="text-gray-600">Call Date</Label>
+              {viewMode ? (
+                <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                  {calls?.length > 0 ?
+                    new Date(calls[0].created_at || calls[0].createdAt).toLocaleDateString('en-GB', {
+                      day: '2-digit',
+                      month: '2-digit',
+                      year: 'numeric'
+                    }) :
+                    (formData.callDate ? String(formData.callDate).slice(0, 10) : "-")
+                  }
+                </div>
+              ) : (
+                <div>
+                  <Input
+                    type="date"
+                    value={formData.callDate || ""}
+                    onChange={(e) => {
+                      const selectedDate = e.target.value;
+                      // Clear time if date is today and time is in future
+                      if (isToday(selectedDate) && formData.callTime) {
+                        const [hours, minutes] = formData.callTime.split(':').map(Number);
+                        const selectedDateTime = new Date();
+                        selectedDateTime.setHours(hours || 0, minutes || 0, 0, 0);
+                        if (selectedDateTime > new Date()) {
+                          handleCallChange("callTime", "");
+                        }
+                      }
+                      handleCallChange("callDate", selectedDate);
+                    }}
+                    max={maxDate}
+                    className={`bg-gray-50/50 ${errors.callDate ? "border-red-500" : ""}`}
+                    style={{
+                      // Additional styling for disabled future dates in calendar
+                      colorScheme: "light"
+                    }}
+                  />
+                  <style>{`
+                    input[type="date"]::-webkit-calendar-picker-indicator {
+                      filter: invert(0.4);
+                      cursor: pointer;
+                    }
+                    input[type="date"]:invalid {
+                      color: #9ca3af;
+                    }
+                  `}</style>
+                  {errors.callDate && (
+                    <p className="text-red-500 text-xs mt-1">{errors.callDate}</p>
+                  )}
+                </div>
+              )}
+            </div>
+            <div className="space-y-2">
+              <Label className="text-gray-600">Call Time</Label>
+              {viewMode ? (
+                <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                  {calls?.length > 0 ?
+                    new Date(calls[0].created_at || calls[0].createdAt).toLocaleTimeString() :
+                    (formData.callTime || "-")
+                  }
+                </div>
+              ) : (
+                <div className={`flex gap-2 ${!formData.callDate ? "opacity-50" : ""}`}>
+                  {/* Hours Dropdown */}
+                  <Select
+                    value={timeComponents.hours}
+                    onValueChange={(value) => handleTimeChange("hours", value)}
+                    disabled={!formData.callDate}
+                  >
+                    <SelectTrigger className="w-[70px] bg-gray-50/50">
+                      <SelectValue placeholder="HH" />
+                    </SelectTrigger>
+                    <SelectContent className="max-h-[200px] overflow-y-auto bg-white">
+                      {Array.from({ length: 12 }, (_, i) => i + 1).map((hour) => {
+                        const hourStr = String(hour);
+                        const isDisabled = isFutureTime(hourStr, timeComponents.minutes, timeComponents.ampm);
+                        return (
+                          <SelectItem 
+                            key={hour} 
+                            value={hourStr}
+                            disabled={isDisabled}
+                            className={isDisabled ? "opacity-40 cursor-not-allowed" : ""}
+                          >
+                            {hourStr}
+                          </SelectItem>
+                        );
+                      })}
+                    </SelectContent>
+                  </Select>
+                  
+                  <span className="flex items-center text-gray-400">:</span>
+                  
+                  {/* Minutes Dropdown */}
+                  <Select
+                    value={timeComponents.minutes}
+                    onValueChange={(value) => handleTimeChange("minutes", value)}
+                    disabled={!formData.callDate}
+                  >
+                    <SelectTrigger className="w-[70px] bg-gray-50/50">
+                      <SelectValue placeholder="MM" />
+                    </SelectTrigger>
+                    <SelectContent className="max-h-[200px] overflow-y-auto bg-white">
+                      {Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0')).map((minute) => {
+                        const isDisabled = isFutureTime(timeComponents.hours, minute, timeComponents.ampm);
+                        return (
+                          <SelectItem 
+                            key={minute} 
+                            value={minute}
+                            disabled={isDisabled}
+                            className={isDisabled ? "opacity-40 cursor-not-allowed" : ""}
+                          >
+                            {minute}
+                          </SelectItem>
+                        );
+                      })}
+                    </SelectContent>
+                  </Select>
+                  
+                  {/* AM/PM Dropdown */}
+                  <Select
+                    value={timeComponents.ampm}
+                    onValueChange={(value) => handleTimeChange("ampm", value)}
+                    disabled={!formData.callDate}
+                  >
+                    <SelectTrigger className="w-[70px] bg-gray-50/50">
+                      <SelectValue placeholder="AM/PM" />
+                    </SelectTrigger>
+                    <SelectContent className="max-h-[200px] overflow-y-auto bg-white">
+                      {['AM', 'PM'].map((ampm) => {
+                        const isDisabled = isFutureTime(timeComponents.hours, timeComponents.minutes, ampm);
+                        return (
+                          <SelectItem 
+                            key={ampm} 
+                            value={ampm}
+                            disabled={isDisabled}
+                            className={isDisabled ? "opacity-40 cursor-not-allowed" : ""}
+                          >
+                            {ampm}
+                          </SelectItem>
+                        );
+                      })}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+              {timeError && (
+                <p className="text-red-500 text-xs mt-1">{timeError}</p>
+              )}
+              {!formData.callDate && !viewMode && (
+                <p className="text-gray-400 text-xs mt-1">Please select a date first</p>
+              )}
+            </div>
+          </div>
+          <div className="space-y-2 mt-4">
+            <Label className="text-gray-600">Call Notes</Label>
+            {viewMode ? (
+              <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                {calls?.length > 0 ? (calls[0].note || "-") : (formData.callNotes || "-")}
+              </div>
+            ) : (
+              <Input
+                type="text"
+                value={formData.callNotes || ""}
+                onChange={(e) => handleCallChange("note", e.target.value)}
+                placeholder="Enter call notes..."
+                className="bg-gray-50/50"
+              />
+            )}
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <Label className="text-gray-700 font-medium">Remark</Label>
+          {viewMode ? (
+            <div className="p-3 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[100px] whitespace-pre-wrap">
+              {formData.remark || "-"}
+            </div>
+          ) : (
+            <Textarea
+              value={formData.remark}
+              onChange={(e) => handleChange("remark", e.target.value)}
+              rows={4}
+              placeholder="Add any additional context here..."
+              className="bg-gray-50 resize-y"
+            />
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  )
+}

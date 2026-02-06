@@ -157,7 +157,7 @@ function ChangePassword() {
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Current Password */}
               <div className="space-y-2">
-                <label className="block text-sm font-semibold text-gray-700">
+                <label className="block text-sm font-semibold text-white-500">
                   Current Password
                 </label>
                 <div className="relative">

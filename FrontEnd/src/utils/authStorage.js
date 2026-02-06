@@ -102,7 +102,7 @@ const setUserData = (userData) => {
  * @returns {string|null}
  */
 const getUserRole = () => {
-  return localStorage.getItem(USER_ROLE_KEY) || sessionStorage.getItem(USER_ROLE_KEY);
+  return localStorage.getItem(USER_ROLE_KEY) || sessionStorage.getItem(USER_ROLE_KEY) || localStorage.getItem("userRole") || sessionStorage.getItem("userRole");
 };
 
 /**

@@ -263,6 +263,19 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const updateUserProfile = (updatedData) => {
+    if (user) {
+      const updatedUser = { ...user, ...updatedData };
+      // Preserve the token when storing the session
+      storeAuthSession({ 
+        token: user.token, 
+        user: updatedUser, 
+        rememberMe: isRememberMeEnabled() 
+      });
+      setUser(updatedUser);
+    }
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -273,6 +286,7 @@ export const AuthProvider = ({ children }) => {
         register,
         logout,
         markPasswordChanged,
+        updateUserProfile,
         isFirstLogin,
         forcePasswordChange,
         isAuthenticated: Boolean(user?.token && !isTokenExpired(user.token)),

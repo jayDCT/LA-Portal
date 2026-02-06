@@ -11,9 +11,10 @@ import { useAuth } from "../context/AuthContext";
 import { usersAPI } from "../services/api";
 import PhoneInput from "@/components/ui/PhoneInput";
 import { formatDisplayDate } from "@/utils/dateUtils";
+import toast from "react-hot-toast";
 
 function Profile() {
-  const { user, loading } = useAuth();
+  const { user, loading, updateUserProfile } = useAuth();
   const navigate = useNavigate();
   const [profile, setProfile] = useState(user || {});
 
@@ -21,7 +22,7 @@ function Profile() {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [editForm, setEditForm] = useState({
     name: profile.name || '',
-    phone: profile.phone_number || ''
+    phone_number: profile.phone_number || ''
   });
 
   useEffect(() => {
@@ -29,7 +30,7 @@ function Profile() {
       setProfile(user);
       setEditForm({
         name: user.name || '',
-        phone: user.phone_number || ''
+        phone_number: user.phone_number || ''
       });
     }
   }, [user]);
@@ -38,9 +39,7 @@ function Profile() {
     try {
       // Use id, user_id or _id whichever is available
       const userId = profile.id || profile.user_id || profile._id;
-      
-      console.log('Profile object:', profile);
-      console.log('Extracted userId:', userId);
+
       
       if (!userId) {
         throw new Error('User ID not found in profile data');
@@ -54,24 +53,36 @@ function Profile() {
         const updatedProfile = {
           ...profile,
           name: editForm.name,
-          phone_number: editForm.phone,
+          phone_number: editForm.phone_number,
           // Preserve the id field from the original profile
           id: profile.id || profile.user_id || profile._id
         };
         setProfile(updatedProfile);
         
+        // Update the AuthContext and storage
+        updateUserProfile({
+          name: editForm.name,
+          phone_number: editForm.phone_number
+        });
+        
         // Update the edit form with the new values
         setEditForm({
           name: editForm.name,
-          phone: editForm.phone
+          phone_number: editForm.phone_number
         });
       }
 
       setIsEditDialogOpen(false);
-      alert("Profile updated successfully!");
+      toast.success("Profile updated successfully!", {
+        duration: 3000,
+        position: "top-right",
+      });
     } catch (error) {
       console.error('Error updating profile:', error);
-      alert("Failed to update profile: " + error.message);
+      toast.error(error.message || "Failed to update profile", {
+        duration: 4000,
+        position: "top-right",
+      });
     }
   };
 
@@ -126,7 +137,7 @@ function Profile() {
           <div>
             
             <h1 className="text-2xl font-bold text-indigo-600 tracking-tight">
-            Profile Settings
+            Profile 
                   </h1>
             <p className="text-gray-600 mt-1">Manage your account information and security settings</p>
           </div>
@@ -156,7 +167,7 @@ function Profile() {
                   </button> */}
                 </div>
                 <div className="pb-2 mb-5">
-                  <h2 className="text-2xl font-bold text-white-900">{profile.name.toUpperCase()  || 'Unknown User'}</h2>
+                  <h2 className="text-2xl font-bold text-white">{profile.name.toUpperCase()  || 'Unknown User'}</h2>
                   {/* <p className="text-gray-600 mt-1">{profile.email || 'No email available'}</p> */}
                   <div className="flex flex-wrap gap-2 mt-3">
                     <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border ${getRoleColor(profile.role)}`}>
@@ -189,7 +200,7 @@ function Profile() {
                   </DialogTrigger>
                   <DialogContent className="bg-white sm:max-w-160">
                     <DialogHeader>
-                      <DialogTitle className="text-xl font-semibold">Edit Profile Information</DialogTitle>
+                      <DialogTitle className="text-indigo-600 font-semibold">Edit Profile </DialogTitle>
                     </DialogHeader>
                     <div className="space-y-4 py-4">
                       <div className="space-y-2">
@@ -204,8 +215,8 @@ function Profile() {
                       <div className="space-y-2">
                         <PhoneInput
                           label="Phone Number"
-                          value={editForm.phone}
-                          onChange={(value) => setEditForm({ ...editForm, phone: value })}
+                          value={editForm.phone_number}
+                          onChange={(value) => setEditForm({ ...editForm, phone_number: value })}
                           placeholder="Enter your phone number"
                           required={false}
                           showValidation={true}

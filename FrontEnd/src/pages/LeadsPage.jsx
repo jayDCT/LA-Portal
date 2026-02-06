@@ -1,3 +1,4 @@
+
 //Leads table
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
@@ -5,6 +6,14 @@ import { Label } from "@/components/ui/label";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,16 +31,17 @@ import {
   Check,
   X,
   AlertCircle,
-  AlertTriangle
+  AlertTriangle,
+  Download
 } from "lucide-react";
 // import LeadStepper from "@/components/ui/LeadStepper"
-import Leads from "./Leads"
+import Leads from "./Leads/index"
 import { callsAPI, locationsAPI } from "../services/api"
 import { useLeads } from "../context/LeadsContext.jsx"
 import { getUserRole } from "../utils/authStorage"
 import toast from "react-hot-toast"
 import { formatDateWithFallback, formatCallDate } from "@/utils/dateUtils";
-
+ 
 export default function LeadsPage() {
   const [open, setOpen] = useState(false);
   const [selectedLead, setSelectedLead] = useState(null);
@@ -45,7 +55,7 @@ export default function LeadsPage() {
   const [locations, setLocations] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;//working correctly
-  
+ 
   // Simple delete modal state
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [leadToDelete, setLeadToDelete] = useState(null);
@@ -54,24 +64,24 @@ export default function LeadsPage() {
  
   const [currentStep, setCurrentStep] = useState(1)
   const [isFetchingLead, setIsFetchingLead] = useState(false)
-  
+ 
   // Check if current user can create leads
   const currentUserRole = getUserRole()
   const canCreateLead = currentUserRole === 'admin' || currentUserRole === 'tele_caller'
-  
+ 
   const leadComments = [
     selectedLead?.remark,
     selectedLead?.comment,
   ]
     .map((v) => (typeof v === "string" ? v.trim() : ""))
     .filter((text) => Boolean(text))
-
+ 
   useEffect(() => {
     const loadLeads = async () => {
       // const loadingToast = toast.loading('Loading leads...');
       try {
         await fetchLeads();
-        // toast.success('Leads loaded', { 
+        // toast.success('Leads loaded', {
         //   id: loadingToast,
         //   icon: <Check className="w-5 h-5 text-green-500" />,
         //   duration: 2000
@@ -79,18 +89,18 @@ export default function LeadsPage() {
       } catch (err) {
         console.error('Failed to load leads:', err);
         const errorMessage = err.response?.data?.message || 'Could not load leads. Please try again.';
-        
-        // toast.error(errorMessage, { 
+       
+        // toast.error(errorMessage, {
         //   id: loadingToast,
         //   icon: <AlertCircle className="w-5 h-5 text-red-500" />,
         //   duration: 5000
         // });
       }
     };
-    
+   
     loadLeads();
   }, [])
-
+ 
   // Fetch locations
   useEffect(() => {
     const fetchLocations = async () => {
@@ -101,10 +111,10 @@ export default function LeadsPage() {
         console.error('Failed to fetch locations:', error);
       }
     };
-    
+   
     fetchLocations();
   }, [])
-
+ 
   // Update currentStep when selectedLead changes, based on assignedTo
   useEffect(() => {
     const getStepFromAssignedTo = (lead) => {
@@ -114,8 +124,8 @@ export default function LeadsPage() {
           'land_executive': 2,
           'analytics_team': 3,
           'feasibility_team': 4,
-          'field_study_product_team': 5,
-          'management_md_1st_level': 6,
+          'field_study': 5,
+          'management': 6,
           'l1_md': 7,
           'cmo_cro': 8,
           'legal': 9,
@@ -123,7 +133,7 @@ export default function LeadsPage() {
           'finance': 11,
           'admin': 12
         }
-        
+       
         const stepNumber = roleToStepMap[lead.assignedTo]
         if (stepNumber) {
           return stepNumber
@@ -131,7 +141,7 @@ export default function LeadsPage() {
       }
       return 1 // Default to step 1
     }
-
+ 
     if (selectedLead) {
       setCurrentStep(getStepFromAssignedTo(selectedLead))
     } else if (viewLead) {
@@ -141,14 +151,14 @@ export default function LeadsPage() {
       setCurrentStep(1)
     }
   }, [selectedLead, viewLead])
-
+ 
   const handleCreate = () => {
     setSelectedLead(null);
     setViewLead(null);
     setCalls([]); // Clear call history for new lead
     setOpen(true);
   };
-
+ 
   const handleEdit = async (lead) => {
     setIsFetchingLead(true);
     try {
@@ -164,7 +174,7 @@ export default function LeadsPage() {
         return c.leadId === (lead._id || lead.id);
       });
       setCalls(filteredCalls);
-      toast.success('Lead loaded for editing', { 
+      toast.success('Lead loaded for editing', {
         id: loadingToast,
         icon: '✏️',
         duration: 2000
@@ -172,7 +182,7 @@ export default function LeadsPage() {
     } catch (err) {
       console.error('Failed to fetch lead details:', err);
       const errorMessage = err.response?.data?.message || 'Failed to load lead details. Please try again.';
-      toast.error(errorMessage, { 
+      toast.error(errorMessage, {
         icon: <AlertCircle className="w-5 h-5 text-red-500" />,
         duration: 5000
       });
@@ -180,53 +190,327 @@ export default function LeadsPage() {
       setIsFetchingLead(false);
     }
   };
-
+ 
   const handleLeadSubmit = async (leadPayload, files = {}) => {
     const isUpdate = !!selectedLead;
     // const loadingToast = toast.loading(isUpdate ? 'Updating lead...' : 'Creating lead...');
-    
-    
+   
+   
     // Close the form and refresh leads
     setOpen(false);
     fetchLeads();
   };
-
+ 
   const handleDeleteLead = (lead) => {
     setLeadToDelete(lead);
     setDeleteModalOpen(true);
   };
-
+ 
   const handleConfirmDelete = async () => {
     if (!leadToDelete) return;
-  
+ 
     try {
       const loadingToast = toast.loading('Deleting lead...');
-      
+     
       await deleteLead(leadToDelete._id || leadToDelete.id);
-      
-      toast.success('Lead deleted successfully', { 
+     
+      toast.success('Lead deleted successfully', {
         id: loadingToast,
         icon: <Check className="w-5 h-5 text-green-500" />,
         duration: 3000
       });
-      
+     
       setDeleteModalOpen(false);
       setLeadToDelete(null);
       fetchLeads();
     } catch (err) {
       console.error("Failed to delete lead:", err);
       const errorMessage = err.response?.data?.message || 'Could not delete lead. Please try again.';
-      
-      toast.error(errorMessage, { 
+     
+      toast.error(errorMessage, {
         icon: <X className="w-5 h-5 text-red-500" />,
         duration: 5000
       });
     }
   };
-
+ 
   const handleCancelDelete = () => {
     setDeleteModalOpen(false);
     setLeadToDelete(null);
+  };
+ 
+  // CSV Download Function
+  const handleDownloadCSV = () => {
+    try {
+      // Define comprehensive CSV headers - all possible fields
+      const headers = [
+        'ID',
+        'Lead Type',
+        'Mediator/Owner Name',
+        'Contact Number',
+        'Location',
+        'Zone',
+        'Area',
+        'Area Value',
+        'Area Unit',
+        'Land Name',
+        'Source Category',
+        'Source',
+        'Extent',
+        'Unit',
+        'Property Type',
+        'FSI',
+        'ASP',
+        'Revenue',
+        'Transaction Type',
+        'Rate',
+        'Builder Share',
+        'Refundable',
+        'Non-Refundable',
+        'Landmark',
+        'Frontage',
+        'Road Width',
+        'SSPDE',
+        'Lead Status',
+        'Lead Stage',
+        'Remark',
+        'Yield %',
+        'Assigned To',
+        'Assigned User',
+        'Inquired By',
+        'L1 Qualification',
+        'Director SV Status',
+        'Registered Date',
+        'Last Updated',
+        // Competitor Analysis
+        'Competitor Developer Name',
+        'Competitor Project Name',
+        'Competitor Product Type',
+        'Competitor Location',
+        'Competitor Plot Size',
+        'Competitor Land Extent',
+        'Competitor Price Range',
+        'Competitor Approx Price',
+        'Competitor Approx Price/Cent',
+        'Competitor Total Units',
+        'Competitor Key Amenities',
+        'Competitor USP',
+        // Site Visit Checklist
+        'Check Land Location',
+        'Check Land Extent',
+        'Check Land Zone',
+        'Check Land Classification',
+        'Check Google Pin',
+        'Check Approach Road Width',
+        'Check Soil Type',
+        'Check Selling Price',
+        'Check Guideline Value',
+        'Check Location Selling Price',
+        'Check Marketing Price',
+        'Check Road Width',
+        'Check Total Saleable Area',
+        'Check Owner Name',
+        'Check Consultant Name',
+        'Check Notes',
+        'Check Projects',
+        'Check Google Location',
+        // Checkboxes
+        'EB Line',
+        'Quarry/Crusher',
+        'Govt Land Acquisition',
+        'Railway Track NOC',
+        'Bank Issues',
+        'Dumpyard/Quarry',
+        'Waterbody Nearby',
+        'Nearby HT Line',
+        'Temple Land',
+        'Future Govt Projects',
+        'Farm Land',
+        'Land Cleaning',
+        'Sub Division',
+        'Soil Test',
+        'Water List',
+        'FMB Sketch',
+        'Patta/Chitta'
+      ];
+ 
+      // Convert leads data to CSV rows with all fields
+      const csvRows = filteredLeads.map(lead => {
+        // Handle area field - it might be an object with value and unit
+        let areaValue = '';
+        let areaValueOnly = '';
+        let areaUnitOnly = '';
+       
+        if (lead.area) {
+          if (typeof lead.area === 'object') {
+            areaValueOnly = lead.area.value || lead.areaValue || '';
+            areaUnitOnly = lead.area.unit || lead.areaUnit || '';
+            areaValue = areaValueOnly && areaUnitOnly ? `${areaValueOnly} ${areaUnitOnly}` : areaValueOnly || '';
+          } else {
+            areaValue = String(lead.area);
+          }
+        } else {
+          areaValueOnly = lead.areaValue || '';
+          areaUnitOnly = lead.areaUnit || '';
+          areaValue = areaValueOnly && areaUnitOnly ? `${areaValueOnly} ${areaUnitOnly}` : areaValueOnly || '';
+        }
+ 
+        // Handle assignedTo - might be an array or string
+        let assignedToRole = '';
+        let assignedToUser = '';
+        if (Array.isArray(lead.assignedTo) && lead.assignedTo.length > 0) {
+          assignedToRole = lead.assignedTo[0].role || '';
+          assignedToUser = lead.assignedTo[0].user_id || lead.assignedTo[0].userName || '';
+        } else if (typeof lead.assignedTo === 'string') {
+          assignedToRole = lead.assignedTo;
+        }
+ 
+        // Get competitor analysis data
+        const competitor = Array.isArray(lead.competitorAnalysis) && lead.competitorAnalysis.length > 0
+          ? lead.competitorAnalysis[0]
+          : {};
+ 
+        // Get checklist data
+        const checklist = Array.isArray(lead.checkListPage) && lead.checkListPage.length > 0
+          ? lead.checkListPage[0]
+          : {};
+ 
+        // Helper function to convert Yes/No to readable format
+        const formatYesNo = (value) => {
+          if (!value) return '';
+          return String(value).toLowerCase() === 'yes' ? 'Yes' : 'No';
+        };
+ 
+        return [
+          lead.lead_id || lead.id || '',
+          lead.leadType || lead.lead_type || '',
+          lead.mediatorName || lead.landName || '',
+          lead.contactNumber || '',
+          lead.location || '',
+          lead.zone || '',
+          areaValue,
+          areaValueOnly,
+          areaUnitOnly,
+          lead.landName || '',
+          lead.sourceCategory || '',
+          lead.source || '',
+          lead.extent || '',
+          lead.unit || '',
+          lead.propertyType || '',
+          lead.fsi || '',
+          lead.asp || '',
+          lead.revenue || '',
+          lead.transactionType || '',
+          lead.rate || '',
+          lead.builderShare || '',
+          lead.refundable || '',
+          lead.nonRefundable || '',
+          lead.landmark || '',
+          lead.frontage || '',
+          lead.roadWidth || '',
+          lead.sspde || '',
+          lead.lead_status || lead.leadStatus || '',
+          lead.lead_stage || '',
+          lead.remark || lead.comment || '',
+          lead.yield || (lead.yieldCalculation?.yieldPercentage ? (lead.yieldCalculation.yieldPercentage * 100).toFixed(2) : ''),
+          assignedToRole,
+          assignedToUser,
+          lead.inquiredBy || '',
+          lead.L1_Qualification || '',
+          lead.directorSVStatus || '',
+          lead.registeredDate || formatDateWithFallback(lead.created_at || lead.createdAt),
+          formatDateWithFallback(lead.updated_at || lead.updatedAt),
+          // Competitor Analysis
+          competitor.developerName || '',
+          competitor.projectName || '',
+          competitor.productType || '',
+          competitor.location || '',
+          competitor.plotUnitSize || '',
+          competitor.landExtent || '',
+          competitor.priceRange || '',
+          competitor.approxPrice || '',
+          competitor.approxPriceCent || '',
+          competitor.totalPlotsUnits || '',
+          Array.isArray(competitor.keyAmenities) ? competitor.keyAmenities.join('; ') : (competitor.keyAmenities || ''),
+          competitor.uspPositioning || '',
+          // Site Visit Checklist
+          checklist.landLocation || '',
+          checklist.landExtent || '',
+          checklist.landZone || '',
+          checklist.classificationOfLand || '',
+          checklist.googlePin || '',
+          checklist.approachRoadWidth || '',
+          checklist.soilType || '',
+          checklist.sellingPrice || '',
+          checklist.guidelineValue || '',
+          checklist.locationSellingPrice || '',
+          checklist.marketingPrice || '',
+          checklist.roadWidth || '',
+          checklist.totalSaleableArea || '',
+          checklist.ownerName || '',
+          checklist.consultantName || '',
+          checklist.notes || '',
+          checklist.projects || '',
+          checklist.googleLocation || '',
+          // Checkboxes
+          formatYesNo(checklist.ebLine),
+          formatYesNo(checklist.quarryCrusher),
+          formatYesNo(checklist.govtLandAcquisition),
+          formatYesNo(checklist.railwayTrackNoc),
+          formatYesNo(checklist.bankIssues),
+          formatYesNo(checklist.dumpyardQuarryCheck),
+          formatYesNo(checklist.waterbodyNearby),
+          formatYesNo(checklist.nearbyHtLine),
+          formatYesNo(checklist.templeLand),
+          formatYesNo(checklist.futureGovtProjects),
+          formatYesNo(checklist.farmLand),
+          formatYesNo(checklist.landCleaning),
+          formatYesNo(checklist.subDivision),
+          formatYesNo(checklist.soilTest),
+          formatYesNo(checklist.waterList),
+          checklist.fmbSketchPath ? 'Yes' : '',
+          checklist.pattaChittaPath ? 'Yes' : ''
+        ];
+      });
+ 
+      // Combine headers and rows
+      const csvContent = [
+        headers.join(','),
+        ...csvRows.map(row =>
+          row.map(cell => {
+            // Escape cells containing commas, quotes, or newlines
+            const cellStr = String(cell).replace(/"/g, '""');
+            return cellStr.includes(',') || cellStr.includes('"') || cellStr.includes('\n')
+              ? `"${cellStr}"`
+              : cellStr;
+          }).join(',')
+        )
+      ].join('\n');
+ 
+      // Create blob and download
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+     
+      link.setAttribute('href', url);
+      link.setAttribute('download', `leads_${new Date().toISOString().split('T')[0]}.csv`);
+      link.style.visibility = 'hidden';
+     
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+     
+      toast.success('CSV downloaded successfully', {
+        icon: <Download className="w-5 h-5 text-green-500" />,
+        duration: 2000
+      });
+    } catch (error) {
+      console.error('Failed to download CSV:', error);
+      toast.error('Failed to download CSV. Please try again.', {
+        icon: <AlertCircle className="w-5 h-5 text-red-500" />,
+        duration: 3000
+      });
+    }
   };
  
   const handleView = async (lead) => {
@@ -244,7 +528,7 @@ export default function LeadsPage() {
         return c.leadId === (lead._id || lead.id);
       });
       setCalls(filteredCalls);
-      toast.success('Viewing lead details', { 
+      toast.success('Viewing lead details', {
         id: loadingToast,
         icon: '👁️',
         duration: 2000
@@ -252,7 +536,7 @@ export default function LeadsPage() {
     } catch (err) {
       console.error('Failed to fetch lead details:', err);
       const errorMessage = err.response?.data?.message || 'Failed to load lead details. Please try again.';
-      toast.error(errorMessage, { 
+      toast.error(errorMessage, {
         icon: <AlertCircle className="w-5 h-5 text-red-500" />,
         duration: 5000
       });
@@ -260,13 +544,13 @@ export default function LeadsPage() {
       setIsFetchingLead(false);
     }
   };
-
+ 
   const normalizedLeads = (Array.isArray(leads) ? leads : []).map((lead) => {
     const registeredDate =
       lead.created_at || lead.createdAt || lead.registeredDate
         ? formatDateWithFallback(lead.created_at || lead.createdAt || lead.registeredDate)
         : "N/A";
-
+ 
     return {
       ...lead,
       // Map API fields to table fields
@@ -276,37 +560,37 @@ export default function LeadsPage() {
       registeredDate,
     };
   });
-
+ 
   // Get unique locations from leads data
   const uniqueLeadLocations = [...new Set(
     normalizedLeads
       .map(lead => lead.location)
       .filter(location => location && location.trim() !== "")
   )].sort();
-
+ 
   // Filter and paginate leads
   const filteredLeads = normalizedLeads.filter((lead) => {
-    const matchesSearch = !searchTerm || 
+    const matchesSearch = !searchTerm ||
       lead.mediatorName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       lead.landName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       lead.contactNumber?.includes(searchTerm) ||
       lead.location?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       lead.zone?.toLowerCase().includes(searchTerm.toLowerCase());
-
+ 
     // Location filtering
     const matchesLocation = selectedLocation === "all" || lead.location === selectedLocation;
-
+ 
     // Enhanced date filtering with better error handling
     let matchesDateFrom = true;
     let matchesDateTo = true;
-    
+   
     if (dateFrom || dateTo) {
       const leadDateStr = lead.created_at || lead.createdAt || lead.registeredDate;
-      
+     
       if (leadDateStr) {
         try {
           const leadDate = new Date(leadDateStr);
-          
+         
           // Check if the date is valid
           if (!isNaN(leadDate.getTime())) {
             if (dateFrom) {
@@ -314,7 +598,7 @@ export default function LeadsPage() {
               fromDate.setHours(0, 0, 0, 0); // Start of From date
               matchesDateFrom = leadDate >= fromDate;
             }
-            
+           
             if (dateTo) {
               const toDate = new Date(dateTo);
               toDate.setHours(23, 59, 59, 999); // End of To date
@@ -337,22 +621,22 @@ export default function LeadsPage() {
         matchesDateTo = false;
       }
     }
-
+ 
     return matchesSearch && matchesLocation && matchesDateFrom && matchesDateTo;
   });
-
+ 
   const totalPages = Math.ceil(filteredLeads.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
   const paginatedLeads = filteredLeads.slice(startIndex, endIndex);
-
+ 
   // Main component return
   return (
     <div>
     {(open || isViewMode) ? (
-      <div className="min-h-screen bg-gray-50 p-4">
+      <div className="min-h-screen bg-gray-50 p-2 sm:p-4">
         {/* Lead Stepper - Full Width Outside Grid - Shows for both new and existing leads */}
-        <div className="bg-white rounded-t-lg shadow-md px-6 py-4 mb-0">
+        <div className="bg-white rounded-t-lg shadow-md px-3 sm:px-6 py-3 sm:py-4 mb-0">
           <Leads
             data={open ? selectedLead : viewLead}
             currentStep={currentStep}
@@ -361,7 +645,7 @@ export default function LeadsPage() {
           />
         </div>
         <div className="w-full">
-          <div className="bg-white rounded-lg shadow-md p-6 rounded-t-none">
+          <div className="bg-white rounded-lg shadow-md p-3 sm:p-6 rounded-t-none">
             <Leads
               data={open ? selectedLead : viewLead}
               viewMode={!open}
@@ -379,35 +663,35 @@ export default function LeadsPage() {
     ) : (
         /* Main page content when not editing or viewing */
         <div className="min-h-screen bg-gray-50">
-          <div className="bg-white border-b px-8 py-4">
-            <div className="flex items-center justify-between max-w-400 mx-auto">
-              <div>
-                <h1 className="text-2xl font-semibold text-indigo-700">Leads</h1>
-                <p className="text-sm text-gray-500 mt-1">Leads list · Last updated today</p>
+          <div className="bg-white border-b px-4 sm:px-8 py-3 sm:py-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between max-w-400 mx-auto gap-3 sm:gap-0">
+              <div className="w-full sm:w-auto">
+                <h1 className="text-xl sm:text-2xl font-semibold text-indigo-700">Leads</h1>
+                <p className="text-xs sm:text-sm text-gray-500 mt-1">Leads list · Last updated today</p>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
                 <Button 
                   variant="ghost" 
-                  className="text-gray-700" 
+                  className="text-gray-700 flex-1 sm:flex-initial text-sm sm:text-base" 
                   onClick={async () => {
                     // const loadingToast = toast.loading('Refreshing leads...');
                     try {
                       await fetchLeads();
-                      // toast.success('Leads refreshed', { 
+                      // toast.success('Leads refreshed', {
                       //   id: loadingToast,
                       //   icon: <Check className="w-5 h-5 text-green-500" />,
                       //   duration: 2000
                       // });
                     } catch (err) {
                       const errorMessage = err.response?.data?.message || 'Could not refresh leads. Please try again.';
-                      
-                      // toast.error(errorMessage, { 
+                     
+                      // toast.error(errorMessage, {
                       //   id: loadingToast,
                       //   icon: <AlertCircle className="w-5 h-5 text-red-500" />,
                       //   duration: 5000
                       // });
                     }
-                  }} 
+                  }}
                   disabled={loading}
                 >
                   {/* <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} /> */}
@@ -415,7 +699,7 @@ export default function LeadsPage() {
                 </Button>
                 {canCreateLead && (
                   <Button 
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white" 
+                    className="bg-indigo-600 hover:bg-indigo-700 text-white flex-1 sm:flex-initial text-sm sm:text-base" 
                     onClick={handleCreate}
                     title="Create new lead"
                   >
@@ -427,22 +711,24 @@ export default function LeadsPage() {
             </div>
           </div>
 
-          <div className="max-w-400 mx-auto px-8 py-6">
+          <div className="max-w-400 mx-auto px-4 sm:px-8 py-4 sm:py-6">
             <Card className="bg-white shadow-sm">
-              <div className="p-6 border-b flex flex-wrap gap-4 items-center">
-                <div className="relative flex-1 min-w-62.5">
+              <div className="p-3 sm:p-6 border-b flex flex-wrap gap-3 sm:gap-4 items-center">
+                <div className="relative flex-1 min-w-full sm:min-w-62.5">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
                   <Input
                     placeholder="Search leads..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 border-gray-300"
+                    className="pl-10 border-gray-300 text-sm sm:text-base"
                   />
                 </div>
-
+ 
+               
+ 
                 {/* Location Filter */}
-                <div className="flex items-center gap-2">
-                  <Label className="text-sm text-gray-600 whitespace-nowrap">Location:</Label>
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap">Location:</Label>
                   <Select
                     value={selectedLocation}
                     onValueChange={(value) => {
@@ -450,7 +736,7 @@ export default function LeadsPage() {
                       setCurrentPage(1); // Reset to first page when filter changes
                     }}
                   >
-                    <SelectTrigger className="w-[150px] border-gray-300">
+                    <SelectTrigger className="w-full sm:w-[150px] border-gray-300 text-sm sm:text-base">
                       <SelectValue placeholder="Select location" />
                     </SelectTrigger>
                     <SelectContent className="bg-white border border-gray-200 shadow-lg">
@@ -464,8 +750,8 @@ export default function LeadsPage() {
                   </Select>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap">From:</Label>
                   <Input 
                     type="date" 
                     value={dateFrom} 
@@ -473,13 +759,13 @@ export default function LeadsPage() {
                       setDateFrom(e.target.value);
                       setCurrentPage(1); // Reset to first page when filter changes
                     }} 
-                    className="w-37.5 border-gray-300" 
+                    className="w-full sm:w-37.5 border-gray-300 text-sm sm:text-base" 
                     max={dateTo || new Date().toISOString().split('T')[0]} // Prevent future dates and ensure From <= To
                   />
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <Label className="text-sm text-gray-600 whitespace-nowrap">To:</Label>
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap">To:</Label>
                   <Input 
                     type="date" 
                     value={dateTo} 
@@ -487,57 +773,66 @@ export default function LeadsPage() {
                       setDateTo(e.target.value);
                       setCurrentPage(1); // Reset to first page when filter changes
                     }} 
-                    className="w-37.5 border-gray-300" 
+                    className="w-full sm:w-37.5 border-gray-300 text-sm sm:text-base" 
                     min={dateFrom} // Ensure To >= From
                     max={new Date().toISOString().split('T')[0]} // Prevent future dates
                   />
                 </div>
-
+                 {/* CSV Download Button */}
+                 <Button
+                  variant="outline"
+                  onClick={handleDownloadCSV}
+                  disabled={filteredLeads.length === 0}
+                  className="hover:bg-indigo-50 w-full sm:w-auto text-sm sm:text-base"
+                  title="Download leads as CSV"
+                >
+                  <Download className="h-4 w-4 mr-0 sm:mr-0" />
+                  {/* <span className="sm:inline hidden">Download</span>x */}
+                </Button>
+ 
                 {/* Clear Date Filters Button */}
                 {(dateFrom || dateTo) && (
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
+                  <Button
+                    variant="outline"
+                    size="sm"
                     onClick={() => {
                       setDateFrom("");
                       setDateTo("");
                       setCurrentPage(1);
                     }}
-                    className="text-gray-600 border-gray-300"
+                    className="text-gray-600 border-gray-300 w-full sm:w-auto text-xs sm:text-sm"
                   >
                     <X className="h-4 w-4 mr-1" />
                     Clear Dates
                   </Button>
                 )}
               </div>
-
+ 
               <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b bg-gray-50">
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Zone</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Property</th>
-                      <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Lead Stage</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
-                    {  console.log("paginatedLeads", paginatedLeads)}
+                <Table className="w-full">
+                  <TableHeader>
+                    <TableRow className="border-b bg-gray-50">
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Zone</TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Property</TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Lead Stage</TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody className="bg-white divide-y divide-gray-200">
                     {paginatedLeads.map((lead) => (
-                    
-                      <tr key={lead._id || lead.id || `lead-${Math.random()}`} className="hover:bg-gray-50 transition-colors">
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{lead.lead_id || lead.id || "—"}</td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{lead.name}</td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.phone}</td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.location || "—"}</td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.zone || "—"}</td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.property}</td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-center">
-                          <span className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${
+                      <TableRow key={lead._id || lead.id || `lead-${Math.random()}`} className="hover:bg-gray-50 transition-colors">
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-900">{lead.lead_id || lead.id || "—"}</TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-900">{lead.name}</TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.phone}</TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.location || "—"}</TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.zone || "—"}</TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.property}</TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-center">
+                          <span className={`inline-flex px-2 sm:px-3 py-1 rounded-full text-xs font-medium ${
                             String(lead.lead_stage) == "Enquired" ? "bg-blue-100 text-blue-700" :
                             String(lead.lead_stage) == "Lead allocated" ? "bg-purple-100 text-purple-700" :
                             String(lead.lead_stage) == "First called" ? "bg-green-100 text-green-700" :
@@ -545,12 +840,12 @@ export default function LeadsPage() {
                             String(lead.lead_stage) == "lost" ? "bg-red-100 text-red-700" :
                             String(lead.lead_stage) == "hold" ? "bg-amber-100 text-amber-700" :
                             String(lead.lead_stage) == "pending" ? "bg-orange-100 text-orange-700" :
-                            
                             "bg-gray-100 text-gray-700"
                           }`}>
-                            {lead.lead_stage || "—"}</span>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm">
+                            {lead.lead_stage || "—"}
+                          </span>
+                        </TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
@@ -558,16 +853,16 @@ export default function LeadsPage() {
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="bg-white border shadow-lg">
-                              <DropdownMenuItem 
-                                onClick={() => handleView(lead)} 
+                              <DropdownMenuItem
+                                onClick={() => handleView(lead)}
                                 className="cursor-pointer"
                                 disabled={isFetchingLead}
                               >
                                 <Eye className="h-4 w-4 mr-2" />
                                 View
                               </DropdownMenuItem>
-                              <DropdownMenuItem 
-                                onClick={() => handleEdit(lead)} 
+                              <DropdownMenuItem
+                                onClick={() => handleEdit(lead)}
                                 className="cursor-pointer"
                                 disabled={isFetchingLead}
                               >
@@ -583,38 +878,40 @@ export default function LeadsPage() {
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
-
+ 
               {/* {loading && <div className="text-center py-12 text-gray-500"><p>Loading leads...</p></div>} */}
               {error && <div className="text-center py-12 text-red-500"><p>Error: {error}</p></div>}
               {!loading && !error && filteredLeads.length === 0 && <div className="text-center py-12 text-gray-500"><p>No leads found matching your criteria.</p></div>}
 
-              <div className="px-6 py-4 border-t flex items-center justify-between">
-                <p className="text-sm text-gray-600">Showing {startIndex + 1} to {Math.min(endIndex, filteredLeads.length)} of {filteredLeads.length} results</p>
-                <div className="flex gap-2">
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
+              <div className="px-4 sm:px-6 py-4 border-t flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
+                <p className="text-xs sm:text-sm text-gray-600 text-center sm:text-left">
+                  Showing {startIndex + 1} to {Math.min(endIndex, filteredLeads.length)} of {filteredLeads.length} results
+                </p>
+                <div className="flex gap-2 w-full sm:w-auto justify-center">
+                  <Button
+                    variant="outline"
+                    size="sm"
                     disabled={currentPage === 1}
                     onClick={() => setCurrentPage(currentPage - 1)}
-                    className="text-gray-700"
+                    className="text-gray-700 flex-1 sm:flex-initial text-xs sm:text-sm"
                   >
                     Previous
                   </Button>
-                  <span className="px-3 py-1 text-sm text-gray-600 flex items-center">
+                  <span className="px-2 sm:px-3 py-1 text-xs sm:text-sm text-gray-600 flex items-center whitespace-nowrap">
                     Page {currentPage} of {totalPages}
                   </span>
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
+                  <Button
+                    variant="outline"
+                    size="sm"
                     disabled={currentPage === totalPages}
                     onClick={() => setCurrentPage(currentPage + 1)}
-                    className="text-gray-700"
+                    className="text-gray-700 flex-1 sm:flex-initial text-xs sm:text-sm"
                   >
                     Next
                   </Button>
@@ -624,7 +921,7 @@ export default function LeadsPage() {
           </div>
         </div>
       )}
-      
+     
       {/* Simple Delete Confirmation Modal */}
       {deleteModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
@@ -662,3 +959,5 @@ export default function LeadsPage() {
     </div>
   );
 }
+ 
+ 

@@ -22,6 +22,26 @@ export const LeadsProvider = ({ children }) => {
   const [formError, setFormError] = useState(null);
   const [masters, setMasters] = useState({ locations: [], regions: [], zones: [] });
 
+  const getEffectiveAssignedTo = useCallback((lead) => {
+    if (!lead) return lead;
+
+    const direct = lead.assignedTo;
+    if (Array.isArray(direct) && direct.length > 0) return direct;
+    if (direct && typeof direct === 'object' && !Array.isArray(direct) && (direct.user_id || direct.role)) return direct;
+    if (typeof direct === 'string' && direct) return direct;
+
+    const history = lead.history;
+    if (!Array.isArray(history) || history.length === 0) return direct;
+
+    const sorted = [...history].sort((a, b) => {
+      const aT = new Date(a?.createdAt || a?.created_at || 0).getTime();
+      const bT = new Date(b?.createdAt || b?.created_at || 0).getTime();
+      return bT - aT;
+    });
+
+    return sorted[0]?.assignedTo ?? direct;
+  }, []);
+
   const fetchLeads = async () => {
     try {
       // setLoading(true);
@@ -36,21 +56,61 @@ export const LeadsProvider = ({ children }) => {
         const currentUserRole = getCurrentUserRole();
 
         leadsData = leadsData.filter(lead => {
+          const effectiveAssignedTo = getEffectiveAssignedTo(lead);
           // User can see lead if they created it
           if (lead.created_by === currentUserInfo.user_id) {
+            // Special rule: tele_caller should NOT see leads they created once assigned to someone else
+            if (currentUserRole === 'tele_caller') {
+              const isUnassigned =
+                !effectiveAssignedTo ||
+                (Array.isArray(effectiveAssignedTo) && effectiveAssignedTo.length === 0) ||
+                (typeof effectiveAssignedTo === 'object' && !Array.isArray(effectiveAssignedTo) && !effectiveAssignedTo?.user_id && !effectiveAssignedTo?.role);
+
+              if (isUnassigned) return true;
+
+              // assignedTo is an array of user assignments
+              if (Array.isArray(effectiveAssignedTo)) {
+                // If it contains any assignment to someone else, tele_caller should not see it
+                const hasOtherAssignee = effectiveAssignedTo.some(
+                  (assignment) => assignment?.user_id && assignment.user_id !== currentUserInfo.user_id
+                );
+
+                const hasOtherRole = effectiveAssignedTo.some(
+                  (assignment) => assignment?.role && assignment.role !== 'tele_caller'
+                );
+
+                if (hasOtherAssignee || hasOtherRole) return false;
+
+                return effectiveAssignedTo.some(assignment => assignment?.user_id === currentUserInfo.user_id);
+              }
+
+              // assignedTo is a single object assignment
+              if (typeof effectiveAssignedTo === 'object') {
+                if (effectiveAssignedTo?.role && effectiveAssignedTo.role !== 'tele_caller') return false;
+                return effectiveAssignedTo?.user_id === currentUserInfo.user_id;
+              }
+
+              // assignedTo is a role string
+              if (typeof effectiveAssignedTo === 'string') {
+                return effectiveAssignedTo === 'tele_caller';
+              }
+
+              return false;
+            }
+
             return true;
           }
           
           // User can see lead if it's currently assigned to them specifically (by user_id)
-          if (lead.assignedTo && Array.isArray(lead.assignedTo)) {
-            return lead.assignedTo.some(assignment => 
+          if (effectiveAssignedTo && Array.isArray(effectiveAssignedTo)) {
+            return effectiveAssignedTo.some(assignment => 
               assignment.user_id === currentUserInfo.user_id
             );
           }
 
           // Handle case where assignedTo is a single object
-          if (lead.assignedTo && typeof lead.assignedTo === 'object') {
-            return lead.assignedTo.user_id === currentUserInfo.user_id;
+          if (effectiveAssignedTo && typeof effectiveAssignedTo === 'object') {
+            return effectiveAssignedTo.user_id === currentUserInfo.user_id;
           }
 
           return false;
@@ -80,21 +140,57 @@ export const LeadsProvider = ({ children }) => {
         const currentUserRole = getCurrentUserRole();
 
         approvedLeadsData = approvedLeadsData.filter(lead => {
+          const effectiveAssignedTo = getEffectiveAssignedTo(lead);
           // User can see lead if they created it
           if (lead.created_by === currentUserInfo.user_id) {
+            // Special rule: tele_caller should NOT see leads they created once assigned to someone else
+            if (currentUserRole === 'tele_caller') {
+              const isUnassigned =
+                !effectiveAssignedTo ||
+                (Array.isArray(effectiveAssignedTo) && effectiveAssignedTo.length === 0) ||
+                (typeof effectiveAssignedTo === 'object' && !Array.isArray(effectiveAssignedTo) && !effectiveAssignedTo?.user_id && !effectiveAssignedTo?.role);
+
+              if (isUnassigned) return true;
+
+              // assignedTo is an array of user assignments
+              if (Array.isArray(effectiveAssignedTo)) {
+                const hasOtherAssignee = effectiveAssignedTo.some(
+                  (assignment) => assignment?.user_id && assignment.user_id !== currentUserInfo.user_id
+                );
+                const hasOtherRole = effectiveAssignedTo.some(
+                  (assignment) => assignment?.role && assignment.role !== 'tele_caller'
+                );
+                if (hasOtherAssignee || hasOtherRole) return false;
+                return effectiveAssignedTo.some(assignment => assignment?.user_id === currentUserInfo.user_id);
+              }
+
+              // assignedTo is a single object assignment
+              if (typeof effectiveAssignedTo === 'object') {
+                if (effectiveAssignedTo?.role && effectiveAssignedTo.role !== 'tele_caller') return false;
+                return effectiveAssignedTo?.user_id === currentUserInfo.user_id;
+              }
+
+              // assignedTo is a role string
+              if (typeof effectiveAssignedTo === 'string') {
+                return effectiveAssignedTo === 'tele_caller';
+              }
+
+              return false;
+            }
+
             return true;
           }
           
           // User can see lead if it's currently assigned to them specifically (by user_id)
-          if (lead.assignedTo && Array.isArray(lead.assignedTo)) {
-            return lead.assignedTo.some(assignment => 
+          if (effectiveAssignedTo && Array.isArray(effectiveAssignedTo)) {
+            return effectiveAssignedTo.some(assignment => 
               assignment.user_id === currentUserInfo.user_id
             );
           }
 
           // Handle case where assignedTo is a single object
-          if (lead.assignedTo && typeof lead.assignedTo === 'object') {
-            return lead.assignedTo.user_id === currentUserInfo.user_id;
+          if (effectiveAssignedTo && typeof effectiveAssignedTo === 'object') {
+            return effectiveAssignedTo.user_id === currentUserInfo.user_id;
           }
 
           return false;
@@ -123,21 +219,57 @@ export const LeadsProvider = ({ children }) => {
         const currentUserRole = getCurrentUserRole();
 
         purchasedLeadsData = purchasedLeadsData.filter(lead => {
+          const effectiveAssignedTo = getEffectiveAssignedTo(lead);
           // User can see lead if they created it
           if (lead.created_by === currentUserInfo.user_id) {
+            // Special rule: tele_caller should NOT see leads they created once assigned to someone else
+            if (currentUserRole === 'tele_caller') {
+              const isUnassigned =
+                !effectiveAssignedTo ||
+                (Array.isArray(effectiveAssignedTo) && effectiveAssignedTo.length === 0) ||
+                (typeof effectiveAssignedTo === 'object' && !Array.isArray(effectiveAssignedTo) && !effectiveAssignedTo?.user_id && !effectiveAssignedTo?.role);
+
+              if (isUnassigned) return true;
+
+              // assignedTo is an array of user assignments
+              if (Array.isArray(effectiveAssignedTo)) {
+                const hasOtherAssignee = effectiveAssignedTo.some(
+                  (assignment) => assignment?.user_id && assignment.user_id !== currentUserInfo.user_id
+                );
+                const hasOtherRole = effectiveAssignedTo.some(
+                  (assignment) => assignment?.role && assignment.role !== 'tele_caller'
+                );
+                if (hasOtherAssignee || hasOtherRole) return false;
+                return effectiveAssignedTo.some(assignment => assignment?.user_id === currentUserInfo.user_id);
+              }
+
+              // assignedTo is a single object assignment
+              if (typeof effectiveAssignedTo === 'object') {
+                if (effectiveAssignedTo?.role && effectiveAssignedTo.role !== 'tele_caller') return false;
+                return effectiveAssignedTo?.user_id === currentUserInfo.user_id;
+              }
+
+              // assignedTo is a role string
+              if (typeof effectiveAssignedTo === 'string') {
+                return effectiveAssignedTo === 'tele_caller';
+              }
+
+              return false;
+            }
+
             return true;
           }
           
           // User can see lead if it's currently assigned to them specifically (by user_id)
-          if (lead.assignedTo && Array.isArray(lead.assignedTo)) {
-            return lead.assignedTo.some(assignment => 
+          if (effectiveAssignedTo && Array.isArray(effectiveAssignedTo)) {
+            return effectiveAssignedTo.some(assignment => 
               assignment.user_id === currentUserInfo.user_id
             );
           }
 
           // Handle case where assignedTo is a single object
-          if (lead.assignedTo && typeof lead.assignedTo === 'object') {
-            return lead.assignedTo.user_id === currentUserInfo.user_id;
+          if (effectiveAssignedTo && typeof effectiveAssignedTo === 'object') {
+            return effectiveAssignedTo.user_id === currentUserInfo.user_id;
           }
 
           return false;
@@ -345,7 +477,6 @@ export const LeadsProvider = ({ children }) => {
       );
 
       if (selectedUser) {
-        console.log('🔍 Found selected user:', selectedUser);
         return {
           user_id: selectedUserId,
           name: selectedUser.name || `User ${selectedUserId}`,
@@ -367,7 +498,6 @@ export const LeadsProvider = ({ children }) => {
       role: roleValue
     };
 
-    console.log('🔍 getAssignedUserInfo result:', result);
     return result;
   }, [getCurrentUserRole]);
 
@@ -375,17 +505,27 @@ export const LeadsProvider = ({ children }) => {
   const validateLeadForm = useCallback((formData) => {
     const nextErrors = {}
 
-    if (!formData.contactNumber?.trim()) {
-      nextErrors.contactNumber = "Contact number is required"
-    } else if (!/^[+]?[0-9]{10,15}$/.test(formData.contactNumber.replace(/\s/g, ""))) {
-      nextErrors.contactNumber = "Invalid contact number format"
-    }
+    const roleRaw = getCurrentUserRole()
+    const effectiveRole = roleRaw === "analytics_team" || roleRaw === "field_study" ? "feasibility_team" : roleRaw
+    const canViewSensitiveContactFields = effectiveRole === "admin" || ["tele_caller", "land_executive", "management"].includes(effectiveRole)
 
-    if (!formData.mediatorName?.trim()) nextErrors.mediatorName = "Mediator/Owner name is required"
+    if (canViewSensitiveContactFields) {
+      if (!formData.contactNumber?.trim()) {
+        nextErrors.contactNumber = "Contact number is required"
+      } else if (!/^[+]?[0-9]{10,15}$/.test(formData.contactNumber.replace(/\s/g, ""))) {
+        nextErrors.contactNumber = "Invalid contact number format"
+      }
+
+      if (!formData.mediatorName?.trim()) nextErrors.mediatorName = "Mediator/Owner name is required"
+    }
     if (!formData.location) nextErrors.location = "Location is required"
     if (!formData.landName?.trim()) nextErrors.landName = "Land name is required"
     if (!formData.sourceCategory) nextErrors.sourceCategory = "Source category is required"
     if (!formData.source) nextErrors.source = "Source is required"
+    
+    // assignedTo is required for new leads
+    // if (!formData.assignedTo) nextErrors.assignedTo = "Assigned to role is required"
+    
     // Numeric fields validation
     const numericFields = ["extent", "fsi", "asp", "revenue", "rate", "builderShare"]
     if (numericFields && Array.isArray(numericFields)) {
@@ -418,6 +558,46 @@ export const LeadsProvider = ({ children }) => {
       else {
         const msg = validateFile("filePattaChitta", formData.filePattaChitta)
         if (msg) nextErrors.filePattaChitta = msg
+      }
+    }
+
+    // Validate call date and time when call notes are entered
+    const callNotesValue = formData.callNotes || (formData.calls?.[0]?.note) || "";
+    if (callNotesValue.trim()) {
+      const callDateValue = formData.callDate || (formData.calls?.[0]?.callDate) || "";
+      const callTimeValue = formData.callTime || (formData.calls?.[0]?.callTime) || "";
+      
+      if (!callDateValue) {
+        nextErrors.callDate = "Call date is required when call notes are entered";
+      } else {
+        // Validate that call date is not in the future
+        const selectedDate = new Date(callDateValue);
+        const today = new Date();
+        today.setHours(23, 59, 59, 999); // End of today
+        if (selectedDate > today) {
+          nextErrors.callDate = "Call date cannot be in the future";
+        }
+      }
+      
+      if (!callTimeValue) {
+        nextErrors.callTime = "Call time is required when call notes are entered";
+      } else if (callDateValue) {
+        // Validate that call date + time is not in the future
+        const selectedDate = new Date(callDateValue);
+        const [hours, minutes] = callTimeValue.split(':').map(Number);
+        const callDateTime = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate(), hours || 0, minutes || 0);
+        const now = new Date();
+        
+        // Check if selected date is today
+        const isToday = selectedDate.toDateString() === now.toDateString();
+        
+        if (callDateTime > now) {
+          if (isToday) {
+            nextErrors.callTime = "Call time cannot be in the future for today";
+          } else {
+            nextErrors.callTime = "Call time cannot be in the future";
+          }
+        }
       }
     }
 
@@ -548,10 +728,13 @@ export const LeadsProvider = ({ children }) => {
 
     // For new leads, send all fields
     if (!originalData) {
-      const currentUserInfo = getCurrentUserInfo();
-      const assignedUserInfo = getAssignedUserInfo(formData.assignedTo || currentRoleValue, formData.assignToUser, users);
- 
-     
+      const assignedUserInfo = getAssignedUserInfo(formData.assignedTo || 'tele_caller', formData.assignToUser, users);
+      
+      // For new leads, currentRole should always be 'tele_caller'
+      // but update to match assignedTo role when assignment changes
+      // const currentRoleForLead = formData.assignedTo || 'tele_caller';
+      // const currentRoleUserInfo = getAssignedUserInfo(currentRoleForLead, null, users);
+        const currentRoleUserInfo = getCurrentUserInfo()
       const payload = {
         leadType: formData.leadType || "mediator",
         contactNumber: formData.contactNumber || "",
@@ -562,9 +745,9 @@ export const LeadsProvider = ({ children }) => {
         sourceCategory: formData.sourceCategory || "",
         source: formData.source || "",
         currentRole: [{
-          user_id: currentUserInfo.user_id,
-          name: currentUserInfo.name,
-          role: currentUserInfo.role
+          user_id: currentRoleUserInfo.user_id,
+          name: currentRoleUserInfo.name,
+          role: currentRoleUserInfo.role
         }],
         assignedTo: [{
           user_id: assignedUserInfo.user_id,
@@ -575,7 +758,6 @@ export const LeadsProvider = ({ children }) => {
         checkListPage,
       }
 
-      console.log('payload:', payload);
       // Add optional fields
       const optionalFields = [
         'mediatorId', 'zone', 'unit', 'propertyType', 'fsi', 'asp', 'revenue',
@@ -601,7 +783,14 @@ export const LeadsProvider = ({ children }) => {
       // ✅ Always send lead_status separately (from form lead_stage)
       payload.lead_status = formData.leadStatus || null
 
-      if (formData.callNotes) {
+      // Only create new call if there are actual call notes AND no existing calls
+      // or if user explicitly adds new notes to empty call notes field
+      const hasExistingCalls = formData.calls && formData.calls.length > 0;
+      const hasNewCallNotes = formData.callNotes && formData.callNotes.trim();
+      const latestCall = hasExistingCalls ? formData.calls[0] : null;
+      const isUpdatingExistingCall = hasExistingCalls && latestCall && latestCall.note !== formData.callNotes;
+      
+      if (hasNewCallNotes && (!hasExistingCalls || isUpdatingExistingCall)) {
         payload.note = formData.callNotes
         const currentUser = getCurrentUserInfo()
         payload.userId = currentUser.user_id
@@ -693,20 +882,10 @@ export const LeadsProvider = ({ children }) => {
         manualRoadArea: parseFloat(formData.manualRoadArea) || 0
       }
 
-      console.log('🔍 transformLeadPayload - roadArea values:', {
-        roadSiteArea_from_form: formData.roadSiteArea,
-        parsed_roadSiteArea: parseFloat(formData.roadSiteArea),
-        final_roadSiteArea: parseFloat(formData.roadSiteArea) || 0
-      });
 
       // OSR data - use calculated areaInCents instead of form value
       const osrPercentage = parseFloat(formData.osrPercentage) || 0;
 
-      console.log('🔍 transformLeadPayload - OSR values:', {
-        osrSiteArea_from_form: formData.osrSiteArea,
-        calculated_areaInCents: areaInCents,
-        final_osrSiteArea: areaInCents
-      });
 
       payload.osr = {
         siteArea: areaInCents,
@@ -717,11 +896,6 @@ export const LeadsProvider = ({ children }) => {
       // TNEB data - use calculated areaInCents instead of form value
       const tnebPercentage = parseFloat(formData.tnebPercentage) || 0;
 
-      console.log('🔍 transformLeadPayload - TNEB values:', {
-        tnebSiteArea_from_form: formData.tnebSiteArea,
-        calculated_areaInCents: areaInCents,
-        final_tnebSiteArea: areaInCents
-      });
 
       payload.tneb = {
         siteArea: areaInCents,
@@ -732,11 +906,6 @@ export const LeadsProvider = ({ children }) => {
       // Local Body data - use calculated areaInCents instead of form value
       const localBodyPercentage = parseFloat(formData.localBodyPercentage) || 0;
 
-      console.log('🔍 transformLeadPayload - Local Body values:', {
-        localBodySiteArea_from_form: formData.localBodySiteArea,
-        calculated_areaInCents: areaInCents,
-        final_localBodySiteArea: areaInCents
-      });
 
       payload.localBody = {
         siteArea: areaInCents,
@@ -762,9 +931,7 @@ export const LeadsProvider = ({ children }) => {
       // Only add to payload if the value is not empty or if it actually changed
       if (hasChanged && normalizedCurrent !== "") {
         payload[fieldName] = normalizedCurrent
-        console.log(`📝 Adding to payload: ${fieldName} = ${normalizedCurrent}`)
       } else {
-        console.log(`⏭️ Skipping ${fieldName}: current="${normalizedCurrent}", original="${normalizedOriginal}", changed=${hasChanged}`)
       }
     }
 
@@ -815,18 +982,21 @@ export const LeadsProvider = ({ children }) => {
       formData.leadStatus,
       originalData?.leadStatus
     )
-    addIfChanged('note', formData.callNotes, originalData?.callNotes)
 
-    // Include additional call details if note is changing, matching create logic
-    if (formData.callNotes !== originalData?.callNotes) {
+    // Calls/Notes: ONLY send note when user actually entered call notes.
+    // Sending an empty note triggers backend default ("Lead updated") and creates noisy call entries.
+    const latestOriginalCall = originalData?.calls?.[0]
+    const originalCallNote = latestOriginalCall?.note || originalData?.callNotes || ""
+    const trimmedCallNotes = (formData.callNotes || "").trim()
+
+    if (trimmedCallNotes && trimmedCallNotes !== String(originalCallNote || "").trim()) {
+      payload.note = trimmedCallNotes
       const currentUser = getCurrentUserInfo()
       payload.userId = currentUser.user_id
       payload.role = currentUser.role
-      payload.name = currentUser.name || formData.mediatorName || 'Unknown User'
-
-      // Ensure date/time are sent if they exist, even if not changed (context for the call update)
-      payload.callDate = formData.callDate || originalData?.callDate
-      payload.callTime = formData.callTime || originalData?.callTime
+      payload.name = currentUser.name || formData.mediatorName || "Unknown User"
+      payload.callDate = formData.callDate
+      payload.callTime = formData.callTime
     }
 
     // Check structured data
@@ -862,12 +1032,32 @@ export const LeadsProvider = ({ children }) => {
       payload.checkListPage = checkListPage
     }
 
-    // Check calls
+    // Check calls - compare content instead of reference
     if (formData.calls && Array.isArray(formData.calls)) {
       const originalCalls = originalData?.calls || []
       const currentCalls = formData.calls
-      if (JSON.stringify(currentCalls) !== JSON.stringify(originalCalls)) {
-        payload.calls = currentCalls
+      
+      // Only update if calls actually changed content-wise
+      let callsChanged = false;
+      if (currentCalls.length !== originalCalls.length) {
+        callsChanged = true;
+      } else {
+        for (let i = 0; i < currentCalls.length; i++) {
+          const currentCall = currentCalls[i];
+          const originalCall = originalCalls[i];
+          
+          if (!originalCall || 
+              currentCall._id !== originalCall._id ||
+              currentCall.note !== originalCall.note ||
+              currentCall.created_at !== originalCall.created_at) {
+            callsChanged = true;
+            break;
+          }
+        }
+      }
+      
+      if (callsChanged) {
+        payload.calls = currentCalls;
       }
     }
 
@@ -893,7 +1083,6 @@ export const LeadsProvider = ({ children }) => {
 
       if (currentValue !== originalValue.toString()) {
         yieldCalculationChanged = true
-        console.log(`📝 Yield field changed: ${field}, current="${currentValue}", original="${originalValue}"`)
       }
     })
 
@@ -1131,4 +1320,3 @@ export const LeadsProvider = ({ children }) => {
 };
 
 export default LeadsContext;
-

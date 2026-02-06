@@ -11,6 +11,14 @@ import { Textarea } from "@/components/ui/textarea";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { useEntityAction } from "@/hooks/useEntityAction";
 import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -347,11 +355,11 @@ function Mediators() {
     <div className="min-h-screen bg-gray-50">
       {/* FORM VIEW */}
       {open && (
-        <div className="p-4 md:p-8">
-          <div className="max-w-7xl mx-auto space-y-6">
+        <div className="p-2 sm:p-4 md:p-8">
+          <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
             {/* Enhanced Header */}
-            <div className="flex items-start justify-between">
-              <div className="flex items-start gap-4">
+            <div className="flex flex-col sm:flex-row items-start justify-between gap-3 sm:gap-0">
+              <div className="flex items-start gap-3 sm:gap-4 w-full sm:w-auto">
                 <Button
                   variant="outline"
                   size="icon"
@@ -359,18 +367,18 @@ function Mediators() {
                     setOpen(false);
                     resetForm();
                   }}
-                  className="bg-white/80 backdrop-blur-sm shadow-sm hover:bg-white hover:shadow-md transition-all duration-200 border-slate-200"
+                  className="bg-white/80 backdrop-blur-sm shadow-sm hover:bg-white hover:shadow-md transition-all duration-200 border-slate-200 shrink-0"
                 >
                   <ChevronLeft className="h-5 w-5 text-slate-700" />
                 </Button>
-                <div>
-                  <div className="flex items-center gap-3">
-                    <h1 className="text-1xl font-bold bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent">
+                <div className="flex-1 sm:flex-initial">
+                  <div className="flex items-center gap-2 sm:gap-3">
+                    <h1 className="text-lg sm:text-xl font-bold bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent">
                       {selectedMediator ? "Edit Mediator" : "Add New Mediator"}
                     </h1>
                   </div>
-                  <p className="text-slate-600 text-sm mt-2 flex items-center gap-2">
-                    <User className="h-4 w-4" />
+                  <p className="text-slate-600 text-xs sm:text-sm mt-2 flex items-center gap-2">
+                    <User className="h-3 w-3 sm:h-4 sm:w-4" />
                     {selectedMediator ? "Update the mediator details below" : "Fill in the details to create a new mediator"}
                   </p>
                 </div>
@@ -380,19 +388,19 @@ function Mediators() {
             {/* Enhanced Form Card */}
             <Card className="border-0 shadow-xl bg-white/80 backdrop-blur-sm overflow-hidden">
               <div className="h-1.5 bg-indigo-500" />
-              <CardHeader className="bg-gradient-to-br from-slate-50 to-blue-50/30 border-b border-slate-100">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-indigo-100 rounded-lg">
-                    <FileText className="h-5 w-5 text-indigo-600" />
+              <CardHeader className="bg-gradient-to-br from-slate-50 to-blue-50/30 border-b border-slate-100 p-4 sm:p-6">
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <div className="p-1.5 sm:p-2 bg-indigo-100 rounded-lg">
+                    <FileText className="h-4 w-4 sm:h-5 sm:w-5 text-indigo-600" />
                   </div>
                   <div>
-                    <CardTitle className="text-xl text-slate-800">Mediator Information</CardTitle>
-                    <CardDescription className="text-slate-600">Personal and contact details</CardDescription>
+                    <CardTitle className="text-base sm:text-xl text-slate-800">Mediator Information</CardTitle>
+                    <CardDescription className="text-xs sm:text-sm text-slate-600">Personal and contact details</CardDescription>
                   </div>
                 </div>
               </CardHeader>
               
-              <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6 p-8">
+              <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 p-4 sm:p-8">
                 {/* Form Fields with Icons */}
                 <div className="space-y-2">
                   <Label htmlFor="mediatorName" className="text-slate-700 font-medium flex items-center gap-2">
@@ -1032,22 +1040,22 @@ function Mediators() {
       {!open && !isViewMode && (
         <div className="min-h-screen bg-gray-50">
           {/* Header */}
-          <div className="bg-white border-b px-8 py-4">
-            <div className="flex items-center justify-between max-w-[1600px] mx-auto">
-              <div>
-                <h1 className="text-2xl font-semibold text-indigo-700">Mediators</h1>
-                <p className="text-sm text-gray-500 mt-1">Mediator list · Last updated today</p>
+          <div className="bg-white border-b px-4 sm:px-8 py-3 sm:py-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between max-w-[1600px] mx-auto gap-3 sm:gap-0">
+              <div className="w-full sm:w-auto">
+                <h1 className="text-xl sm:text-2xl font-semibold text-indigo-700">Mediators</h1>
+                <p className="text-xs sm:text-sm text-gray-500 mt-1">Mediator list · Last updated today</p>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button
                       variant="ghost"
-                      className="text-gray-700"
+                      className="text-gray-700 flex-1 sm:flex-initial text-sm sm:text-base"
                       onClick={refetchMediators}
                       disabled={loading}
                     >
-                      <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
+                      {/* <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} /> */}
                       Refresh
                     </Button>
                   </TooltipTrigger>
@@ -1060,6 +1068,7 @@ function Mediators() {
                   <TooltipTrigger asChild>
                     <Button
                       onClick={handleCreate}
+                      className="flex-1 sm:flex-initial text-sm sm:text-base"
                     >
                       <Plus className="h-4 w-4 mr-2" />
                       Add
@@ -1074,26 +1083,26 @@ function Mediators() {
           </div>
 
           {/* Main Content */}
-          <div className="max-w-[1600px] mx-auto px-8 py-6">
+          <div className="max-w-[1600px] mx-auto px-4 sm:px-8 py-4 sm:py-6">
             <Card className="bg-white shadow-sm">
               {/* Filters */}
-              <div className="p-6 border-b flex flex-wrap gap-4 items-center">
-                <div className="relative flex-1 min-w-[250px]">
+              <div className="p-3 sm:p-6 border-b flex flex-wrap gap-3 sm:gap-4 items-center">
+                <div className="relative flex-1 min-w-full sm:min-w-[250px]">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                   <Input
                     placeholder="Search mediators..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 border-gray-300"
+                    className="pl-10 border-gray-300 text-sm sm:text-base"
                   />
                 </div>
 
-                 <div className="flex items-center gap-2">
-                  <Label className="text-sm text-gray-600 whitespace-nowrap">Location:</Label>
+                 <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap">Location:</Label>
                   <select
                     value={locationFilter}
                     onChange={(e) => setLocationFilter(e.target.value)}
-                    className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                    className="w-full sm:w-auto px-3 py-2 border border-gray-300 rounded-md text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                   >
                     <option value="all">All Locations</option>
                     {uniqueLocations.map((location) => (
@@ -1104,227 +1113,209 @@ function Mediators() {
                   </select>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap">From:</Label>
                   <Input 
                     type="date" 
                     value={dateFrom} 
                     onChange={(e) => {
                       setDateFrom(e.target.value);
                     }} 
-                    className="w-[150px] border-gray-300" 
+                    className="w-full sm:w-[150px] border-gray-300 text-sm sm:text-base" 
                     max={dateTo || new Date().toISOString().split('T')[0]} // Prevent future dates and ensure From <= To
                   />
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <Label className="text-sm text-gray-600 whitespace-nowrap">To:</Label>
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap">To:</Label>
                   <Input 
                     type="date" 
                     value={dateTo} 
                     onChange={(e) => {
                       setDateTo(e.target.value);
                     }} 
-                    className="w-[150px] border-gray-300" 
+                    className="w-full sm:w-[150px] border-gray-300 text-sm sm:text-base" 
                     min={dateFrom} // Ensure To >= From
                     max={new Date().toISOString().split('T')[0]} // Prevent future dates
                   />
                 </div>
-
+ 
                 {(dateFrom || dateTo) && (
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
+                  <Button
+                    variant="outline"
+                    size="sm"
                     onClick={() => {
                       setDateFrom("");
                       setDateTo("");
                     }}
-                    className="text-gray-600 border-gray-300"
+                    className="w-full sm:w-auto text-xs sm:text-sm"
+                    // className="text-gray-600 border-gray-300"
                   >
                     <X className="h-4 w-4 mr-1" />
                     Clear Dates
                   </Button>
                 )}
-
+ 
                
               </div>
-
+ 
               {/* Table */}
               <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b bg-gray-50">
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <Table className="w-full">
+                  <TableHeader>
+                    <TableRow className="border-b bg-gray-50">
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         ID
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Name
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Type
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Phone
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Email
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Location
-                      </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Registered Date
-                      </th>
-                    
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Action
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody className="bg-white divide-y divide-gray-200">
                     {loading ? (
-                      <tr>
-                        <td colSpan="9" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
+                      <TableRow>
+                        <TableCell colSpan="8" className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
                           <div className="flex items-center justify-center space-x-2">
                             <RefreshCw className="h-4 w-4 animate-spin" />
                             <span>Loading mediators...</span>
                           </div>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ) : error ? (
-                      <tr>
-                        <td colSpan="9" className="px-6 py-4 whitespace-nowrap text-sm text-red-500 text-center">
+                      <TableRow>
+                        <TableCell colSpan="8" className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-red-500 text-center">
                           <div className="flex items-center justify-center space-x-2">
                             <X className="h-4 w-4" />
                             <span>Error: {error}</span>
                           </div>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ) : filteredMediators.length === 0 ? (
-                      <tr>
-                        <td colSpan="9" className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
+                      <TableRow>
+                        <TableCell colSpan="8" className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
                           No mediators found
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ) : (
                       paginatedMediators.map((mediator) => (
-                        <tr key={mediator._id} className="hover:bg-gray-50">
-                          <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                        <TableRow key={mediator._id} className="hover:bg-gray-50">
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                             {mediator.mediator_id || 'N/A'}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                          </TableCell>
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                             {mediator.name || 'N/A'}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                          </TableCell>
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap">
+                            <span className="px-2 sm:px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
                               {mediator.category || 'N/A'}
                             </span>
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                          </TableCell>
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                             {mediator.phone_primary || 'N/A'}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                          </TableCell>
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                             {mediator.email || 'N/A'}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                          </TableCell>
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                             {mediator.location || 'N/A'}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                          </TableCell>
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                             {mediator.created_at ? new Date(mediator.created_at).toLocaleDateString('en-US', {
                               month: 'short',
                               day: '2-digit',
                               year: 'numeric'
                             }) : 'N/A'}
-                          </td>
-                        
-                          <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                          <DropdownMenu>
-  <DropdownMenuTrigger asChild>
-    <Button variant="ghost" className="h-8 w-8 p-0">
-      <span className="sr-only">Open menu</span>
-      <MoreVertical className="h-4 w-4" />
-    </Button>
-  </DropdownMenuTrigger>
-
-  <DropdownMenuContent
-    align="end"
-    className="bg-white text-gray-900 border border-gray-200 shadow-md"
-  >
-    <DropdownMenuItem onClick={() => handleView(mediator)}>
-      <Eye className="mr-2 h-4 w-4" />
-      <span>View</span>
-    </DropdownMenuItem>
-
-    <DropdownMenuItem onClick={() => handleEdit(mediator)}>
-      <Edit className="mr-2 h-4 w-4" />
-      <span>Edit</span>
-    </DropdownMenuItem>
-
-    <DropdownMenuItem
-      onClick={() => handleDeleteMediator(mediator)}
-      disabled={!canPerformAction(mediator, 'delete').enabled}
-      className="text-red-600 focus:bg-red-50"
-    >
-      <Trash2 className="mr-2 h-4 w-4" />
-      <span>Delete</span>
-    </DropdownMenuItem>
-  </DropdownMenuContent>
-</DropdownMenu>
-
-                          </td>
-                        </tr>
+                          </TableCell>
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" className="h-8 w-8 p-0">
+                                  <span className="sr-only">Open menu</span>
+                                  <MoreVertical className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent
+                                align="end"
+                                className="bg-white text-gray-900 border border-gray-200 shadow-md"
+                              >
+                                <DropdownMenuItem onClick={() => handleView(mediator)}>
+                                  <Eye className="mr-2 h-4 w-4" />
+                                  <span>View</span>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleEdit(mediator)}>
+                                  <Edit className="mr-2 h-4 w-4" />
+                                  <span>Edit</span>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={() => handleDeleteMediator(mediator)}
+                                  disabled={!canPerformAction(mediator, 'delete').enabled}
+                                  className="text-red-600 focus:bg-red-50"
+                                >
+                                  <Trash2 className="mr-2 h-4 w-4" />
+                                  <span>Delete</span>
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </TableCell>
+                        </TableRow>
                       ))
                     )}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
-
+ 
               {/* Pagination */}
-              <div className="px-6 py-3 flex items-center justify-between border-t border-gray-200">
-                <div className="text-sm text-gray-700">
+              <div className="px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between border-t border-gray-200 gap-3 sm:gap-0">
+                <div className="text-xs sm:text-sm text-gray-700 text-center sm:text-left">
                   Showing <span className="font-medium">{startIndex + 1}</span> to <span className="font-medium">{Math.min(endIndex, filteredMediators.length)}</span> of{' '}
                   <span className="font-medium">{filteredMediators.length}</span> results
                 </div>
-                <div className="flex space-x-2">
-                  {/* <Button 
-                    variant="outline" 
-                    size="sm" 
-                    onClick={() => setCurrentPage(1)}
-                    disabled={currentPage === 1}
-                  >
-                    First
-                  </Button> */}
+                <div className="flex gap-2 w-full sm:w-auto justify-center">
                   <Button 
                     variant="outline" 
                     size="sm" 
                     onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                     disabled={currentPage === 1}
+                    className="flex-1 sm:flex-initial text-xs sm:text-sm"
                   >
                     Previous
                   </Button>
-                  <span className="px-3 py-1 text-sm text-gray-600 flex items-center">
+                  <span className="px-2 sm:px-3 py-1 text-xs sm:text-sm text-gray-600 flex items-center whitespace-nowrap">
                     Page {currentPage} of {totalPages || 1}
                   </span>
-                  <Button 
-                    variant="outline" 
+                  <Button
+                    variant="outline"
                     size="sm"
                     onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
                     disabled={currentPage === totalPages || totalPages === 0}
+                    className="flex-1 sm:flex-initial text-xs sm:text-sm"
                   >
                     Next
                   </Button>
-                  {/* <Button 
-                    variant="outline" 
-                    size="sm"
-                    onClick={() => setCurrentPage(totalPages)}
-                    disabled={currentPage === totalPages || totalPages === 0}
-                  >
-                    Last
-                  </Button> */}
                 </div>
               </div>
             </Card>
           </div>
+ 
         </div>
       )}
 

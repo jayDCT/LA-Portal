@@ -37,13 +37,13 @@ const ProtectedRoute = ({
   // Check if user has the required permission
   if (requiredPermission && !hasPermission(user.role, requiredPermission)) {
     // Show permission denied UI instead of redirecting
-    if (showPermissionDenied) {
-      return <PermissionDenied 
-        message="You do not have permission to view this page." 
-        requiredPermission={requiredPermission}
-        userRole={user.role}
-      />;
-    }
+    // if (showPermissionDenied) {
+    //   return <PermissionDenied 
+        // message="You do not have permission to view this page." 
+        // requiredPermission={requiredPermission}
+        // userRole={user.role}
+      // />;
+    // }
     return <Navigate to="/unauthorized" replace />;
   }
 

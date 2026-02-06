@@ -20,6 +20,7 @@ import {
   FileText,
   Info,
   Users,
+  Phone,
 } from "lucide-react";
 
 import {
@@ -42,22 +43,23 @@ import { RefreshCw, X } from "lucide-react";
 
 function DonutChart({ title, dateRange, total, segments, tone }) {
   const toneStyles = {
-    blue: "border-sky-100 bg-sky-50/80 before:bg-sky-500",
-    red: "border-rose-100 bg-rose-50/80 before:bg-rose-500",
-    green: "border-emerald-100 bg-emerald-50/80 before:bg-emerald-500",
-    purple: "border-violet-100 bg-violet-50/80 before:bg-violet-500",
-    indigo: "border-indigo-100 bg-indigo-50/70 before:bg-indigo-500",
+    blue: "border-sky-100 bg-gradient-to-br from-sky-50/90 to-blue-50/90 before:bg-sky-500 shadow-lg shadow-sky-500/20",
+    red: "border-rose-100 bg-gradient-to-br from-rose-50/90 to-pink-50/90 before:bg-rose-500 shadow-lg shadow-rose-500/20",
+    green: "border-emerald-100 bg-gradient-to-br from-emerald-50/90 to-green-50/90 before:bg-emerald-500 shadow-lg shadow-emerald-500/20",
+    purple: "border-violet-100 bg-gradient-to-br from-violet-50/90 to-purple-50/90 before:bg-violet-500 shadow-lg shadow-violet-500/20",
+    indigo: "border-indigo-100 bg-gradient-to-br from-indigo-50/90 to-blue-50/90 before:bg-indigo-500 shadow-lg shadow-indigo-500/20",
   };
 
   return (
     <Card
       className={
-        "relative h-full overflow-hidden before:absolute before:left-0 before:top-0 before:h-full before:w-1 " +
+        "relative h-full overflow-hidden rounded-2xl transition-all duration-300 hover:shadow-xl before:absolute before:left-0 before:top-0 before:h-full before:w-1 " 
+        +
         (toneStyles[tone] || toneStyles.indigo)
       }
     >
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-semibold text-slate-800">
+        <CardTitle className="text-sm font-bold text-slate-800">
           {title}
         </CardTitle>
         <CardDescription className="text-xs text-slate-500">
@@ -98,13 +100,13 @@ function DonutChart({ title, dateRange, total, segments, tone }) {
           {segments.map((s) => (
             <div key={s.label} className="flex items-center gap-2">
               <span
-                className="h-2.5 w-2.5 rounded-full"
+                className="h-2.5 w-2.5 rounded-full shadow-sm"
                 style={{ backgroundColor: s.color }}
               />
               <span className="text-xs text-slate-600">
                 {s.label}
               </span>
-              <span className="ml-auto text-xs font-medium text-slate-900">
+              <span className="ml-auto text-xs font-bold text-slate-900">
                 {s.value}
               </span>
             </div>
@@ -118,54 +120,72 @@ function DonutChart({ title, dateRange, total, segments, tone }) {
 /* -------------------- STATUS CARD -------------------- */
 
 function StatusCard({ icon: Icon, label, value, tone }) {
-  const toneStyles = {
-    success: "border-emerald-100 bg-emerald-50/80 before:bg-emerald-500",
-    warning: "border-orange-100 bg-orange-50/80 before:bg-orange-500",
-    destructive: "border-rose-100 bg-rose-50/80 before:bg-rose-500",
-    info: "border-sky-100 bg-sky-50/80 before:bg-sky-500",
+  const cardStyles = {
+    success: "bg-gradient-to-br from-emerald-50 to-green-50 border-emerald-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200",
+    warning: "bg-gradient-to-br from-amber-50 to-orange-50 border-amber-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200",
+    destructive: "bg-gradient-to-br from-red-50 to-rose-50 border-red-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200",
+    info: "bg-gradient-to-br from-blue-50 to-sky-50 border-blue-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200",
+  };
+
+  const iconStyles = {
+    success: "text-emerald-600 bg-emerald-100", 
+    warning: "text-amber-600 bg-amber-100",
+    destructive: "text-red-600 bg-red-100",
+    info: "text-blue-600 bg-blue-100",
   };
 
   return (
-    <Card
-      className={
-        "relative overflow-hidden before:absolute before:left-0 before:top-0 before:h-full before:w-1 " +
-        toneStyles[tone]
-      }
-    >
-      <CardContent className="p-4">
-        <div className="flex items-center gap-3">
-          <Icon className="h-8 w-8 text-slate-700" />
+    <div className={cardStyles[tone] || cardStyles.info}>
+      <div className="p-4">
+        <div className="flex items-center space-x-3">
+          <div className={`p-2 rounded-lg ${iconStyles[tone] || iconStyles.info}`}>
+            <Icon className="h-5 w-5" />
+          </div>
           <div>
-            <div className="text-2xl font-bold text-slate-900">
-              {value}
-            </div>
-            <div className="text-xs text-slate-600">
-              {label}
-            </div>
+            <p className="text-sm font-medium text-gray-600">{label}</p>
+            <p className="text-xl font-semibold text-gray-900">{value}</p>
           </div>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }
 
 /* -------------------- WIDE CARD -------------------- */
 
-function WideMetricCard({ icon: Icon, label, value }) {
+function WideMetricCard({ icon: Icon, label, value, tone = "default" }) {
+  const cardStyles = {
+    default: "relative overflow-hidden rounded-2xl   bg-gradient-to-br from-white/90 to-white/50 hover:shadow-xl transition-all duration-300 hover:scale-105 before:absolute before:left-0 before:top-0 before:h-full before:w-1 before:bg-gray-500",
+    success: "relative overflow-hidden rounded-2xl  bg-gradient-to-br from-emerald-50/90 to-green-50/90 hover:shadow-xl hover:shadow-emerald-500/20 transition-all duration-300 hover:scale-105 before:absolute before:left-0 before:top-0 before:h-full before:w-1 before:bg-emerald-500",
+    warning: "relative overflow-hidden rounded-2xl   bg-gradient-to-br from-amber-50/90 to-orange-50/90 hover:shadow-xl hover:shadow-amber-500/20 transition-all duration-300 hover:scale-105 before:absolute before:left-0 before:top-0 before:h-full before:w-1 before:bg-amber-500", 
+    info: "relative overflow-hidden rounded-2xl   bg-gradient-to-br from-blue-50/90 to-sky-50/90 hover:shadow-xl hover:shadow-blue-500/20 transition-all duration-300 hover:scale-105 before:absolute before:left-0 before:top-0 before:h-full before:w-1 before:bg-blue-500",
+    destructive: "relative overflow-hidden rounded-2xl  bg-gradient-to-br from-red-50/90 to-rose-50/90 hover:shadow-xl hover:shadow-red-500/20 transition-all duration-300 hover:scale-105 before:absolute before:left-0 before:top-0 before:h-full before:w-1 before:bg-red-500",
+    purple: "relative overflow-hidden rounded-2xl  bg-gradient-to-br from-purple-50/90 to-violet-50/90 hover:shadow-xl hover:shadow-purple-500/20 transition-all duration-300 hover:scale-105 before:absolute before:left-0 before:top-0 before:h-full before:w-1 before:bg-purple-500"
+  };
+
+  const iconStyles = {
+    default: "text-gray-500 bg-gray-100",
+    success: "text-emerald-600 bg-emerald-100", 
+    warning: "text-amber-600 bg-amber-100",
+    info: "text-blue-600 bg-blue-100",
+    destructive: "text-red-600 bg-red-100",
+    purple: "text-purple-600 bg-purple-100"
+  };
+
   return (
-    <Card>
-      <CardContent className="flex items-center justify-between p-5">
-        <div>
-          <div className="text-3xl font-bold text-slate-900">
-            {value}
+    <div className={cardStyles[tone] || cardStyles.default}>
+      <div className="p-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-sm font-medium text-gray-600">{label}</p>
+            <p className="text-2xl font-semibold text-gray-900 mt-1">{value}</p>
           </div>
-          <div className="text-sm text-slate-600">
-            {label}
+          <div className={`p-3 rounded-lg ${iconStyles[tone] || iconStyles.default}`}>
+            <Icon className="h-6 w-6" />
           </div>
         </div>
-        <Icon className="h-10 w-10 text-slate-400" />
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }
 
@@ -208,8 +228,9 @@ function Dashboard() {
     if (toDate) filters.toDate = toDate;
     if (selectedLocation.name !== "All Locations") filters.location = selectedLocation.name;
     
+    
     updateFilters(filters);
-  }, [fromDate, toDate, selectedLocation]);
+  }, [fromDate, toDate, selectedLocation.name]);
 
   // Fetch locations data
   useEffect(() => {
@@ -261,6 +282,9 @@ function Dashboard() {
   const activeLeadsCount = leadStatusCounts.pendingLeads || 0;
   const approvedLeadsCount = totals.approvedLeads || 0;
   const purchasedLeadsCount = totals.purchasedLeads || 0;
+  const totalCallsCount = totals.totalCalls || 0;
+  const todayCallsCount = totals.todayCalls || 0;
+  const yesterdayCallsCount = totals.yesterdayCalls || 0;
 
   // Use leadStageCounts directly from API
   const leadStages = {
@@ -343,10 +367,10 @@ function Dashboard() {
   ];
 
   return (
-    <div className="min-h-full bg-background">
-      <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6">
+    <div className="min-h-full bg-white">
+      <div className="mx-auto max-w-[1400px] px-4 py-3 sm:px-6">
         {/* HEADER + FILTERS */}
-        <div className="mb-4 flex items-start justify-between">
+        <div className="mb-1 flex items-start justify-between">
           {/* LEFT SIDE - Title */}
           <div>
             <div className="text-xl font-bold text-indigo-700">
@@ -357,8 +381,8 @@ function Dashboard() {
             </div>
           </div>
 
-          {/* RIGHT SIDE - Filters */}
-          <div className="flex items-center gap-3">
+        {/* RIGHT SIDE - Filters */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center lg:flex-nowrap">
             {/* Location */}
             <Select
               value={selectedLocation.id}
@@ -374,7 +398,7 @@ function Dashboard() {
               }}
               disabled={loading}
             >
-              <SelectTrigger className="w-[140px]">
+              <SelectTrigger className="w-full sm:w-[140px]">
                 <SelectValue placeholder="Location">
                   {selectedLocation.name}
                 </SelectValue>
@@ -387,47 +411,53 @@ function Dashboard() {
                 ))}
               </SelectContent>
             </Select>
-
+ 
             {/* From Date */}
-            <div className="flex items-center gap-2">
-              <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
-              <Input 
-                type="date" 
-                value={fromDate} 
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap w-8">From:</Label>
+              <Input
+                type="date"
+                value={fromDate}
                 onChange={(e) => {
                   setFromDate(e.target.value);
-                }} 
-                className="w-[150px] border-gray-300" 
-                max={toDate || new Date().toISOString().split('T')[0]} // Prevent future dates and ensure From <= To
+                }}
+                className="flex-1 sm:w-[130px] lg:w-[150px] border-gray-300 text-sm"
+                max={toDate || new Date().toISOString().split('T')[0]}
               />
             </div>
-
+ 
             {/* To Date */}
-            <div className="flex items-center gap-2">
-              <Label className="text-sm text-gray-600 whitespace-nowrap">To:</Label>
-              <Input 
-                type="date" 
-                value={toDate} 
+            <div className="flex items-center gap-2 w-full sm:w-auto mr-0 sm:mr-4">
+              <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap w-3">To:</Label>
+              <Input
+                type="date"
+                value={toDate}
                 onChange={(e) => {
                   setToDate(e.target.value);
-                }} 
-                className="w-[150px] border-gray-300" 
-                min={fromDate} // Ensure To >= From
-                max={new Date().toISOString().split('T')[0]} // Prevent future dates
+                }}
+                className="flex-1 sm:w-[130px] lg:w-[150px] border-gray-300 text-sm"
+                min={fromDate}
+                max={new Date().toISOString().split('T')[0]}
               />
             </div>
-
+ 
             {/* Clear Date Filters Button */}
             {(fromDate || toDate) && (
-              <Button 
-                variant="outline" 
-                size="sm" 
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => {
                   setFromDate("");
                   setToDate("");
+                  // Force immediate filter update with cleared dates
+                  updateFilters({
+                    fromDate: undefined,
+                    toDate: undefined,
+                    location: selectedLocation.name !== "All Locations" ? selectedLocation.name : undefined
+                  });
                 }}
                 disabled={loading}
-                className="text-gray-600 border-gray-300"
+                className="text-gray-600 border-gray-300 w-full sm:w-auto"
               >
                 <X className="h-4 w-4 mr-1" />
                 Clear Dates
@@ -453,72 +483,114 @@ function Dashboard() {
                 }
               }}
               disabled={loading}
-              className="gap-2"
+              className="h-8 px-4 bg-white/60 border-slate-200 hover:bg-white/80 text-slate-600 hover:text-slate-800 transition-all duration-200 shadow-sm"
             >
-              {/* <RefreshCw
-                className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
-              /> */}
               Refresh
             </Button>
           </div>
         </div>
 
- 
         {/* DONUT CHARTS */}
-        <section className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
-          {donutCards.map((d) => (
-            <DonutChart key={d.title} {...d} />
-          ))}
+        <section className="mb-3 mt-2">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            {donutCards.map((d, index) => (
+              <div key={d.title}>
+                <DonutChart {...d} />
+              </div>
+            ))}
+          </div>
         </section>
- 
-        {/* STATUS CARDS */}
-        <section className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-4">
-          <StatusCard icon={BadgeCheck} label="Active records" value={activeLeadsCount} tone="success" />
-          <StatusCard icon={FileText} label="Site visit pending" value={1738} tone="info" />
-          <StatusCard icon={CalendarClock} label="Owner meet pending" value={130} tone="warning" />
-          <StatusCard icon={AlertTriangle} label="Critical overdue" value={12} tone="destructive" />
-        </section>
- 
-        {/* WIDE CARDS */}
-        {/* <section className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <WideMetricCard icon={ClipboardList} label="Open tasks" value={6} />
-          <WideMetricCard icon={Bell} label="Due in 2 days" value={0} />
-          <WideMetricCard icon={AlertTriangle} label="Overdue" value={4} />
-        </section> */}
- 
-        <section className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <WideMetricCard icon={FileCheck2} label="Waiting for Approve Leads" value={totals.pendingLeads} />
+        
 
-          <WideMetricCard icon={Users} label="Approved Leads" value={totals.approvedLeads} />
-          <WideMetricCard icon={FileCheck2} label="Purchased Leads" value={purchasedLeadsCount} />
+        {/* WIDE CARDS */}
+        <section className="mb-1">
+          {/* Leads Section */}
+          <div className="p-2">
+            <div className="mb-1 flex items-center gap-3">
+              {/* <div className="rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 p-3 shadow-lg">
+                <FileCheck2 className="h-6 w-6 text-white" />
+              </div> */}
+              <div>
+                <h3 className="text-lg font-bold text-amber-900">Leads Overview</h3>
+                {/* <p className="text-sm text-amber-700 font-medium">Track your lead pipeline performance</p> */}
+              </div>
+            </div>
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+              <WideMetricCard icon={FileCheck2} label="Pending Leads" value={totals.pendingLeads} tone="warning" />
+              <WideMetricCard icon={Users} label="Approved Leads" value={totals.approvedLeads} tone="success" />
+              <WideMetricCard icon={FileCheck2} label="Purchased Leads" value={purchasedLeadsCount} tone="info" />
+            </div>
+          </div>
+
+          <section>
+          <div className="p-3">
+            <div className="mb-1 flex items-center gap-3">
+              <div>
+                <h3 className="text-lg font-bold text-slate-900">Lead Stages</h3>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
+              <StatusCard 
+                icon={BadgeCheck} 
+                label="Enquired" 
+                value={leadStageCounts.Enquired || 0}
+                tone="success" 
+              />
+                <StatusCard 
+                icon={Users} 
+                label="Lead Allocated" 
+                value={leadStageCounts["Lead allocated"] || 0} 
+                tone="info" 
+              />
+              <StatusCard 
+                icon={FileText} 
+                label="Site Visit" 
+                value={leadStageCounts["Site visit"] || 0} 
+                tone="info" 
+              />
+            
+            
+              <StatusCard 
+                icon={Phone} 
+                label="First Called" 
+                value={leadStageCounts["First called"] || 0} 
+                tone="warning" 
+              />
+                <StatusCard 
+                icon={AlertTriangle} 
+                label="Lost" 
+                value={leadStageCounts.Lost || 0} 
+                tone="destructive" 
+              />
+            </div>
+          </div>
         </section>
- 
-        {/* NOTES */}
-        {/* <section className="mt-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-sm">Notes</CardTitle>
-              <CardDescription>
-                Placeholder content block for additional CRM widgets
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="grid grid-cols-1 gap-3 md:grid-cols-3">
-              <div className="rounded-lg border p-4">System Healthy</div>
-              <div className="rounded-lg border p-4">14 Docs Pending</div>
-              <div className="rounded-lg border p-4">9 Active Users</div>
-            </CardContent>
-          </Card>
-        </section> */}
- 
+          {/* Calls Section */}
+          <div className="p-2">
+            <div className="mb-1 flex items-center gap-3">
+              {/* <div className="rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500 p-3 shadow-lg">
+                <Phone className="h-6 w-6 text-white" />
+              </div> */}
+              <div>
+                <h3 className="text-lg font-bold text-purple-900">Call Activity</h3>
+                {/* <p className="text-sm text-purple-700 font-medium">Monitor your communication metrics</p> */}
+              </div>
+            </div>
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+              <WideMetricCard icon={Phone} label="Total Calls" value={totalCallsCount} tone="purple" />
+              <WideMetricCard icon={Phone} label="Today's Calls" value={todayCallsCount} tone="info" />
+              <WideMetricCard icon={Phone} label="Yesterday's Calls" value={yesterdayCallsCount} tone="destructive" />
+            </div>
+          </div>
+        </section>
+
+        {/* STATUS CARDS */}
+      
+
       </div>
     </div>
   );
 }
  
 export default Dashboard;
- 
- 
- 
- 
- 
  

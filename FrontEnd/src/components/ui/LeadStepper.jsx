@@ -20,18 +20,9 @@ const STAGES = [
 
 
 
-
-
-
-
 export default function LeadStepper({ stageName, currentStep = 1, onStepChange, className, isNewLead = false }) {
 
-
-
   // Normalize stageName to match against STAGES
-
-
-
   const findStepIndex = (name) => {
 
 
@@ -72,11 +63,15 @@ export default function LeadStepper({ stageName, currentStep = 1, onStepChange, 
   // For existing leads, use the stage name or current step
   let activeStep = 0
 
+  // Calculate step from stage name for both new and existing leads
+  const stepFromStage = findStepIndex(stageName)
+  
   if (!isNewLead) {
-
-    const stepFromStage = findStepIndex(stageName)
-
+    // Existing leads: use stage name or current step
     activeStep = (currentStep === 1 && stepFromStage > 0) ? stepFromStage : (currentStep || stepFromStage)
+  } else {
+    // New leads: use the step from stage name
+    activeStep = stepFromStage || 1
   }
 
   const handleStepClick = (stepNumber) => {
