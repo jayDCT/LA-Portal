@@ -328,11 +328,11 @@ export const LeadsProvider = ({ children }) => {
     }
   };
 
-  const createLead = async (leadData) => {
+  const createLead = async (leadData, files = {}) => {
     try {
       setLoading(true);
       setError(null);
-      const response = await leadsAPI.create(leadData);
+      const response = await leadsAPI.create(leadData, files);
       setLeads(prev => [...prev, response.data ?? response]);
       toast.success('Lead created successfully', {
         icon: <Check className="w-5 h-5 text-green-500" />,
@@ -782,9 +782,6 @@ export const LeadsProvider = ({ children }) => {
 
       // ✅ Always send lead_status separately (from form lead_stage)
       payload.lead_status = formData.leadStatus || null
-
-      // Only create new call if there are actual call notes AND no existing calls
-      // or if user explicitly adds new notes to empty call notes field
       const hasExistingCalls = formData.calls && formData.calls.length > 0;
       const hasNewCallNotes = formData.callNotes && formData.callNotes.trim();
       const latestCall = hasExistingCalls ? formData.calls[0] : null;
@@ -1226,29 +1223,22 @@ export const LeadsProvider = ({ children }) => {
 
     setFormLoading(prev => ({ ...prev, submit: true }))
     setFormError(null)
-    // const submitToast = toast.loading(originalData ? 'Updating lead...' : 'Creating lead...')
-
+     
     try {
       const leadPayload = transformLeadPayload(formData, originalData, users)
      
-      const filesToUpload = {
-        ...(formData.checkFMBSketch && formData.fileFMBSketch ? { fmb_sketch: formData.fileFMBSketch } : {}),
-        ...(formData.checkPattaChitta && formData.filePattaChitta ? { patta_chitta: formData.filePattaChitta } : {}),
-      }
+      // Use the files parameter passed from Leads component
+      const filesToUpload = files || {};
 
       let result;
       if (originalData) {
         // Update existing lead
         result = await updateLead(originalData._id || originalData.id, leadPayload, filesToUpload)
       } else {
-        // Create new lead
+
         result = await createLead(leadPayload, filesToUpload)
       }
 
-      // toast.success(originalData ? 'Lead updated successfully!' : 'Lead created successfully!', {
-      //   id: submitToast,
-      //   duration: 3000
-      // })
 
       if (Object.keys(filesToUpload).length > 0) {
         toast.success('Files uploaded successfully', { duration: 2000 })

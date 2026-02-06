@@ -180,16 +180,23 @@ exports.createLead = async (req, res) => {
 
 
     // Handle file uploads to S3
-    let uploadedFmbSketchPath = fmbSketchPath;
-    let uploadedPattaChittaPath = pattaChittaPath;
+    let uploadedFmbSketchPath = "";
+    let uploadedPattaChittaPath = "";
+    
+    console.log('=== FILE UPLOAD DEBUG ===');
+    console.log('req.files:', JSON.stringify(req.files, null, 2));
     
     try {
       if (req.files?.fmb_sketch?.[0]) {
+        console.log('Found FMB sketch file, attempting S3 upload...');
         uploadedFmbSketchPath = await uploadFileToS3(req.files.fmb_sketch[0], 'lead-docs/fmb-sketch');
+        console.log('FMB sketch uploaded to:', uploadedFmbSketchPath);
       }
       
       if (req.files?.patta_chitta?.[0]) {
+        console.log('Found Patta Chitta file, attempting S3 upload...');
         uploadedPattaChittaPath = await uploadFileToS3(req.files.patta_chitta[0], 'lead-docs/patta-chitta');
+        console.log('Patta Chitta uploaded to:', uploadedPattaChittaPath);
       }
     } catch (error) {
       console.error('Error uploading files to S3:', error);
@@ -718,6 +725,17 @@ exports.updateLead = async (req, res) => {
     };
 
     const calculatedYields = calculateEnhancedYields(updateData, req.user.user_id);
+
+    // Handle file paths in checkListPage if files were uploaded
+    if (fmbSketchPath || pattaChittaPath) {
+      const existingCheckListPage = Array.isArray(updateData.checkListPage) ? updateData.checkListPage : [];
+      const updatedCheckListPage = existingCheckListPage.map(item => ({
+        ...item,
+        fmbSketchPath: fmbSketchPath || item.fmbSketchPath,
+        pattaChittaPath: pattaChittaPath || item.pattaChittaPath
+      }));
+      updateData.checkListPage = updatedCheckListPage;
+    }
 
     const lead = await Lead.findByIdAndUpdate(
       leadId,

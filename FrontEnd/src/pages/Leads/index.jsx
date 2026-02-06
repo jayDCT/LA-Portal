@@ -315,11 +315,22 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       const updatedFormData = calculateSiteAreasForPayload();
 
       const leadPayload = transformLeadPayload(updatedFormData, data, users);
+      
+      // Debug: Log form data to see file states
+      console.log('Form data for files:', {
+        checkFMBSketch: updatedFormData.checkFMBSketch,
+        fileFMBSketch: updatedFormData.fileFMBSketch,
+        checkPattaChitta: updatedFormData.checkPattaChitta,
+        filePattaChitta: updatedFormData.filePattaChitta
+      });
+      
       const files = {
         ...(updatedFormData.checkFMBSketch && updatedFormData.fileFMBSketch ? { fmb_sketch: updatedFormData.fileFMBSketch } : {}),
         ...(updatedFormData.checkPattaChitta && updatedFormData.filePattaChitta ? { patta_chitta: updatedFormData.filePattaChitta } : {}),
         ...(formData.checkPattaChitta && formData.filePattaChitta ? { patta_chitta: formData.filePattaChitta } : {}),
       }
+      
+      console.log('Files to upload:', files);
 
       const result = await submitLeadForm(formData, data, files, users);
 

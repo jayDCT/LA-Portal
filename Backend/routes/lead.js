@@ -5,13 +5,10 @@ const upload = require("../middleware/uploadMiddleware");
  
 const { verifyToken } = require("../middleware/authMiddleware");
  
-router.post("/create",verifyToken,upload.fields([
+router.post("/create", verifyToken, upload.fields([
     { name: "fmb_sketch", maxCount: 1 },
     { name: "patta_chitta", maxCount: 1 }
-  ]), (req, res, next) => {
-   
-    next();
-  }, leadController.createLead);
+]), leadController.createLead);
 router.put("/update/:leadId",verifyToken, upload.fields([
   { name: "fmb_sketch", maxCount: 1 },
   { name: "patta_chitta", maxCount: 1 }
