@@ -60,6 +60,9 @@ exports.login = async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
+        phone_number: user.phone_number,
+        location: user.location,
+        status: user.status,
         firstLogin: isFirstLogin
       },
       access: accessDetails ? accessDetails.page_names : []
