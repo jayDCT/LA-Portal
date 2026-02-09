@@ -222,7 +222,7 @@ exports.createLead = async (req, res) => {
 
       }))
 
-      : [];
+      : [];// documents uploaded to s3
 
     const formattedCompetitorAnalysis = Array.isArray(competitorAnalysis)
 
