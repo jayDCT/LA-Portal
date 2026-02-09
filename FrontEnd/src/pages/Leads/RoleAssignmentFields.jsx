@@ -15,6 +15,9 @@ export function RoleAssignmentFields({
   getFilteredStaticRoles,
   canSelectRole
 }) {
+  const currentRole = getCurrentUserRole()
+  const isManagement = currentRole === 'management'
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
       {/* Current Role */}
@@ -38,46 +41,48 @@ export function RoleAssignmentFields({
         )}
       </div>
 
-      {/* Assigned To - Role Dropdown */}
-      <div className="space-y-2">
-        <Label className="text-gray-700 font-medium">Assigned To(Role)</Label>
-        {viewMode ? (
-          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
-            {(() => {
-              const roleValue = Array.isArray(formData.assignedTo) ? formData.assignedTo[0]?.role : formData.assignedTo;
-              return roleValue ? (typeof roleValue === 'string' ? roleValue.replace(/_/g, ' ') : String(roleValue)) : "-";
-            })()}
-          </div>
-        ) : (
-          <Select value={formData.assignedTo} onValueChange={(v) => handleChange("assignedTo", v)}>
-            <SelectTrigger className="bg-gray-50/50">
-              <SelectValue placeholder="Select Role" />
-            </SelectTrigger>
-            <SelectContent className="bg-white z-50 shadow-lg">
-              {getFilteredStaticRoles().map((role) => {
-                const isSameRole = !canSelectRole(role)
-                return (
-                  <SelectItem
-                    key={role}
-                    value={role}
-                    disabled={isSameRole}
-                    className={isSameRole ? "opacity-50 cursor-not-allowed" : ""}
-                  >
-                    {isSameRole
-                      ? `${role && typeof role === 'string' ? role.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'Unknown Role'} (Can't select - same role)`
-                      : role && typeof role === 'string' ? role.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'Unknown Role'
-                    }
-                  </SelectItem>
-                )
-              })}
-            </SelectContent>
-          </Select>
-        )}
-      </div>
+      {/* Assigned To - Role Dropdown - Hidden for management */}
+      {!isManagement && (
+        <div className="space-y-2">
+          <Label className="text-gray-700 font-medium">Assigned To(Role)</Label>
+          {viewMode ? (
+            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
+              {(() => {
+                const roleValue = Array.isArray(formData.assignedTo) ? formData.assignedTo[0]?.role : formData.assignedTo;
+                return roleValue ? (typeof roleValue === 'string' ? roleValue.replace(/_/g, ' ') : String(roleValue)) : "-";
+              })()}
+            </div>
+          ) : (
+            <Select value={formData.assignedTo} onValueChange={(v) => handleChange("assignedTo", v)}>
+              <SelectTrigger className="bg-gray-50/50">
+                <SelectValue placeholder="Select Role" />
+              </SelectTrigger>
+              <SelectContent className="bg-white z-50 shadow-lg">
+                {getFilteredStaticRoles().map((role) => {
+                  const isSameRole = !canSelectRole(role)
+                  return (
+                    <SelectItem
+                      key={role}
+                      value={role}
+                      disabled={isSameRole}
+                      className={isSameRole ? "opacity-50 cursor-not-allowed" : ""}
+                    >
+                      {isSameRole
+                        ? `${role && typeof role === 'string' ? role.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'Unknown Role'} (Can't select - same role)`
+                        : role && typeof role === 'string' ? role.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'Unknown Role'
+                      }
+                    </SelectItem>
+                  )
+                })}
+              </SelectContent>
+            </Select>
+          )}
+        </div>
+      )}
 
 
-      {/* Assign To - User Dropdown based on selected role */}
-      {formData.assignedTo && (
+      {/* Assign To - User Dropdown based on selected role - Hidden for management */}
+      {!isManagement && formData.assignedTo && (
         <div className="space-y-2">
           <Label className="text-gray-700 font-medium">Assign To(User) </Label>
           {viewMode ? (
