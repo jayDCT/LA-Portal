@@ -49,7 +49,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 
 function Mediators() {
   const { mediators, loading, error, fetchMediators, refetchMediators, createMediator, updateMediator, deleteMediator } = useMediators();
-  const { masters, fetchTypes } = useMaster();
+  const { masters, fetchTypes, fetchLocations } = useMaster();
   const [open, setOpen] = useState(false);
   const [selectedMediator, setSelectedMediator] = useState(null);
   const [viewMediator, setViewMediator] = useState(null);
@@ -67,6 +67,7 @@ function Mediators() {
   useEffect(() => {
     fetchMediators();
     fetchTypes();
+    fetchLocations();
   }, []);
 
   // Reset to page 1 when filters change
@@ -446,7 +447,7 @@ function Mediators() {
                     label={
                       <span className="text-slate-700 font-medium flex items-center gap-2">
                         <Phone className="h-4 w-4 text-slate-500" />
-                        Phone Primary <span className="text-red-500">*</span>
+                        Primary Phone Number: <span className="text-red-500">*</span>
                       </span>
                     }
                     value={formData.phonePrimary}
@@ -469,7 +470,7 @@ function Mediators() {
                     label={
                       <span className="text-slate-700 font-medium flex items-center gap-2">
                         <Phone className="h-4 w-4 text-slate-500" />
-                        Phone Secondary
+                        Secondary Phone Number:
                       </span>
                     }
                     value={formData.phoneSecondary}
@@ -548,6 +549,7 @@ function Mediators() {
                   </Label>
                   <Input
                     id="aadhaarNumber"
+                    type="number"
                     value={formData.aadhaarNumber}
                     onChange={(e) => handleInputChange("aadhaarNumber", e.target.value)}
                     placeholder="Enter Aadhaar number"
@@ -581,15 +583,19 @@ function Mediators() {
                       align="end"
                       className="w-[--radix-dropdown-menu-trigger-width] bg-white border-slate-200 shadow-lg"
                     >
-                      {["Mumbai", "Delhi", "Bangalore", "Chennai"].map((city) => (
-                        <DropdownMenuItem
-                          key={city}
-                          onClick={() => handleInputChange("location", city)}
-                          className="cursor-pointer hover:bg-indigo-50 focus:bg-indigo-50 transition-colors"
-                        >
-                          {city}
-                        </DropdownMenuItem>
-                      ))}
+                      {masters.locations && masters.locations.length > 0 ? (
+                        masters.locations.map((loc) => (
+                          <DropdownMenuItem
+                            key={loc.id}
+                            onSelect={() => handleInputChange("location", loc.name)}
+                            className="cursor-pointer hover:bg-indigo-50 focus:bg-indigo-50 transition-colors"
+                          >
+                            {loc.name}
+                          </DropdownMenuItem>
+                        ))
+                      ) : (
+                        <DropdownMenuItem disabled>No locations available</DropdownMenuItem>
+                      )}
                     </DropdownMenuContent>
                   </DropdownMenu>
                   {errors.location && (

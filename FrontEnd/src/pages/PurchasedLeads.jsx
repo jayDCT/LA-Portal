@@ -345,22 +345,22 @@ const PurchasedLeads = () => {
                       paginatedLeads.map((lead) => (
                         <TableRow key={lead._id} className="hover:bg-gray-50">
                           <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                            {lead.lead_id || 'N/A'}
+                            {lead.lead_id || "—"}
                           </TableCell>
                           <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                            {lead.mediatorName || 'N/A'}
+                            {lead.mediatorName || "—"}
                           </TableCell>
                           <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                            {lead.contactNumber || 'N/A'}
+                            {lead.contactNumber || "—"}
                           </TableCell>
                           <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                            {lead.leadType || 'N/A'}
+                            {lead.leadType || "—"}
                           </TableCell>
                           <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                            {lead.location || 'N/A'}
+                            {lead.location || "—"}
                           </TableCell>
                           <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                            {lead.date ? format(new Date(lead.date), 'MMM dd, yyyy') : 'N/A'}
+                            {lead.date ? format(new Date(lead.date), 'MMM dd, yyyy') : "—"}
                           </TableCell>
                           <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap">
                             <span className={`px-2 sm:px-2.5 py-1 rounded-full text-xs font-medium ${getStatusBadge(lead.lead_stage)}`}>

@@ -8,7 +8,7 @@ const STAGES = [
   { id: "land_executive", label: "LandExecutive" },
   { id: "analytics_team", label: "AnalyticsTeam" },
   { id: "feasibility_team", label: "FeasibilityTeam" },
-  { id: "field_study_product_team", label: "Fieldstudy / Product Team" },
+  { id: "field_study", label: "Fieldstudy" },
   { id: "l1_md", label: "L1MD" },
   { id: "cmo_cro", label: "CMO / CRO" },
   { id: "legal", label: "Legal" },
