@@ -731,6 +731,8 @@ export const LeadsProvider = ({ children }) => {
         notes: formData.checkNotes || "",
         projects: formData.checkProjects || "",
         googleLocation: formData.checkGoogleLocation || "",
+        fmbSketch: yesNo(formData.checkFMBSketch),
+        pattaChitta: yesNo(formData.checkPattaChitta),
       },
     ]
 
