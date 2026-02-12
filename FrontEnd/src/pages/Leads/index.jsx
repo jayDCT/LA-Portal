@@ -324,10 +324,15 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         filePattaChitta: updatedFormData.filePattaChitta
       });
       
-      const files = {
-        ...(updatedFormData.checkFMBSketch && updatedFormData.fileFMBSketch ? { fmb_sketch: updatedFormData.fileFMBSketch } : {}),
-        ...(updatedFormData.checkPattaChitta && updatedFormData.filePattaChitta ? { patta_chitta: updatedFormData.filePattaChitta } : {}),
-        ...(formData.checkPattaChitta && formData.filePattaChitta ? { patta_chitta: formData.filePattaChitta } : {}),
+      const files = {};
+      
+      // Always check for files regardless of checkbox state (as long as checkbox is checked)
+      if (updatedFormData.checkFMBSketch && updatedFormData.fileFMBSketch) {
+        files.fmb_sketch = updatedFormData.fileFMBSketch;
+      }
+      
+      if (updatedFormData.checkPattaChitta && updatedFormData.filePattaChitta) {
+        files.patta_chitta = updatedFormData.filePattaChitta;
       }
       
       console.log('Files to upload:', files);

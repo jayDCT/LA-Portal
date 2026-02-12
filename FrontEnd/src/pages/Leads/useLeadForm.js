@@ -369,10 +369,28 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
   };
 
   const handleCheckboxChange = (key, checked) => {
-    const newFormData = { ...formData, [key]: checked };
-    setFormData(newFormData);
-    if (!isHydrating) {
-      setHasUnsavedChanges(true);
+    // Special handling for document checkboxes - don't clear files when unchecking
+    if (key === 'checkFMBSketch' && !checked) {
+      // When unchecking FMB Sketch, also clear the file
+      const newFormData = { ...formData, [key]: checked, fileFMBSketch: null };
+      setFormData(newFormData);
+      if (!isHydrating) {
+        setHasUnsavedChanges(true);
+      }
+    } else if (key === 'checkPattaChitta' && !checked) {
+      // When unchecking Patta/Chitta, also clear the file
+      const newFormData = { ...formData, [key]: checked, filePattaChitta: null };
+      setFormData(newFormData);
+      if (!isHydrating) {
+        setHasUnsavedChanges(true);
+      }
+    } else {
+      // Normal checkbox handling
+      const newFormData = { ...formData, [key]: checked };
+      setFormData(newFormData);
+      if (!isHydrating) {
+        setHasUnsavedChanges(true);
+      }
     }
   };
 
@@ -420,17 +438,34 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
         return
       }
 
-      const maxSize = 5 * 1024 * 1024
+      const maxSize = 2 * 1024 * 1024 // Match backend limit of 2MB
       if (file.size > maxSize) {
-        // toast.error('File size too large. Maximum size is 5MB.')
+        // toast.error('File size too large. Maximum size is 2MB.')
         return
+      }
+
+      // Automatically check the corresponding checkbox when a file is selected
+      if (key === 'fileFMBSketch') {
+        setFormData((prev) => ({ ...prev, [key]: file, checkFMBSketch: true }))
+      } else if (key === 'filePattaChitta') {
+        setFormData((prev) => ({ ...prev, [key]: file, checkPattaChitta: true }))
+      } else {
+        setFormData((prev) => ({ ...prev, [key]: file || null }))
       }
 
       // toast.success(`${key === 'fileFMBSketch' ? 'FMB Sketch' : 'Patta/Chitta'} file selected: ${file.name}`, {
       //   duration: 2000
       // })
+    } else {
+      // If file is cleared, uncheck the corresponding checkbox
+      if (key === 'fileFMBSketch') {
+        setFormData((prev) => ({ ...prev, [key]: null, checkFMBSketch: false }))
+      } else if (key === 'filePattaChitta') {
+        setFormData((prev) => ({ ...prev, [key]: null, checkPattaChitta: false }))
+      } else {
+        setFormData((prev) => ({ ...prev, [key]: null }))
+      }
     }
-    setFormData((prev) => ({ ...prev, [key]: file || null }))
   }
 
   const calculateSiteAreasForPayload = useCallback(() => {
@@ -494,26 +529,39 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
 
     const validateFile = (fileKey, file) => {
       if (!file) return ""
-      const maxSize = 2 * 1024 * 1024
+      const maxSize = 2 * 1024 * 1024 // Match backend limit of 2MB
       const allowed = ["image/jpeg", "image/jpg", "image/png"]
       if (file.size > maxSize) return "File size must be less than 2MB"
       if (!allowed.includes(file.type)) return "Invalid file type. Only JPG/PNG images are allowed"
       return ""
     }
 
+    // Check if it's an edit operation (has existing data)
+    const isEdit = Boolean(dataToValidate._id || originalData);
+    
+    // For FMB Sketch validation
     if (dataToValidate.checkFMBSketch) {
-      if (!dataToValidate.fileFMBSketch) nextErrors.fileFMBSketch = "FMB Sketch file is required when checkbox is checked"
-      else {
-        const msg = validateFile("fileFMBSketch", dataToValidate.fileFMBSketch)
-        if (msg) nextErrors.fileFMBSketch = msg
+      const hasNewFile = Boolean(dataToValidate.fileFMBSketch);
+      const hasExistingFile = Boolean(dataToValidate.checkListPage?.[0]?.fmbSketchPath || originalData?.checkListPage?.[0]?.fmbSketchPath);
+      
+      if (!hasNewFile && !hasExistingFile) {
+        nextErrors.fileFMBSketch = "FMB Sketch file is required when checkbox is checked";
+      } else if (hasNewFile) {
+        const msg = validateFile("fileFMBSketch", dataToValidate.fileFMBSketch);
+        if (msg) nextErrors.fileFMBSketch = msg;
       }
     }
 
+    // For Patta/Chitta validation
     if (dataToValidate.checkPattaChitta) {
-      if (!dataToValidate.filePattaChitta) nextErrors.filePattaChitta = "Patta/Chitta file is required when checkbox is checked"
-      else {
-        const msg = validateFile("filePattaChitta", dataToValidate.filePattaChitta)
-        if (msg) nextErrors.filePattaChitta = msg
+      const hasNewFile = Boolean(dataToValidate.filePattaChitta);
+      const hasExistingFile = Boolean(dataToValidate.checkListPage?.[0]?.pattaChittaPath || originalData?.checkListPage?.[0]?.pattaChittaPath);
+      
+      if (!hasNewFile && !hasExistingFile) {
+        nextErrors.filePattaChitta = "Patta/Chitta file is required when checkbox is checked";
+      } else if (hasNewFile) {
+        const msg = validateFile("filePattaChitta", dataToValidate.filePattaChitta);
+        if (msg) nextErrors.filePattaChitta = msg;
       }
     }
 

@@ -216,7 +216,7 @@ export function SiteVisitChecklistCard({
               </div>
               {formData.checkFMBSketch && (
                 <div className="mt-4 animate-in fade-in slide-in-from-top-2">
-                  {viewMode && data?.checkListPage?.[0]?.fmbSketchPath ? (
+                  {(viewMode || data?.checkListPage?.[0]?.fmbSketchPath) && data?.checkListPage?.[0]?.fmbSketchPath ? (
                     <div className="space-y-2">
                       <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">FMB Sketch Document</Label>
                       <div className="p-3 bg-white border border-gray-200 rounded-md">
@@ -227,6 +227,12 @@ export function SiteVisitChecklistCard({
                         >
                           View Document
                         </button>
+                        {!viewMode && (
+                          <div className="mt-3">
+                            <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 block">Or Upload New File (JPG/PNG, ≤2MB)</Label>
+                            <Input type="file" accept="image/png,image/jpeg,image/jpg" onChange={(e) => handleFileChange("fileFMBSketch", e.target.files?.[0])} className={`bg-white ${errors.fileFMBSketch ? "border-red-500 focus:border-red-500" : ""}`} />
+                          </div>
+                        )}
                       </div>
                     </div>
                   ) : (
@@ -259,7 +265,7 @@ export function SiteVisitChecklistCard({
               </div>
               {formData.checkPattaChitta && (
                 <div className="mt-4 animate-in fade-in slide-in-from-top-2">
-                  {viewMode && data?.checkListPage?.[0]?.pattaChittaPath ? (
+                  {(viewMode || data?.checkListPage?.[0]?.pattaChittaPath) && data?.checkListPage?.[0]?.pattaChittaPath ? (
                     <div className="space-y-2">
                       <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Patta / Chitta Document</Label>
                       <div className="p-3 bg-white border border-gray-200 rounded-md">
@@ -270,6 +276,12 @@ export function SiteVisitChecklistCard({
                         >
                           View Document
                         </button>
+                        {!viewMode && (
+                          <div className="mt-3">
+                            <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 block">Or Upload New File (JPG/PNG, ≤2MB)</Label>
+                            <Input type="file" accept="image/png,image/jpeg,image/jpg" onChange={(e) => handleFileChange("filePattaChitta", e.target.files?.[0])} className={`bg-white ${errors.filePattaChitta ? "border-red-500 focus:border-red-500" : ""}`} />
+                          </div>
+                        )}
                       </div>
                     </div>
                   ) : (

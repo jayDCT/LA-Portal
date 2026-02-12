@@ -502,7 +502,7 @@ export const LeadsProvider = ({ children }) => {
   }, [getCurrentUserRole]);
 
   // Form validation
-  const validateLeadForm = useCallback((formData) => {
+  const validateLeadForm = useCallback((formData, originalData = null) => {
     const nextErrors = {}
 
     const roleRaw = getCurrentUserRole()
@@ -538,7 +538,7 @@ export const LeadsProvider = ({ children }) => {
     // File validation
     const validateFile = (fileKey, file) => {
       if (!file) return ""
-      const maxSize = 2 * 1024 * 1024
+      const maxSize = 2 * 1024 * 1024 // Match backend limit of 2MB
       const allowed = ["image/jpeg", "image/jpg", "image/png"]
       if (file.size > maxSize) return "File size must be less than 2MB"
       if (!allowed.includes(file.type)) return "Invalid file type. Only JPG/PNG images are allowed"
@@ -546,18 +546,26 @@ export const LeadsProvider = ({ children }) => {
     }
 
     if (formData.checkFMBSketch) {
-      if (!formData.fileFMBSketch) nextErrors.fileFMBSketch = "FMB Sketch file is required when checkbox is checked"
-      else {
-        const msg = validateFile("fileFMBSketch", formData.fileFMBSketch)
-        if (msg) nextErrors.fileFMBSketch = msg
+      const hasNewFile = Boolean(formData.fileFMBSketch);
+      const hasExistingFile = Boolean(formData.checkListPage?.[0]?.fmbSketchPath || originalData?.checkListPage?.[0]?.fmbSketchPath);
+      
+      if (!hasNewFile && !hasExistingFile) {
+        nextErrors.fileFMBSketch = "FMB Sketch file is required when checkbox is checked";
+      } else if (hasNewFile) {
+        const msg = validateFile("fileFMBSketch", formData.fileFMBSketch);
+        if (msg) nextErrors.fileFMBSketch = msg;
       }
     }
 
     if (formData.checkPattaChitta) {
-      if (!formData.filePattaChitta) nextErrors.filePattaChitta = "Patta/Chitta file is required when checkbox is checked"
-      else {
-        const msg = validateFile("filePattaChitta", formData.filePattaChitta)
-        if (msg) nextErrors.filePattaChitta = msg
+      const hasNewFile = Boolean(formData.filePattaChitta);
+      const hasExistingFile = Boolean(formData.checkListPage?.[0]?.pattaChittaPath || originalData?.checkListPage?.[0]?.pattaChittaPath);
+      
+      if (!hasNewFile && !hasExistingFile) {
+        nextErrors.filePattaChitta = "Patta/Chitta file is required when checkbox is checked";
+      } else if (hasNewFile) {
+        const msg = validateFile("filePattaChitta", formData.filePattaChitta);
+        if (msg) nextErrors.filePattaChitta = msg;
       }
     }
 
@@ -1228,7 +1236,7 @@ export const LeadsProvider = ({ children }) => {
 
   // Submit lead form
   const submitLeadForm = useCallback(async (formData, originalData = null, files = {}, users = []) => {
-    const validationErrors = validateLeadForm(formData)
+    const validationErrors = validateLeadForm(formData, originalData)
     if (Object.keys(validationErrors).length > 0) {
       const errorMessages = Object.values(validationErrors).join('\n')
       toast.error("Please fix the following errors:\n" + errorMessages, {

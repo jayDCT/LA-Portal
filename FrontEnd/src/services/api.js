@@ -254,7 +254,7 @@ export const leadsAPI = {
   // Create new lead
   create: async (leadData, files = {}) => {
     const hasFiles = Boolean(files?.fmb_sketch || files?.patta_chitta);
- 
+
     // Backend supports JSON body OR multipart with a `data` JSON string
     if (!hasFiles) {
       return await apiRequest('/leads/create', {
@@ -262,13 +262,29 @@ export const leadsAPI = {
         body: JSON.stringify(leadData),
       });
     }
- 
+
     const formData = new FormData();
     formData.append('data', JSON.stringify(leadData));
- 
-    if (files.fmb_sketch) formData.append('fmb_sketch', files.fmb_sketch);
-    if (files.patta_chitta) formData.append('patta_chitta', files.patta_chitta);
- 
+
+    if (files.fmb_sketch) {
+      console.log('Adding FMB sketch to FormData:', files.fmb_sketch.name);
+      formData.append('fmb_sketch', files.fmb_sketch);
+    }
+    if (files.patta_chitta) {
+      console.log('Adding Patta/Chitta to FormData:', files.patta_chitta.name);
+      formData.append('patta_chitta', files.patta_chitta);
+    }
+
+    // Debug: Log FormData contents
+    console.log('FormData contents being sent:');
+    for (let [key, value] of formData.entries()) {
+      if (value instanceof File) {
+        console.log(`${key}:`, value.name, value.size, value.type);
+      } else {
+        console.log(`${key}:`, value);
+      }
+    }
+
     return await apiRequest('/leads/create', {
       method: 'POST',
       body: formData,
@@ -286,10 +302,22 @@ export const leadsAPI = {
 
       // Add file uploads if present
       if (files.fmb_sketch) {
+        console.log('Adding FMB sketch to FormData (UPDATE):', files.fmb_sketch.name);
         formData.append('fmb_sketch', files.fmb_sketch);
       }
       if (files.patta_chitta) {
+        console.log('Adding Patta/Chitta to FormData (UPDATE):', files.patta_chitta.name);
         formData.append('patta_chitta', files.patta_chitta);
+      }
+
+      // Debug: Log FormData contents for update
+      console.log('FormData contents being sent (UPDATE):');
+      for (let [key, value] of formData.entries()) {
+        if (value instanceof File) {
+          console.log(`${key}:`, value.name, value.size, value.type);
+        } else {
+          console.log(`${key}:`, value);
+        }
       }
 
       const response = await apiRequest(`/leads/update/${id}`, {
