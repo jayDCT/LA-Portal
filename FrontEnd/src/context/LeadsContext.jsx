@@ -782,19 +782,20 @@ export const LeadsProvider = ({ children }) => {
         'mediatorId', 'zone', 'unit', 'propertyType', 'fsi', 'asp', 'revenue',
         'transactionType', 'rate', 'builderShare', 'refundable', 'nonRefundable',
         'landmark', 'frontage', 'roadWidth', 'sspde', 'remark', 'lead_stage',
-        'inquiredBy', 'L1_Qualification', 'directorSVStatus', 'callDate', 'callTime'
+        'inquiredBy', 'L1_Qualification', 'directorSVStatus', 'callDate', 'callTime', 'note'
       ]
 
       if (optionalFields && Array.isArray(optionalFields)) {
         optionalFields.forEach(field => {
-          if (formData[field]) {
-            if (field === 'lead_stage') payload.lead_stage = formData[field]
+          if (field === 'lead_stage') payload.lead_stage = formData[field]
             else if (field === 'leadStatus') payload.lead_status = formData[field]
-
-            else payload[field] = formData[field]
-          }
+            else if (field === 'note') payload.note = formData.callNotes // Map callNotes to note
+            else if (formData[field]) payload[field] = formData[field]
         })
       }
+
+      // Add current user ID for call creation
+      payload.userId = getCurrentUserInfo().user_id
 
       // ✅ Always send lead_stage (from form leadStatus)
       payload.lead_stage = formData.lead_stage || null
