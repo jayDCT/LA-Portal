@@ -733,6 +733,9 @@ export const LeadsProvider = ({ children }) => {
         googleLocation: formData.checkGoogleLocation || "",
         fmbSketch: yesNo(formData.checkFMBSketch),
         pattaChitta: yesNo(formData.checkPattaChitta),
+        // Preserve existing file paths when editing and no new file is uploaded
+        fmbSketchPath: (originalData?.checkListPage?.[0]?.fmbSketchPath && formData.checkFMBSketch && !formData.fileFMBSketch) ? originalData.checkListPage[0].fmbSketchPath : undefined,
+        pattaChittaPath: (originalData?.checkListPage?.[0]?.pattaChittaPath && formData.checkPattaChitta && !formData.filePattaChitta) ? originalData.checkListPage[0].pattaChittaPath : undefined,
       },
     ]
 

@@ -326,13 +326,25 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       
       const files = {};
       
-      // Always check for files regardless of checkbox state (as long as checkbox is checked)
-      if (updatedFormData.checkFMBSketch && updatedFormData.fileFMBSketch) {
-        files.fmb_sketch = updatedFormData.fileFMBSketch;
-      }
-      
-      if (updatedFormData.checkPattaChitta && updatedFormData.filePattaChitta) {
-        files.patta_chitta = updatedFormData.filePattaChitta;
+      // Handle file uploads for edit mode
+      if (data) {
+        // Edit mode: Only send new files if they are selected
+        if (updatedFormData.checkFMBSketch && updatedFormData.fileFMBSketch) {
+          files.fmb_sketch = updatedFormData.fileFMBSketch;
+        }
+        
+        if (updatedFormData.checkPattaChitta && updatedFormData.filePattaChitta) {
+          files.patta_chitta = updatedFormData.filePattaChitta;
+        }
+      } else {
+        // New lead mode: Send files if checkboxes are checked and files exist
+        if (updatedFormData.checkFMBSketch && updatedFormData.fileFMBSketch) {
+          files.fmb_sketch = updatedFormData.fileFMBSketch;
+        }
+        
+        if (updatedFormData.checkPattaChitta && updatedFormData.filePattaChitta) {
+          files.patta_chitta = updatedFormData.filePattaChitta;
+        }
       }
       
       console.log('Files to upload:', files);
