@@ -4,6 +4,7 @@ const Lead = require("../models/Lead").default;
 const LeadHistory = require("../models/LeadHistory");
 const Call = require("../models/Call");
 const { calculateLeadYield } = require("../utils/leadYieldCalculator");
+const { calculateFinalReport } = require("../utils/finalReportCalculator");
 const { uploadFileToS3, deleteFileFromS3 } = require("../config/s3");
 
 // Helper function to calculate yields
@@ -305,6 +306,27 @@ exports.createLead = async (req, res) => {
     // Plain object so Mongoose persists Mixed field reliably
     const yieldCalculationPlain = JSON.parse(JSON.stringify(yieldCalculationToStore));
 
+    // Final Report calculation
+    let finalReportResult = null;
+    let finalReportToStore = null;
+    
+    if (leadData.finalReportInput) {
+      try {
+        finalReportResult = calculateFinalReport(leadData.finalReportInput);
+        finalReportToStore = {
+          ...finalReportResult,
+          calculatedAt: new Date(),
+          calculatedBy: createdBy,
+          inputs: leadData.finalReportInput
+        };
+        const finalReportPlain = JSON.parse(JSON.stringify(finalReportToStore));
+        finalReportToStore = finalReportPlain;
+      } catch (error) {
+        console.error('Error calculating final report:', error);
+        finalReportToStore = null;
+      }
+    }
+
     // Enhanced yield calculation to store all input fields
     const calculateEnhancedYields = (leadData, userId) => {
       const yields = [];
@@ -423,7 +445,8 @@ exports.createLead = async (req, res) => {
       fmbSketchPath: uploadedFmbSketchPath,
       pattaChittaPath: uploadedPattaChittaPath,
       // yields: yieldsToStore,
-      yieldCalculation: yieldCalculationPlain
+      yieldCalculation: yieldCalculationPlain,
+      finalReport: finalReportToStore
     };
     // Create lead history record for assignment changes
     const createLeadHistory = async (leadId, currentRole, assignedTo, createdBy) => {
@@ -511,7 +534,8 @@ exports.createLead = async (req, res) => {
     const leadObj = lead.toObject();
     const responseData = {
       ...leadObj,
-      yieldCalculation: leadObj.yieldCalculation != null ? leadObj.yieldCalculation : yieldCalculationToStore
+      yieldCalculation: leadObj.yieldCalculation != null ? leadObj.yieldCalculation : yieldCalculationToStore,
+      finalReport: leadObj.finalReport != null ? leadObj.finalReport : finalReportToStore
     };
     return res.status(201).json({
       message: "Lead created successfully",
@@ -633,6 +657,27 @@ exports.updateLead = async (req, res) => {
     };
     const yieldCalculationPlain = JSON.parse(JSON.stringify(yieldCalculationToStore));
 
+    // Final Report calculation
+    let finalReportResult = null;
+    let finalReportToStore = null;
+    
+    if (updateData.finalReportInput) {
+      try {
+        finalReportResult = calculateFinalReport(updateData.finalReportInput);
+        finalReportToStore = {
+          ...finalReportResult,
+          calculatedAt: new Date(),
+          calculatedBy: req.user.user_id,
+          inputs: updateData.finalReportInput
+        };
+        const finalReportPlain = JSON.parse(JSON.stringify(finalReportToStore));
+        finalReportToStore = finalReportPlain;
+      } catch (error) {
+        console.error('Error calculating final report:', error);
+        finalReportToStore = null;
+      }
+    }
+
     // Enhanced yield calculation to store all input fields
     const calculateEnhancedYields = (leadData, userId) => {
       const yields = [];
@@ -743,6 +788,7 @@ exports.updateLead = async (req, res) => {
         ...updateData,
         // yields: calculatedYields,
         yieldCalculation: yieldCalculationPlain,
+        finalReport: finalReportToStore,
         updated_by: req.user.user_id,
         updated_at: new Date()
       },
@@ -846,7 +892,8 @@ exports.updateLead = async (req, res) => {
       message: "Lead updated successfully",
       data: {
         ...leadObj,
-        yieldCalculation: leadObj.yieldCalculation || null
+        yieldCalculation: leadObj.yieldCalculation || null,
+        finalReport: leadObj.finalReport || null
       }
     });
 

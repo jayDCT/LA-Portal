@@ -3,6 +3,8 @@ import MainLayout from "@/components/layout/MainLayout";
 import Dashboard from "@/pages/Dashboard";
 import Users from "@/pages/Users";
 import LeadsPage from "@/pages/LeadsPage";
+import ReportPage from "@/pages/ReportPage";
+import FinalReportPage from "@/pages/FinalReportPage";
 import Documents from "@/pages/Documents";
 import Mediators from "@/pages/Mediators";
 import Login from "@/pages/auth/Login";
@@ -32,11 +34,6 @@ const Owners = () => (
 );
 import Masters from "@/pages/Masters";
 import Profile from "@/pages/Profile";
-const Reports = () => (
-  <div className="p-6">
-    <h1 className="text-1xl text-blue-700">Report coming soon</h1>
-  </div>
-);
 
 function AppRoutes() {
   return (
@@ -127,7 +124,12 @@ function AppRoutes() {
             } />
             <Route path="reports" element={
               <ProtectedRoute requiredPermission={PERMISSIONS.PAGE_REPORTS}>
-                <Reports />
+                <ReportPage />
+              </ProtectedRoute>
+            } />
+            <Route path="final-report/:id" element={
+              <ProtectedRoute requiredPermission={PERMISSIONS.PAGE_REPORTS}>
+                <FinalReportPage />
               </ProtectedRoute>
             } />
           </Route>
