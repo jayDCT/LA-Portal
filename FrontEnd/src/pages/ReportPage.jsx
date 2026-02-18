@@ -359,6 +359,9 @@ const ReportPage = () => {
                 >
                   Previous
                 </button>
+                <span className="px-2 sm:px-3 py-1 text-xs sm:text-sm text-gray-600 flex items-center whitespace-nowrap">
+                    Page {currentPage} of {totalPages || 1}
+                  </span>
                 <button
                   onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
                   disabled={currentPage === totalPages}
@@ -378,7 +381,7 @@ const ReportPage = () => {
                   </p>
                 </div>
                 <div>
-                  <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                  <nav className="relative z-0 inline-flex rounded-md -space-x-px" aria-label="Pagination">
                     <button
                       onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                       disabled={currentPage === 1}
@@ -387,7 +390,7 @@ const ReportPage = () => {
                       Previous
                     </button>
                     {/* Page Numbers */}
-                    {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                    {/* {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
                       const pageNum = Math.max(1, currentPage - 2) + i;
                       if (pageNum > totalPages) return null;
                       return (
@@ -403,7 +406,10 @@ const ReportPage = () => {
                           {pageNum}
                         </button>
                       );
-                    })}
+                    })} */}
+                    <span className="px-2 sm:px-3 py-1 text-xs sm:text-sm text-gray-600 flex items-center whitespace-nowrap">
+                    Page {currentPage} of {totalPages || 1}
+                  </span>
                     <button
                       onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
                       disabled={currentPage === totalPages}

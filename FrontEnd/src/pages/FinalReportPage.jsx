@@ -6,6 +6,8 @@ import { Label } from '../components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/card';
 import toast from 'react-hot-toast';
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 import {
   ChevronLeft,
 
@@ -415,108 +417,183 @@ const FinalReportPage = () => {
     navigate('/pages/reports');
   };
 
+  // const handleDownloadPDF = () => {
+  //   try {
+  //     // Create HTML content for report
+  //     const htmlContent = `
+  //       <!DOCTYPE html>
+  //       <html>
+  //       <head>
+  //         <title>DARE Format - ${id}</title>
+  //         <style>
+  //           body { font-family: Arial, sans-serif; margin: 20px; }
+  //           .header-info { position: absolute; top: 20px; right: 20px; text-align: right; font-size: 12px; }
+  //           .logo-container { text-align: center; margin-bottom: 30px; }
+  //           .logo { max-width: 200px; height: auto; }
+  //           h1 { color: #1e40af; margin-top: 20px; }
+  //           h2 { color: #059669; margin-top: 30px; }
+  //           table { border-collapse: collapse; width: 100%; margin: 20px 0; }
+  //           th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+  //           th { background-color: #f3f4f6; font-weight: bold; }
+  //           .header { background-color: #dbeafe; }
+  //           .deductions { background-color: #fee2e2; }
+  //         </style>
+  //       </head>
+  //       <body>
+  //         <div class="logo-container">
+  //           <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjgwIiB2aWV3QmNvbG9yPSIjM0IgzODJGNiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48c3ZnIHdpZHRoPSIyMDAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCAyMDAgODAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjM0IgzODJGNiIgLz48L3JlY3Q+PC9zdmc+" alt="Casagrand Logo" class="logo" />
+  //         </div>
+          
+  //         <div class="header-info">
+  //           <p><strong>Lead ID:</strong> ${id}</p>
+  //           <p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
+  //         </div>
+          
+  //         <h2>DARE Reports</h2>
+          
+  //         <h3>Report Summary</h3>
+  //         <table>
+  //           <thead class="header">
+  //             <tr>
+  //               <th>Section</th>
+  //               <th>Area</th>
+  //               <th>Amount</th>
+  //               <th>Efficiency %</th>
+  //             </tr>
+  //           </thead>
+  //           <tbody>
+  //             <tr><td>Net Saleable Area</td><td>${viewData.U || '0'}</td><td>${viewData.U_amount || '0'}</td><td>${viewData.U_efficiency || '0'}</td></tr>
+  //             <tr><td>Total Extent as per Approval (C)</td><td>${viewData.C || '0'}</td><td>${viewData.C_amount || '0'}</td><td>${viewData.C_efficiency || '0'}</td></tr>
+  //             <tr><td>Total Gift Area (I)</td><td>${viewData.I || '0'}</td><td>${viewData.I_amount || '0'}</td><td>${viewData.I_efficiency || '0'}</td></tr>
+  //             <tr><td>Total Available Area (J)</td><td>${viewData.J || '0'}</td><td>${viewData.J_amount || '0'}</td><td>${viewData.J_efficiency || '0'}</td></tr>
+  //             <tr><td>Total Other Wastage Area (N)</td><td>${viewData.N || '0'}</td><td>${viewData.N_amount || '0'}</td><td>${viewData.N_efficiency || '0'}</td></tr>
+  //             <tr><td>Arrived Gross Saleable Area (O)</td><td>${viewData.O || '0'}</td><td>${viewData.O_amount || '0'}</td><td>${viewData.O_efficiency || '0'}</td></tr>
+  //             <tr><td>Allocated Area (T)</td><td>${viewData.T || '0'}</td><td>${viewData.T_amount || '0'}</td><td>${viewData.T_efficiency || '0'}</td></tr>
+  //           </tbody>
+  //         </table>
+          
+  //         <h3>Deductions Breakdown</h3>
+  //         <table>
+  //           <thead class="deductions">
+  //             <tr>
+  //               <th>Deduction Type</th>
+  //               <th>Area</th>
+  //             </tr>
+  //           </thead>
+  //           <tbody>
+  //             <tr><td>Total Extent as per Deed (A)</td><td>${formData.A || '0'}</td></tr>
+  //             <tr><td>Adjustment (B)</td><td>${formData.B || '0'}</td></tr>
+  //             <tr><td>For Road</td><td>${formData.D || '0'}</td></tr>
+  //             <tr><td>For PP1</td><td>${formData.E || '0'}</td></tr>
+  //             <tr><td>PP2</td><td>${formData.F || '0'}</td></tr>
+  //             <tr><td>EB</td><td>${formData.G || '0'}</td></tr>
+  //             <tr><td>Panchayat</td><td>${formData.H || '0'}</td></tr>
+  //             <tr><td>Canal set back</td><td>${formData.K || '0'}</td></tr>
+  //             <tr><td>Storm Water Drain</td><td>${formData.L || '0'}</td></tr>
+  //             <tr><td>Others</td><td>${formData.M || '0'}</td></tr>
+  //             <tr><td>Reserved for Next phase</td><td>${formData.P || '0'}</td></tr>
+  //             <tr><td>Owner's use</td><td>${formData.Q || '0'}</td></tr>
+  //             <tr><td>No Development Area</td><td>${formData.R || '0'}</td></tr>
+  //             <tr><td>Future use</td><td>${formData.S || '0'}</td></tr>
+  //           </tbody>
+  //         </table>
+  //       </body>
+  //       </html>
+  //     `;
+      
+  //     // Create a blob and download
+  //     const blob = new Blob([htmlContent], { type: 'text/html' });
+  //     const url = window.URL.createObjectURL(blob);
+  //     const a = document.createElement('a');
+  //     a.href = url;
+  //     a.download = `final-report-${id}.html`;
+  //     document.body.appendChild(a);
+  //     a.click();
+  //     window.URL.revokeObjectURL(url);
+  //     document.body.removeChild(a);
+      
+  //     toast.success('Report downloaded successfully! (HTML format - can be printed to PDF)');
+  //   } catch (error) {
+  //     console.error('Error generating report:', error);
+  //     toast.error('Failed to generate report');
+  //   }
+  // };
+
   const handleDownloadPDF = () => {
     try {
-      // Create HTML content for report
-      const htmlContent = `
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <title>DARE Format - ${id}</title>
-          <style>
-            body { font-family: Arial, sans-serif; margin: 20px; }
-            .header-info { position: absolute; top: 20px; right: 20px; text-align: right; font-size: 12px; }
-            .logo-container { text-align: center; margin-bottom: 30px; }
-            .logo { max-width: 200px; height: auto; }
-            h1 { color: #1e40af; margin-top: 20px; }
-            h2 { color: #059669; margin-top: 30px; }
-            table { border-collapse: collapse; width: 100%; margin: 20px 0; }
-            th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-            th { background-color: #f3f4f6; font-weight: bold; }
-            .header { background-color: #dbeafe; }
-            .deductions { background-color: #fee2e2; }
-          </style>
-        </head>
-        <body>
-          <div class="logo-container">
-            <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjgwIiB2aWV3QmNvbG9yPSIjM0IgzODJGNiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48c3ZnIHdpZHRoPSIyMDAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCAyMDAgODAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjM0IgzODJGNiIgLz48L3JlY3Q+PC9zdmc+" alt="Casagrand Logo" class="logo" />
-          </div>
-          
-          <div class="header-info">
-            <p><strong>Lead ID:</strong> ${id}</p>
-            <p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
-          </div>
-          
-          <h1>DARE Format</h1>
-          
-          <h2>Report Summary</h2>
-          <table>
-            <thead class="header">
-              <tr>
-                <th>Section</th>
-                <th>Area</th>
-                <th>Amount</th>
-                <th>Efficiency %</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td>Net Saleable Area</td><td>${viewData.U || '0'}</td><td>${viewData.U_amount || '0'}</td><td>${viewData.U_efficiency || '0'}</td></tr>
-              <tr><td>Total Extent as per Approval (C)</td><td>${viewData.C || '0'}</td><td>${viewData.C_amount || '0'}</td><td>${viewData.C_efficiency || '0'}</td></tr>
-              <tr><td>Total Gift Area (I)</td><td>${viewData.I || '0'}</td><td>${viewData.I_amount || '0'}</td><td>${viewData.I_efficiency || '0'}</td></tr>
-              <tr><td>Total Available Area (J)</td><td>${viewData.J || '0'}</td><td>${viewData.J_amount || '0'}</td><td>${viewData.J_efficiency || '0'}</td></tr>
-              <tr><td>Total Other Wastage Area (N)</td><td>${viewData.N || '0'}</td><td>${viewData.N_amount || '0'}</td><td>${viewData.N_efficiency || '0'}</td></tr>
-              <tr><td>Arrived Gross Saleable Area (O)</td><td>${viewData.O || '0'}</td><td>${viewData.O_amount || '0'}</td><td>${viewData.O_efficiency || '0'}</td></tr>
-              <tr><td>Allocated Area (T)</td><td>${viewData.T || '0'}</td><td>${viewData.T_amount || '0'}</td><td>${viewData.T_efficiency || '0'}</td></tr>
-            </tbody>
-          </table>
-          
-          <h2>Deductions Breakdown</h2>
-          <table>
-            <thead class="deductions">
-              <tr>
-                <th>Deduction Type</th>
-                <th>Area</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td>Total Extent as per Deed (A)</td><td>${formData.A || '0'}</td></tr>
-              <tr><td>Adjustment (B)</td><td>${formData.B || '0'}</td></tr>
-              <tr><td>For Road</td><td>${formData.D || '0'}</td></tr>
-              <tr><td>For PP1</td><td>${formData.E || '0'}</td></tr>
-              <tr><td>PP2</td><td>${formData.F || '0'}</td></tr>
-              <tr><td>EB</td><td>${formData.G || '0'}</td></tr>
-              <tr><td>Panchayat</td><td>${formData.H || '0'}</td></tr>
-              <tr><td>Canal set back</td><td>${formData.K || '0'}</td></tr>
-              <tr><td>Storm Water Drain</td><td>${formData.L || '0'}</td></tr>
-              <tr><td>Others</td><td>${formData.M || '0'}</td></tr>
-              <tr><td>Reserved for Next phase</td><td>${formData.P || '0'}</td></tr>
-              <tr><td>Owner's use</td><td>${formData.Q || '0'}</td></tr>
-              <tr><td>No Development Area</td><td>${formData.R || '0'}</td></tr>
-              <tr><td>Future use</td><td>${formData.S || '0'}</td></tr>
-            </tbody>
-          </table>
-        </body>
-        </html>
-      `;
-      
-      // Create a blob and download
-      const blob = new Blob([htmlContent], { type: 'text/html' });
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `final-report-${id}.html`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
-      
-      toast.success('Report downloaded successfully! (HTML format - can be printed to PDF)');
+      const doc = new jsPDF();
+  
+      // Title
+      doc.setFontSize(18);
+      doc.setTextColor(30, 64, 175); // Indigo
+      doc.text("DARE REPORT", 14, 20);
+  
+      doc.setFontSize(10);
+      doc.setTextColor(100);
+      doc.text(`Lead ID: ${id}`, 14, 28);
+      doc.text(`Date: ${new Date().toLocaleDateString()}`, 14, 34);
+  
+      // =========================
+      // REPORT SUMMARY TABLE
+      // =========================
+      autoTable(doc, {
+        startY: 45,
+        head: [["Section", "Area", "Amount", "Efficiency %"]],
+        body: [
+          ["Net Saleable Area", viewData.U || 0, viewData.U_amount || 0, viewData.U_efficiency || 0],
+          ["Total Extent (C)", viewData.C || 0, viewData.C_amount || 0, viewData.C_efficiency || 0],
+          ["Total Gift Area (I)", viewData.I || 0, viewData.I_amount || 0, viewData.I_efficiency || 0],
+          ["Total Available Area (J)", viewData.J || 0, viewData.J_amount || 0, viewData.J_efficiency || 0],
+          ["Arrived Gross Saleable Area (O)", viewData.O || 0, viewData.O_amount || 0, viewData.O_efficiency || 0],
+        ],
+        theme: "grid",
+        headStyles: {
+          fillColor: [219, 234, 254], // light blue
+          textColor: 0,
+          fontStyle: "bold",
+        },
+        styles: {
+          fontSize: 9,
+          cellPadding: 3,
+        },
+      });
+  
+      // =========================
+      // DEDUCTIONS TABLE
+      // =========================
+      autoTable(doc, {
+        startY: doc.lastAutoTable.finalY + 10,
+        head: [["Deduction Type", "Area"]],
+        body: [
+          ["Total Extent as per Deed (A)", formData.A || 0],
+          ["Adjustment (B)", formData.B || 0],
+          ["For Road", formData.D || 0],
+          ["For PP1", formData.E || 0],
+          ["PP2", formData.F || 0],
+          ["EB", formData.G || 0],
+          ["Panchayat", formData.H || 0],
+          ["Canal set back", formData.K || 0],
+          ["Storm Water Drain", formData.L || 0],
+          ["Others", formData.M || 0],
+        ],
+        theme: "grid",
+        headStyles: {
+          fillColor: [254, 226, 226], // light red
+          textColor: 0,
+          fontStyle: "bold",
+        },
+        styles: {
+          fontSize: 9,
+          cellPadding: 3,
+        },
+      });
+  
+      doc.save(`DARE-Report-${id}.pdf`);
+  
     } catch (error) {
-      console.error('Error generating report:', error);
-      toast.error('Failed to generate report');
+      console.error(error);
     }
   };
-
   const handleDownloadExcel = () => {
     try {
       // Create CSV content (Excel-compatible)
@@ -586,46 +663,51 @@ const FinalReportPage = () => {
       <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         {/* Header */}
        
-        <div className="flex items-center mb-6 ">
-        <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={handleBack}
-                  className="bg-white/80 backdrop-blur-sm shadow-sm hover:bg-white hover:shadow-md transition-all duration-200 border-slate-200 shrink-0"
-                >
-                  <ChevronLeft className="h-5 w-5 text-slate-700" />
-                </Button>
-          <h1 className="text-xl sm:text-2xl font-semibold text-indigo-700 ms-2">
-            {id ? (isViewMode ? 'View Report' : 'Edit Report') : 'Create Report'}
-          </h1>
-          <div className="flex space-x-3">
-            {isViewMode && (
-              <div className="flex space-x-2">
-                <Button
-                  onClick={handleDownloadPDF}
-                  variant="outline"
-                  className="text-green-700 border-green-300 hover:bg-green-50"
-                >
-                  📄 Download PDF
-                </Button>
-                {/* <Button
-                  onClick={handleDownloadExcel}
-                  variant="outline"
-                  className="text-blue-700 border-blue-300 hover:bg-blue-50"
-                >
-                  📊 Download Excel
-                </Button> */}
-              </div>
-            )}
-            {/* <Button
-              onClick={handleBack}
-              variant="outline"
-              className="text-gray-700"
-            >
-              ← Back to Reports
-            </Button> */}
-          </div>
-        </div>
+        <div className="flex items-center justify-between mb-6">
+
+{/* Left Section */}
+<div className="flex items-center gap-3">
+  <Button
+    variant="outline"
+    size="icon"
+    onClick={handleBack}
+    className="bg-white shadow-sm hover:shadow-md transition-all duration-200 border-slate-200"
+  >
+    <ChevronLeft className="h-5 w-5 text-slate-700" />
+  </Button>
+
+  <h1 className="text-xl sm:text-2xl font-semibold text-indigo-700">
+    {id 
+      ? (isViewMode ? "View Report" : "Edit Report") 
+      : "Create Report"}
+  </h1>
+</div>
+
+{/* Right Section */}
+{isViewMode && (
+  <div className="flex items-center gap-3">
+    <Button
+      onClick={handleDownloadPDF}
+      variant="outline"
+      className="text-green-700 border-green-300 hover:bg-green-50 transition"
+    >
+      📄 Download PDF
+    </Button>
+
+    {/* Uncomment if needed */}
+    {/* 
+    <Button
+      onClick={handleDownloadExcel}
+      variant="outline"
+      className="text-blue-700 border-blue-300 hover:bg-blue-50 transition"
+    >
+      📊 Download Excel
+    </Button> 
+    */}
+  </div>
+)}
+
+</div>
 
         {/* View Mode - Structured Report Display */}
         {isViewMode && (
@@ -852,7 +934,8 @@ const FinalReportPage = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-gray-600">Total Gift Area (D + E + F + G + H)</Label>
+                  {/* otal Gift Area (D + E + F + G + H) */}
+                    <Label className="text-gray-600">Total Gift Area</Label>
                     <Input
                       value={viewData.I}
                       readOnly
@@ -961,7 +1044,7 @@ const FinalReportPage = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-gray-600">Total Other wastage Area (K + L + M)</Label>
+                    <Label className="text-gray-600">Total Other wastage Area </Label>
                     <Input
                       value={viewData.N}
                       readOnly
@@ -1079,7 +1162,7 @@ const FinalReportPage = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-gray-600">Allocated Area (P + Q + R + S)</Label>
+                    <Label className="text-gray-600">Allocated Area </Label>
                     <Input
                       value={viewData.T}
                       readOnly
@@ -1183,7 +1266,7 @@ const FinalReportPage = () => {
           {!isViewMode && (
           <Card className="border border-gray-200 mb-6">
             <CardHeader>
-              <CardTitle>Total Extent (as per deed)</CardTitle>
+              <CardTitle className="text-indigo-500">Total Extent (as per deed)</CardTitle>
             </CardHeader>
             <CardContent className="pt-0">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1232,7 +1315,7 @@ const FinalReportPage = () => {
           {!isViewMode && (
           <Card className="border border-gray-200 mb-6">
             <CardHeader>
-              <CardTitle>Deductions</CardTitle>
+              <CardTitle className="text-indigo-500" >Deductions</CardTitle>
             </CardHeader>
             <CardContent className="pt-0">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
