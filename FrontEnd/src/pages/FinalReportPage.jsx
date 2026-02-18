@@ -1285,10 +1285,10 @@ const FinalReportPage = () => {
                 <div className="space-y-2">
                   <Label htmlFor="unit">Unit</Label>
                   <Select value={formData.unit} onValueChange={(value) => handleInputChange('unit', value)} disabled={isViewMode}>
-                    <SelectTrigger className={isViewMode ? "bg-gray-50" : ""}>
+                    <SelectTrigger className={isViewMode ? "bg-white border border-slate-300 focus:ring-2 focus:ring-indigo-500" : ""}>
                       <SelectValue placeholder="Select unit" />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="bg-white border border-slate-200 shadow-md">
                       <SelectItem value="sqft">Square Feet (sqft)</SelectItem>
                       <SelectItem value="cents">Cents</SelectItem>
                     </SelectContent>

@@ -73,15 +73,19 @@ const FinalReportForm = ({ report, onSave, onCancel }) => {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="unit">Unit</Label>
-                  <Select value={formData.unit} onValueChange={(value) => handleInputChange('unit', value)}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select unit" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="sqft">Square Feet (sqft)</SelectItem>
-                      <SelectItem value="cents">Cents</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Select
+  value={formData.unit}
+  onValueChange={(value) => handleInputChange("unit", value)}
+>
+  <SelectTrigger className="bg-white border border-slate-300 focus:ring-2 focus:ring-indigo-500">
+    <SelectValue placeholder="Select unit" />
+  </SelectTrigger>
+
+  <SelectContent className="bg-white border border-slate-200 shadow-md">
+    <SelectItem value="sqft">Square Feet (sqft)</SelectItem>
+    <SelectItem value="cents">Cents</SelectItem>
+  </SelectContent>
+</Select>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="A_amount">Amount</Label>
