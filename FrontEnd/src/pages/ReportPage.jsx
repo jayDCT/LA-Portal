@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, Filter, Calendar, Download, Eye, Edit, Trash2, MoreVertical } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -33,11 +33,18 @@ const ReportPage = () => {
   const userRole = getUserRole();
   const isAdmin = userRole === 'admin';
 
-  // Fetch reports data using existing leads endpoint
-  useEffect(() => {
-    fetchReports();
-  }, [searchTerm, dateFrom, dateTo]);
+  // Debounce utility function
+  const debounce = (func, delay) => {
+    let timeoutId;
+    return (...args) => {
+      clearTimeout(timeoutId);
+      timeoutId = setTimeout(() => {
+        func.apply(this, args);
+      }, delay);
+    };
+  };
 
+  // Fetch reports data using existing leads endpoint
   const fetchReports = async () => {
     try {
       setLoading(true);
@@ -54,6 +61,25 @@ const ReportPage = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  // Fetch reports data using existing leads endpoint
+  useEffect(() => {
+    fetchReports();
+  }, [dateFrom, dateTo]); // Only refetch when date filters change
+
+  // Debounced search function
+  const debouncedSearch = useCallback(
+    debounce(() => {
+      fetchReports();
+    }, 500), // 500ms delay
+    [fetchReports]
+  );
+
+  // Handle search input change with debouncing
+  const handleSearchChange = (value) => {
+    setSearchTerm(value);
+    debouncedSearch();
   };
 
   const handleViewReport = (report) => {
@@ -172,13 +198,59 @@ const ReportPage = () => {
     setCurrentPage(1);
   };
 
-  // Filter reports based on search term
-  const filteredReports = reports.filter(report =>
-    report.lead_id?.toString().toLowerCase().includes(searchTerm.toLowerCase()) ||
-    report._id?.toString().toLowerCase().includes(searchTerm.toLowerCase()) ||
-    report.location?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    report.mediatorName?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Filter reports based on search term and dates
+  const filteredReports = reports.filter(report => {
+    // Search filtering
+    const matchesSearch = !searchTerm ||
+      report.lead_id?.toString().toLowerCase().includes(searchTerm.toLowerCase()) ||
+      report._id?.toString().toLowerCase().includes(searchTerm.toLowerCase()) ||
+      report.location?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      report.mediatorName?.toLowerCase().includes(searchTerm.toLowerCase());
+
+    // Date filtering
+    let matchesDateFrom = true;
+    let matchesDateTo = true;
+    
+    if (dateFrom || dateTo) {
+      const reportDateStr = report.created_at || report.createdAt || report.registeredDate;
+      
+      if (reportDateStr) {
+        try {
+          const reportDate = new Date(reportDateStr);
+          
+          // Check if the date is valid
+          if (!isNaN(reportDate.getTime())) {
+            if (dateFrom) {
+              const fromDate = new Date(dateFrom);
+              fromDate.setHours(0, 0, 0, 0); // Start of From date
+              matchesDateFrom = reportDate >= fromDate;
+            }
+            
+            if (dateTo) {
+              const toDate = new Date(dateTo);
+              toDate.setHours(23, 59, 59, 999); // End of To date
+              matchesDateTo = reportDate <= toDate;
+            }
+          } else {
+            // If report date is invalid, exclude it from date-filtered results
+            matchesDateFrom = false;
+            matchesDateTo = false;
+          }
+        } catch (error) {
+          console.error('Date parsing error:', error);
+          // If there's an error parsing dates, exclude the report
+          matchesDateFrom = false;
+          matchesDateTo = false;
+        }
+      } else {
+        // If report has no date, exclude it from date-filtered results
+        matchesDateFrom = false;
+        matchesDateTo = false;
+      }
+    }
+
+    return matchesSearch && matchesDateFrom && matchesDateTo;
+  });
 
   return (
     <>
@@ -235,7 +307,7 @@ const ReportPage = () => {
                     <Input
                       placeholder="Search by Lead ID, Mediator Name, Phone, Location..."
                       value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
+                      onChange={(e) => handleSearchChange(e.target.value)}
                       className="pl-10 w-full"
                     />
                   </div>
