@@ -437,263 +437,492 @@ const FinalReportPage = () => {
           </Button>
         </div>
 
-        {/* View Mode Fields */}
+        {/* View Mode - Structured Report Display */}
         {isViewMode && (
-          <div className="mb-6">
+          <div className="space-y-6">
+            {/* U - Net Saleable Area */}
             <Card>
-              <CardHeader>
-                <CardTitle>Calculated Areas</CardTitle>
+              <CardHeader className="bg-green-50">
+                <CardTitle className="text-green-700">Net Saleable Area</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="space-y-2">
-                    <Label>Total Extent as per Approval</Label>
-                    <Input
-                      value={viewData.C}
-                      readOnly
-                      className="bg-gray-50"
-                      placeholder="Calculated total extent as per approval"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Total Gift Area</Label>
-                    <Input
-                      value={viewData.I}
-                      readOnly
-                      className="bg-gray-50"
-                      placeholder="Calculated gift area"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Total Available Area</Label>
-                    <Input
-                      value={viewData.J}
-                      readOnly
-                      className="bg-gray-50"
-                      placeholder="Calculated available area"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Total Other Wastage Area</Label>
-                    <Input
-                      value={viewData.N}
-                      readOnly
-                      className="bg-gray-50"
-                      placeholder="Calculated wastage area"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Arrived Gross Saleable Area</Label>
-                    <Input
-                      value={viewData.O}
-                      readOnly
-                      className="bg-gray-50"
-                      placeholder="Calculated gross saleable area"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Allocated Area</Label>
-                    <Input
-                      value={viewData.T}
-                      readOnly
-                      className="bg-gray-50"
-                      placeholder="Calculated allocated area"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Net Saleable Area</Label>
+                    <Label className="text-gray-600">Net Saleable Area (O - T)</Label>
                     <Input
                       value={viewData.U}
                       readOnly
                       className="bg-gray-50"
-                      placeholder="Calculated net saleable area"
-                    />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        )}
-
-        {/* View Mode - Calculated Amounts */}
-        {isViewMode && (
-          <div className="mb-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Calculated Amounts</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  <div className="space-y-2">
-                    <Label>Total Extent as per Deed Amount</Label>
-                    <Input
-                      value={viewData.A_amount}
-                      readOnly
-                      className="bg-gray-50"
-                      placeholder="Calculated total extent amount"
+                      placeholder="Calculated U value"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Adjustment Amount</Label>
-                    <Input
-                      value={viewData.B_amount}
-                      readOnly
-                      className="bg-gray-50"
-                      placeholder="Calculated adjustment amount"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Total Extent as per Approval Amount</Label>
+                    <Label className="text-gray-600">Net Saleable Area Amount</Label>
                     <Input
                       value={viewData.C_amount}
                       readOnly
                       className="bg-gray-50"
-                      placeholder="Calculated approval amount"
+                      placeholder="U amount"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Total Gift Area Amount</Label>
+                    <Label className="text-gray-600">Net Saleable Area Efficiency</Label>
+                    <div className="relative">
+                      <Input
+                        value={viewData.U_efficiency}
+                        readOnly
+                        className="bg-green-100 border-green-300 text-green-800 font-semibold"
+                        placeholder="Efficiency %"
+                      />
+                      <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-green-600 font-semibold">%</span>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* A - Total Extent as per Deed */}
+            {!isViewMode && (
+            <Card>
+              <CardHeader className="bg-blue-50">
+                <CardTitle className="text-blue-700">Total Extent as per Deed</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Total Extent as per Deed</Label>
+                    <Input
+                      value={formData.A}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Input A value"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Calculated A</Label>
+                    <Input
+                      value={viewData.C ? (parseFloat(viewData.C) + parseFloat(formData.B || 0)).toString() : ''}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Calculated A value"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Total Extent as per Deed Amount</Label>
+                    <Input
+                      value={viewData.A_amount}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="A amount"
+                    />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            )}
+
+            {/* B - Adjustment */}
+            {/* <Card>
+              <CardHeader className="bg-orange-50">
+                <CardTitle className="text-orange-700">Adjustment</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Less: Adjustment - Unavailability of Patta/FMB/Site Area</Label>
+                    <Input
+                      value={formData.B}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Input B value"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Adjustment Amount</Label>
+                    <Input
+                      value={viewData.B_amount}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="B amount"
+                    />
+                  </div>
+                </div>
+              </CardContent>
+            </Card> */}
+
+            {/* C - Total Extent as per Approval */}
+            <Card>
+              <CardHeader className="bg-purple-50">
+                <CardTitle className="text-purple-700">Total Extent as per Approval</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Total Extent as per Deed (A)</Label>
+                    <Input
+                      value={formData.A}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Input A value"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Adjustment (B)</Label>
+                    <Input
+                      value={formData.B}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Input B value"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Total Extent as per Approval (A - B)</Label>
+                    <Input
+                      value={viewData.C}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Calculated C value"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Total Extent as per Approval Amount</Label>
+                    <Input
+                      value={viewData.C_amount}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="C amount"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Total Extent as per Approval Efficiency</Label>
+                    <div className="relative">
+                      <Input
+                        value={viewData.C_efficiency}
+                        readOnly
+                        className="bg-green-100 border-green-300 text-green-800 font-semibold"
+                        placeholder="Efficiency %"
+                      />
+                      <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-green-600 font-semibold">%</span>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* I - Total Gift Area */}
+            <Card>
+              <CardHeader className="bg-purple-50">
+                <CardTitle className="text-purple-700">Total Gift Area</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Less: For Road</Label>
+                    <Input
+                      value={formData.D}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Input D value"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Less: For PP1</Label>
+                    <Input
+                      value={formData.E}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Input E value"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Less: PP2</Label>
+                    <Input
+                      value={formData.F}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Input F value"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Less: EB</Label>
+                    <Input
+                      value={formData.G}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Input G value"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Less: Panchayat</Label>
+                    <Input
+                      value={formData.H}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Input H value"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Total Gift Area (D + E + F + G + H)</Label>
+                    <Input
+                      value={viewData.I}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Calculated I value"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Total Gift Area Amount</Label>
                     <Input
                       value={viewData.I_amount}
                       readOnly
                       className="bg-gray-50"
-                      placeholder="Calculated gift area amount"
+                      placeholder="I amount"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Total Available Area Amount</Label>
+                    <Label className="text-gray-600">Total Gift Area Efficiency</Label>
+                    <div className="relative">
+                      <Input
+                        value={viewData.I_efficiency}
+                        readOnly
+                        className="bg-green-100 border-green-300 text-green-800 font-semibold"
+                        placeholder="Efficiency %"
+                      />
+                      <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-green-600 font-semibold">%</span>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* J - Total Available Area */}
+            <Card>
+              <CardHeader className="bg-green-50">
+                <CardTitle className="text-green-700">Total Available Area</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Total Available Area (C - I)</Label>
+                    <Input
+                      value={viewData.J}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Calculated J value"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Total Available Area Amount</Label>
                     <Input
                       value={viewData.J_amount}
                       readOnly
                       className="bg-gray-50"
-                      placeholder="Calculated available area amount"
+                      placeholder="J amount"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Total Other Wastage Area Amount</Label>
+                    <Label className="text-gray-600">Total Available Area Efficiency</Label>
+                    <div className="relative">
+                      <Input
+                        value={viewData.J_efficiency}
+                        readOnly
+                        className="bg-green-100 border-green-300 text-green-800 font-semibold"
+                        placeholder="Efficiency %"
+                      />
+                      <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-green-600 font-semibold">%</span>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* N - Total Other Wastage Area */}
+            <Card>
+              <CardHeader className="bg-red-50">
+                <CardTitle className="text-red-700">Total Other Wastage Area</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Less: Canal set back</Label>
+                    <Input
+                      value={formData.K}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Input K value"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Less: Storm Water Drain</Label>
+                    <Input
+                      value={formData.L}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Input L value"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Less: Others</Label>
+                    <Input
+                      value={formData.M}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Input M value"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Total Other wastage Area (K + L + M)</Label>
+                    <Input
+                      value={viewData.N}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Calculated N value"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Total Other Wastage Area Amount</Label>
                     <Input
                       value={viewData.N_amount}
                       readOnly
                       className="bg-gray-50"
-                      placeholder="Calculated wastage area amount"
+                      placeholder="N amount"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Arrived Gross Saleable Area Amount</Label>
+                    <Label className="text-gray-600">Total Other Wastage Area Efficiency</Label>
+                    <div className="relative">
+                      <Input
+                        value={viewData.N_efficiency}
+                        readOnly
+                        className="bg-green-100 border-green-300 text-green-800 font-semibold"
+                        placeholder="Efficiency %"
+                      />
+                      <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-green-600 font-semibold">%</span>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* O - Arrived Gross Saleable Area */}
+            <Card>
+              <CardHeader className="bg-green-50">
+                <CardTitle className="text-green-700">Arrived Gross Saleable Area</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Arrived Gross Saleable Area (J - N)</Label>
+                    <Input
+                      value={viewData.O}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Calculated O value"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Arrived Gross Saleable Area Amount</Label>
                     <Input
                       value={viewData.O_amount}
                       readOnly
                       className="bg-gray-50"
-                      placeholder="Calculated gross saleable area amount"
+                      placeholder="O amount"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Allocated Area Amount</Label>
+                    <Label className="text-gray-600">Arrived Gross Saleable Area Efficiency</Label>
+                    <div className="relative">
+                      <Input
+                        value={viewData.O_efficiency}
+                        readOnly
+                        className="bg-green-100 border-green-300 text-green-800 font-semibold"
+                        placeholder="Efficiency %"
+                      />
+                      <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-green-600 font-semibold">%</span>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* T - Allocated Area */}
+            <Card>
+              <CardHeader className="bg-indigo-50">
+                <CardTitle className="text-indigo-700">Allocated Area</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Less: Reserved for Next phase</Label>
+                    <Input
+                      value={formData.P}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Input P value"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Less: Owner's use</Label>
+                    <Input
+                      value={formData.Q}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Input Q value"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Less: No Development Area</Label>
+                    <Input
+                      value={formData.R}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Input R value"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Less: Future use</Label>
+                    <Input
+                      value={formData.S}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Input S value"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Allocated Area (P + Q + R + S)</Label>
+                    <Input
+                      value={viewData.T}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Calculated T value"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-gray-600">Allocated Area Amount</Label>
                     <Input
                       value={viewData.T_amount}
                       readOnly
                       className="bg-gray-50"
-                      placeholder="Calculated allocated area amount"
+                      placeholder="T amount"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Net Saleable Area Amount</Label>
-                    <Input
-                      value={viewData.U_amount}
-                      readOnly
-                      className="bg-gray-50"
-                      placeholder="Calculated net saleable area amount"
-                    />
+                    <Label className="text-gray-600">Allocated Area Efficiency</Label>
+                    <div className="relative">
+                      <Input
+                        value={viewData.T_efficiency}
+                        readOnly
+                        className="bg-green-100 border-green-300 text-green-800 font-semibold"
+                        placeholder="Efficiency %"
+                      />
+                      <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-green-600 font-semibold">%</span>
+                    </div>
                   </div>
                 </div>
               </CardContent>
             </Card>
-          </div>
-        )}
 
-        {/* View Mode - Efficiency Percentages */}
-        {isViewMode && (
-          <div className="mb-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Efficiency Analysis</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  <div className="space-y-2">
-                    <Label>Total Extent as per Approval Efficiency</Label>
-                    <Input
-                      value={viewData.C_efficiency}
-                      readOnly
-                      className="bg-gray-50"
-                      placeholder="Efficiency percentage"
-                      suffix="%"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Total Gift Area Efficiency</Label>
-                    <Input
-                      value={viewData.I_efficiency}
-                      readOnly
-                      className="bg-gray-50"
-                      placeholder="Efficiency percentage"
-                      suffix="%"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Total Available Area Efficiency</Label>
-                    <Input
-                      value={viewData.J_efficiency}
-                      readOnly
-                      className="bg-gray-50"
-                      placeholder="Efficiency percentage"
-                      suffix="%"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Total Other Wastage Area Efficiency</Label>
-                    <Input
-                      value={viewData.N_efficiency}
-                      readOnly
-                      className="bg-gray-50"
-                      placeholder="Efficiency percentage"
-                      suffix="%"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Arrived Gross Saleable Area Efficiency</Label>
-                    <Input
-                      value={viewData.O_efficiency}
-                      readOnly
-                      className="bg-gray-50"
-                      placeholder="Efficiency percentage"
-                      suffix="%"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Allocated Area Efficiency</Label>
-                    <Input
-                      value={viewData.T_efficiency}
-                      readOnly
-                      className="bg-gray-50"
-                      placeholder="Efficiency percentage"
-                      suffix="%"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Net Saleable Area Efficiency</Label>
-                    <Input
-                      value={viewData.U_efficiency}
-                      readOnly
-                      className="bg-gray-50"
-                      placeholder="Efficiency percentage"
-                      suffix="%"
-                    />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+            </div>
         )}
 
         <form onSubmit={handleSave}>
@@ -761,6 +990,7 @@ const FinalReportPage = () => {
           )} */}
 
           {/* Total Extent Card */}
+          {!isViewMode && (
           <Card className="border border-gray-200 mb-6">
             <CardHeader>
               <CardTitle>Total Extent (as per deed)</CardTitle>
@@ -806,8 +1036,10 @@ const FinalReportPage = () => {
               </div>
             </CardContent>
           </Card>
+          )}
 
           {/* Deductions Card */}
+          {!isViewMode && (
           <Card className="border border-gray-200 mb-6">
             <CardHeader>
               <CardTitle>Deductions</CardTitle>
@@ -973,6 +1205,7 @@ const FinalReportPage = () => {
               </div>
             </CardContent>
           </Card>
+          )}
 
           {/* Action Buttons */}
           {!isViewMode && (
