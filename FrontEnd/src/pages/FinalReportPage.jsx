@@ -415,6 +415,164 @@ const FinalReportPage = () => {
     navigate('/pages/reports');
   };
 
+  const handleDownloadPDF = () => {
+    try {
+      // Create HTML content for report
+      const htmlContent = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>DARE Format - ${id}</title>
+          <style>
+            body { font-family: Arial, sans-serif; margin: 20px; }
+            .header-info { position: absolute; top: 20px; right: 20px; text-align: right; font-size: 12px; }
+            .logo-container { text-align: center; margin-bottom: 30px; }
+            .logo { max-width: 200px; height: auto; }
+            h1 { color: #1e40af; margin-top: 20px; }
+            h2 { color: #059669; margin-top: 30px; }
+            table { border-collapse: collapse; width: 100%; margin: 20px 0; }
+            th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+            th { background-color: #f3f4f6; font-weight: bold; }
+            .header { background-color: #dbeafe; }
+            .deductions { background-color: #fee2e2; }
+          </style>
+        </head>
+        <body>
+          <div class="logo-container">
+            <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjgwIiB2aWV3QmNvbG9yPSIjM0IgzODJGNiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48c3ZnIHdpZHRoPSIyMDAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCAyMDAgODAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjM0IgzODJGNiIgLz48L3JlY3Q+PC9zdmc+" alt="Casagrand Logo" class="logo" />
+          </div>
+          
+          <div class="header-info">
+            <p><strong>Lead ID:</strong> ${id}</p>
+            <p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
+          </div>
+          
+          <h1>DARE Format</h1>
+          
+          <h2>Report Summary</h2>
+          <table>
+            <thead class="header">
+              <tr>
+                <th>Section</th>
+                <th>Area</th>
+                <th>Amount</th>
+                <th>Efficiency %</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Net Saleable Area</td><td>${viewData.U || '0'}</td><td>${viewData.U_amount || '0'}</td><td>${viewData.U_efficiency || '0'}</td></tr>
+              <tr><td>Total Extent as per Approval (C)</td><td>${viewData.C || '0'}</td><td>${viewData.C_amount || '0'}</td><td>${viewData.C_efficiency || '0'}</td></tr>
+              <tr><td>Total Gift Area (I)</td><td>${viewData.I || '0'}</td><td>${viewData.I_amount || '0'}</td><td>${viewData.I_efficiency || '0'}</td></tr>
+              <tr><td>Total Available Area (J)</td><td>${viewData.J || '0'}</td><td>${viewData.J_amount || '0'}</td><td>${viewData.J_efficiency || '0'}</td></tr>
+              <tr><td>Total Other Wastage Area (N)</td><td>${viewData.N || '0'}</td><td>${viewData.N_amount || '0'}</td><td>${viewData.N_efficiency || '0'}</td></tr>
+              <tr><td>Arrived Gross Saleable Area (O)</td><td>${viewData.O || '0'}</td><td>${viewData.O_amount || '0'}</td><td>${viewData.O_efficiency || '0'}</td></tr>
+              <tr><td>Allocated Area (T)</td><td>${viewData.T || '0'}</td><td>${viewData.T_amount || '0'}</td><td>${viewData.T_efficiency || '0'}</td></tr>
+            </tbody>
+          </table>
+          
+          <h2>Deductions Breakdown</h2>
+          <table>
+            <thead class="deductions">
+              <tr>
+                <th>Deduction Type</th>
+                <th>Area</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Total Extent as per Deed (A)</td><td>${formData.A || '0'}</td></tr>
+              <tr><td>Adjustment (B)</td><td>${formData.B || '0'}</td></tr>
+              <tr><td>For Road</td><td>${formData.D || '0'}</td></tr>
+              <tr><td>For PP1</td><td>${formData.E || '0'}</td></tr>
+              <tr><td>PP2</td><td>${formData.F || '0'}</td></tr>
+              <tr><td>EB</td><td>${formData.G || '0'}</td></tr>
+              <tr><td>Panchayat</td><td>${formData.H || '0'}</td></tr>
+              <tr><td>Canal set back</td><td>${formData.K || '0'}</td></tr>
+              <tr><td>Storm Water Drain</td><td>${formData.L || '0'}</td></tr>
+              <tr><td>Others</td><td>${formData.M || '0'}</td></tr>
+              <tr><td>Reserved for Next phase</td><td>${formData.P || '0'}</td></tr>
+              <tr><td>Owner's use</td><td>${formData.Q || '0'}</td></tr>
+              <tr><td>No Development Area</td><td>${formData.R || '0'}</td></tr>
+              <tr><td>Future use</td><td>${formData.S || '0'}</td></tr>
+            </tbody>
+          </table>
+        </body>
+        </html>
+      `;
+      
+      // Create a blob and download
+      const blob = new Blob([htmlContent], { type: 'text/html' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `final-report-${id}.html`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      
+      toast.success('Report downloaded successfully! (HTML format - can be printed to PDF)');
+    } catch (error) {
+      console.error('Error generating report:', error);
+      toast.error('Failed to generate report');
+    }
+  };
+
+  const handleDownloadExcel = () => {
+    try {
+      // Create CSV content (Excel-compatible)
+      let csvContent = '\ufeff'; // UTF-8 BOM for Excel
+      
+      // Add title and metadata
+      csvContent += 'DARE Format\n';
+      csvContent += `Lead ID,${id}\n`;
+      csvContent += `Date,${new Date().toLocaleDateString()}\n\n`;
+      
+      // Add main report data
+      csvContent += 'Section,Area,Amount,Efficiency %\n';
+      csvContent += `Net Saleable Area,${viewData.U || '0'},${viewData.U_amount || '0'},${viewData.U_efficiency || '0'}\n`;
+      csvContent += `Total Extent as per Approval (C),${viewData.C || '0'},${viewData.C_amount || '0'},${viewData.C_efficiency || '0'}\n`;
+      csvContent += `Total Gift Area (I),${viewData.I || '0'},${viewData.I_amount || '0'},${viewData.I_efficiency || '0'}\n`;
+      csvContent += `Total Available Area (J),${viewData.J || '0'},${viewData.J_amount || '0'},${viewData.J_efficiency || '0'}\n`;
+      csvContent += `Total Other Wastage Area (N),${viewData.N || '0'},${viewData.N_amount || '0'},${viewData.N_efficiency || '0'}\n`;
+      csvContent += `Arrived Gross Saleable Area (O),${viewData.O || '0'},${viewData.O_amount || '0'},${viewData.O_efficiency || '0'}\n`;
+      csvContent += `Allocated Area (T),${viewData.T || '0'},${viewData.T_amount || '0'},${viewData.T_efficiency || '0'}\n\n`;
+      
+      // Add deductions breakdown
+      csvContent += 'Deductions Breakdown\n';
+      csvContent += 'Deduction Type,Area\n';
+      csvContent += `Total Extent as per Deed (A),${formData.A || '0'}\n`;
+      csvContent += `Adjustment (B),${formData.B || '0'}\n`;
+      csvContent += `For Road,${formData.D || '0'}\n`;
+      csvContent += `For PP1,${formData.E || '0'}\n`;
+      csvContent += `PP2,${formData.F || '0'}\n`;
+      csvContent += `EB,${formData.G || '0'}\n`;
+      csvContent += `Panchayat,${formData.H || '0'}\n`;
+      csvContent += `Canal set back,${formData.K || '0'}\n`;
+      csvContent += `Storm Water Drain,${formData.L || '0'}\n`;
+      csvContent += `Others,${formData.M || '0'}\n`;
+      csvContent += `Reserved for Next phase,${formData.P || '0'}\n`;
+      csvContent += `Owner's use,${formData.Q || '0'}\n`;
+      csvContent += `No Development Area,${formData.R || '0'}\n`;
+      csvContent += `Future use,${formData.S || '0'}\n`;
+      
+      // Create blob and download
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `final-report-${id}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      
+      toast.success('Excel downloaded successfully!');
+    } catch (error) {
+      console.error('Error generating Excel:', error);
+      toast.error('Failed to generate Excel');
+    }
+  };
+
   if (saving) {
     return (
       <div className="flex justify-center items-center min-h-screen">
@@ -440,13 +598,33 @@ const FinalReportPage = () => {
           <h1 className="text-xl sm:text-2xl font-semibold text-indigo-700 ms-2">
             {id ? (isViewMode ? 'View Report' : 'Edit Report') : 'Create Report'}
           </h1>
-          {/* <Button
-            onClick={handleBack}
-            variant="outline"
-            className="text-gray-700"
-          >
-            ← Back to Reports
-          </Button> */}
+          <div className="flex space-x-3">
+            {isViewMode && (
+              <div className="flex space-x-2">
+                <Button
+                  onClick={handleDownloadPDF}
+                  variant="outline"
+                  className="text-green-700 border-green-300 hover:bg-green-50"
+                >
+                  📄 Download PDF
+                </Button>
+                {/* <Button
+                  onClick={handleDownloadExcel}
+                  variant="outline"
+                  className="text-blue-700 border-blue-300 hover:bg-blue-50"
+                >
+                  📊 Download Excel
+                </Button> */}
+              </div>
+            )}
+            {/* <Button
+              onClick={handleBack}
+              variant="outline"
+              className="text-gray-700"
+            >
+              ← Back to Reports
+            </Button> */}
+          </div>
         </div>
 
         {/* View Mode - Structured Report Display */}
