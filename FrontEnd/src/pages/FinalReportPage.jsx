@@ -565,6 +565,7 @@ const FinalReportPage = () => {
         startY: doc.lastAutoTable.finalY + 10,
         head: [["Deduction Type", "Area"]],
         body: [
+          ["Unit", formData.unit || 0],
           ["Total Extent as per Deed (A)", formData.A || 0],
           ["Adjustment (B)", formData.B || 0],
           ["For Road", formData.D || 0],
@@ -617,6 +618,7 @@ const FinalReportPage = () => {
       // Add deductions breakdown
       csvContent += 'Deductions Breakdown\n';
       csvContent += 'Deduction Type,Area\n';
+      csvContent += `Unit,${formData.unit || '0'}\n`;
       csvContent += `Total Extent as per Deed (A),${formData.A || '0'}\n`;
       csvContent += `Adjustment (B),${formData.B || '0'}\n`;
       csvContent += `For Road,${formData.D || '0'}\n`;
@@ -1011,8 +1013,8 @@ const FinalReportPage = () => {
 
             {/* N - Total Other Wastage Area */}
             <Card>
-              <CardHeader className="bg-red-50">
-                <CardTitle className="text-red-700">Total Other Wastage Area</CardTitle>
+              <CardHeader className="bg-indigo-50">
+                <CardTitle className="text-indigo-700">Total Other Wastage Area</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -1499,7 +1501,7 @@ const FinalReportPage = () => {
                 className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 shadow-lg"
                 disabled={saving}
               >
-                {saving ? (id ? 'Saving...' : 'Creating...') : (id ? 'Save Final Report' : 'Create Final Report')}
+                {saving ? (id ? 'Saving...' : 'Creating...') : (id ? 'Save ' : 'Create ')}
               </Button>
             </div>
           )}

@@ -259,7 +259,7 @@ const FinalReportForm = ({ report, onSave, onCancel }) => {
               size="lg"
               className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 shadow-lg"
             >
-              Save Final Report
+              Save 
             </Button>
           </div>
         </form>
