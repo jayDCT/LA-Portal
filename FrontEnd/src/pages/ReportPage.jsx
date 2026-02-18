@@ -194,7 +194,7 @@ const ReportPage = () => {
             >
               Refresh
             </Button>
-            <Button 
+            {/* <Button 
               variant="outline" 
               className="text-gray-700 flex-1 sm:flex-initial text-sm sm:text-base"
               onClick={handleCreateFinalReport}
@@ -202,7 +202,7 @@ const ReportPage = () => {
             >
               <Edit className="h-4 w-4 mr-2" />
               Create Report
-            </Button>
+            </Button> */}
           </div>
         </div>
       </div>
