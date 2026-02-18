@@ -422,10 +422,12 @@ const FinalReportPage = () => {
           <title>DARE Format - ${id}</title>
           <style>
             body { font-family: Arial, sans-serif; margin: 20px; }
-            .header-info { position: absolute; top: 20px; right: 20px; text-align: right; font-size: 12px; }
-            .logo-container { text-align: center; margin-bottom: 30px; }
+            .header-container { text-align: center; margin-bottom: 30px; }
+            .logo-container { margin-bottom: 20px; }
             .logo { max-width: 200px; height: auto; }
-            h1 { color: #1e40af; margin-top: 20px; }
+            .title-row { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+            .title { color: #1e40af; font-size: 24px; margin: 0; }
+            .header-info { text-align: right; font-size: 12px; }
             h2 { color: #059669; margin-top: 30px; }
             table { border-collapse: collapse; width: 100%; margin: 20px 0; }
             th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
@@ -435,16 +437,19 @@ const FinalReportPage = () => {
           </style>
         </head>
         <body>
-          <div class="logo-container">
-            <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjgwIiB2aWV3QmNvbG9yPSIjM0IgzODJGNiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48c3ZnIHdpZHRoPSIyMDAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCAyMDAgODAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjM0IgzODJGNiIgLz48L3JlY3Q+PC9zdmc+" alt="Casagrand Logo" class="logo" />
+          <div class="header-container">
+            <div class="logo-container">
+              <img src="./assets/image.png" alt="Casagrand Logo" class="logo" />
+            </div>
+            
+            <div class="title-row">
+              <h1 class="title">DARE Format</h1>
+              <div class="header-info">
+                <p><strong>Lead ID:</strong> ${id}</p>
+                <p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
+              </div>
+            </div>
           </div>
-          
-          <div class="header-info">
-            <p><strong>Lead ID:</strong> ${id}</p>
-            <p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
-          </div>
-          
-          <h1>DARE Format</h1>
           
           <h2>Report Summary</h2>
           <table>
