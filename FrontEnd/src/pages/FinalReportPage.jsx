@@ -6,7 +6,10 @@ import { Label } from '../components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/card';
 import toast from 'react-hot-toast';
+import {
+  ChevronLeft,
 
+} from "lucide-react";
 const FinalReportPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -424,17 +427,26 @@ const FinalReportPage = () => {
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-xl sm:text-2xl font-semibold text-indigo-700">
+       
+        <div className="flex items-center mb-6 ">
+        <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={handleBack}
+                  className="bg-white/80 backdrop-blur-sm shadow-sm hover:bg-white hover:shadow-md transition-all duration-200 border-slate-200 shrink-0"
+                >
+                  <ChevronLeft className="h-5 w-5 text-slate-700" />
+                </Button>
+          <h1 className="text-xl sm:text-2xl font-semibold text-indigo-700 ms-2">
             {id ? (isViewMode ? 'View Report' : 'Edit Report') : 'Create Report'}
           </h1>
-          <Button
+          {/* <Button
             onClick={handleBack}
             variant="outline"
             className="text-gray-700"
           >
             ← Back to Reports
-          </Button>
+          </Button> */}
         </div>
 
         {/* View Mode Fields */}
