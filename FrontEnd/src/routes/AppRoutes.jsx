@@ -122,11 +122,7 @@ function AppRoutes() {
                 <Calls />
               </ProtectedRoute>
             } />
-            <Route path="reports" element={
-              <ProtectedRoute requiredPermission={PERMISSIONS.PAGE_REPORTS}>
-                <ReportPage />
-              </ProtectedRoute>
-            } />
+            <Route path="reports" element={<ReportPage />} />
             <Route path="final-report/" element={
               <ProtectedRoute requiredPermission={PERMISSIONS.PAGE_REPORTS}>
                 <FinalReportPage />
