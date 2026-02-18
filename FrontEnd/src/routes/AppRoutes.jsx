@@ -127,7 +127,17 @@ function AppRoutes() {
                 <ReportPage />
               </ProtectedRoute>
             } />
+            <Route path="final-report/" element={
+              <ProtectedRoute requiredPermission={PERMISSIONS.PAGE_REPORTS}>
+                <FinalReportPage />
+              </ProtectedRoute>
+            } />
             <Route path="final-report/:id" element={
+              <ProtectedRoute requiredPermission={PERMISSIONS.PAGE_REPORTS}>
+                <FinalReportPage />
+              </ProtectedRoute>
+            } />
+            <Route path="final-report/:id/edit" element={
               <ProtectedRoute requiredPermission={PERMISSIONS.PAGE_REPORTS}>
                 <FinalReportPage />
               </ProtectedRoute>

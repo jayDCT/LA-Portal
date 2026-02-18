@@ -322,6 +322,11 @@ const leadSchema = new mongoose.Schema({
     default: null
   },
   
+  finalReportInput: {
+    type: mongoose.Schema.Types.Mixed,
+    default: null
+  },
+  
   callDate: {
     type: String
   },

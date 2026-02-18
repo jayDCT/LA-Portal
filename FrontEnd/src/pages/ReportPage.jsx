@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Search, Filter, Calendar, Download, Eye, Edit, Trash2, MoreVertical } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -13,6 +14,7 @@ import {
 import FinalReportForm from '../components/FinalReportForm';
 
 const ReportPage = () => {
+  const navigate = useNavigate();
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -51,12 +53,12 @@ const ReportPage = () => {
 
   const handleViewReport = (report) => {
     // Navigate to final report page for viewing
-    window.location.href = `/pages/final-report/${report._id}`;
+    navigate(`/pages/final-report/${report._id}`);
   };
 
   const handleEditReport = (report) => {
-    // Navigate to new Final Report page
-    window.location.href = `/pages/final-report/${report._id}`;
+    // Navigate to edit final report page
+    navigate(`/pages/final-report/${report._id}/edit`);
   };
 
   const handleSaveFinalReport = async (formData) => {
@@ -82,10 +84,10 @@ const ReportPage = () => {
       };
 
       // Update the lead
-      await fetch(`/api/leads/${selectedReport._id}`, {
+      await fetch(`http://localhost:5000/api/leads/${selectedReport._id}`, {
         method: 'PUT',
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Authorization': `Bearer ${sessionStorage.getItem('token')}`,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
@@ -117,10 +119,10 @@ const ReportPage = () => {
     
     try {
       // Use the same delete API as LeadsPage
-      await fetch(`/api/leads/${reportToDelete._id}`, {
+      await fetch(`http://localhost:5000/api/leads/${reportToDelete._id}`, {
         method: 'DELETE',
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Authorization': `Bearer ${sessionStorage.getItem('token')}`,
           'Content-Type': 'application/json'
         }
       });
@@ -138,12 +140,6 @@ const ReportPage = () => {
     // Download reports as CSV
     const csvContent = [
       ['Lead ID', 'Location', 'Created At', 'Mediator Name'],
-      ...reports.map(report => [
-        report.lead_id,
-        report.location || '',
-        new Date(report.created_at).toLocaleDateString(),
-        report.mediatorName || ''
-      ])
     ].map(row => row.join(',')).join('\n');
 
     const blob = new Blob([csvContent], { type: 'text/csv' });
@@ -153,6 +149,15 @@ const ReportPage = () => {
     a.download = `reports_${new Date().toISOString().split('T')[0]}.csv`;
     a.click();
     window.URL.revokeObjectURL(url);
+  };
+
+  const handleCreateFinalReportFromLead = (report) => {
+    // Navigate to final report page with lead pre-selected
+    navigate(`/pages/final-report?leadId=${report._id}&leadNumber=${report.lead_id}`);
+  };
+
+  const handleCreateFinalReport = () => {
+    navigate('/pages/final-report');
   };
 
   const clearFilters = () => {
@@ -165,6 +170,7 @@ const ReportPage = () => {
   // Filter reports based on search term
   const filteredReports = reports.filter(report =>
     report.lead_id?.toString().toLowerCase().includes(searchTerm.toLowerCase()) ||
+    report._id?.toString().toLowerCase().includes(searchTerm.toLowerCase()) ||
     report.location?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     report.mediatorName?.toLowerCase().includes(searchTerm.toLowerCase())
   );
@@ -188,15 +194,15 @@ const ReportPage = () => {
             >
               Refresh
             </Button>
-            {/* <Button 
+            <Button 
               variant="outline" 
               className="text-gray-700 flex-1 sm:flex-initial text-sm sm:text-base"
-              onClick={handleDownloadCSV}
-              disabled={loading || reports.length === 0}
+              onClick={handleCreateFinalReport}
+              disabled={loading}
             >
-              <Download className="h-4 w-4 mr-2" />
-              CSV
-            </Button> */}
+              <Edit className="h-4 w-4 mr-2" />
+              Create Report
+            </Button>
           </div>
         </div>
       </div>
@@ -277,7 +283,7 @@ const ReportPage = () => {
                   {reports.map((report) => (
                     <tr key={report._id} className="hover:bg-gray-50">
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                        {report.lead_id}
+                        {report.lead_id || report._id}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {report.mediatorName || '-'}
@@ -299,20 +305,32 @@ const ReportPage = () => {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end" className="bg-white border shadow-lg">
-                            <DropdownMenuItem
-                              onClick={() => handleViewReport(report)}
-                              className="cursor-pointer"
-                            >
-                              <Eye className="h-4 w-4 mr-2" />
-                              View
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onClick={() => handleEditReport(report)}
-                              className="cursor-pointer"
-                            >
-                              <Edit className="h-4 w-4 mr-2" />
-                              Edit
-                            </DropdownMenuItem>
+                            {report.finalReport ? (
+                              <>
+                                <DropdownMenuItem
+                                  onClick={() => handleViewReport(report)}
+                                  className="cursor-pointer"
+                                >
+                                  <Eye className="h-4 w-4 mr-2" />
+                                  View
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={() => handleEditReport(report)}
+                                  className="cursor-pointer"
+                                >
+                                  <Edit className="h-4 w-4 mr-2" />
+                                  Edit
+                                </DropdownMenuItem>
+                              </>
+                            ) : (
+                              <DropdownMenuItem
+                                onClick={() => handleCreateFinalReportFromLead(report)}
+                                className="cursor-pointer"
+                              >
+                                <Edit className="h-4 w-4 mr-2" />
+                                Create
+                              </DropdownMenuItem>
+                            )}
                             <DropdownMenuItem
                               onClick={() => handleDeleteReport(report)}
                               className="cursor-pointer text-red-600 hover:bg-red-50"

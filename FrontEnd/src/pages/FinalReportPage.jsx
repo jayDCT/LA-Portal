@@ -12,10 +12,12 @@ const FinalReportPage = () => {
   const navigate = useNavigate();
   const [saving, setSaving] = useState(false);
   
-  // Check if we're in view mode (no edit parameter)
-  const isViewMode = !window.location.pathname.includes('/edit');
+  // Check if we're in view mode (no edit parameter and has an ID)
+  const isViewMode = !window.location.pathname.includes('/edit') && id;
 
   const [formData, setFormData] = useState({
+    leadId: '',
+    mediatorName: '',
     A: '',
     unit: 'cents',
     A_amount: '',
@@ -34,16 +36,245 @@ const FinalReportPage = () => {
     S: ''
   });
 
+  const [availableLeads, setAvailableLeads] = useState([]);
+  const [availableMediators, setAvailableMediators] = useState([]);
+  const [loadingLeads, setLoadingLeads] = useState(false);
+
   // View mode fields (calculated values)
   const [viewData, setViewData] = useState({
-    totalExtent: '',
-    totalGiftArea: '',
-    totalAvailableArea: '',
-    totalOtherWastageArea: '',
-    arrivedGrossSaleableArea: '',
-    allocatedArea: '',
-    netSaleableArea: ''
+    C: '', // Total Extent as per Approval
+    I: '', // Total Gift Area
+    J: '', // Total Available Area
+    N: '', // Total Other wastage Area
+    O: '', // Arrived Gross Saleable Area
+    T: '', // Allocated Area
+    U: '',  // Net Saleable Area
+    // Calculated amounts
+    A_amount: '', // Total Extent as per Deed Amount
+    B_amount: '', // Adjustment Amount
+    C_amount: '', // Total Extent as per Approval Amount
+    I_amount: '', // Total Gift Area Amount
+    J_amount: '', // Total Available Area Amount
+    N_amount: '', // Total Other wastage Area Amount
+    O_amount: '', // Arrived Gross Saleable Area Amount
+    T_amount: '', // Allocated Area Amount
+    U_amount: ''  // Net Saleable Area Amount
   });
+
+  // Track formData changes for debugging
+  useEffect(() => {
+    console.log('FormData state changed:', formData);
+    console.log('Form field A:', formData.A);
+    console.log('Form field unit:', formData.unit);
+    console.log('Form field A_amount:', formData.A_amount);
+  }, [formData]);
+
+  // Track viewData changes for debugging
+  useEffect(() => {
+    console.log('ViewData state changed:', viewData);
+    console.log('ViewData A_amount:', viewData.A_amount);
+    console.log('ViewData B_amount:', viewData.B_amount);
+    console.log('ViewData C_amount:', viewData.C_amount);
+  }, [viewData]);
+
+  // Load existing report data when ID is provided
+  useEffect(() => {
+    if (id) {
+      loadReportData();
+    } else {
+      // Load available leads for create mode
+      loadAvailableLeads();
+      
+      // Check if lead is pre-selected via URL parameters
+      const urlParams = new URLSearchParams(window.location.search);
+      const preSelectedLeadId = urlParams.get('leadId');
+      if (preSelectedLeadId) {
+        // Pre-select the lead after leads are loaded
+        setTimeout(() => {
+          handleInputChange('leadId', preSelectedLeadId);
+        }, 1000);
+      }
+    }
+  }, [id]);
+
+  const loadAvailableLeads = async () => {
+    try {
+      setLoadingLeads(true);
+      const response = await fetch('http://localhost:5000/api/leads/pending', {
+        headers: {
+          'Authorization': `Bearer ${sessionStorage.getItem('token')}`
+        }
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        console.log('API Response for leads:', data); // Log the full API response
+        const pendingLeads = data.data || data || []; // Access the 'data' array first, fallback to direct response
+        
+        // Log the structure of the first lead to understand the data format
+        if (pendingLeads.length > 0) {
+          console.log('First lead structure:', pendingLeads[0]);
+          console.log('Available fields:', Object.keys(pendingLeads[0]));
+        }
+        
+        // /api/leads/pending already returns leads without final reports, so no need to filter
+        setAvailableLeads(pendingLeads);
+        
+        // Extract unique mediators from pending leads
+        const uniqueMediators = [...new Set(pendingLeads.map(lead => {
+          // Try different possible field names for mediator
+          return lead.mediatorName || lead.mediator_name || lead.mediator || '';
+        }).filter(Boolean))];
+        console.log('Unique mediators:', uniqueMediators);
+        setAvailableMediators(uniqueMediators);
+      }
+    } catch (error) {
+      console.error('Error loading leads:', error);
+    } finally {
+      setLoadingLeads(false);
+    }
+  };
+
+  const loadReportData = async () => {
+    try {
+      const response = await fetch(`http://localhost:5000/api/leads/${id}`, {
+        headers: {
+          'Authorization': `Bearer ${sessionStorage.getItem('token')}`
+        }
+      });
+      
+      if (response.ok) {
+        const apiResponse = await response.json();
+        console.log('API Response received:', apiResponse);
+        
+        // Access the actual data from the nested response structure
+        const report = apiResponse.data || apiResponse;
+        console.log('Report data extracted:', report);
+        console.log('Has finalReportInput:', !!report.finalReportInput);
+        console.log('Has finalReport:', !!report.finalReport);
+        console.log('finalReportInput type:', typeof report.finalReportInput);
+        console.log('finalReportInput value:', report.finalReportInput);
+        console.log('finalReport type:', typeof report.finalReport);
+        console.log('finalReport value:', report.finalReport);
+        
+        // Check for finalReport.inputs specifically
+        if (report.finalReport) {
+          console.log('Has finalReport.inputs:', !!report.finalReport.inputs);
+          console.log('finalReport.inputs type:', typeof report.finalReport.inputs);
+          console.log('finalReport.inputs value:', report.finalReport.inputs);
+        }
+        
+        if (report.finalReportInput) {
+          // finalReportInput is already an object in the response, no need to parse
+          let finalReportInputData = report.finalReportInput;
+          
+          console.log('FinalReportInput data:', finalReportInputData);
+          
+          setFormData({
+            leadId: report.lead_id || report.leadId || report.id || '',
+            mediatorName: report.mediatorName || report.mediator_name || report.mediator || '',
+            A: finalReportInputData.A?.toString() || '',
+            unit: finalReportInputData.unit || 'cents',
+            A_amount: finalReportInputData.A_amount?.toString() || '',
+            B: finalReportInputData.B?.toString() || '',
+            D: finalReportInputData.D?.toString() || '',
+            E: finalReportInputData.E?.toString() || '',
+            F: finalReportInputData.F?.toString() || '',
+            G: finalReportInputData.G?.toString() || '',
+            H: finalReportInputData.H?.toString() || '',
+            K: finalReportInputData.K?.toString() || '',
+            L: finalReportInputData.L?.toString() || '',
+            M: finalReportInputData.M?.toString() || '',
+            P: finalReportInputData.P?.toString() || '',
+            Q: finalReportInputData.Q?.toString() || '',
+            R: finalReportInputData.R?.toString() || '',
+            S: finalReportInputData.S?.toString() || ''
+          });
+          
+          console.log('FormData after setting:', finalReportInputData);
+          console.log('Form state A:', finalReportInputData.A);
+          console.log('Form state unit:', finalReportInputData.unit);
+        } else if (report.finalReport && report.finalReport.inputs) {
+          // Fallback: use finalReport.inputs if finalReportInput is missing
+          let finalReportInputData = report.finalReport.inputs;
+          
+          console.log('Using finalReport.inputs as fallback:', finalReportInputData);
+          
+          setFormData({
+            leadId: report.lead_id || report.leadId || report.id || '',
+            mediatorName: report.mediatorName || report.mediator_name || report.mediator || '',
+            A: finalReportInputData.A?.toString() || '',
+            unit: finalReportInputData.unit || 'cents',
+            A_amount: finalReportInputData.A_amount?.toString() || '',
+            B: finalReportInputData.B?.toString() || '',
+            D: finalReportInputData.D?.toString() || '',
+            E: finalReportInputData.E?.toString() || '',
+            F: finalReportInputData.F?.toString() || '',
+            G: finalReportInputData.G?.toString() || '',
+            H: finalReportInputData.H?.toString() || '',
+            K: finalReportInputData.K?.toString() || '',
+            L: finalReportInputData.L?.toString() || '',
+            M: finalReportInputData.M?.toString() || '',
+            P: finalReportInputData.P?.toString() || '',
+            Q: finalReportInputData.Q?.toString() || '',
+            R: finalReportInputData.R?.toString() || '',
+            S: finalReportInputData.S?.toString() || ''
+          });
+          
+          console.log('FormData after fallback setting:', finalReportInputData);
+        } else {
+          console.log('No input data found in finalReportInput or finalReport.inputs');
+          // Clear form data if no input data exists
+          setFormData({
+            leadId: report.lead_id || report.leadId || report.id || '',
+            mediatorName: report.mediatorName || report.mediator_name || report.mediator || '',
+            A: '', unit: 'cents', A_amount: '', B: '', D: '', E: '', F: '', 
+            G: '', H: '', K: '', L: '', M: '', P: '', Q: '', R: '', S: ''
+          });
+        }
+        
+        // Populate calculated values for view mode
+        if (report.finalReport && report.finalReport.areas) {
+          console.log('Final Report areas:', report.finalReport.areas);
+          console.log('Final Report amounts:', report.finalReport.amounts);
+          
+          const viewDataToSet = {
+            C: report.finalReport.areas.C?.toString() || '',
+            I: report.finalReport.areas.I?.toString() || '',
+            J: report.finalReport.areas.J?.toString() || '',
+            N: report.finalReport.areas.N?.toString() || '',
+            O: report.finalReport.areas.O?.toString() || '',
+            T: report.finalReport.areas.T?.toString() || '',
+            U: report.finalReport.areas.U?.toString() || '',
+            // Populate calculated amounts
+            A_amount: report.finalReport.amounts.A?.toFixed(2) || '',
+            B_amount: report.finalReport.amounts.B?.toFixed(2) || '',
+            C_amount: report.finalReport.amounts.C?.toFixed(2) || '',
+            I_amount: report.finalReport.amounts.I?.toFixed(2) || '',
+            J_amount: report.finalReport.amounts.J?.toFixed(2) || '',
+            N_amount: report.finalReport.amounts.N?.toFixed(2) || '',
+            O_amount: report.finalReport.amounts.O?.toFixed(2) || '',
+            T_amount: report.finalReport.amounts.T?.toFixed(2) || '',
+            U_amount: report.finalReport.amounts.U?.toFixed(2) || ''
+          };
+          
+          console.log('ViewData to set:', viewDataToSet);
+          setViewData(viewDataToSet);
+        } else {
+          console.log('No finalReport data found for view mode');
+          // Clear viewData if no finalReport exists
+          setViewData({
+            C: '', I: '', J: '', N: '', O: '', T: '', U: '',
+            A_amount: '', B_amount: '', C_amount: '', I_amount: '', 
+            J_amount: '', N_amount: '', O_amount: '', T_amount: '', U_amount: ''
+          });
+        }
+      }
+    } catch (error) {
+      console.error('Error loading report data:', error);
+      toast.error('Failed to load report data');
+    }
+  };
 
   const handleInputChange = (field, value) => {
     // Only allow changes if not in view mode
@@ -52,6 +283,18 @@ const FinalReportPage = () => {
         ...prev,
         [field]: value
       }));
+
+      // Auto-populate mediator name when lead is selected
+      if (field === 'leadId') {
+        const selectedLead = availableLeads.find(lead => lead._id === value);
+        if (selectedLead) {
+          setFormData(prev => ({
+            ...prev,
+            leadId: value, // Keep _id for form state
+            mediatorName: selectedLead.mediatorName || selectedLead.mediator_name || selectedLead.mediator || ''
+          }));
+        }
+      }
     }
   };
 
@@ -86,20 +329,60 @@ const FinalReportPage = () => {
         S: parseFloat(formData.S) || 0
       };
 
-      // Update the lead
-      await fetch(`/api/leads/${id}`, {
-        method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          finalReportInput
-        })
-      });
+      console.log('Saving final report with data:', finalReportInput);
+      console.log('Is edit mode:', !!id);
+      console.log('Lead ID:', id || formData.leadId);
 
-      toast.success('Final report saved successfully!');
-      navigate('/pages/reports');
+      if (id) {
+        // Update existing lead
+        const response = await fetch(`http://localhost:5000/api/leads/update/${id}`, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${sessionStorage.getItem('token')}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            finalReportInput
+          })
+        });
+        
+        if (!response.ok) {
+          throw new Error('Failed to update report');
+        }
+        
+        const result = await response.json();
+        console.log('Update API Response:', result);
+        
+        toast.success('Final report updated successfully!');
+        navigate('/pages/reports');
+      } else {
+        // Create new final report for existing lead
+        if (!formData.leadId) {
+          toast.error('Please select a lead');
+          return;
+        }
+        
+        const response = await fetch(`http://localhost:5000/api/leads/update/${formData.leadId}`, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${sessionStorage.getItem('token')}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            finalReportInput
+          })
+        });
+        
+        if (!response.ok) {
+          throw new Error('Failed to create report');
+        }
+        
+        const result = await response.json();
+        console.log('API Response:', result);
+        
+        toast.success('Final report created successfully!');
+        navigate('/pages/reports');
+      }
     } catch (error) {
       console.error('Error saving final report:', error);
       toast.error('Failed to save final report');
@@ -125,7 +408,9 @@ const FinalReportPage = () => {
       <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="flex justify-between items-center mb-6">
-          <h1 className="text-xl sm:text-2xl font-semibold text-indigo-700">View Report</h1>
+          <h1 className="text-xl sm:text-2xl font-semibold text-indigo-700">
+            {id ? (isViewMode ? 'View Report' : 'Edit Report') : 'Create Report'}
+          </h1>
           <Button
             onClick={handleBack}
             variant="outline"
@@ -136,82 +421,243 @@ const FinalReportPage = () => {
         </div>
 
         {/* View Mode Fields */}
-        <div className="mb-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Calculated Areas</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                <div className="space-y-2">
-                  <Label>Total Extent as per Approval</Label>
-                  <Input
-                    value={viewData.totalExtent}
-                    readOnly
-                    className="bg-gray-50"
-                    placeholder="Calculated total extent"
-                  />
+        {isViewMode && (
+          <div className="mb-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Calculated Areas</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div className="space-y-2">
+                    <Label>Total Extent as per Approval (C)</Label>
+                    <Input
+                      value={viewData.C}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Calculated total extent as per approval"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Total Gift Area (I)</Label>
+                    <Input
+                      value={viewData.I}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Calculated gift area"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Total Available Area (J)</Label>
+                    <Input
+                      value={viewData.J}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Calculated available area"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Total Other Wastage Area (N)</Label>
+                    <Input
+                      value={viewData.N}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Calculated wastage area"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Arrived Gross Saleable Area (O)</Label>
+                    <Input
+                      value={viewData.O}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Calculated gross saleable area"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Allocated Area (T)</Label>
+                    <Input
+                      value={viewData.T}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Calculated allocated area"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Net Saleable Area (U)</Label>
+                    <Input
+                      value={viewData.U}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Calculated net saleable area"
+                    />
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  <Label>Total Gift Area</Label>
-                  <Input
-                    value={viewData.totalGiftArea}
-                    readOnly
-                    className="bg-gray-50"
-                    placeholder="Calculated gift area"
-                  />
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {/* View Mode - Calculated Amounts */}
+        {isViewMode && (
+          <div className="mb-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Calculated Amounts</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div className="space-y-2">
+                    <Label>Total Extent as per Deed Amount (A)</Label>
+                    <Input
+                      value={viewData.A_amount}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Calculated total extent amount"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Adjustment Amount (B)</Label>
+                    <Input
+                      value={viewData.B_amount}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Calculated adjustment amount"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Total Extent as per Approval Amount (C)</Label>
+                    <Input
+                      value={viewData.C_amount}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Calculated approval amount"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Total Gift Area Amount (I)</Label>
+                    <Input
+                      value={viewData.I_amount}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Calculated gift area amount"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Total Available Area Amount (J)</Label>
+                    <Input
+                      value={viewData.J_amount}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Calculated available area amount"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Total Other Wastage Area Amount (N)</Label>
+                    <Input
+                      value={viewData.N_amount}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Calculated wastage area amount"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Arrived Gross Saleable Area Amount (O)</Label>
+                    <Input
+                      value={viewData.O_amount}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Calculated gross saleable area amount"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Allocated Area Amount (T)</Label>
+                    <Input
+                      value={viewData.T_amount}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Calculated allocated area amount"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Net Saleable Area Amount (U)</Label>
+                    <Input
+                      value={viewData.U_amount}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Calculated net saleable area amount"
+                    />
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  <Label>Total Available Area</Label>
-                  <Input
-                    value={viewData.totalAvailableArea}
-                    readOnly
-                    className="bg-gray-50"
-                    placeholder="Calculated available area"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Total Other Wastage Area</Label>
-                  <Input
-                    value={viewData.totalOtherWastageArea}
-                    readOnly
-                    className="bg-gray-50"
-                    placeholder="Calculated wastage area"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Arrived Gross Saleable Area</Label>
-                  <Input
-                    value={viewData.arrivedGrossSaleableArea}
-                    readOnly
-                    className="bg-gray-50"
-                    placeholder="Calculated gross saleable area"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Allocated Area</Label>
-                  <Input
-                    value={viewData.allocatedArea}
-                    readOnly
-                    className="bg-gray-50"
-                    placeholder="Calculated allocated area"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Net Saleable Area</Label>
-                  <Input
-                    value={viewData.netSaleableArea}
-                    readOnly
-                    className="bg-gray-50"
-                    placeholder="Calculated net saleable area"
-                  />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
 
         <form onSubmit={handleSave}>
+          {/* Lead Selection Card - Only show in create mode */}
+          {!id && (
+            <Card className="border border-gray-200 mb-6">
+              <CardHeader>
+                <CardTitle>Select Lead</CardTitle>
+              </CardHeader>
+              <CardContent className="pt-0">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="leadId">Lead ID</Label>
+                    <Select value={formData.leadId} onValueChange={(value) => handleInputChange('leadId', value)} disabled={isViewMode}>
+                      <SelectTrigger className={isViewMode ? "bg-gray-50" : ""}>
+                        <SelectValue placeholder="Select a lead" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {console.log('Dropdown rendering - availableLeads:', availableLeads, 'loadingLeads:', loadingLeads)}
+                        {loadingLeads ? (
+                          <div className="p-2 text-center text-sm text-gray-500">Loading leads...</div>
+                        ) : availableLeads.length > 0 ? (
+                          availableLeads.map((lead) => (
+                            <SelectItem key={lead._id} value={lead._id}>
+                              {lead.lead_id || lead.id}
+                            </SelectItem>
+                          ))
+                        ) : (
+                          <div className="p-2 text-center text-sm text-gray-500">No leads available</div>
+                        )}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="mediatorName">Mediator Name</Label>
+                    <Input
+                      id="mediatorName"
+                      value={formData.mediatorName}
+                      onChange={(e) => handleInputChange('mediatorName', e.target.value)}
+                      placeholder="Auto-populated from lead selection"
+                      disabled={isViewMode || !!formData.leadId}
+                      className={(isViewMode || !!formData.leadId) ? "bg-gray-50" : "bg-white"}
+                      readOnly={!!formData.leadId}
+                    />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Debug Display - Remove this after fixing */}
+          {/* <div className="mb-4 p-4 bg-yellow-100 border border-yellow-300 rounded">
+            <h3 className="font-bold text-sm">Debug - FormData Values:</h3>
+            <p className="text-xs">A: {formData.A} | Unit: {formData.unit} | Amount: {formData.A_amount}</p>
+            <p className="text-xs">B: {formData.B} | D: {formData.D} | E: {formData.E}</p>
+          </div> */}
+
+          {/* Debug Display for ViewMode - Remove this after fixing */}
+          {/* {isViewMode && (
+            <div className="mb-4 p-4 bg-blue-100 border border-blue-300 rounded">
+              <h3 className="font-bold text-sm">Debug - ViewData Amounts:</h3>
+              <p className="text-xs">A_amount: {viewData.A_amount} | B_amount: {viewData.B_amount}</p>
+              <p className="text-xs">C_amount: {viewData.C_amount} | I_amount: {viewData.I_amount}</p>
+            </div>
+          )} */}
+
           {/* Total Extent Card */}
           <Card className="border border-gray-200 mb-6">
             <CardHeader>
@@ -220,7 +666,7 @@ const FinalReportPage = () => {
             <CardContent className="pt-0">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="A">Total Extent</Label>
+                  <Label htmlFor="A">Total Extent as per Deed</Label>
                   <Input
                     id="A"
                     type="number"
@@ -228,13 +674,13 @@ const FinalReportPage = () => {
                     onChange={(e) => handleInputChange('A', e.target.value)}
                     placeholder="Enter total extent"
                     disabled={isViewMode}
-                    className="bg-white"
+                    className={isViewMode ? "bg-gray-50" : "bg-white"}
                   />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="unit">Unit</Label>
                   <Select value={formData.unit} onValueChange={(value) => handleInputChange('unit', value)} disabled={isViewMode}>
-                    <SelectTrigger>
+                    <SelectTrigger className={isViewMode ? "bg-gray-50" : ""}>
                       <SelectValue placeholder="Select unit" />
                     </SelectTrigger>
                     <SelectContent>
@@ -252,7 +698,7 @@ const FinalReportPage = () => {
                     onChange={(e) => handleInputChange('A_amount', e.target.value)}
                     placeholder="Enter amount"
                     disabled={isViewMode}
-                    className="bg-white"
+                    className={isViewMode ? "bg-gray-50" : "bg-white"}
                   />
                 </div>
               </div>
@@ -267,7 +713,7 @@ const FinalReportPage = () => {
             <CardContent className="pt-0">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="B">Adjustment - Unavailability of Patta/FMB/Site Area</Label>
+                  <Label htmlFor="B">Less: Adjustment - Unavailability of Patta/FMB/Site Area</Label>
                   <Input
                     id="B"
                     type="number"
@@ -275,11 +721,11 @@ const FinalReportPage = () => {
                     onChange={(e) => handleInputChange('B', e.target.value)}
                     placeholder="Enter adjustment area"
                     disabled={isViewMode}
-                    className="bg-white"
+                    className={isViewMode ? "bg-gray-50" : "bg-white"}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="D">Road</Label>
+                  <Label htmlFor="D">Less: For Road</Label>
                   <Input
                     id="D"
                     type="number"
@@ -287,11 +733,11 @@ const FinalReportPage = () => {
                     onChange={(e) => handleInputChange('D', e.target.value)}
                     placeholder="Enter road area"
                     disabled={isViewMode}
-                    className="bg-white"
+                    className={isViewMode ? "bg-gray-50" : "bg-white"}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="E">PP1</Label>
+                  <Label htmlFor="E">Less: For PP1</Label>
                   <Input
                     id="E"
                     type="number"
@@ -299,11 +745,11 @@ const FinalReportPage = () => {
                     onChange={(e) => handleInputChange('E', e.target.value)}
                     placeholder="Enter PP1 area"
                     disabled={isViewMode}
-                    className="bg-white"
+                    className={isViewMode ? "bg-gray-50" : "bg-white"}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="F">PP2</Label>
+                  <Label htmlFor="F">Less: PP2</Label>
                   <Input
                     id="F"
                     type="number"
@@ -311,11 +757,11 @@ const FinalReportPage = () => {
                     onChange={(e) => handleInputChange('F', e.target.value)}
                     placeholder="Enter PP2 area"
                     disabled={isViewMode}
-                    className="bg-white"
+                    className={isViewMode ? "bg-gray-50" : "bg-white"}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="G">EB</Label>
+                  <Label htmlFor="G">Less: EB</Label>
                   <Input
                     id="G"
                     type="number"
@@ -323,11 +769,11 @@ const FinalReportPage = () => {
                     onChange={(e) => handleInputChange('G', e.target.value)}
                     placeholder="Enter EB area"
                     disabled={isViewMode}
-                    className="bg-white"
+                    className={isViewMode ? "bg-gray-50" : "bg-white"}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="H">Panchayat</Label>
+                  <Label htmlFor="H">Less: Panchayat</Label>
                   <Input
                     id="H"
                     type="number"
@@ -335,11 +781,11 @@ const FinalReportPage = () => {
                     onChange={(e) => handleInputChange('H', e.target.value)}
                     placeholder="Enter panchayat area"
                     disabled={isViewMode}
-                    className="bg-white"
+                    className={isViewMode ? "bg-gray-50" : "bg-white"}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="K">Canal set back</Label>
+                  <Label htmlFor="K">Less: Canal set back</Label>
                   <Input
                     id="K"
                     type="number"
@@ -347,11 +793,11 @@ const FinalReportPage = () => {
                     onChange={(e) => handleInputChange('K', e.target.value)}
                     placeholder="Enter canal set back area"
                     disabled={isViewMode}
-                    className="bg-white"
+                    className={isViewMode ? "bg-gray-50" : "bg-white"}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="L">Storm Water Drain</Label>
+                  <Label htmlFor="L">Less: Storm Water Drain</Label>
                   <Input
                     id="L"
                     type="number"
@@ -359,11 +805,11 @@ const FinalReportPage = () => {
                     onChange={(e) => handleInputChange('L', e.target.value)}
                     placeholder="Enter storm water drain area"
                     disabled={isViewMode}
-                    className="bg-white"
+                    className={isViewMode ? "bg-gray-50" : "bg-white"}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="M">Others</Label>
+                  <Label htmlFor="M">Less: Others</Label>
                   <Input
                     id="M"
                     type="number"
@@ -371,11 +817,11 @@ const FinalReportPage = () => {
                     onChange={(e) => handleInputChange('M', e.target.value)}
                     placeholder="Enter others area"
                     disabled={isViewMode}
-                    className="bg-white"
+                    className={isViewMode ? "bg-gray-50" : "bg-white"}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="P">Reserved for Next phase</Label>
+                  <Label htmlFor="P">Less: Reserved for Next phase</Label>
                   <Input
                     id="P"
                     type="number"
@@ -383,11 +829,11 @@ const FinalReportPage = () => {
                     onChange={(e) => handleInputChange('P', e.target.value)}
                     placeholder="Enter reserved for next phase area"
                     disabled={isViewMode}
-                    className="bg-white"
+                    className={isViewMode ? "bg-gray-50" : "bg-white"}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="Q">Owner's use</Label>
+                  <Label htmlFor="Q">Less: Owner's use</Label>
                   <Input
                     id="Q"
                     type="number"
@@ -395,11 +841,11 @@ const FinalReportPage = () => {
                     onChange={(e) => handleInputChange('Q', e.target.value)}
                     placeholder="Enter owner's use area"
                     disabled={isViewMode}
-                    className="bg-white"
+                    className={isViewMode ? "bg-gray-50" : "bg-white"}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="R">No Development Area</Label>
+                  <Label htmlFor="R">Less: No Development Area</Label>
                   <Input
                     id="R"
                     type="number"
@@ -407,11 +853,11 @@ const FinalReportPage = () => {
                     onChange={(e) => handleInputChange('R', e.target.value)}
                     placeholder="Enter no development area"
                     disabled={isViewMode}
-                    className="bg-white"
+                    className={isViewMode ? "bg-gray-50" : "bg-white"}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="S">Future use</Label>
+                  <Label htmlFor="S">Less: Future use</Label>
                   <Input
                     id="S"
                     type="number"
@@ -419,7 +865,7 @@ const FinalReportPage = () => {
                     onChange={(e) => handleInputChange('S', e.target.value)}
                     placeholder="Enter future use area"
                     disabled={isViewMode}
-                    className="bg-white"
+                    className={isViewMode ? "bg-gray-50" : "bg-white"}
                   />
                 </div>
               </div>
@@ -427,26 +873,28 @@ const FinalReportPage = () => {
           </Card>
 
           {/* Action Buttons */}
-          <div className="flex justify-end space-x-4 pt-6 border-t">
-            <Button
-              type="button"
-              onClick={handleBack}
-              variant="outline"
-              size="lg"
-              className="bg-white border-gray-300 w-full sm:w-auto"
-              disabled={saving}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              size="lg"
-              className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 shadow-lg"
-              disabled={saving}
-            >
-              {saving ? 'Saving...' : 'Save Final Report'}
-            </Button>
-          </div>
+          {!isViewMode && (
+            <div className="flex justify-end space-x-4 pt-6 border-t">
+              <Button
+                type="button"
+                onClick={handleBack}
+                variant="outline"
+                size="lg"
+                className="bg-white border-gray-300 w-full sm:w-auto"
+                disabled={saving}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                size="lg"
+                className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 shadow-lg"
+                disabled={saving}
+              >
+                {saving ? (id ? 'Saving...' : 'Creating...') : (id ? 'Save Final Report' : 'Create Final Report')}
+              </Button>
+            </div>
+          )}
         </form>
       </div>
     </div>

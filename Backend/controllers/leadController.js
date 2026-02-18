@@ -593,10 +593,27 @@ exports.updateLead = async (req, res) => {
       ? JSON.parse(req.body.data || "{}")
       : req.body;
 
+    // Special handling for finalReportInput - parse JSON string if needed
+    if (req.body.finalReportInput) {
+      if (typeof req.body.finalReportInput === "string") {
+        try {
+          updateData.finalReportInput = JSON.parse(req.body.finalReportInput);
+          console.log('Parsed finalReportInput from string:', updateData.finalReportInput);
+        } catch (error) {
+          console.error('Error parsing finalReportInput:', error);
+          return res.status(400).json({ message: 'Invalid finalReportInput format' });
+        }
+      } else if (typeof req.body.finalReportInput === "object") {
+        updateData.finalReportInput = req.body.finalReportInput;
+        console.log('Using finalReportInput as object:', updateData.finalReportInput);
+      }
+    }
+
 
     if (req.body && typeof req.body === "object" && req.body.data !== undefined) {
       Object.keys(req.body).forEach((key) => {
         if (key === "data") return;
+        if (key === "finalReportInput") return; // Skip finalReportInput to preserve our parsing
         const raw = req.body[key];
         if (raw === undefined) return;
         try {
@@ -661,9 +678,16 @@ exports.updateLead = async (req, res) => {
     let finalReportResult = null;
     let finalReportToStore = null;
     
+    console.log('Complete updateData object:', JSON.stringify(updateData, null, 2));
+    console.log('Checking for finalReportInput in updateData:', updateData.finalReportInput);
+    console.log('Type of finalReportInput:', typeof updateData.finalReportInput);
+    
     if (updateData.finalReportInput) {
       try {
+        console.log('Calling calculateFinalReport with:', updateData.finalReportInput);
         finalReportResult = calculateFinalReport(updateData.finalReportInput);
+        console.log('Final report calculation result:', finalReportResult);
+        
         finalReportToStore = {
           ...finalReportResult,
           calculatedAt: new Date(),
@@ -672,10 +696,13 @@ exports.updateLead = async (req, res) => {
         };
         const finalReportPlain = JSON.parse(JSON.stringify(finalReportToStore));
         finalReportToStore = finalReportPlain;
+        console.log('Final report to store:', finalReportToStore);
       } catch (error) {
         console.error('Error calculating final report:', error);
         finalReportToStore = null;
       }
+    } else {
+      console.log('No finalReportInput found in updateData');
     }
 
     // Enhanced yield calculation to store all input fields
@@ -789,6 +816,7 @@ exports.updateLead = async (req, res) => {
         // yields: calculatedYields,
         yieldCalculation: yieldCalculationPlain,
         finalReport: finalReportToStore,
+        finalReportInput: updateData.finalReportInput, // Store input data for editing
         updated_by: req.user.user_id,
         updated_at: new Date()
       },
