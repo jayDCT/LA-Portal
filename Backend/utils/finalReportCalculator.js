@@ -74,7 +74,16 @@ function calculateFinalReport(input) {
   const N_amt = K_amt + L_amt + M_amt;
   const O_amt = J_amt - N_amt;
   const T_amt = P_amt + Q_amt + R_amt + S_amt;
-  const U_amt = O_amt - T_amt;
+  const U_amt = C_amt; // Fixed: U_amount should equal C_amount
+
+  // 6. Efficiency calculations
+  const C_efficiency = A > 0 ? (C / A) * 100 : 0;
+  const I_efficiency = A > 0 ? (I / A) * 100 : 0;
+  const J_efficiency = A > 0 ? (J / A) * 100 : 0;
+  const N_efficiency = A > 0 ? (N / A) * 100 : 0;
+  const O_efficiency = A > 0 ? (O / A) * 100 : 0;
+  const T_efficiency = A > 0 ? (T / A) * 100 : 0;
+  const U_efficiency = A > 0 ? (U / A) * 100 : 0;
 
   return {
     rate: Number(rate.toFixed(6)),
@@ -89,6 +98,15 @@ function calculateFinalReport(input) {
       O: Number(O_amt.toFixed(2)),
       T: Number(T_amt.toFixed(2)),
       U: Number(U_amt.toFixed(2))
+    },
+    efficiency: {
+      C: Number(C_efficiency.toFixed(2)),
+      I: Number(I_efficiency.toFixed(2)),
+      J: Number(J_efficiency.toFixed(2)),
+      N: Number(N_efficiency.toFixed(2)),
+      O: Number(O_efficiency.toFixed(2)),
+      T: Number(T_efficiency.toFixed(2)),
+      U: Number(U_efficiency.toFixed(2))
     }
   };
 }

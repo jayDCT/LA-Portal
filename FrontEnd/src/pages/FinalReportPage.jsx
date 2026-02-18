@@ -58,7 +58,15 @@ const FinalReportPage = () => {
     N_amount: '', // Total Other wastage Area Amount
     O_amount: '', // Arrived Gross Saleable Area Amount
     T_amount: '', // Allocated Area Amount
-    U_amount: ''  // Net Saleable Area Amount
+    U_amount: '',  // Net Saleable Area Amount
+    // Efficiency percentages
+    C_efficiency: '', // Total Extent as per Approval Efficiency
+    I_efficiency: '', // Total Gift Area Efficiency
+    J_efficiency: '', // Total Available Area Efficiency
+    N_efficiency: '', // Total Other wastage Area Efficiency
+    O_efficiency: '', // Arrived Gross Saleable Area Efficiency
+    T_efficiency: '', // Allocated Area Efficiency
+    U_efficiency: ''   // Net Saleable Area Efficiency
   });
 
   // Track formData changes for debugging
@@ -237,6 +245,7 @@ const FinalReportPage = () => {
         if (report.finalReport && report.finalReport.areas) {
           console.log('Final Report areas:', report.finalReport.areas);
           console.log('Final Report amounts:', report.finalReport.amounts);
+          console.log('Final Report efficiency:', report.finalReport.efficiency);
           
           const viewDataToSet = {
             C: report.finalReport.areas.C?.toString() || '',
@@ -255,7 +264,15 @@ const FinalReportPage = () => {
             N_amount: report.finalReport.amounts.N?.toFixed(2) || '',
             O_amount: report.finalReport.amounts.O?.toFixed(2) || '',
             T_amount: report.finalReport.amounts.T?.toFixed(2) || '',
-            U_amount: report.finalReport.amounts.U?.toFixed(2) || ''
+            U_amount: report.finalReport.amounts.U?.toFixed(2) || '',
+            // Populate efficiency percentages
+            C_efficiency: report.finalReport.efficiency?.C?.toFixed(2) || '',
+            I_efficiency: report.finalReport.efficiency?.I?.toFixed(2) || '',
+            J_efficiency: report.finalReport.efficiency?.J?.toFixed(2) || '',
+            N_efficiency: report.finalReport.efficiency?.N?.toFixed(2) || '',
+            O_efficiency: report.finalReport.efficiency?.O?.toFixed(2) || '',
+            T_efficiency: report.finalReport.efficiency?.T?.toFixed(2) || '',
+            U_efficiency: report.finalReport.efficiency?.U?.toFixed(2) || ''
           };
           
           console.log('ViewData to set:', viewDataToSet);
@@ -430,7 +447,7 @@ const FinalReportPage = () => {
               <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   <div className="space-y-2">
-                    <Label>Total Extent as per Approval (C)</Label>
+                    <Label>Total Extent as per Approval</Label>
                     <Input
                       value={viewData.C}
                       readOnly
@@ -439,7 +456,7 @@ const FinalReportPage = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Total Gift Area (I)</Label>
+                    <Label>Total Gift Area</Label>
                     <Input
                       value={viewData.I}
                       readOnly
@@ -448,7 +465,7 @@ const FinalReportPage = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Total Available Area (J)</Label>
+                    <Label>Total Available Area</Label>
                     <Input
                       value={viewData.J}
                       readOnly
@@ -457,7 +474,7 @@ const FinalReportPage = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Total Other Wastage Area (N)</Label>
+                    <Label>Total Other Wastage Area</Label>
                     <Input
                       value={viewData.N}
                       readOnly
@@ -466,7 +483,7 @@ const FinalReportPage = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Arrived Gross Saleable Area (O)</Label>
+                    <Label>Arrived Gross Saleable Area</Label>
                     <Input
                       value={viewData.O}
                       readOnly
@@ -475,7 +492,7 @@ const FinalReportPage = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Allocated Area (T)</Label>
+                    <Label>Allocated Area</Label>
                     <Input
                       value={viewData.T}
                       readOnly
@@ -484,7 +501,7 @@ const FinalReportPage = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Net Saleable Area (U)</Label>
+                    <Label>Net Saleable Area</Label>
                     <Input
                       value={viewData.U}
                       readOnly
@@ -508,7 +525,7 @@ const FinalReportPage = () => {
               <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   <div className="space-y-2">
-                    <Label>Total Extent as per Deed Amount (A)</Label>
+                    <Label>Total Extent as per Deed Amount</Label>
                     <Input
                       value={viewData.A_amount}
                       readOnly
@@ -517,7 +534,7 @@ const FinalReportPage = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Adjustment Amount (B)</Label>
+                    <Label>Adjustment Amount</Label>
                     <Input
                       value={viewData.B_amount}
                       readOnly
@@ -526,7 +543,7 @@ const FinalReportPage = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Total Extent as per Approval Amount (C)</Label>
+                    <Label>Total Extent as per Approval Amount</Label>
                     <Input
                       value={viewData.C_amount}
                       readOnly
@@ -535,7 +552,7 @@ const FinalReportPage = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Total Gift Area Amount (I)</Label>
+                    <Label>Total Gift Area Amount</Label>
                     <Input
                       value={viewData.I_amount}
                       readOnly
@@ -544,7 +561,7 @@ const FinalReportPage = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Total Available Area Amount (J)</Label>
+                    <Label>Total Available Area Amount</Label>
                     <Input
                       value={viewData.J_amount}
                       readOnly
@@ -553,7 +570,7 @@ const FinalReportPage = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Total Other Wastage Area Amount (N)</Label>
+                    <Label>Total Other Wastage Area Amount</Label>
                     <Input
                       value={viewData.N_amount}
                       readOnly
@@ -562,7 +579,7 @@ const FinalReportPage = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Arrived Gross Saleable Area Amount (O)</Label>
+                    <Label>Arrived Gross Saleable Area Amount</Label>
                     <Input
                       value={viewData.O_amount}
                       readOnly
@@ -571,7 +588,7 @@ const FinalReportPage = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Allocated Area Amount (T)</Label>
+                    <Label>Allocated Area Amount</Label>
                     <Input
                       value={viewData.T_amount}
                       readOnly
@@ -580,12 +597,97 @@ const FinalReportPage = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Net Saleable Area Amount (U)</Label>
+                    <Label>Net Saleable Area Amount</Label>
                     <Input
                       value={viewData.U_amount}
                       readOnly
                       className="bg-gray-50"
                       placeholder="Calculated net saleable area amount"
+                    />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {/* View Mode - Efficiency Percentages */}
+        {isViewMode && (
+          <div className="mb-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Efficiency Analysis</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div className="space-y-2">
+                    <Label>Total Extent as per Approval Efficiency</Label>
+                    <Input
+                      value={viewData.C_efficiency}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Efficiency percentage"
+                      suffix="%"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Total Gift Area Efficiency</Label>
+                    <Input
+                      value={viewData.I_efficiency}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Efficiency percentage"
+                      suffix="%"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Total Available Area Efficiency</Label>
+                    <Input
+                      value={viewData.J_efficiency}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Efficiency percentage"
+                      suffix="%"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Total Other Wastage Area Efficiency</Label>
+                    <Input
+                      value={viewData.N_efficiency}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Efficiency percentage"
+                      suffix="%"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Arrived Gross Saleable Area Efficiency</Label>
+                    <Input
+                      value={viewData.O_efficiency}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Efficiency percentage"
+                      suffix="%"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Allocated Area Efficiency</Label>
+                    <Input
+                      value={viewData.T_efficiency}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Efficiency percentage"
+                      suffix="%"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Net Saleable Area Efficiency</Label>
+                    <Input
+                      value={viewData.U_efficiency}
+                      readOnly
+                      className="bg-gray-50"
+                      placeholder="Efficiency percentage"
+                      suffix="%"
                     />
                   </div>
                 </div>
