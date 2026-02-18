@@ -66,7 +66,12 @@ const ReportPage = () => {
   // Fetch reports data using existing leads endpoint
   useEffect(() => {
     fetchReports();
-  }, [dateFrom, dateTo]); // Only refetch when date filters change
+  }, [dateFrom, dateTo, searchTerm]); // Refetch when any filter changes
+
+  // Reset current page when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, dateFrom, dateTo]);
 
   // Debounced search function
   const debouncedSearch = useCallback(
@@ -79,6 +84,7 @@ const ReportPage = () => {
   // Handle search input change with debouncing
   const handleSearchChange = (value) => {
     setSearchTerm(value);
+    setCurrentPage(1); // Reset to first page when search changes
     debouncedSearch();
   };
 
@@ -252,6 +258,13 @@ const ReportPage = () => {
     return matchesSearch && matchesDateFrom && matchesDateTo;
   });
 
+  // Pagination logic
+  const itemsPerPage = 10;
+  const calculatedTotalPages = Math.ceil(filteredReports.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedReports = filteredReports.slice(startIndex, endIndex);
+
   return (
     <>
     {/* Show "Report will be updated soon" for non-admin users */}
@@ -316,17 +329,37 @@ const ReportPage = () => {
                   <Input
                     type="date"
                     value={dateFrom}
-                    onChange={(e) => setDateFrom(e.target.value)}
+                    onChange={(e) => {
+                      setDateFrom(e.target.value);
+                      setCurrentPage(1); // Reset to first page when filter changes
+                    }}
                     className="w-full lg:w-auto"
                     placeholder="From date"
+                    max={dateTo || new Date().toISOString().split('T')[0]}
                   />
                   <Input
                     type="date"
                     value={dateTo}
-                    onChange={(e) => setDateTo(e.target.value)}
+                    onChange={(e) => {
+                      setDateTo(e.target.value);
+                      setCurrentPage(1); // Reset to first page when filter changes
+                    }}
                     className="w-full lg:w-auto"
                     placeholder="To date"
+                    min={dateFrom}
+                    max={new Date().toISOString().split('T')[0]}
                   />
+                  {/* Clear Filters Button */}
+                  {(searchTerm || dateFrom || dateTo) && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={clearFilters}
+                      className="text-gray-600 border-gray-300 whitespace-nowrap"
+                    >
+                      Clear Filters
+                    </Button>
+                  )}
                 </div>
               </div>
             </div>
@@ -336,7 +369,7 @@ const ReportPage = () => {
               <div className="flex justify-center items-center py-12">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
               </div>
-            ) : reports.length === 0 ? (
+            ) : paginatedReports.length === 0 ? (
               <div className="text-center py-12">
                 <p className="text-gray-500">No reports found</p>
               </div>
@@ -366,7 +399,7 @@ const ReportPage = () => {
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {reports.map((report) => (
+                  {paginatedReports.map((report) => (
                     <tr key={report._id} className="hover:bg-gray-50">
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                         {report.lead_id || report._id}
@@ -446,11 +479,11 @@ const ReportPage = () => {
                   Previous
                 </button>
                 <span className="px-2 sm:px-3 py-1 text-xs sm:text-sm text-gray-600 flex items-center whitespace-nowrap">
-                    Page {currentPage} of {totalPages || 1}
+                    Page {currentPage} of {calculatedTotalPages || 1}
                   </span>
                 <button
-                  onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-                  disabled={currentPage === totalPages}
+                  onClick={() => setCurrentPage(Math.min(calculatedTotalPages, currentPage + 1))}
+                  disabled={currentPage === calculatedTotalPages}
                   className="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Next
@@ -459,11 +492,11 @@ const ReportPage = () => {
               <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
                 <div>
                   <p className="text-sm text-gray-700">
-                    Showing <span className="font-medium">{(currentPage - 1) * 10 + 1}</span> to{' '}
+                    Showing <span className="font-medium">{startIndex + 1}</span> to{' '}
                     <span className="font-medium">
-                      {Math.min(currentPage * 10, totalReports)}
+                      {Math.min(endIndex, filteredReports.length)}
                     </span>{' '}
-                    of <span className="font-medium">{totalReports}</span> results
+                    of <span className="font-medium">{filteredReports.length}</span> results
                   </p>
                 </div>
                 <div>
@@ -494,11 +527,11 @@ const ReportPage = () => {
                       );
                     })} */}
                     <span className="px-2 sm:px-3 py-1 text-xs sm:text-sm text-gray-600 flex items-center whitespace-nowrap">
-                    Page {currentPage} of {totalPages || 1}
+                    Page {currentPage} of {calculatedTotalPages || 1}
                   </span>
                     <button
-                      onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-                      disabled={currentPage === totalPages}
+                      onClick={() => setCurrentPage(Math.min(calculatedTotalPages, currentPage + 1))}
+                      disabled={currentPage === calculatedTotalPages}
                       className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       Next
