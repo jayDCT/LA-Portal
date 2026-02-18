@@ -5,6 +5,7 @@ import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { format } from 'date-fns';
 import { leadsAPI } from '../services/api';
+import { getUserRole } from '../utils/authStorage';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,6 +28,10 @@ const ReportPage = () => {
   const [reportToDelete, setReportToDelete] = useState(null);
   const [editFormOpen, setEditFormOpen] = useState(false);
   const [selectedReport, setSelectedReport] = useState(null);
+
+  // Check user role for access control
+  const userRole = getUserRole();
+  const isAdmin = userRole === 'admin';
 
   // Fetch reports data using existing leads endpoint
   useEffect(() => {
@@ -177,6 +182,15 @@ const ReportPage = () => {
 
   return (
     <>
+    {/* Show "Report will be updated soon" for non-admin users */}
+    {!isAdmin ? (
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-2xl font-semibold text-gray-700 mb-4">Report will be updated soon.</h2>
+          <p className="text-gray-500">This feature is currently under maintenance.</p>
+        </div>
+      </div>
+    ) : (
     <div className="min-h-screen bg-gray-50">
       {/* Header Section - Same as LeadsPage */}
       <div className="bg-white border-b px-4 sm:px-8 py-3 sm:py-4">
@@ -465,6 +479,7 @@ const ReportPage = () => {
       )}
       </div>
     </div>
+    )}
     </>
   );
 };
