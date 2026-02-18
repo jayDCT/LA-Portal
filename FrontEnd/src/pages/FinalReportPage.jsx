@@ -698,7 +698,7 @@ const FinalReportPage = () => {
 
         <form onSubmit={handleSave}>
           {/* Lead Selection Card - Only show in create mode */}
-          {!id && (
+          {/* {!id && (
             <Card className="border border-gray-200 mb-6">
               <CardHeader>
                 <CardTitle>Select Lead</CardTitle>
@@ -742,7 +742,7 @@ const FinalReportPage = () => {
                 </div>
               </CardContent>
             </Card>
-          )}
+          )} */}
 
           {/* Debug Display - Remove this after fixing */}
           {/* <div className="mb-4 p-4 bg-yellow-100 border border-yellow-300 rounded">

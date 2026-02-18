@@ -331,13 +331,13 @@ const ReportPage = () => {
                                 Create
                               </DropdownMenuItem>
                             )}
-                            <DropdownMenuItem
+                            {/* <DropdownMenuItem
                               onClick={() => handleDeleteReport(report)}
                               className="cursor-pointer text-red-600 hover:bg-red-50"
                             >
                               <Trash2 className="h-4 w-4 mr-2" />
                               Delete
-                            </DropdownMenuItem>
+                            </DropdownMenuItem> */}
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </td>
