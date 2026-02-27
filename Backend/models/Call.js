@@ -31,6 +31,11 @@ const callSchema = new mongoose.Schema({
     ref: 'User',
     required: true
   },
+  // admin who is responsible for this call (from creator user's created_by)
+  admin_id: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User'
+  },
   callDate: {
     type: Date,
     required: false

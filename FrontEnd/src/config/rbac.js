@@ -10,6 +10,7 @@ export const PERMISSIONS = {
   PAGE_OWNERS: 'page:owners',
   PAGE_MEDIATORS: 'page:mediators',
   PAGE_CALLS:'page:calls',
+  PAGE_ADMINS: 'page:admins',
   // Action permissions
   LEAD_CREATE: 'lead:create',
   LEAD_EDIT: 'lead:edit',
@@ -244,17 +245,56 @@ export const ROLE_PERMISSIONS = {
     PERMISSIONS.USER_CREATE,
     PERMISSIONS.USER_DELETE,
   ],
-  admin: ["*"] // Wildcard for all permissions
+  superAdmin: [
+    PERMISSIONS.PAGE_DASHBOARD,
+    PERMISSIONS.PAGE_LEADS,
+    PERMISSIONS.PAGE_USERS,
+    PERMISSIONS.PAGE_DOCUMENTS,
+    PERMISSIONS.PAGE_MASTERS,
+    PERMISSIONS.PAGE_REPORTS,
+    PERMISSIONS.PAGE_OWNERS,
+    PERMISSIONS.PAGE_MEDIATORS,
+    PERMISSIONS.PAGE_CALLS,
+    PERMISSIONS.PAGE_ADMINS,
+    PERMISSIONS.LEAD_CREATE,
+    PERMISSIONS.LEAD_EDIT,
+    PERMISSIONS.LEAD_DELETE,
+    PERMISSIONS.LEAD_VIEW,
+    PERMISSIONS.USER_CREATE,
+    PERMISSIONS.USER_EDIT,
+    PERMISSIONS.USER_DELETE,
+    PERMISSIONS.USER_VIEW,
+    PERMISSIONS.MEDIATOR_CREATE,
+    PERMISSIONS.MEDIATOR_EDIT,
+    PERMISSIONS.MEDIATOR_DELETE,
+    PERMISSIONS.MEDIATOR_VIEW,
+  ],
+  admin: [
+    PERMISSIONS.PAGE_DASHBOARD,
+    PERMISSIONS.PAGE_LEADS,
+    PERMISSIONS.PAGE_USERS,
+    PERMISSIONS.PAGE_DOCUMENTS,
+    PERMISSIONS.PAGE_MASTERS,
+    PERMISSIONS.PAGE_REPORTS,
+    PERMISSIONS.PAGE_OWNERS,
+    PERMISSIONS.PAGE_MEDIATORS,
+    PERMISSIONS.PAGE_CALLS,
+    PERMISSIONS.LEAD_VIEW,
+    PERMISSIONS.LEAD_CREATE,
+    PERMISSIONS.LEAD_EDIT,
+    PERMISSIONS.LEAD_DELETE,
+    PERMISSIONS.USER_VIEW,
+    PERMISSIONS.USER_EDIT,
+    PERMISSIONS.USER_CREATE,
+    PERMISSIONS.MEDIATOR_VIEW,
+    PERMISSIONS.MEDIATOR_CREATE,
+    PERMISSIONS.MEDIATOR_EDIT,
+  ]
 };
 
 // Helper function to check if a role has a specific permission
 export const hasPermission = (userRole, permission) => {
   const userPermissions = ROLE_PERMISSIONS[userRole];
-
-  // Admin has access to everything
-  if (userPermissions?.includes("*")) {
-    return true;
-  }
 
   // Check if role exists and has the required permission
   return userPermissions?.includes(permission) || false;
@@ -273,11 +313,6 @@ export const hasAnyPermission = (userRole, permissions) => {
 export const getRolePermissions = (userRole) => {
   const userPermissions = ROLE_PERMISSIONS[userRole];
 
-  // Admin has access to everything
-  if (userPermissions?.includes("*")) {
-    return ["*"]; // or return all possible permissions if needed
-  }
-
   return userPermissions || [];
 };
 
@@ -292,6 +327,7 @@ export const PAGE_TO_PERMISSION = {
   reports: PERMISSIONS.PAGE_REPORTS,
   owners: PERMISSIONS.PAGE_OWNERS,
   mediator: PERMISSIONS.PAGE_MEDIATORS,
+  admins: PERMISSIONS.PAGE_ADMINS,
 };
 
 // Legacy compatibility function

@@ -1,7 +1,7 @@
 import { getToken, clearAllAuthData } from '../utils/authStorage';
 
-const API_BASE_URL = 'http://13.201.132.94:5000/api';
-// const API_BASE_URL = 'http://localhost:5000/api';
+// const API_BASE_URL = 'http://13.201.132.94:5000/api';
+const API_BASE_URL = 'http://localhost:5000/api';
 const REQUEST_TIMEOUT = 30000; // 30 seconds
 const MAX_RETRIES = 2;
 
@@ -664,6 +664,9 @@ export const dashboardAPI = {
     if (filters.toDate) params.append('toDate', filters.toDate);
     if (filters.userId) params.append('userId', filters.userId);
     if (filters.role) params.append('role', filters.role);
+    // admin identifier (snake/camel supported)
+    if (filters.admin_id) params.append('admin_id', filters.admin_id);
+    if (filters.adminId) params.append('adminId', filters.adminId);
     // Only add location parameter if it's not 'all' and not empty
     if (filters.location && filters.location !== 'all' && filters.location.trim() !== '') {
       params.append('location', filters.location);

@@ -10,7 +10,12 @@ import {
   clearAllAuthData,
   storeAuthSession,
   isRememberMeEnabled,
-  getRememberedEmail
+  getRememberedEmail,
+  // new helpers
+  getCompany,
+  getTheme,
+  setCompany as storeCompany,
+  setTheme as storeTheme
 } from '../utils/authStorage';
 
 const AuthContext = createContext(null);
@@ -45,6 +50,8 @@ export const AuthProvider = ({ children }) => {
   const [isFirstLogin, setIsFirstLogin] = useState(false);
   const [forcePasswordChange, setForcePasswordChange] = useState(false);
   const [userAccess, setUserAccess] = useState([]);
+  const [company, setCompany] = useState(null);
+  const [theme, setTheme] = useState(null);
 
   // Clear session helper
   const clearSession = () => {
@@ -54,11 +61,19 @@ export const AuthProvider = ({ children }) => {
     setIsFirstLogin(false);
     setForcePasswordChange(false);
     setUserAccess([]);
+    setCompany(null);
+    setTheme(null);
   };
 
   useEffect(() => {
     const initAuth = async () => {
       try {
+        // populate company/theme from generic storage in case user object lost
+        const storedCompany = getCompany();
+        const storedTheme = getTheme();
+        if (storedCompany) setCompany(storedCompany);
+        if (storedTheme) setTheme(storedTheme);
+
         const token = getToken(); // Check both localStorage and sessionStorage
         const userId = getUserId();
         const userData = getUserData();
@@ -86,7 +101,11 @@ export const AuthProvider = ({ children }) => {
           // Parse stored user data
           try {
             const parsedUser = JSON.parse(userData);
+            console.log('AuthContext - Parsed user data:', parsedUser);
             setUser({ ...parsedUser, token });
+            // restore company/theme state
+            if (parsedUser.company) setCompany(parsedUser.company);
+            if (parsedUser.theme) setTheme(parsedUser.theme);
             // Check if it's first login from stored data
             if (parsedUser.firstLogin) {
               setIsFirstLogin(true);
@@ -99,7 +118,10 @@ export const AuthProvider = ({ children }) => {
               try {
                 const response = await usersAPI.getById(userId);
                 const userData = { ...response, token };
+                console.log('AuthContext - Fetched user data:', userData);
                 setUser(userData);
+                if (response.company) setCompany(response.company);
+                if (response.theme) setTheme(response.theme);
                 storeAuthSession({ user: response, rememberMe: isRememberMeEnabled() });
               } catch (fetchError) {
                 console.error('Failed to fetch user profile:', fetchError);
@@ -115,6 +137,7 @@ export const AuthProvider = ({ children }) => {
           try {
             const response = await usersAPI.getById(userId);
             const userData = { ...response, token };
+            console.log('AuthContext - Fetched user data (legacy):', userData);
             setUser(userData);
             // Store user data for future use
             storeAuthSession({ user: response, rememberMe: isRememberMeEnabled() });
@@ -129,6 +152,7 @@ export const AuthProvider = ({ children }) => {
             }
           }
         } else {
+          console.log('AuthContext - No user data found, using token only');
           setUser({ token });
         }
       } catch (error) {
@@ -200,6 +224,16 @@ export const AuthProvider = ({ children }) => {
         if (response.user) {
           setUser({ ...response.user, token: response.token });
           
+          // also save company/theme to state (and storage already handled above)
+          if (response.user.company !== undefined) {
+            setCompany(response.user.company);
+            storeCompany(response.user.company);
+          }
+          if (response.user.theme !== undefined) {
+            setTheme(response.user.theme);
+            storeTheme(response.user.theme);
+          }
+
           // Store access data if available
           if (response.access) {
             setUserAccess(response.access);
@@ -273,6 +307,14 @@ export const AuthProvider = ({ children }) => {
         rememberMe: isRememberMeEnabled() 
       });
       setUser(updatedUser);
+      if (updatedData.company !== undefined) {
+        setCompany(updatedData.company);
+        storeCompany(updatedData.company);
+      }
+      if (updatedData.theme !== undefined) {
+        setTheme(updatedData.theme);
+        storeTheme(updatedData.theme);
+      }
     }
   };
 
@@ -292,7 +334,9 @@ export const AuthProvider = ({ children }) => {
         isAuthenticated: Boolean(user?.token && !isTokenExpired(user.token)),
         userRole: user?.role,
         userAccess,
-        clearError: () => setError(null),
+        company,
+      theme,
+      clearError: () => setError(null),
       }}
     >
       {children}

@@ -33,6 +33,13 @@ const userSchema = new mongoose.Schema({
     trim: true
   },
 
+  // optional company association for admin users
+  company: {
+    type: String,
+    trim: true,
+    default: ""
+  },
+
   status: {
     type: String,
     enum: ["active", "inactive"],

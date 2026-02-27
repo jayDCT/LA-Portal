@@ -269,6 +269,8 @@ import Call from "../models/Call.js";
 export const getDashboardStats = async (req, res) => {
   try {
     const { location, fromDate, toDate, userId, role } = req.query;
+    // support both camel and snake query param
+    const adminIdQuery = req.query.adminId || req.query.admin_id;
    
     // Create a base match stage that will be used in all aggregations
     let matchStage = {};
@@ -288,6 +290,15 @@ export const getDashboardStats = async (req, res) => {
         dateFilter.$lte = new Date(toDate + 'T23:59:59.999Z'); // Include end date
       }
       matchStage.date = dateFilter;
+    }
+
+    // Add adminId filter if provided (should AND with others)
+    if (adminIdQuery) {
+      try {
+        matchStage.admin_id = new mongoose.Types.ObjectId(adminIdQuery);
+      } catch (e) {
+        console.warn(`Invalid adminId provided for dashboard filter: ${adminIdQuery}`);
+      }
     }
    
     // Add userId and role filter if provided
@@ -392,15 +403,15 @@ export const getDashboardStats = async (req, res) => {
  
     // Separate aggregation for calls since they're in a different collection
     let callsAggregation = {};
-   
+
     try {
       const callMatchStage = {};
-     
+
       // Add location filter if provided
       if (location) {
         callMatchStage.location = location;
       }
-     
+
       // Add date range filter if provided (use callDate for calls)
       if (fromDate || toDate) {
         const dateFilter = {};
@@ -412,40 +423,49 @@ export const getDashboardStats = async (req, res) => {
         }
         callMatchStage.callDate = dateFilter;
       }
-     
+
       // Add userId filter if provided
       if (userId) {
-          callMatchStage.$or = [
-            { created_by: new mongoose.Types.ObjectId(userId) },
-            { userId: userId }
-          ];
+        callMatchStage.$or = [
+          { created_by: new mongoose.Types.ObjectId(userId) },
+          { userId: userId }
+        ];
       }
-     
+
+      // Add adminId filter for calls if provided
+      if (adminIdQuery) {
+        try {
+          callMatchStage.admin_id = new mongoose.Types.ObjectId(adminIdQuery);
+        } catch (e) {
+          console.warn(`Invalid adminId for call filter: ${adminIdQuery}`);
+        }
+      }
+
       // Get total calls
       const totalCallsPipeline = Object.keys(callMatchStage).length > 0
         ? [{ $match: callMatchStage }, { $count: "count" }]
         : [{ $count: "count" }];
-     
+
       const totalCallsResult = await Call.aggregate(totalCallsPipeline);
-     
+
       // Get today's calls (only if no date range filter is applied)
       let todayCallsResult = [];
       if (!fromDate && !toDate) {
         const today = new Date();
         const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
         const todayEnd = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
-       
+
         const todayCallsMatch = {
           ...callMatchStage,
           callDate: { $gte: todayStart, $lt: todayEnd }
         };
-       
+
         todayCallsResult = await Call.aggregate([
           { $match: todayCallsMatch },
           { $count: "count" }
         ]);
       }
-     
+
       // Get yesterday's calls (only if no date range filter is applied)
       let yesterdayCallsResult = [];
       if (!fromDate && !toDate) {
@@ -453,24 +473,24 @@ export const getDashboardStats = async (req, res) => {
         yesterday.setDate(yesterday.getDate() - 1);
         const yesterdayStart = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate());
         const yesterdayEnd = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate() + 1);
-       
+
         const yesterdayCallsMatch = {
           ...callMatchStage,
           callDate: { $gte: yesterdayStart, $lt: yesterdayEnd }
         };
-       
+
         yesterdayCallsResult = await Call.aggregate([
           { $match: yesterdayCallsMatch },
           { $count: "count" }
         ]);
       }
-     
+
       callsAggregation = {
         totalCalls: totalCallsResult,
         todayCalls: todayCallsResult,
         yesterdayCalls: yesterdayCallsResult
       };
-     
+
     } catch (callError) {
       console.error("Calls aggregation error:", callError);
       callsAggregation = {
@@ -499,6 +519,9 @@ export const getDashboardStats = async (req, res) => {
       }
       responseMessage += `)`;
     }
+    if (adminIdQuery) {
+      responseMessage += ` (filtered for adminId: ${adminIdQuery})`;
+    }
     if (location) {
       responseMessage += ` (location: ${location})`;
     }
@@ -522,6 +545,7 @@ export const getDashboardStats = async (req, res) => {
         },
         filters: {
           userId: userId || null,
+          adminId: adminIdQuery || null,
           role: role || null,
           location: location || null,
           fromDate: fromDate || null,

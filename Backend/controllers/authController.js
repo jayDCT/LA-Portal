@@ -1,6 +1,7 @@
 const bcrypt = require("bcrypt");
 const User = require("../models/User");
 const Access = require("../models/Access");
+const Theme = require("../models/Theme");
 const jwt = require("jsonwebtoken");
 const { generateToken } = require("../utils/jwt");
 const { sendPasswordResetOtp } = require("../utils/mail");
@@ -42,16 +43,19 @@ exports.login = async (req, res) => {
       });
     }
 
-    // 5️⃣ Get access details for the user's role
+    // 5️⃣ Get access details for user's role
     const accessDetails = await Access.findOne({ role: user.role });
     
-    // 6️⃣ Check if it's first login
+    // 6️⃣ Get user's theme data
+    const themeData = await Theme.findOne({ user_id: user._id });
+    
+    // 7️⃣ Check if it's first login
     const isFirstLogin = user.firstLogin;
 
-    // 7️⃣ Generate JWT
+    // 8️⃣ Generate JWT
     const token = generateToken(user);
 
-    // 8️⃣ Send response
+    // 9️⃣ Send response
     res.status(200).json({
       message: "Login successful",
       token,
@@ -62,6 +66,8 @@ exports.login = async (req, res) => {
         role: user.role,
         phone_number: user.phone_number,
         location: user.location,
+        company: user.company,
+        theme: themeData ? themeData.theme : null,
         status: user.status,
         firstLogin: isFirstLogin
       },

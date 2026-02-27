@@ -10,6 +10,8 @@ const USER_ROLE_KEY = 'userRole';
 const USER_ACCESS_KEY = 'userAccess';
 const REMEMBER_ME_KEY = 'rememberMe';
 const REMEMBERED_EMAIL_KEY = 'rememberedEmail';
+const COMPANY_KEY = 'company';
+const THEME_KEY = 'theme';
 
 /**
  * Get storage instance based on remember preference
@@ -176,6 +178,37 @@ const removeRememberedEmail = () => {
   localStorage.removeItem(REMEMBERED_EMAIL_KEY);
 };
 
+// ---------------------------------------------------------------------------
+// company/theme getter/setter helpers
+// ---------------------------------------------------------------------------
+const getCompany = () => {
+  return localStorage.getItem(COMPANY_KEY) || sessionStorage.getItem(COMPANY_KEY);
+};
+
+const setCompany = (company) => {
+  const rememberMe = isRememberMeEnabled();
+  const storage = getStorage(rememberMe);
+  if (company != null) {
+    storage.setItem(COMPANY_KEY, company);
+  } else {
+    storage.removeItem(COMPANY_KEY);
+  }
+};
+
+const getTheme = () => {
+  return localStorage.getItem(THEME_KEY) || sessionStorage.getItem(THEME_KEY);
+};
+
+const setTheme = (theme) => {
+  const rememberMe = isRememberMeEnabled();
+  const storage = getStorage(rememberMe);
+  if (theme != null) {
+    storage.setItem(THEME_KEY, theme);
+  } else {
+    storage.removeItem(THEME_KEY);
+  }
+};
+
 /**
  * Clear all authentication data from both storages
  */
@@ -188,6 +221,8 @@ const clearAllAuthData = () => {
   localStorage.removeItem(USER_ACCESS_KEY);
   localStorage.removeItem(REMEMBER_ME_KEY);
   localStorage.removeItem(REMEMBERED_EMAIL_KEY);
+  localStorage.removeItem(COMPANY_KEY);
+  localStorage.removeItem(THEME_KEY);
   
   // Clear from sessionStorage
   sessionStorage.removeItem(TOKEN_KEY);
@@ -195,6 +230,8 @@ const clearAllAuthData = () => {
   sessionStorage.removeItem(USER_KEY);
   sessionStorage.removeItem(USER_ROLE_KEY);
   sessionStorage.removeItem(USER_ACCESS_KEY);
+  sessionStorage.removeItem(COMPANY_KEY);
+  sessionStorage.removeItem(THEME_KEY);
 };
 
 /**
@@ -215,6 +252,13 @@ const storeAuthSession = (authData) => {
     setUserData(user);
     if (user.role) {
       setUserRole(user.role);
+    }
+    // new fields: company & theme
+    if (user.company !== undefined) {
+      setCompany(user.company);
+    }
+    if (user.theme !== undefined) {
+      setTheme(user.theme);
     }
   }
   
@@ -240,6 +284,11 @@ export {
   getRememberedEmail,
   setRememberedEmail,
   removeRememberedEmail,
+  // company & theme helpers
+  getCompany,
+  setCompany,
+  getTheme,
+  setTheme,
   clearAllAuthData,
   storeAuthSession,
   isRememberMeEnabled

@@ -22,6 +22,7 @@ const pageTitles = {
   "/pages/dashboard": "Dashboard",
   "/pages/leads": "Leads",
   "/pages/users": "Users",
+  "/pages/admins": "Admins",
   "/pages/approvedleads": "Approval",
   "/pages/purchasedleads":"Purchased",
   "/pages/mediators": "Mediators",

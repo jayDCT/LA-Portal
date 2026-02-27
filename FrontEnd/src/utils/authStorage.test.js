@@ -8,7 +8,9 @@ import {
   setToken, 
   clearAllAuthData, 
   storeAuthSession,
-  isRememberMeEnabled 
+  isRememberMeEnabled,
+  setCompany,
+  setTheme
 } from './authStorage.js';
 
 // Mock localStorage and sessionStorage for testing
@@ -57,4 +59,22 @@ storeAuthSession({
   rememberMe: false,
   email: 'test@example.com'
 });
+
+// Test 5: Session should persist company/theme to correct storage
+clearAllAuthData();
+storeAuthSession({
+  token: 'theme-token',
+  user: { id: '456', name: 'Another', role: 'user', company: 'Acme', theme: '#abc' },
+  rememberMe: true,
+  email: 'another@example.com'
+});
+console.assert(localStorage.getItem('company') === 'Acme', 'company should be stored in localStorage');
+console.assert(localStorage.getItem('theme') === '#abc', 'theme should be stored in localStorage');
+
+// Test 6: Setting them directly via helpers
+clearAllAuthData();
+setCompany('Foo');
+setTheme('#123');
+console.assert(sessionStorage.getItem('company') === 'Foo', 'company helper writes to session when rememberMe false');
+console.assert(sessionStorage.getItem('theme') === '#123', 'theme helper writes to session when rememberMe false');
 

@@ -189,6 +189,12 @@ const leadSchema = new mongoose.Schema({
     ref: 'User',
     required: true
   },
+
+  // ID of the admin user who created the lead (same as created_by)
+  admin_id: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User'
+  },
   
   updated_by: {
     type: mongoose.Schema.Types.ObjectId,

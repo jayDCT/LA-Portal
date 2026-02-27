@@ -1,7 +1,9 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useNavigate } from "react-router-dom";
+import { useEffect } from "react";
 import MainLayout from "@/components/layout/MainLayout";
 import Dashboard from "@/pages/Dashboard";
 import Users from "@/pages/Users";
+import AdminPage from "@/pages/superAdminPages/AdminPage";
 import LeadsPage from "@/pages/LeadsPage";
 import ReportPage from "@/pages/ReportPage";
 import FinalReportPage from "@/pages/FinalReportPage";
@@ -20,7 +22,7 @@ import Unauthorized from "@/pages/Unauthorized";
 import Calls from "@/pages/Calls";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import PasswordChangeProtectedRoute from "@/components/auth/PasswordChangeProtectedRoute";
-import { AuthProvider } from "@/context/AuthContext";
+import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { PERMISSIONS } from "@/config/rbac";
 // const Leads = () => (
 //   <div className="p-6">
@@ -34,6 +36,33 @@ const Owners = () => (
 );
 import Masters from "@/pages/Masters";
 import Profile from "@/pages/Profile";
+
+// Simple redirect component
+const DashboardRedirect = () => {
+  const { userRole, user } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    // Get role from multiple sources
+    const contextRole = userRole;
+    const userObjectRole = user?.role;
+    const effectiveRole = contextRole || userObjectRole;
+
+    console.log('DashboardRedirect - Context Role:', contextRole);
+    console.log('DashboardRedirect - User Object Role:', userObjectRole);
+    console.log('DashboardRedirect - Effective Role:', effectiveRole);
+
+    if (effectiveRole === 'superAdmin') {
+      console.log('Redirecting superAdmin to /pages/admins');
+      navigate('/pages/admins', { replace: true });
+    } else {
+      console.log('Redirecting to /pages/dashboard');
+      navigate('/pages/dashboard', { replace: true });
+    }
+  }, [userRole, user, navigate]);
+
+  return null;
+};
 
 function AppRoutes() {
   return (
@@ -55,7 +84,7 @@ function AppRoutes() {
               </ProtectedRoute>
             </PasswordChangeProtectedRoute>
           }>
-            <Route index element={<Dashboard />} />
+            <Route index element={<DashboardRedirect />} />
             <Route path="dashboard" element={<Dashboard />} />
             {/* Lead Management Routes */}
             <Route path="leads" element={
@@ -88,6 +117,13 @@ function AppRoutes() {
             <Route path="users" element={
               <ProtectedRoute requiredPermission={PERMISSIONS.PAGE_USERS}>
                 <Users />
+              </ProtectedRoute>
+            } />
+
+            {/* Admin Management Routes - Only SuperAdmin Access */}
+            <Route path="admins" element={
+              <ProtectedRoute requiredPermission={PERMISSIONS.PAGE_ADMINS}>
+                <AdminPage />
               </ProtectedRoute>
             } />
 

@@ -1,5 +1,6 @@
 const bcrypt = require("bcrypt");
 const User = require("../models/User");
+const Theme = require("../models/Theme");
 const { sendUserCredentials } = require("../utils/mail");
 const { generateTempPassword } = require("../utils/password");
 
@@ -11,6 +12,8 @@ exports.createUser = async (req, res) => {
       role,
       phone_number,
       location,
+      company,
+      theme,
       status,
       created_by
     } = req.body;
@@ -30,6 +33,23 @@ exports.createUser = async (req, res) => {
       });
     }
 
+    // For admin role, check company uniqueness and convert to uppercase
+    let upperCaseCompany = company;
+    if (role === 'admin' && company) {
+      upperCaseCompany = company.toUpperCase().trim();
+      
+      // Check if company already exists for admin users
+      const existingAdminCompany = await User.findOne({ 
+        role: 'admin', 
+        company: upperCaseCompany 
+      });
+      if (existingAdminCompany) {
+        return res.status(409).json({
+          message: "Company name already exists for another admin user"
+        });
+      }
+    }
+
     // Generate temporary password
     const tempPassword = generateTempPassword();
 
@@ -47,8 +67,18 @@ exports.createUser = async (req, res) => {
       role,
       phone_number,
       location,
+      company: upperCaseCompany,
       status: status || "active",
       created_by
+    });
+
+    // 4️⃣ CREATE THEME RECORD
+    const themeRecord = await Theme.create({
+      user_id: user._id,
+      company: upperCaseCompany,
+      theme: theme || "#000000",
+      created_by,
+      updated_by: created_by
     });
 
     return res.status(201).json({
@@ -60,7 +90,12 @@ exports.createUser = async (req, res) => {
         role: user.role,
         phone_number: user.phone_number,
         location: user.location,
-        status: user.status
+        company: user.company,
+        status: user.status,
+        theme: {
+          theme: themeRecord.theme,
+          company: themeRecord.company
+        }
       }
     });
   } catch (error) {
@@ -74,7 +109,7 @@ exports.createUser = async (req, res) => {
 exports.updateUser = async (req, res) => {
   try {
     const { user_id } = req.params;
-    const { name, phone_number, location, status } = req.body;
+    const { name, phone_number, location, status, company, theme } = req.body;
 
     // logged-in user (from JWT middleware)
     const updatedBy = req.user._id;
@@ -87,10 +122,11 @@ exports.updateUser = async (req, res) => {
       });
     }
 
-    // 2️⃣ Update ONLY allowed fields
+    // 2️⃣ Update ONLY allowed fields on User
     if (name !== undefined) user.name = name;
     if (phone_number !== undefined) user.phone_number = phone_number;
     if (location !== undefined) user.location = location;
+    if (company !== undefined) user.company = company;
     if (status !== undefined) user.status = status;
 
     // 3️⃣ Update audit fields
@@ -99,6 +135,27 @@ exports.updateUser = async (req, res) => {
 
     await user.save();
 
+    // 4️⃣ Update or create Theme record
+    let themeRecord = await Theme.findOne({ user_id });
+    
+    if (themeRecord) {
+      // Update existing theme
+      if (company !== undefined) themeRecord.company = company;
+      if (theme !== undefined) themeRecord.theme = theme;
+      themeRecord.updated_by = updatedBy;
+      themeRecord.updated_at = new Date();
+      await themeRecord.save();
+    } else {
+      // Create new theme if it doesn't exist
+      themeRecord = await Theme.create({
+        user_id,
+        company: company || user.company || "",
+        theme: theme || "#000000",
+        created_by: updatedBy,
+        updated_by: updatedBy
+      });
+    }
+
     res.status(200).json({
       message: "User updated successfully",
       user: {
@@ -106,9 +163,14 @@ exports.updateUser = async (req, res) => {
         name: user.name,
         phone_number: user.phone_number,
         location: user.location,
+        company: user.company,
         status: user.status,
         updated_by: user.updated_by,
-        updated_at: user.updated_at
+        updated_at: user.updated_at,
+        theme: {
+          theme: themeRecord.theme,
+          company: themeRecord.company
+        }
       }
     });
   } catch (error) {
@@ -126,20 +188,36 @@ exports.getAllUsers = async (req, res) => {
       .select("-password") // exclude password
       .sort({ created_at: -1 });
 
+    // Fetch all themes for these users
+    const userIds = users.map(u => u._id);
+    const themes = await Theme.find({ user_id: { $in: userIds } });
+    const themeMap = {};
+    themes.forEach(t => {
+      themeMap[t.user_id.toString()] = t;
+    });
+
     res.status(200).json({
       message: "Users fetched successfully",
       count: users.length,
-      users: users.map(user => ({
-        user_id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        phone_number: user.phone_number,
-        location: user.location,
-        status: user.status,
-        created_at: user.created_at,
-        updated_at: user.updated_at
-      }))
+      users: users.map(user => {
+        const userTheme = themeMap[user._id.toString()];
+        return {
+          user_id: user._id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+          phone_number: user.phone_number,
+          location: user.location,
+          company: user.company,
+          status: user.status,
+          created_at: user.created_at,
+          updated_at: user.updated_at,
+          theme: userTheme ? {
+            theme: userTheme.theme,
+            company: userTheme.company
+          } : null
+        };
+      })
     });
   } catch (error) {
     console.error("Get Users Error:", error);
@@ -161,6 +239,9 @@ exports.deleteUser = async (req, res) => {
         message: "User not found"
       });
     }
+
+    // 2️⃣ Delete associated theme record
+    await Theme.deleteOne({ user_id });
 
     res.status(200).json({
       message: "User deleted successfully"
@@ -198,9 +279,27 @@ exports.getUserById = async (req, res) => {
       });
     }
 
+    // Fetch theme record
+    const themeRecord = await Theme.findOne({ user_id });
+
     return res.status(200).json({
       message: "User fetched successfully",
-      data: user
+      data: {
+        user_id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        phone_number: user.phone_number,
+        location: user.location,
+        company: user.company,
+        status: user.status,
+        created_at: user.created_at,
+        updated_at: user.updated_at,
+        theme: themeRecord ? {
+          theme: themeRecord.theme,
+          company: themeRecord.company
+        } : null
+      }
     });
 
   } catch (error) {

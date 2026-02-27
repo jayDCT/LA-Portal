@@ -36,6 +36,7 @@ export const navItems = [
   { path: "/pages/dashboard", label: "Dashboard", icon: LayoutDashboard ,page: "dashboard"},
   { path: "/pages/leads", label: "Leads", icon: Users , page: "lead"},
   { path: "/pages/users", label: "Users", icon: UserRound , page: "users"},
+  { path: "/pages/admins", label: "Admins", icon: ShieldCheck , page: "admins"},
   { path: "/pages/approvedleads", label: "Approval", icon: UserRound ,page: "approvedleads" },
   { path: "/pages/purchasedleads", label: "Purchased", icon: UserRound , page: "purchasedleads"},
   { path: "/pages/calls", label: "Call", icon: FileText,page: "calls" },

@@ -111,6 +111,18 @@ exports.createLead = async (req, res) => {
 
     const createdBy = req.user.user_id;
 
+    // determine admin responsible for this user (user.created_by field)
+    let adminId = null;
+    try {
+      const UserModel = require("../models/User");
+      const creator = await UserModel.findById(createdBy).select('created_by').lean();
+      if (creator && creator.created_by) {
+        adminId = creator.created_by;
+      }
+    } catch (e) {
+      console.error('Could not lookup creator to determine admin_id:', e);
+    }
+
 
 
     if (!leadData.contactNumber || !leadData.date) {
@@ -442,6 +454,8 @@ exports.createLead = async (req, res) => {
       lead_stage: lead_stage,
       currentRole: currentRole,
       created_by: createdBy,
+      // adminId comes from the user record's created_by; fall back to the requester if not present
+      admin_id: adminId || createdBy,
       fmbSketchPath: uploadedFmbSketchPath,
       pattaChittaPath: uploadedPattaChittaPath,
       // yields: yieldsToStore,
@@ -519,6 +533,7 @@ exports.createLead = async (req, res) => {
         location: leadData.location,
 
         created_by: createdBy,
+        admin_id: adminId || createdBy,
 
         callDate: callDate,
 
@@ -902,6 +917,17 @@ exports.updateLead = async (req, res) => {
         { new: true, runValidators: true }
       );
     } else if (userId) {
+      // create adminId for update as well
+      let adminId2 = null;
+      try {
+        const UserModel = require("../models/User");
+        const creator = await UserModel.findById(req.user.user_id).select('created_by').lean();
+        if (creator && creator.created_by) {
+          adminId2 = creator.created_by;
+        }
+      } catch (e) {
+        console.error('Could not lookup creator for call admin_id in update:', e);
+      }
       // Create new call record
       await Call.create({
         leadId: leadId,
@@ -911,6 +937,7 @@ exports.updateLead = async (req, res) => {
         note: note || "Lead updated",
         location: updateData.location || leadObj.location,
         created_by: req.user.user_id,
+        admin_id: adminId2 || req.user.user_id,
         callDate: callDate,
         callTime: callTime
       });

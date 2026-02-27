@@ -68,11 +68,20 @@ export const DashboardProvider = ({ children }) => {
       // Get user data from sessionStorage
       const { userId, userRole } = getUserFromStorage();
       
-      // Automatically add userId for non-ADMIN users
+      // Build filters
       const finalFilters = { ...dashboardFilters };
-      if (userRole !== 'admin' && userId) {
-        finalFilters.userId = userId;
-        finalFilters.role = userRole;
+      if (userId) {
+        if (userRole === 'admin') {
+          // admin should see only their own records via admin_id
+          // use snake case key expected by backend
+          finalFilters.admin_id = userId;
+          // also set camel case for backwards compatibility
+          finalFilters.adminId = userId;
+        } else {
+          // non-admins are scoped by their userId/role
+          finalFilters.userId = userId;
+          finalFilters.role = userRole;
+        }
       }
       
       const response = await dashboardAPI.getDashboardData(finalFilters);

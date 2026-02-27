@@ -37,6 +37,18 @@ exports.createMediator = async (req, res) => {
     const panUploadUrl = await uploadFileToS3(req.files.pan_upload[0], 'mediator-docs/pan');
     const aadharUploadUrl = await uploadFileToS3(req.files.aadhar_upload[0], 'mediator-docs/aadhar');
 
+    // determine admin from creator's user record
+    let adminId = null;
+    try {
+      const UserModel = require("../models/User");
+      const creator = await UserModel.findById(req.user.user_id).select('created_by').lean();
+      if (creator && creator.created_by) {
+        adminId = creator.created_by;
+      }
+    } catch (e) {
+      console.error('Could not lookup user for admin_id in mediator creation:', e);
+    }
+
     const mediator = await Mediator.create({
       name,
       email,
@@ -51,7 +63,8 @@ exports.createMediator = async (req, res) => {
       linked_executive,
       mediator_type,
       address,
-      created_by: req.user.user_id
+      created_by: req.user.user_id,
+      admin_id: adminId || req.user.user_id
     });
 
     return res.status(201).json({

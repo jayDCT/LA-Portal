@@ -90,6 +90,12 @@ const mediatorSchema = new mongoose.Schema({
       ref: 'User',
       required: true
     },
+
+    // administrator who created this mediator (from user.created_by)
+    admin_id: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User'
+    },
     
     updated_by: {
       type: mongoose.Schema.Types.ObjectId,
