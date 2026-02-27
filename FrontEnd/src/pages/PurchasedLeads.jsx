@@ -1,0 +1,464 @@
+import { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Label } from "@/components/ui/label";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { format } from "date-fns";
+import { Search, MoreVertical, RefreshCw, Eye, ChevronDown, AlertCircle, X } from "lucide-react";
+import { toast } from "react-hot-toast";
+import { formatCallDate } from "@/utils/dateUtils";
+import { useLeads } from "../context/LeadsContext";
+import { callsAPI } from "../services/api";
+import Leads from "./Leads/index";
+import LeadStepper from "@/components/ui/LeadStepper";
+import { getToken } from "@/utils/authStorage";
+
+const getStatusBadge = (status) => {
+  switch (status?.toUpperCase()) {
+    case 'PURCHASED':
+      return 'bg-blue-100 text-blue-800';
+   
+    default:
+      return 'bg-gray-100 text-gray-800';
+  }
+};
+ 
+const PurchasedLeads = () => {
+  const { purchasedLeads, loading, error, fetchPurchasedLeads } = useLeads();
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [locationFilter, setLocationFilter] = useState("all");
+  const [selectedLead, setSelectedLead] = useState(null);
+  const [open, setOpen] = useState(false);
+  const [viewLead, setViewLead] = useState(null);
+  const [isViewMode, setIsViewMode] = useState(false);
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const [currentStep, setCurrentStep] = useState(1);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [calls, setCalls] = useState([]);
+  const itemsPerPage = 10;//checked
+ 
+  const leadComments = [
+    selectedLead?.remark,
+    selectedLead?.comment,
+  ]
+    .map((v) => (typeof v === "string" ? v.trim() : ""))
+    .filter((text) => Boolean(text));
+ 
+  useEffect(() => {
+    fetchPurchasedLeads()
+  }, [])
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, dateFrom, dateTo, statusFilter, locationFilter]);
+
+  // Extract unique locations from purchased leads for dropdown
+  const uniqueLocations = [...new Set(purchasedLeads
+    .filter(lead => lead.location && lead.location.trim() !== '')
+    .map(lead => lead.location.trim())
+  )].sort();
+
+  const handleView = (lead) => {
+    setSelectedLead(lead);
+    setIsViewMode(true);
+    // Fetch calls for this lead
+    fetchCallsForLead(lead._id || lead.id);
+  };
+
+  const fetchCallsForLead = async (leadId) => {
+    try {
+      const allCalls = await callsAPI.getAll();
+      const filteredCalls = allCalls.filter(c => {
+        if (!c.leadId) return false;
+        if (typeof c.leadId === 'object') return c.leadId._id === leadId;
+        return c.leadId === leadId;
+      });
+      setCalls(filteredCalls);
+    } catch (err) {
+      console.error('Failed to fetch calls:', err);
+      setCalls([]);
+    }
+  };
+
+  const filteredLeads = purchasedLeads.filter((lead) => {
+    const searchLower = searchTerm.toLowerCase();
+    const matchesSearch = searchTerm === "" ||
+      (lead.mediatorName && lead.mediatorName.toLowerCase().includes(searchLower)) ||
+      (lead.contactNumber && lead.contactNumber.includes(searchTerm)) ||
+      (lead.lead_id && lead.lead_id.toLowerCase().includes(searchLower)) ||
+      (lead.location && lead.location.toLowerCase().includes(searchLower)) ||
+      (lead.leadType && lead.leadType.toLowerCase().includes(searchLower));
+ 
+    let matchesDateFrom = true;
+    let matchesDateTo = true;
+    
+    if (dateFrom || dateTo) {
+      const leadDateStr = lead.date || lead.purchaseDate || lead.createdAt || lead.updatedAt || lead.created_at;
+      
+      if (leadDateStr) {
+        try {
+          const leadDate = new Date(leadDateStr);
+          
+          // Check if the date is valid
+          if (!isNaN(leadDate.getTime())) {
+            if (dateFrom) {
+              const fromDate = new Date(dateFrom);
+              fromDate.setHours(0, 0, 0, 0); // Start of From date
+              matchesDateFrom = leadDate >= fromDate;
+            }
+            
+            if (dateTo) {
+              const toDate = new Date(dateTo);
+              toDate.setHours(23, 59, 59, 999); // End of To date
+              matchesDateTo = leadDate <= toDate;
+            }
+          } else {
+            // If lead date is invalid, exclude it from date-filtered results
+            matchesDateFrom = false;
+            matchesDateTo = false;
+          }
+        } catch (error) {
+          console.error('Date parsing error:', error);
+          // If there's an error parsing dates, exclude the lead
+          matchesDateFrom = false;
+          matchesDateTo = false;
+        }
+      } else {
+        // If lead has no date, exclude it from date-filtered results
+        matchesDateFrom = false;
+        matchesDateTo = false;
+      }
+    }
+ 
+    const matchesStatus = statusFilter === "all" ||
+      (lead.lead_status && lead.lead_status.toLowerCase() === statusFilter.toLowerCase());
+
+    const matchesLocation = locationFilter === "all" ||
+      (lead.location && lead.location.toLowerCase() === locationFilter.toLowerCase());
+ 
+    return matchesSearch && matchesDateFrom && matchesDateTo && matchesStatus && matchesLocation;
+  });
+
+  // Calculate pagination
+  const totalPages = Math.ceil(filteredLeads.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedLeads = filteredLeads.slice(startIndex, endIndex);
+ 
+  return (
+    <div className="flex-1 space-y-6 p-0">
+      {isViewMode ? (
+        /* VIEW MODE - Use the Leads component with viewMode */
+        <div className="min-h-screen bg-gray-50 p-2 sm:p-4">
+          {/* Lead Stepper - Full Width Outside Grid */}
+          <div className="bg-white rounded-t-lg shadow-md px-3 sm:px-6 py-3 sm:py-4 mb-0">
+            <Leads
+              data={selectedLead}
+              currentStep={currentStep}
+              onStepChange={setCurrentStep}
+              stepperOnly={true}
+            />
+          </div>
+          <div className="w-full">
+            <div className="bg-white rounded-lg shadow-md p-3 sm:p-6 rounded-t-none">
+              <Leads
+                data={selectedLead}
+                viewMode={true}
+                onClose={() => {
+                  setIsViewMode(false);
+                  setCalls([]);
+                }}
+                currentStep={currentStep}
+                onStepChange={setCurrentStep}
+                hideStepper={true}
+                calls={calls}
+              />
+            </div>
+          </div>
+        </div>
+      ) : (
+        /* Main page content when not viewing */
+        <div className="min-h-screen bg-gray-50">
+          {/* Header */}
+          <div className="bg-white border-b px-4 sm:px-8 py-3 sm:py-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between max-w-[1600px] mx-auto gap-3 sm:gap-0">
+              <div className="w-full sm:w-auto">
+                <h1 className="text-xl sm:text-2xl font-semibold text-indigo-700">Purchased Leads</h1>
+                <p className="text-xs sm:text-sm text-gray-500 mt-1">Purchased leads list · Last updated today</p>
+              </div>
+              <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
+                <Button
+                  variant="ghost"
+                  className="text-gray-700 flex-1 sm:flex-initial text-sm sm:text-base"
+                  onClick={fetchPurchasedLeads}
+                  disabled={loading}
+                >
+                  Refresh
+                </Button>
+              </div>
+            </div>
+          </div>
+ 
+          {/* Main Content */}
+          <div className="max-w-[1600px] mx-auto px-4 sm:px-8 py-4 sm:py-6">
+            <Card className="bg-white shadow-sm">
+              {/* Filters */}
+              <div className="p-3 sm:p-6 border-b flex flex-wrap gap-3 sm:gap-4 items-center">
+                <div className="relative flex-1 min-w-full sm:min-w-[250px]">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                  <Input
+                    placeholder="Search leads..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10 border-gray-300 text-sm sm:text-base"
+                  />
+                </div>
+                 <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap">Location:</Label>
+                  <select
+                    value={locationFilter}
+                    onChange={(e) => setLocationFilter(e.target.value)}
+                    className="w-full sm:w-auto px-3 py-2 border border-gray-300 rounded-md text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  >
+                    <option value="all">All Locations</option>
+                    {uniqueLocations.map((location) => (
+                      <option key={location} value={location}>
+                        {location}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap">From:</Label>
+                  <Input 
+                    type="date" 
+                    value={dateFrom} 
+                    onChange={(e) => {
+                      setDateFrom(e.target.value);
+                    }} 
+                    className="w-full sm:w-[150px] border-gray-300 text-sm sm:text-base" 
+                    max={dateTo || new Date().toISOString().split('T')[0]} // Prevent future dates and ensure From <= To
+                  />
+                </div>
+
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap">To:</Label>
+                  <Input 
+                    type="date" 
+                    value={dateTo} 
+                    onChange={(e) => {
+                      setDateTo(e.target.value);
+                    }} 
+                    className="w-full sm:w-[150px] border-gray-300 text-sm sm:text-base" 
+                    min={dateFrom} // Ensure To >= From
+                    max={new Date().toISOString().split('T')[0]} // Prevent future dates
+                  />
+                </div>
+
+                {(dateFrom || dateTo) && (
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => {
+                      setDateFrom("");
+                      setDateTo("");
+                    }}
+                    className="w-full sm:w-auto text-xs sm:text-sm"
+                    // className="text-gray-600 border-gray-300"
+                  >
+                    <X className="h-4 w-4 mr-1" />
+                    Clear Dates
+                  </Button>
+                )}
+
+               
+              </div>
+              {/* Table */}
+              <div className="overflow-x-auto">
+                <Table className="w-full">
+                  <TableHeader>
+                    <TableRow className="border-b bg-gray-50">
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Lead ID
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Mediator
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Contact
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Type
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Location
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Date
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Stage
+                      </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Action
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody className="bg-white divide-y divide-gray-200">
+                    {loading && purchasedLeads.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan="8" className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
+                          <div className="flex items-center justify-center space-x-2">
+                            <RefreshCw className="h-4 w-4 animate-spin" />
+                            <span>Loading leads...</span>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ) : error ? (
+                      <TableRow>
+                        <TableCell colSpan="8" className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-red-500 text-center">
+                          <div className="flex items-center justify-center space-x-2">
+                            <AlertCircle className="h-4 w-4" />
+                            <span>{error}</span>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ) : filteredLeads.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan="8" className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
+                          No purchased leads found
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      paginatedLeads.map((lead) => (
+                        <TableRow key={lead._id} className="hover:bg-gray-50">
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                            {lead.lead_id || "—"}
+                          </TableCell>
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                            {lead.mediatorName || "—"}
+                          </TableCell>
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                            {lead.contactNumber || "—"}
+                          </TableCell>
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                            {lead.leadType || "—"}
+                          </TableCell>
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                            {lead.location || "—"}
+                          </TableCell>
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                            {lead.date ? format(new Date(lead.date), 'MMM dd, yyyy') : "—"}
+                          </TableCell>
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap">
+                            <span className={`px-2 sm:px-2.5 py-1 rounded-full text-xs font-medium ${getStatusBadge(lead.lead_stage)}`}>
+                              {lead.lead_stage}
+                            </span>
+                          </TableCell>
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" className="h-8 w-8 p-0">
+                                  <span className="sr-only">Open menu</span>
+                                  <MoreVertical className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent
+                                align="end"
+                                className="bg-white shadow-md border border-gray-200"
+                              >
+                                <DropdownMenuItem onClick={() => handleView(lead)}>
+                                  <Eye className="mr-2 h-4 w-4" />
+                                  <span>View</span>
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
+              {/* Pagination */}
+              {filteredLeads.length > 0 && (
+                <div className="px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between border-t border-gray-200 gap-3 sm:gap-0">
+                  <div className="text-xs sm:text-sm text-gray-700 text-center sm:text-left">
+                    Showing <span className="font-medium">{startIndex + 1}</span> to <span className="font-medium">{Math.min(endIndex, filteredLeads.length)}</span> of{' '}
+                    <span className="font-medium">{filteredLeads.length}</span> results
+                  </div>
+                  <div className="flex gap-2 w-full sm:w-auto justify-center">
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                      disabled={currentPage === 1}
+                      className="flex-1 sm:flex-initial text-xs sm:text-sm"
+                    >
+                      Previous
+                    </Button>
+                    <span className="px-2 sm:px-3 py-1 text-xs sm:text-sm text-gray-600 flex items-center whitespace-nowrap">
+                      Page {currentPage} of {totalPages || 1}
+                    </span>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                      disabled={currentPage === totalPages || totalPages === 0}
+                      className="flex-1 sm:flex-initial text-xs sm:text-sm"
+                    >
+                      Next
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </Card>
+          </div>
+ 
+          {/* Modal - Only show when not in view mode */}
+          {!isViewMode && open && (
+            <Modal open={open} onClose={() => setOpen(false)} size="7xl">
+              <div className="max-h-[100vh] overflow-auto">
+                <div className="p-6">
+                  <LeadStepper
+                    stageName={
+                      selectedLead?.leadStatus ||
+                      selectedLead?.stageName ||
+                      selectedLead?.lead_stage ||
+                      "Tele Caller"
+                    }
+                    currentStep={currentStep}
+                    onStepChange={setCurrentStep}
+                    className="w-full"
+                  />
+                </div>
+                <div className="px-6 pb-6">
+                  <Leads
+                    data={selectedLead}
+                    viewMode={true}
+                    onSubmit={() => {}}
+                    onClose={() => setOpen(false)}
+                  />
+                </div>
+              </div>
+            </Modal>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+export default PurchasedLeads;
+ 

@@ -1,0 +1,312 @@
+const bcrypt = require("bcrypt");
+const User = require("../models/User");
+const Theme = require("../models/Theme");
+const { sendUserCredentials } = require("../utils/mail");
+const { generateTempPassword } = require("../utils/password");
+
+exports.createUser = async (req, res) => {
+  try {
+    const {
+      name,
+      email,
+      role,
+      phone_number,
+      location,
+      company,
+      theme,
+      status,
+      created_by
+    } = req.body;
+
+    // Basic validation
+    if (!name || !email || !role) {
+      return res.status(400).json({
+        message: "Name, email and role are required"
+      });
+    }
+
+    // Check email uniqueness
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return res.status(409).json({
+        message: "User with this email already exists"
+      });
+    }
+
+    // For admin role, check company uniqueness and convert to uppercase
+    let upperCaseCompany = company;
+    if (role === 'admin' && company) {
+      upperCaseCompany = company.toUpperCase().trim();
+      
+      // Check if company already exists for admin users
+      const existingAdminCompany = await User.findOne({ 
+        role: 'admin', 
+        company: upperCaseCompany 
+      });
+      if (existingAdminCompany) {
+        return res.status(409).json({
+          message: "Company name already exists for another admin user"
+        });
+      }
+    }
+
+    // Generate temporary password
+    const tempPassword = generateTempPassword();
+
+    // 1️⃣ SEND EMAIL FIRST
+    await sendUserCredentials(email, name, tempPassword);
+
+    // 2️⃣ HASH PASSWORD ONLY AFTER EMAIL SUCCESS
+    const hashedPassword = await bcrypt.hash(tempPassword, 10);
+
+    // 3️⃣ CREATE USER
+    const user = await User.create({
+      name,
+      email,
+      password: hashedPassword,
+      role,
+      phone_number,
+      location,
+      company: upperCaseCompany,
+      status: status || "active",
+      created_by
+    });
+
+    // 4️⃣ CREATE THEME RECORD
+    const themeRecord = await Theme.create({
+      user_id: user._id,
+      company: upperCaseCompany,
+      theme: theme || "#000000",
+      created_by,
+      updated_by: created_by
+    });
+
+    return res.status(201).json({
+      message: "User created successfully and credentials emailed",
+      data: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        phone_number: user.phone_number,
+        location: user.location,
+        company: user.company,
+        status: user.status,
+        theme: {
+          theme: themeRecord.theme,
+          company: themeRecord.company
+        }
+      }
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "User creation failed. Email was not sent.",
+      error: error.message
+    });
+  }
+};
+
+exports.updateUser = async (req, res) => {
+  try {
+    const { user_id } = req.params;
+    const { name, phone_number, location, status, company, theme } = req.body;
+
+    // logged-in user (from JWT middleware)
+    const updatedBy = req.user._id;
+
+    // 1️⃣ Check user exists
+    const user = await User.findById(user_id);
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found"
+      });
+    }
+
+    // 2️⃣ Update ONLY allowed fields on User
+    if (name !== undefined) user.name = name;
+    if (phone_number !== undefined) user.phone_number = phone_number;
+    if (location !== undefined) user.location = location;
+    if (company !== undefined) user.company = company;
+    if (status !== undefined) user.status = status;
+
+    // 3️⃣ Update audit fields
+    user.updated_by = updatedBy;
+    user.updated_at = new Date();
+
+    await user.save();
+
+    // 4️⃣ Update or create Theme record
+    let themeRecord = await Theme.findOne({ user_id });
+    
+    if (themeRecord) {
+      // Update existing theme
+      if (company !== undefined) themeRecord.company = company;
+      if (theme !== undefined) themeRecord.theme = theme;
+      themeRecord.updated_by = updatedBy;
+      themeRecord.updated_at = new Date();
+      await themeRecord.save();
+    } else {
+      // Create new theme if it doesn't exist
+      themeRecord = await Theme.create({
+        user_id,
+        company: company || user.company || "",
+        theme: theme || "#000000",
+        created_by: updatedBy,
+        updated_by: updatedBy
+      });
+    }
+
+    res.status(200).json({
+      message: "User updated successfully",
+      user: {
+        user_id: user._id,
+        name: user.name,
+        phone_number: user.phone_number,
+        location: user.location,
+        company: user.company,
+        status: user.status,
+        updated_by: user.updated_by,
+        updated_at: user.updated_at,
+        theme: {
+          theme: themeRecord.theme,
+          company: themeRecord.company
+        }
+      }
+    });
+  } catch (error) {
+    console.error("Update User Error:", error);
+    res.status(500).json({
+      message: "Server error",
+      error: error.message
+    });
+  }
+};
+
+exports.getAllUsers = async (req, res) => {
+  try {
+    const users = await User.find()
+      .select("-password") // exclude password
+      .sort({ created_at: -1 });
+
+    // Fetch all themes for these users
+    const userIds = users.map(u => u._id);
+    const themes = await Theme.find({ user_id: { $in: userIds } });
+    const themeMap = {};
+    themes.forEach(t => {
+      themeMap[t.user_id.toString()] = t;
+    });
+
+    res.status(200).json({
+      message: "Users fetched successfully",
+      count: users.length,
+      users: users.map(user => {
+        const userTheme = themeMap[user._id.toString()];
+        return {
+          user_id: user._id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+          phone_number: user.phone_number,
+          location: user.location,
+          company: user.company,
+          status: user.status,
+          created_at: user.created_at,
+          updated_at: user.updated_at,
+          theme: userTheme ? {
+            theme: userTheme.theme,
+            company: userTheme.company
+          } : null
+        };
+      })
+    });
+  } catch (error) {
+    console.error("Get Users Error:", error);
+    res.status(500).json({
+      message: "Server error",
+      error: error.message
+    });
+  }
+};
+
+exports.deleteUser = async (req, res) => {
+  try {
+    const { user_id } = req.params;
+
+    // 1️⃣ Find and delete user
+    const user = await User.findByIdAndDelete(user_id);
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found"
+      });
+    }
+
+    // 2️⃣ Delete associated theme record
+    await Theme.deleteOne({ user_id });
+
+    res.status(200).json({
+      message: "User deleted successfully"
+    });
+  } catch (error) {
+    console.error("Delete User Error:", error);
+    res.status(500).json({
+      message: "Could not delete user. Please try again.",
+      error: error.message
+    });
+  }
+};
+
+const mongoose = require("mongoose");
+
+exports.getUserById = async (req, res) => {
+  try {
+    const { id: user_id } = req.params;
+
+    // Validate Mongo ID
+    if (!mongoose.Types.ObjectId.isValid(user_id)) {
+      return res.status(400).json({
+        message: "Invalid user id"
+      });
+    }
+
+    const user = await User.findOne({
+      _id: user_id,
+      status: "active"
+    }).select("-password");
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found"
+      });
+    }
+
+    // Fetch theme record
+    const themeRecord = await Theme.findOne({ user_id });
+
+    return res.status(200).json({
+      message: "User fetched successfully",
+      data: {
+        user_id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        phone_number: user.phone_number,
+        location: user.location,
+        company: user.company,
+        status: user.status,
+        created_at: user.created_at,
+        updated_at: user.updated_at,
+        theme: themeRecord ? {
+          theme: themeRecord.theme,
+          company: themeRecord.company
+        } : null
+      }
+    });
+
+  } catch (error) {
+    console.error("Get User By ID Error:", error);
+    return res.status(500).json({
+      message: "Failed to fetch user",
+      error: error.message
+    });
+  }
+};

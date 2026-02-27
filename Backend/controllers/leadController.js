@@ -1,0 +1,1483 @@
+const mongoose = require('mongoose');
+const { ObjectId } = mongoose.Types;
+const Lead = require("../models/Lead").default;
+const LeadHistory = require("../models/LeadHistory");
+const Call = require("../models/Call");
+const { calculateLeadYield } = require("../utils/leadYieldCalculator");
+const { calculateFinalReport } = require("../utils/finalReportCalculator");
+const { uploadFileToS3, deleteFileFromS3 } = require("../config/s3");
+
+// Helper function to calculate yields
+// const calculateYields = (leadData, userId) => {
+//   const yields = [];
+  
+//   // OSR calculation - handle nested object
+//   if (leadData.osr && leadData.osr.siteArea && leadData.osr.percentage) {
+//     const calculatedRoadArea = (leadData.osr.siteArea * leadData.osr.percentage) / 100;
+//     const calculatedYield = leadData.osr.siteArea - calculatedRoadArea;
+    
+//     yields.push({
+//       type: 'OSR',
+//       siteArea: leadData.osr.siteArea,
+//       manualRoadArea: leadData.osr.manualRoadArea || 0,
+//       percentage: leadData.osr.percentage,
+//       calculatedRoadArea,
+//       calculatedYield,
+//       calculatedBy: userId,
+//       timestamp: new Date()
+//     });
+//   }
+  
+//   // TNEB calculation - handle nested object
+//   if (leadData.tneb && leadData.tneb.siteArea && leadData.tneb.percentage) {
+//     const calculatedRoadArea = (leadData.tneb.siteArea * leadData.tneb.percentage) / 100;
+//     const calculatedYield = leadData.tneb.siteArea - calculatedRoadArea;
+    
+//     yields.push({
+//       type: 'TNEB',
+//       siteArea: leadData.tneb.siteArea,
+//       manualRoadArea: leadData.tneb.manualRoadArea || 0,
+//       percentage: leadData.tneb.percentage,
+//       calculatedRoadArea,
+//       calculatedYield,
+//       calculatedBy: userId,
+//       timestamp: new Date()
+//     });
+//   }
+  
+//   // Local Body calculation - handle nested object
+//   if (leadData.localBody && leadData.localBody.siteArea && leadData.localBody.percentage) {
+//     const calculatedRoadArea = (leadData.localBody.siteArea * leadData.localBody.percentage) / 100;
+//     const calculatedYield = leadData.localBody.siteArea - calculatedRoadArea;
+    
+//     yields.push({
+//       type: 'Local Body',
+//       siteArea: leadData.localBody.siteArea,
+//       manualRoadArea: leadData.localBody.manualRoadArea || 0,
+//       percentage: leadData.localBody.percentage,
+//       calculatedRoadArea,
+//       calculatedYield,
+//       calculatedBy: userId,
+//       timestamp: new Date()
+//     });
+//   }
+  
+//   return yields;
+// };
+
+exports.createLead = async (req, res) => {
+  
+  try {
+
+    // 🔹 Parse JSON sent as text (from body or from form-data "data" field)
+
+    let leadData =
+      typeof req.body.data === "string"
+        ? JSON.parse(req.body.data || "{}")
+        : req.body;
+
+    // When form-data is used, merge other body keys into leadData so currentRole, osr, tneb, yields, contactNumber, etc. are available
+    if (req.body && typeof req.body === "object" && req.body.data !== undefined) {
+      Object.keys(req.body).forEach((key) => {
+        if (key === "data") return;
+        const raw = req.body[key];
+        if (raw === undefined) return;
+        try {
+          leadData[key] =
+            typeof raw === "string" &&
+            (raw.trim().startsWith("{") || raw.trim().startsWith("["))
+              ? JSON.parse(raw)
+              : raw;
+        } catch (e) {
+          leadData[key] = raw;
+        }
+      });
+    }
+
+
+
+
+    // Get user ID from JWT token
+
+    if (!req.user || !req.user.user_id) {
+
+      return res.status(401).json({
+
+        message: "Please sign in to continue"
+
+      });
+
+    }
+
+    const createdBy = req.user.user_id;
+
+    // determine admin responsible for this user (user.created_by field)
+    let adminId = null;
+    try {
+      const UserModel = require("../models/User");
+      const creator = await UserModel.findById(createdBy).select('created_by').lean();
+      if (creator && creator.created_by) {
+        adminId = creator.created_by;
+      }
+    } catch (e) {
+      console.error('Could not lookup creator to determine admin_id:', e);
+    }
+
+
+
+    if (!leadData.contactNumber || !leadData.date) {
+
+      return res.status(400).json({
+
+        message: "Contact number and date are required"
+
+      });
+
+    }
+
+
+
+    const existingLead = await Lead.findOne({
+
+      contactNumber: leadData.contactNumber
+
+    });
+
+
+
+    if (existingLead) {
+
+      return res.status(400).json({
+
+        message: "A lead with this contact number already exists",
+
+        existingLeadId: existingLead._id
+
+      });
+
+    }
+
+
+
+    const {
+
+      userId,
+
+      note,
+
+      role,
+
+      currentRole, // Default to 'user' if not provided
+
+      competitorAnalysis = [],
+
+      checkListPage = [],
+
+      lead_status,
+
+      lead_stage,
+
+      yield_data,
+
+      callDate,
+
+      callTime,
+
+      fmbSketchPath,
+
+      pattaChittaPath,
+
+      ...restLeadData
+
+    } = leadData;
+
+
+    // Handle file uploads to S3
+    let uploadedFmbSketchPath = "";
+    let uploadedPattaChittaPath = "";
+    
+    console.log('=== FILE UPLOAD DEBUG ===');
+    console.log('req.files:', JSON.stringify(req.files, null, 2));
+    
+    try {
+      if (req.files?.fmb_sketch?.[0]) {
+        console.log('Found FMB sketch file, attempting S3 upload...');
+        uploadedFmbSketchPath = await uploadFileToS3(req.files.fmb_sketch[0], 'lead-docs/fmb-sketch');
+        console.log('FMB sketch uploaded to:', uploadedFmbSketchPath);
+      }
+      
+      if (req.files?.patta_chitta?.[0]) {
+        console.log('Found Patta Chitta file, attempting S3 upload...');
+        uploadedPattaChittaPath = await uploadFileToS3(req.files.patta_chitta[0], 'lead-docs/patta-chitta');
+        console.log('Patta Chitta uploaded to:', uploadedPattaChittaPath);
+      }
+    } catch (error) {
+      console.error('Error uploading files to S3:', error);
+      return res.status(500).json({
+        message: "File upload failed",
+        error: error.message
+      });
+    }
+
+
+
+    // checklist
+
+    const formattedCheckListPage = Array.isArray(checkListPage)
+
+      ? checkListPage.map(item => ({
+
+        ...item,
+
+        fmbSketchPath: uploadedFmbSketchPath,
+
+        pattaChittaPath: uploadedPattaChittaPath
+
+      }))
+
+      : [];// documents uploaded to s3
+
+    const formattedCompetitorAnalysis = Array.isArray(competitorAnalysis)
+
+      ? competitorAnalysis.map(comp => ({
+
+        developerName: comp.developerName || '',
+
+        projectName: comp.projectName || '',
+
+        productType: comp.productType || '',
+
+        location: comp.location || '',
+
+        plotUnitSize: comp.plotUnitSize || '',
+
+        landExtent: comp.landExtent || '',
+
+        priceRange: comp.priceRange || '',
+
+        approxPrice: comp.approxPrice || '',
+
+        approxPriceCent: comp.approxPriceCent || '',
+
+        totalPlotsUnits: comp.totalPlotsUnits || '',
+
+        keyAmenities: Array.isArray(comp.keyAmenities) ? comp.keyAmenities : [],
+
+        uspPositioning: comp.uspPositioning || '',
+
+        timestamp: new Date()
+
+      }))
+
+      : [];
+
+
+
+    // Build yield input from leadData (support nested objects and form-data JSON strings)
+    const parseField = (v) => {
+      if (v == null) return undefined;
+      if (typeof v === "string") {
+        try {
+          const parsed = JSON.parse(v);
+          // If it's an object or array, return the parsed version
+          if (typeof parsed === 'object' && parsed !== null) {
+            return parsed;
+          }
+        } catch (e) {
+          // Not a JSON string, return original string
+        }
+      }
+      return v;
+    };
+    const parsedSiteArea = parseField(leadData.siteArea);
+    const yieldInput = {
+      area: parseField(leadData.area) || parsedSiteArea || {
+        value: leadData.areaValue ?? leadData.area_value ?? parsedSiteArea?.value ?? (leadData.roadArea?.siteArea),
+        unit: leadData.areaUnit ?? leadData.area_unit ?? parsedSiteArea?.unit ?? "cents"
+      },
+      channel: parseField(leadData.channel) || {},
+      gasLine: parseField(leadData.gasLine) || {},
+      htTowerLine: parseField(leadData.htTowerLine) || {},
+      river: parseField(leadData.river) || {},
+      lake: parseField(leadData.lake) || {},
+      railwayBoundary: parseField(leadData.railwayBoundary) || {},
+      burialGround: parseField(leadData.burialGround) || {},
+      highway: parseField(leadData.highway) || {},
+      roadArea: parseField(leadData.roadArea) || {},
+      osr: parseField(leadData.osr) || null,
+      tneb: parseField(leadData.tneb) || {},
+      localBody: parseField(leadData.localBody) || {}
+    };
+
+    const yieldCalculationResult = calculateLeadYield(yieldInput);
+    const yieldCalculationToStore = {
+      ...yieldCalculationResult,
+      calculatedAt: new Date(),
+      calculatedBy: createdBy
+    };
+    // Plain object so Mongoose persists Mixed field reliably
+    const yieldCalculationPlain = JSON.parse(JSON.stringify(yieldCalculationToStore));
+
+    // Final Report calculation
+    let finalReportResult = null;
+    let finalReportToStore = null;
+    
+    if (leadData.finalReportInput) {
+      try {
+        finalReportResult = calculateFinalReport(leadData.finalReportInput);
+        finalReportToStore = {
+          ...finalReportResult,
+          calculatedAt: new Date(),
+          calculatedBy: createdBy,
+          inputs: leadData.finalReportInput
+        };
+        const finalReportPlain = JSON.parse(JSON.stringify(finalReportToStore));
+        finalReportToStore = finalReportPlain;
+      } catch (error) {
+        console.error('Error calculating final report:', error);
+        finalReportToStore = null;
+      }
+    }
+
+    // Enhanced yield calculation to store all input fields
+    const calculateEnhancedYields = (leadData, userId) => {
+      const yields = [];
+      
+      // Store all yield calculation input fields as a comprehensive yield record
+      const yieldRecord = {
+        type: 'Comprehensive Yield Calculation',
+        // Area information
+        areaValue: parsedSiteArea?.value || leadData.siteArea?.value || leadData.area?.value || leadData.area_value,
+        areaUnit: parsedSiteArea?.unit || leadData.siteArea?.unit || leadData.areaUnit || leadData.area_unit || 'cents',
+        
+        // Deduction fields
+        channel: leadData.channel || {},
+        gasLine: leadData.gasLine || {},
+        htTowerLine: leadData.htTowerLine || {},
+        river: leadData.river || {},
+        lake: leadData.lake || {},
+        railwayBoundary: leadData.railwayBoundary || {},
+        burialGround: leadData.burialGround || {},
+        highway: leadData.highway || {},
+        roadArea: leadData.roadArea || {},
+        
+        // Percentage-based deductions
+        osr: leadData.osr || null,
+        tneb: leadData.tneb || {},
+        localBody: leadData.localBody || {},
+        
+        // Store the calculation results
+        yieldCalculation: yieldCalculationResult,
+        
+        calculatedBy: userId,
+        timestamp: new Date()
+      };
+      
+      yields.push(yieldRecord);
+      
+      // Also keep the existing individual OSR, TNEB, Local Body calculations
+      if (leadData.osr && leadData.osr.percentage) {
+        const calculatedAreaCents = yieldCalculationResult.area.areaInCents;
+        const calculatedRoadArea = (calculatedAreaCents * leadData.osr.percentage) / 100;
+        const calculatedYield = calculatedAreaCents - calculatedRoadArea;
+        
+        yields.push({
+          type: 'OSR',
+          siteArea: calculatedAreaCents,
+          manualRoadArea: leadData.osr.manualRoadArea || 0,
+          percentage: leadData.osr.percentage,
+          calculatedRoadArea,
+          calculatedYield,
+          calculatedBy: userId,
+          timestamp: new Date()
+        });
+      }
+      
+      if (leadData.tneb && leadData.tneb.percentage) {
+        const calculatedAreaCents = yieldCalculationResult.area.areaInCents;
+        const calculatedRoadArea = (calculatedAreaCents * leadData.tneb.percentage) / 100;
+        const calculatedYield = calculatedAreaCents - calculatedRoadArea;
+        
+        yields.push({
+          type: 'TNEB',
+          siteArea: calculatedAreaCents,
+          manualRoadArea: leadData.tneb.manualRoadArea || 0,
+          percentage: leadData.tneb.percentage,
+          calculatedRoadArea,
+          calculatedYield,
+          calculatedBy: userId,
+          timestamp: new Date()
+        });
+      }
+      
+      if (leadData.localBody && leadData.localBody.percentage) {
+        const calculatedAreaCents = yieldCalculationResult.area.areaInCents;
+        const calculatedRoadArea = (calculatedAreaCents * leadData.localBody.percentage) / 100;
+        const calculatedYield = calculatedAreaCents - calculatedRoadArea;
+        
+        yields.push({
+          type: 'Local Body',
+          siteArea: calculatedAreaCents,
+          manualRoadArea: leadData.localBody.manualRoadArea || 0,
+          percentage: leadData.localBody.percentage,
+          calculatedRoadArea,
+          calculatedYield,
+          calculatedBy: userId,
+          timestamp: new Date()
+        });
+      }
+      
+      return yields;
+    };
+
+    const calculatedYields = calculateEnhancedYields(leadData, createdBy);
+    
+    // Use provided yields or calculated ones
+    const yieldsToStore = Array.isArray(leadData.yields) && leadData.yields.length > 0
+      ? leadData.yields.map(y => ({
+          type: y.type || "Unknown",
+          siteArea: y.siteArea,
+          manualRoadArea: y.manualRoadArea,
+          percentage: y.percentage,
+          calculatedRoadArea: y.calculatedRoadArea,
+          calculatedYield: y.calculatedYield,
+          calculatedBy: y.calculatedBy || createdBy,
+          timestamp: y.timestamp ? new Date(y.timestamp) : new Date()
+        }))
+      : calculatedYields;
+
+    const createPayload = {
+      ...restLeadData,
+      checkListPage: formattedCheckListPage,
+      competitorAnalysis: formattedCompetitorAnalysis,
+      lead_status: lead_status,
+      lead_stage: lead_stage,
+      currentRole: currentRole,
+      created_by: createdBy,
+      // adminId comes from the user record's created_by; fall back to the requester if not present
+      admin_id: adminId || createdBy,
+      fmbSketchPath: uploadedFmbSketchPath,
+      pattaChittaPath: uploadedPattaChittaPath,
+      // yields: yieldsToStore,
+      yieldCalculation: yieldCalculationPlain,
+      finalReport: finalReportToStore
+    };
+    // Create lead history record for assignment changes
+    const createLeadHistory = async (leadId, currentRole, assignedTo, createdBy) => {
+      try {
+        // Only create history if assignedTo is not empty
+        if (!assignedTo || (Array.isArray(assignedTo) && assignedTo.length === 0)) {
+          return;
+        }
+
+        // Handle currentRole - if it's an array, use as is, if it's a string, convert to object
+        let currentRoleData = [];
+        if (Array.isArray(currentRole)) {
+          currentRoleData = currentRole;
+        } else if (typeof currentRole === 'string') {
+          //mistake update
+          currentRoleData = [{
+            user_id: req.user.user_id,
+            role: currentRole,
+            name: req.user.name || 'Unknown User'
+          }];
+        } else {
+          currentRoleData = [{
+            user_id: req.user.user_id,
+            role: 'user',
+            name: req.user.name || 'Unknown User'
+          }];
+        }
+
+        // Handle assignedTo - ensure it's an array of objects
+        let assignedToData = [];
+        if (Array.isArray(assignedTo)) {
+          assignedToData = assignedTo;
+        } else {
+          assignedToData = [];
+        }
+        // Create history record
+        await LeadHistory.create({
+          leadId: leadId,
+          currentRole: currentRoleData,
+          assignedTo: assignedToData,
+          createdBy: createdBy,
+          createdAt: new Date()
+        });
+      } catch (error) {
+        console.error('Error creating lead history:', error);
+      }
+    };
+
+    const lead = await Lead.create(createPayload);
+    // Create lead history record with assignTo data
+    const assignTo = lead.assignedTo || [];
+    await createLeadHistory(lead._id, currentRole, assignTo, createdBy);
+
+    // Create call record if userId is provided
+
+    if (userId) {
+
+      await Call.create({
+
+        leadId: lead._id,
+
+        userId,
+
+        name: leadData.name || 'Unknown User', // Get name from leadData
+
+        role: role || 'user',
+
+        note: note || "Initial lead created",
+
+        location: leadData.location,
+
+        created_by: createdBy,
+        admin_id: adminId || createdBy,
+
+        callDate: callDate,
+
+        callTime: callTime
+
+
+      });
+
+    }
+
+
+
+    const leadObj = lead.toObject();
+    const responseData = {
+      ...leadObj,
+      yieldCalculation: leadObj.yieldCalculation != null ? leadObj.yieldCalculation : yieldCalculationToStore,
+      finalReport: leadObj.finalReport != null ? leadObj.finalReport : finalReportToStore
+    };
+    return res.status(201).json({
+      message: "Lead created successfully",
+      data: responseData
+    });
+
+
+
+  } catch (error) {
+
+    return res.status(500).json({
+
+      message: "Could not create lead. Please try again.",
+
+      error: error.message
+
+    });
+
+  }
+
+};
+
+// Update lead function with yield calculation
+exports.updateLead = async (req, res) => {
+  try {
+    if (!req.user || !req.user.user_id) {
+      return res.status(401).json({
+        message: "Please sign in to continue"
+      });
+    }
+
+    const { leadId } = req.params;
+
+    // Handle file uploads to S3
+    let fmbSketchPath = "";
+    let pattaChittaPath = "";
+
+    try {
+      if (req.files?.fmb_sketch?.[0]) {
+        fmbSketchPath = await uploadFileToS3(req.files.fmb_sketch[0], 'lead-docs/fmb-sketch');
+      }
+      
+      if (req.files?.patta_chitta?.[0]) {
+        pattaChittaPath = await uploadFileToS3(req.files.patta_chitta[0], 'lead-docs/patta-chitta');
+      }
+    } catch (error) {
+      console.error('Error uploading files to S3:', error);
+      return res.status(500).json({
+        message: "File upload failed",
+        error: error.message
+      });
+    }
+
+    let updateData = typeof req.body.data === "string"
+      ? JSON.parse(req.body.data || "{}")
+      : req.body;
+
+    // Special handling for finalReportInput - parse JSON string if needed
+    if (req.body.finalReportInput) {
+      if (typeof req.body.finalReportInput === "string") {
+        try {
+          updateData.finalReportInput = JSON.parse(req.body.finalReportInput);
+          console.log('Parsed finalReportInput from string:', updateData.finalReportInput);
+        } catch (error) {
+          console.error('Error parsing finalReportInput:', error);
+          return res.status(400).json({ message: 'Invalid finalReportInput format' });
+        }
+      } else if (typeof req.body.finalReportInput === "object") {
+        updateData.finalReportInput = req.body.finalReportInput;
+        console.log('Using finalReportInput as object:', updateData.finalReportInput);
+      }
+    }
+
+
+    if (req.body && typeof req.body === "object" && req.body.data !== undefined) {
+      Object.keys(req.body).forEach((key) => {
+        if (key === "data") return;
+        if (key === "finalReportInput") return; // Skip finalReportInput to preserve our parsing
+        const raw = req.body[key];
+        if (raw === undefined) return;
+        try {
+          updateData[key] =
+            typeof raw === "string" &&
+            (raw.trim().startsWith("{") || raw.trim().startsWith("["))
+              ? JSON.parse(raw)
+              : raw;
+        } catch (e) {
+          updateData[key] = raw;
+        }
+      });
+    }
+
+    const parseField = (v) => {
+      if (v == null) return undefined;
+      if (typeof v === "string") {
+        try {
+          const parsed = JSON.parse(v);
+          // If it's an object or array, return the parsed version
+          if (typeof parsed === 'object' && parsed !== null) {
+            return parsed;
+          }
+        } catch (e) {
+          // Not a JSON string, return original string
+        }
+      }
+      return v;
+    };
+    
+    
+    const parsedSiteArea = parseField(updateData.siteArea);
+    
+    const yieldInput = {
+      area: parseField(updateData.area) || parsedSiteArea || {
+        value: updateData.areaValue ?? updateData.area_value ?? parsedSiteArea?.value ?? (updateData.roadArea?.siteArea),
+        unit: updateData.areaUnit ?? updateData.area_unit ?? parsedSiteArea?.unit ?? "cents"
+      },
+      channel: parseField(updateData.channel) || {},
+      gasLine: parseField(updateData.gasLine) || {},
+      htTowerLine: parseField(updateData.htTowerLine) || {},
+      river: parseField(updateData.river) || {},
+      lake: parseField(updateData.lake) || {},
+      railwayBoundary: parseField(updateData.railwayBoundary) || {},
+      burialGround: parseField(updateData.burialGround) || {},
+      highway: parseField(updateData.highway) || {},
+      roadArea: parseField(updateData.roadArea) || {},
+      osr: parseField(updateData.osr) || null,
+      tneb: parseField(updateData.tneb) || {},
+      localBody: parseField(updateData.localBody) || {}
+    };
+    
+    const yieldCalculationResult = calculateLeadYield(yieldInput);
+    const yieldCalculationToStore = {
+      ...yieldCalculationResult,
+      calculatedAt: new Date(),
+      calculatedBy: req.user.user_id
+    };
+    const yieldCalculationPlain = JSON.parse(JSON.stringify(yieldCalculationToStore));
+
+    // Final Report calculation
+    let finalReportResult = null;
+    let finalReportToStore = null;
+    
+    console.log('Complete updateData object:', JSON.stringify(updateData, null, 2));
+    console.log('Checking for finalReportInput in updateData:', updateData.finalReportInput);
+    console.log('Type of finalReportInput:', typeof updateData.finalReportInput);
+    
+    if (updateData.finalReportInput) {
+      try {
+        console.log('Calling calculateFinalReport with:', updateData.finalReportInput);
+        finalReportResult = calculateFinalReport(updateData.finalReportInput);
+        console.log('Final report calculation result:', finalReportResult);
+        
+        finalReportToStore = {
+          ...finalReportResult,
+          calculatedAt: new Date(),
+          calculatedBy: req.user.user_id,
+          inputs: updateData.finalReportInput
+        };
+        const finalReportPlain = JSON.parse(JSON.stringify(finalReportToStore));
+        finalReportToStore = finalReportPlain;
+        console.log('Final report to store:', finalReportToStore);
+      } catch (error) {
+        console.error('Error calculating final report:', error);
+        finalReportToStore = null;
+      }
+    } else {
+      console.log('No finalReportInput found in updateData');
+    }
+
+    // Enhanced yield calculation to store all input fields
+    const calculateEnhancedYields = (leadData, userId) => {
+      const yields = [];
+      
+      // Store all yield calculation input fields as a comprehensive yield record
+      const yieldRecord = {
+        type: 'Comprehensive Yield Calculation',
+        // Area information
+        areaValue: parsedSiteArea?.value || updateData.siteArea?.value || updateData.area?.value || updateData.area_value,
+        areaUnit: parsedSiteArea?.unit || updateData.siteArea?.unit || updateData.areaUnit || updateData.area_unit || 'cents',
+        
+        // Deduction fields
+        channel: updateData.channel || {},
+        gasLine: updateData.gasLine || {},
+        htTowerLine: updateData.htTowerLine || {},
+        river: updateData.river || {},
+        lake: updateData.lake || {},
+        railwayBoundary: updateData.railwayBoundary || {},
+        burialGround: updateData.burialGround || {},
+        highway: updateData.highway || {},
+        roadArea: updateData.roadArea || {},
+        
+        // Percentage-based deductions
+        osr: updateData.osr || null,
+        tneb: updateData.tneb || {},
+        localBody: updateData.localBody || {},
+        
+        // Store the calculation results
+        yieldCalculation: yieldCalculationResult,
+        
+        calculatedBy: userId,
+        timestamp: new Date()
+      };
+      
+      yields.push(yieldRecord);
+      
+      // Also keep the existing individual OSR, TNEB, Local Body calculations
+      if (updateData.osr && updateData.osr.percentage) {
+        const calculatedAreaCents = yieldCalculationResult.area.areaInCents;
+        const calculatedRoadArea = (calculatedAreaCents * updateData.osr.percentage) / 100;
+        const calculatedYield = calculatedAreaCents - calculatedRoadArea;
+        
+        yields.push({
+          type: 'OSR',
+          siteArea: calculatedAreaCents,
+          manualRoadArea: updateData.osr.manualRoadArea || 0,
+          percentage: updateData.osr.percentage,
+          calculatedRoadArea,
+          calculatedYield,
+          calculatedBy: userId,
+          timestamp: new Date()
+        });
+      }
+      
+      if (updateData.tneb && updateData.tneb.percentage) {
+        const calculatedAreaCents = yieldCalculationResult.area.areaInCents;
+        const calculatedRoadArea = (calculatedAreaCents * updateData.tneb.percentage) / 100;
+        const calculatedYield = calculatedAreaCents - calculatedRoadArea;
+        
+        yields.push({
+          type: 'TNEB',
+          siteArea: calculatedAreaCents,
+          manualRoadArea: updateData.tneb.manualRoadArea || 0,
+          percentage: updateData.tneb.percentage,
+          calculatedRoadArea,
+          calculatedYield,
+          calculatedBy: userId,
+          timestamp: new Date()
+        });
+      }
+      
+      if (updateData.localBody && updateData.localBody.percentage) {
+        const calculatedAreaCents = yieldCalculationResult.area.areaInCents;
+        const calculatedRoadArea = (calculatedAreaCents * updateData.localBody.percentage) / 100;
+        const calculatedYield = calculatedAreaCents - calculatedRoadArea;
+        
+        yields.push({
+          type: 'Local Body',
+          siteArea: calculatedAreaCents,
+          manualRoadArea: updateData.localBody.manualRoadArea || 0,
+          percentage: updateData.localBody.percentage,
+          calculatedRoadArea,
+          calculatedYield,
+          calculatedBy: userId,
+          timestamp: new Date()
+        });
+      }
+      
+      return yields;
+    };
+
+    const calculatedYields = calculateEnhancedYields(updateData, req.user.user_id);
+
+    // Handle file paths in checkListPage if files were uploaded
+    if (fmbSketchPath || pattaChittaPath) {
+      const existingCheckListPage = Array.isArray(updateData.checkListPage) ? updateData.checkListPage : [];
+      const updatedCheckListPage = existingCheckListPage.map(item => ({
+        ...item,
+        fmbSketchPath: fmbSketchPath || item.fmbSketchPath,
+        pattaChittaPath: pattaChittaPath || item.pattaChittaPath
+      }));
+      updateData.checkListPage = updatedCheckListPage;
+    }
+
+    const lead = await Lead.findByIdAndUpdate(
+      leadId,
+      {
+        ...updateData,
+        // yields: calculatedYields,
+        yieldCalculation: yieldCalculationPlain,
+        finalReport: finalReportToStore,
+        finalReportInput: updateData.finalReportInput, // Store input data for editing
+        updated_by: req.user.user_id,
+        updated_at: new Date()
+      },
+      { new: true, runValidators: true }
+    );
+
+    if (!lead) {
+      return res.status(404).json({
+        message: "Lead not found"
+      });
+    }
+
+    // Create lead history record for assignment changes in update
+    const updateLeadHistory = async (leadId, currentRole, assignedTo, updatedBy) => {
+      try {
+        // Only create history if assignedTo is not empty
+        if (!assignedTo || (Array.isArray(assignedTo) && assignedTo.length === 0)) {
+          return;
+        }
+
+        // Handle currentRole - if it's an array, use as is, if it's a string, convert to object
+        let currentRoleData = [];
+        if (Array.isArray(currentRole)) {
+          currentRoleData = currentRole;
+        } else if (typeof currentRole === 'string') {
+          currentRoleData = [{
+            user_id: req.user.user_id,
+            role: currentRole,
+            name: req.user.name || 'Unknown User'
+          }];
+        } else {
+          currentRoleData = [{
+            user_id: req.user.user_id,
+            role: 'user',
+            name: req.user.name || 'Unknown User'
+          }];
+        }
+
+        // Handle assignedTo - ensure it's an array of objects
+        let assignedToData = [];
+        if (Array.isArray(assignedTo)) {
+          assignedToData = assignedTo;
+        } else {
+          assignedToData = [];
+        }
+        
+        // Create history record
+        await LeadHistory.create({
+          leadId: leadId,
+          currentRole: currentRoleData,
+          assignedTo: assignedToData,
+          createdBy: updatedBy,
+          createdAt: new Date()
+        });
+      } catch (error) {
+        console.error('Error creating lead history:', error);
+      }
+    };
+
+    // Use assignTo from updateData if provided, otherwise use existing lead.assignedTo
+    const updatedAssignTo = updateData.assignTo !== undefined ? updateData.assignTo : lead.assignedTo;
+    await updateLeadHistory(leadId, lead.currentRole, updatedAssignTo, req.user.user_id);
+
+    const leadObj = lead.toObject();
+    
+    // Handle Call record logic
+    const { callId, userId, note, role, callDate, callTime } = updateData;
+    
+    if (callId) {
+      // Update existing call record
+      await Call.findByIdAndUpdate(
+        callId,
+        {
+          userId: userId || leadObj.name,
+          name: updateData.name || leadObj.name,
+          role: role || 'user',
+          note: note || "Lead updated",
+          location: updateData.location || leadObj.location,
+          callDate: callDate,
+          callTime: callTime,
+          updated_by: req.user.user_id
+        },
+        { new: true, runValidators: true }
+      );
+    } else if (userId) {
+      // create adminId for update as well
+      let adminId2 = null;
+      try {
+        const UserModel = require("../models/User");
+        const creator = await UserModel.findById(req.user.user_id).select('created_by').lean();
+        if (creator && creator.created_by) {
+          adminId2 = creator.created_by;
+        }
+      } catch (e) {
+        console.error('Could not lookup creator for call admin_id in update:', e);
+      }
+      // Create new call record
+      await Call.create({
+        leadId: leadId,
+        userId,
+        name: updateData.name || leadObj.name,
+        role: role || 'user',
+        note: note || "Lead updated",
+        location: updateData.location || leadObj.location,
+        created_by: req.user.user_id,
+        admin_id: adminId2 || req.user.user_id,
+        callDate: callDate,
+        callTime: callTime
+      });
+    }
+    
+    return res.status(200).json({
+      message: "Lead updated successfully",
+      data: {
+        ...leadObj,
+        yieldCalculation: leadObj.yieldCalculation || null,
+        finalReport: leadObj.finalReport || null
+      }
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      message: "Could not update lead. Please try again.",
+      error: error.message
+    });
+  }
+};
+
+
+exports.deleteLead = async (req, res) => {
+
+  try {
+
+    const { leadId } = req.params;
+
+
+
+    const lead = await Lead.findById(leadId);
+
+
+
+    if (!lead) {
+
+      return res.status(404).json({
+
+        message: "Lead not found"
+
+      });
+
+    }
+
+
+
+    // Store the lead data for response before deletion
+
+    const deletedLeadData = lead.toObject();
+
+
+
+    // Permanently delete the lead
+
+    await Lead.findByIdAndDelete(leadId);
+
+
+
+    return res.status(200).json({
+
+      message: "Lead deleted permanently",
+
+      data: deletedLeadData
+
+    });
+
+  } catch (error) {
+
+    return res.status(500).json({
+
+      message: "Could not delete lead. Please try again.",
+
+      error: error.message
+
+    });
+
+  }
+
+};
+
+
+
+exports.getAllLeads = async (req, res) => {
+
+  try {
+
+    const { location, userId } = req.query;
+
+    const query = {};
+
+
+
+    if (location) {
+
+      query.location = { $regex: new RegExp(`^${location}$`, 'i') };
+
+    }
+
+
+
+    const leads = await Lead.find(query)
+
+      .sort({ created_at: -1 });
+
+ if (userId) {
+
+      // Query for leads assigned to user directly from leads table
+
+      query.assignedTo = { $elemMatch: { user_id: userId } };
+
+    }
+
+    return res.status(200).json({
+
+      count: leads.length,
+
+      data: leads
+
+    });
+
+  } catch (error) {
+
+    return res.status(500).json({
+      message: "Could not load leads. Please try again.",
+
+      error: error.message
+    });
+
+  }
+
+};
+
+
+
+exports.getPendingLeads = async (req, res) => {
+
+  try {
+
+    const { location, userId } = req.query;
+
+    let query = {
+
+      lead_stage: { $nin: ["APPROVED", "PURCHASED", "Purchased", "Approved"] }
+
+    };
+
+
+
+    if (location) {
+
+      query.location = { $regex: new RegExp(`^${location}$`, 'i') };
+
+    }
+
+    // If userId is provided, filter leads created by user or assigned to user
+    // if (userId) {
+    //   // Get lead IDs from LeadHistory where user is assignedTo
+
+    //   const assignedLeadIds = await LeadHistory.find({
+    //     'assignedTo.user_id': userId
+    //   }).distinct('leadId');
+
+
+    //   // Query for leads created by user OR assigned to user via LeadHistory
+    //   query.$or = [
+    //     { created_by: userId },
+    //     { _id: { $in: assignedLeadIds } }
+    //   ];
+    // }
+
+if (userId) {
+
+      // Query for leads assigned to user directly from leads table
+
+      query.assignedTo = { $elemMatch: { user_id: userId } };
+
+    }
+    const leads = await Lead.find(query)
+      .sort({ created_at: -1 });
+
+
+    return res.status(200).json({
+      count: leads.length,
+      data: leads
+    });
+
+  } catch (error) {
+
+    return res.status(500).json({
+
+      message: "Could not load leads. Please try again.",
+
+      error: error.message
+
+    });
+
+  }
+
+};
+
+// check update
+
+exports.getApprovedLeads = async (req, res) => {
+
+  try {
+
+    const { location, userId } = req.query;
+
+    const query = {
+      lead_stage: "Approved",
+      status: "active"
+
+    };
+
+
+
+    if (location) {
+
+      query.location = { $regex: new RegExp(`^${location}$`, 'i') };
+
+    }
+
+    //  if (userId) {
+
+    //   // Get lead IDs from LeadHistory where user is assignedTo
+
+    //   const assignedLeadIds = await LeadHistory.find({
+
+    //     'assignedTo.user_id': userId
+
+    //   }).distinct('leadId');
+
+      
+
+    //   // Query for leads created by user OR assigned to user via LeadHistory
+
+    //   query.$or = [
+
+    //     { created_by: userId },
+
+    //     { _id: { $in: assignedLeadIds } }
+
+    //   ];
+
+    // }
+    if (userId) {
+
+      // Query for leads assigned to user directly from leads table
+
+      query.assignedTo = { $elemMatch: { user_id: userId } };
+
+    }
+    const leads = await Lead.find(query)
+    // .sort({ created_at: -1 });
+    return res.status(200).json({
+
+      message: "Approved leads loaded successfully",
+
+      count: leads.length,
+
+      data: leads
+
+    });
+
+
+
+  } catch (error) {
+
+    console.error("Get Approved Leads Error:", error);
+
+    return res.status(500).json({
+
+      message: "Could not load approved leads. Please try again.",
+
+      error: error.message
+
+    });
+
+  }
+
+};
+
+
+
+exports.getPurchasedLeads = async (req, res) => {
+
+  try {
+
+    const { location, userId } = req.query;
+
+    const query = {
+      lead_stage: "Purchased",
+      status: "active"
+
+    };
+
+
+
+    if (location) {
+
+      query.location = { $regex: new RegExp(`^${location}$`, 'i') };
+
+    }
+
+    //  if (userId) {
+
+    //   // Get lead IDs from LeadHistory where user is assignedTo
+
+    //   const assignedLeadIds = await LeadHistory.find({
+
+    //     'assignedTo.user_id': userId
+
+    //   }).distinct('leadId');
+
+      
+
+    //   // Query for leads created by user OR assigned to user via LeadHistory
+
+    //   query.$or = [
+
+    //     { created_by: userId },
+
+    //     { _id: { $in: assignedLeadIds } }
+
+    //   ];
+
+    // }
+
+    if (userId) {
+
+      // Query for leads assigned to user directly from leads table
+
+      query.assignedTo = { $elemMatch: { user_id: userId } };
+
+    }
+    const leads = await Lead.find(query).sort({ created_at: -1 });
+
+
+
+    return res.status(200).json({
+
+      message: "Purchased leads loaded successfully",
+
+      count: leads.length,
+
+      data: leads
+
+    });
+
+
+
+  } catch (error) {
+
+    console.error("Get Purchased Leads Error:", error);
+
+    return res.status(500).json({
+
+      message: "Could not load purchased leads. Please try again.",
+
+      error: error.message
+
+    });
+
+  }
+
+};
+
+
+
+exports.getLeadById = async (req, res) => {
+
+  try {
+
+    const { leadId } = req.params;
+
+
+
+    if (!mongoose.Types.ObjectId.isValid(leadId)) {
+
+      return res.status(400).json({
+
+        success: false,
+
+        message: 'Invalid lead ID'
+
+      });
+
+    }
+
+
+
+    // Find the lead, history, and calls in parallel
+
+    const [lead, history, calls] = await Promise.all([
+
+      Lead.findById(leadId),
+
+      LeadHistory.find({ leadId }).sort({ createdAt: -1 }),
+
+      Call.find({ leadId }).sort({ createdAt: -1 })
+
+    ]);
+
+
+
+    if (!lead) {
+
+      return res.status(404).json({
+
+        success: false,
+
+        message: 'Lead not found'
+
+      });
+
+    }
+
+
+
+    const leadObj = lead.toObject();
+    const { yields, ...leadDataWithoutYields } = leadObj;
+    return res.status(200).json({
+
+      success: true,
+
+      data: {
+
+        ...leadDataWithoutYields,
+
+        yieldCalculation: leadObj.yieldCalculation || null,
+
+        history: history || [],
+
+        calls: calls || []
+
+      }
+
+    });
+
+  } catch (error) {
+
+    return res.status(500).json({
+
+      success: false,
+
+      message: 'Could not load lead details. Please try again.',
+
+      error: error.message
+
+    });
+
+  }
+
+};
+
+
+
+// Get all calls with optional leadId filter
+
+exports.getAllCalls = async (req, res) => {
+
+  try {
+
+    const { leadId, location } = req.query;
+
+    const query = {};
+
+
+
+    if (leadId) {
+
+      if (!mongoose.Types.ObjectId.isValid(leadId)) {
+
+        return res.status(400).json({
+
+          success: false,
+
+          message: 'Invalid lead ID'
+
+        });
+
+      }
+
+      query.leadId = leadId;
+
+    }
+
+
+
+    if (location) {
+
+      query.location = { $regex: new RegExp(location, 'i') };
+
+    }
+
+
+
+    const calls = await Call.find(query)
+
+      .populate({
+
+        path: 'leadId',
+
+        select: '_id lead_id name contactNumber',
+
+        model: 'Lead'
+
+      })
+
+      .populate('created_by', 'name email')
+
+      .sort({ createdAt: -1 });
+
+
+
+    return res.status(200).json({
+
+      success: true,
+
+      count: calls.length,
+
+      data: calls
+      //lead controller
+    });
+
+  } catch (error) {
+
+    console.error('Error fetching calls:', error);
+
+    return res.status(500).json({
+
+      success: false,
+
+      message: 'Could not load calls. Please try again.',
+
+      error: error.message
+
+    });
+
+  }
+
+};

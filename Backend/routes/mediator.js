@@ -1,22 +1,30 @@
-import express from "express";
-import Mediator from "../models/Mediator.js";
-
+const express = require("express");
 const router = express.Router();
+const upload = require("../middleware/uploadMiddleware");
+const mediatorController = require("../controllers/mediatorController");
 
-// Create mediator
-router.post("/", async (req, res) => {
-  try {
-    const mediator = await Mediator.create(req.body);
-    res.json(mediator);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
+const { verifyToken } = require("../middleware/authMiddleware");
 
-// Get all mediators
-router.get("/", async (req, res) => {
-  const data = await Mediator.find();
-  res.json(data);
-});
+router.post(
+  "/create",
+  upload.fields([
+    { name: "pan_upload", maxCount: 1 },
+    { name: "aadhar_upload", maxCount: 1 }
+  ]),
+  verifyToken,
+  mediatorController.createMediator
+);
 
-export default router;
+router.put(
+  "/update/:mediatorId",
+  upload.fields([
+    { name: "pan_upload", maxCount: 1 },
+    { name: "aadhar_upload", maxCount: 1 }
+  ]),
+  verifyToken,
+  mediatorController.updateMediator
+);
+router.delete("/delete/:mediatorId", verifyToken, mediatorController.softDeleteMediator);
+router.get("/all", verifyToken, mediatorController.getAllMediators);
+
+module.exports = router;

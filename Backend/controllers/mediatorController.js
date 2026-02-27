@@ -1,0 +1,253 @@
+const Mediator = require("../models/Mediator");
+const { uploadFileToS3, deleteFileFromS3 } = require("../config/s3");
+
+exports.createMediator = async (req, res) => {
+  try {
+    // Parse JSON data from form-data field 'data' or fallback to req.body for backward compatibility
+    const jsonData = req.body.data ? JSON.parse(req.body.data) : req.body;
+    
+    const {
+      name,
+      email,
+      phone_primary,
+      phone_secondary,
+      category,
+      pan_number,
+      aadhar_number,
+      location,
+      linked_executive,
+      mediator_type,
+      address
+    } = jsonData;
+
+    if (!req.files?.pan_upload || !req.files?.aadhar_upload) {
+      return res.status(400).json({
+        message: "PAN and Aadhar images are required"
+      });
+    }
+
+    const existingMediator = await Mediator.findOne({ email });
+    if (existingMediator) {
+      return res.status(409).json({
+        message: "Mediator with this email already exists"
+      });
+    }
+
+    // Upload files to S3
+    const panUploadUrl = await uploadFileToS3(req.files.pan_upload[0], 'mediator-docs/pan');
+    const aadharUploadUrl = await uploadFileToS3(req.files.aadhar_upload[0], 'mediator-docs/aadhar');
+
+    // determine admin from creator's user record
+    let adminId = null;
+    try {
+      const UserModel = require("../models/User");
+      const creator = await UserModel.findById(req.user.user_id).select('created_by').lean();
+      if (creator && creator.created_by) {
+        adminId = creator.created_by;
+      }
+    } catch (e) {
+      console.error('Could not lookup user for admin_id in mediator creation:', e);
+    }
+
+    const mediator = await Mediator.create({
+      name,
+      email,
+      phone_primary,
+      phone_secondary,
+      category,
+      pan_number,
+      aadhar_number,
+      pan_upload: panUploadUrl,
+      aadhar_upload: aadharUploadUrl,
+      location,
+      linked_executive,
+      mediator_type,
+      address,
+      created_by: req.user.user_id,
+      admin_id: adminId || req.user.user_id
+    });
+
+    return res.status(201).json({
+      message: "Mediator created successfully",
+      data: mediator
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Server error",
+      error: error.message
+    });
+  }
+};
+
+const fs = require("fs");
+const path = require("path");
+
+
+exports.updateMediator = async (req, res) => {
+  try {
+    const { mediatorId } = req.params;
+
+    // Parse JSON data from form-data field 'data' or fallback to req.body for backward compatibility
+    const jsonData = req.body.data ? JSON.parse(req.body.data) : req.body;
+    
+    console.log('Parsed jsonData:', jsonData);
+    console.log('Address field type:', typeof jsonData.address);
+    console.log('Address field value:', jsonData.address);
+
+    const mediator = await Mediator.findById(mediatorId);
+    if (!mediator) {
+      return res.status(404).json({
+        message: "Mediator not found"
+      });
+    }
+
+    // Handle PAN upload update
+    if (req.files?.pan_upload) {
+      // Delete old PAN file from S3 if exists
+      if (mediator.pan_upload) {
+        try {
+          await deleteFileFromS3(mediator.pan_upload);
+        } catch (error) {
+          console.error('Error deleting old PAN file:', error);
+        }
+      }
+      // Upload new PAN file to S3
+      const panUploadUrl = await uploadFileToS3(req.files.pan_upload[0], 'mediator-docs/pan');
+      mediator.pan_upload = panUploadUrl;
+    }
+
+    // Handle Aadhar upload update
+    if (req.files?.aadhar_upload) {
+      // Delete old Aadhar file from S3 if exists
+      if (mediator.aadhar_upload) {
+        try {
+          await deleteFileFromS3(mediator.aadhar_upload);
+        } catch (error) {
+          console.error('Error deleting old Aadhar file:', error);
+        }
+      }
+      // Upload new Aadhar file to S3
+      const aadharUploadUrl = await uploadFileToS3(req.files.aadhar_upload[0], 'mediator-docs/aadhar');
+      mediator.aadhar_upload = aadharUploadUrl;
+    }
+
+    // Update other fields
+    const editableFields = [
+      "name",
+      "email",
+      "phone_primary",
+      "phone_secondary",
+      "category",
+      "pan_number",
+      "aadhar_number",
+      "location",
+      "linked_executive",
+      "mediator_type",
+      "status"
+    ];
+
+    editableFields.forEach(field => {
+      if (jsonData[field] !== undefined) {
+        mediator[field] = jsonData[field];
+      }
+    });
+
+    // Address update
+    if (jsonData.address) {
+      try {
+        // If address is a string, parse it to validate, then stringify back for storage
+        // If address is already an object, stringify it for storage
+        let addressObj = typeof jsonData.address === 'string' ? JSON.parse(jsonData.address) : jsonData.address;
+        mediator.address = JSON.stringify(addressObj);
+      } catch (error) {
+        console.error('Error parsing address:', error);
+        // If parsing fails, store as empty object string
+        mediator.address = JSON.stringify({});
+      }
+    }
+
+    // Update updated_by and updated_at fields
+    mediator.updated_by = req.user.user_id;
+    mediator.updated_at = new Date();
+
+    await mediator.save();
+
+    return res.status(200).json({
+      message: "Mediator updated successfully",
+      data: mediator
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Server error",
+      error: error.message
+    });
+  }
+};
+
+exports.softDeleteMediator = async (req, res) => {
+  try {
+    const { mediatorId } = req.params;
+
+    const mediator = await Mediator.findById(mediatorId);
+    if (!mediator) {
+      return res.status(404).json({
+        message: "Mediator not found"
+      });
+    }
+
+    // Delete files from S3 if they exist
+    if (mediator.pan_upload) {
+      try {
+        await deleteFileFromS3(mediator.pan_upload);
+      } catch (error) {
+        console.error('Error deleting PAN file:', error);
+      }
+    }
+    if (mediator.aadhar_upload) {
+      try {
+        await deleteFileFromS3(mediator.aadhar_upload);
+      } catch (error) {
+        console.error('Error deleting Aadhar file:', error);
+      }
+    }
+
+    // Permanently delete the record
+    await Mediator.findByIdAndDelete(mediatorId);
+
+    return res.status(200).json({
+      message: "Mediator soft deleted successfully",
+      data: mediator
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Server error",
+      error: error.message
+    });
+  }
+};
+
+exports.getAllMediators = async (req, res) => {
+  try {
+    // Check for location in both query params and request body
+    const location = req.query.location || (req.body && req.body.location);
+    let query = { status: "active" };
+    
+    // Add location filter if provided
+    if (location) {
+      query.location = location;
+    }
+
+    const mediators = await Mediator.find(query)
+      .sort({ created_at: -1 });
+
+    return res.status(200).json({
+      count: mediators.length,
+      data: mediators
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Server error",
+      error: error.message
+    });
+  }
+};
