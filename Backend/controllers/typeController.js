@@ -1,5 +1,6 @@
 const Type = require("../models/Type");
 const User = require("../models/User");
+const { ObjectId } = require('mongoose').Types;
 
 exports.createType = async (req, res) => {
   try {
@@ -42,7 +43,16 @@ exports.createType = async (req, res) => {
 
 exports.getAllTypes = async (req, res) => {
   try {
-    const types = await Type.find({ status: "active" })
+    const { admin_id } = req.query;
+    const query = { status: "active" };
+    if (admin_id) {
+      try {
+        query.created_by = ObjectId(admin_id);
+      } catch {
+        query.created_by = admin_id;
+      }
+    }
+    const types = await Type.find(query)
       .populate("userId", "name email role");
 
     return res.status(200).json({

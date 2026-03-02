@@ -1,4 +1,5 @@
 const Stage = require("../models/Stage");
+const { ObjectId } = require('mongoose').Types;
 
 /**
  * CREATE Stage
@@ -40,7 +41,16 @@ exports.createStage = async (req, res) => {
  */
 exports.getAllStages = async (req, res) => {
   try {
-    const stages = await Stage.find().sort({ stage_id: 1 });
+    const { admin_id } = req.query;
+    const query = {};
+    if (admin_id) {
+      try {
+        query.created_by = ObjectId(admin_id);
+      } catch {
+        query.created_by = admin_id;
+      }
+    }
+    const stages = await Stage.find(query).sort({ stage_id: 1 });
 
     res.status(200).json({
       count: stages.length,

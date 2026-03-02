@@ -1,4 +1,5 @@
 const Location = require("../models/location");
+const { ObjectId } = require('mongoose').Types;
 
 exports.createLocation = async (req, res) => {
   try {
@@ -112,7 +113,16 @@ exports.addZone = async (req, res) => {
 
 exports.getAllLocations = async (req, res) => {
   try {
-    const locations = await Location.find({ status: "active" })
+    const { admin_id } = req.query;
+    const query = { status: "active" };
+    if (admin_id) {
+      try {
+        query.created_by = ObjectId(admin_id);
+      } catch {
+        query.created_by = admin_id;
+      }
+    }
+    const locations = await Location.find(query)
       .select("-__v")
       .sort({ location: 1 });
 

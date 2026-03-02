@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+﻿const mongoose = require('mongoose');
 const { ObjectId } = mongoose.Types;
 const Lead = require("../models/Lead").default;
 const LeadHistory = require("../models/LeadHistory");
@@ -69,7 +69,7 @@ exports.createLead = async (req, res) => {
   
   try {
 
-    // 🔹 Parse JSON sent as text (from body or from form-data "data" field)
+    // ðŸ”¹ Parse JSON sent as text (from body or from form-data "data" field)
 
     let leadData =
       typeof req.body.data === "string"
@@ -1039,7 +1039,12 @@ exports.getAllLeads = async (req, res) => {
 
     // Filter by admin_id if provided in query parameters
     if (admin_id) {
-      query.admin_id = admin_id;
+      // cast to ObjectId for reliability
+      try {
+        query.admin_id = ObjectId(admin_id);
+      } catch {
+        query.admin_id = admin_id;
+      }
     }
 
 
@@ -1084,7 +1089,7 @@ exports.getPendingLeads = async (req, res) => {
 
   try {
 
-    const { location, userId } = req.query;
+    const { location, userId, admin_id } = req.query;
 
     let query = {
 
@@ -1098,6 +1103,15 @@ exports.getPendingLeads = async (req, res) => {
 
       query.location = { $regex: new RegExp(`^${location}$`, 'i') };
 
+    }
+
+    // allow filtering by admin_id
+    if (admin_id) {
+      try {
+        query.admin_id = ObjectId(admin_id);
+      } catch {
+        query.admin_id = admin_id;
+      }
     }
 
     // If userId is provided, filter leads created by user or assigned to user
@@ -1152,7 +1166,7 @@ exports.getApprovedLeads = async (req, res) => {
 
   try {
 
-    const { location, userId } = req.query;
+    const { location, userId, admin_id } = req.query;
 
     const query = {
       lead_stage: "Approved",
@@ -1166,6 +1180,14 @@ exports.getApprovedLeads = async (req, res) => {
 
       query.location = { $regex: new RegExp(`^${location}$`, 'i') };
 
+    }
+
+    if (admin_id) {
+      try {
+        query.admin_id = ObjectId(admin_id);
+      } catch {
+        query.admin_id = admin_id;
+      }
     }
 
     //  if (userId) {
@@ -1234,7 +1256,7 @@ exports.getPurchasedLeads = async (req, res) => {
 
   try {
 
-    const { location, userId } = req.query;
+    const { location, userId, admin_id } = req.query;
 
     const query = {
       lead_stage: "Purchased",
@@ -1248,6 +1270,13 @@ exports.getPurchasedLeads = async (req, res) => {
 
       query.location = { $regex: new RegExp(`^${location}$`, 'i') };
 
+    }
+    if (admin_id) {
+      try {
+        query.admin_id = ObjectId(admin_id);
+      } catch {
+        query.admin_id = admin_id;
+      }
     }
 
     //  if (userId) {
@@ -1443,7 +1472,14 @@ exports.getAllCalls = async (req, res) => {
 
     // Filter by admin_id if provided in query parameters
     if (admin_id) {
-      query.admin_id = admin_id;
+      try {
+        // Convert admin_id string to ObjectId for proper comparison
+        query.admin_id = new mongoose.Types.ObjectId(admin_id);
+      } catch (error) {
+        console.error('Invalid admin_id format:', admin_id);
+        // If invalid ObjectId format, try as string fallback
+        query.admin_id = admin_id;
+      }
     }
 
 
@@ -1493,3 +1529,5 @@ exports.getAllCalls = async (req, res) => {
   }
 
 };
+
+

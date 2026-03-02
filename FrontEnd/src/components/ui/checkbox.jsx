@@ -188,17 +188,47 @@ export default function Leads({ data = null, onSubmit, onClose }) {
   const [loading, setLoading] = useState({ locations: false, regions: false, zones: false, submit: false })
   const [errors, setErrors] = useState({})
   const [apiError, setApiError] = useState(null)
- 
+
   const fetchLocations = useCallback(async () => {
     setLoading(prev => ({ ...prev, locations: true, regions: true, zones: true }));
     setApiError(null);
     try {
-      const locationsData = await locationsAPI.getAll();
+      // Get user role and admin info
+      const directRole = localStorage.getItem('userRole') || sessionStorage.getItem('userRole');
+      const userData = localStorage.getItem('user') || sessionStorage.getItem('user');
+      let userRole = 'tele_caller';
+      let adminId = null;
+
+      if (directRole) {
+        userRole = directRole;
+      } else if (userData) {
+        try {
+          const parsed = JSON.parse(userData);
+          userRole = parsed.role || 'tele_caller';
+        } catch (e) {
+          console.error('Error parsing user data:', e);
+        }
+      }
+
+      // Check if user is admin and set adminId
+      if (userRole === 'admin' || userRole === 'super_admin') {
+        if (userData) {
+          try {
+            const parsed = JSON.parse(userData);
+            adminId = parsed._id || parsed.id || parsed.user_id;
+          } catch (e) {
+            console.error('Error parsing user data for adminId:', e);
+          }
+        }
+      }
+
+      const locationsData = await locationsAPI.getAll(userRole, adminId);
       const transformedLocations = locationsData.map(loc => ({
         id: loc._id,
         name: loc.location,
         regions: loc.regions || []
       }));
+
  
       const transformedRegions = [];
       const transformedZones = [];

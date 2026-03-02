@@ -47,8 +47,11 @@ export const LeadsProvider = ({ children }) => {
       // setLoading(true);
       setError(null);
       const currentUserInfo = getCurrentUserInfo();
+      console.log("currentUserInfo", currentUserInfo);
+      const userRole = getCurrentUserRole();
       const userId = isAdmin() ? null : currentUserInfo.user_id;
-      const response = await leadsAPI.getAll(userId);
+      const adminId = isAdmin() ? currentUserInfo.user_id : null;
+      const response = await leadsAPI.getAll(userId, userRole, adminId);
       let leadsData = response.data || response;
 
       // Apply frontend filtering for non-admin users
@@ -131,8 +134,10 @@ export const LeadsProvider = ({ children }) => {
       setLoading(true);
       setError(null);
       const currentUserInfo = getCurrentUserInfo();
+      const userRole = getCurrentUserRole();
       const userId = isAdmin() ? null : currentUserInfo.user_id;
-      const response = await leadsAPI.getApproved(userId);
+      const adminId = isAdmin() ? currentUserInfo.user_id : null;
+      const response = await leadsAPI.getApproved(userId, userRole, adminId);
       let approvedLeadsData = response.data || response;
 
       // Apply frontend filtering for non-admin users
@@ -210,8 +215,10 @@ export const LeadsProvider = ({ children }) => {
       setLoading(true);
       setError(null);
       const currentUserInfo = getCurrentUserInfo();
+      const userRole = getCurrentUserRole();
       const userId = isAdmin() ? null : currentUserInfo.user_id;
-      const response = await leadsAPI.getPurchased(userId);
+      const adminId = isAdmin() ? currentUserInfo.user_id : null;
+      const response = await leadsAPI.getPurchased(userId, userRole, adminId);
       let purchasedLeadsData = response.data || response;
 
       // Apply frontend filtering for non-admin users

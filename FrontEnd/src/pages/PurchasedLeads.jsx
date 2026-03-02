@@ -79,7 +79,36 @@ const PurchasedLeads = () => {
 
   const fetchCallsForLead = async (leadId) => {
     try {
-      const allCalls = await callsAPI.getAll();
+      // Get user role and admin info
+      const directRole = localStorage.getItem('userRole') || sessionStorage.getItem('userRole');
+      const userData = localStorage.getItem('user') || sessionStorage.getItem('user');
+      let userRole = 'tele_caller';
+      let adminId = null;
+      
+      if (directRole) {
+        userRole = directRole;
+      } else if (userData) {
+        try {
+          const parsed = JSON.parse(userData);
+          userRole = parsed.role || 'tele_caller';
+        } catch (e) {
+          console.error('Error parsing user data:', e);
+        }
+      }
+      
+      // Check if user is admin and set adminId
+      if (userRole === 'admin' || userRole === 'super_admin') {
+        if (userData) {
+          try {
+            const parsed = JSON.parse(userData);
+            adminId = parsed._id || parsed.id || parsed.user_id;
+          } catch (e) {
+            console.error('Error parsing user data for adminId:', e);
+          }
+        }
+      }
+      
+      const allCalls = await callsAPI.getAll(userRole, adminId);
       const filteredCalls = allCalls.filter(c => {
         if (!c.leadId) return false;
         if (typeof c.leadId === 'object') return c.leadId._id === leadId;
