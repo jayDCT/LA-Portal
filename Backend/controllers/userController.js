@@ -1,6 +1,7 @@
 const bcrypt = require("bcrypt");
 const User = require("../models/User");
 const Theme = require("../models/Theme");
+const { ObjectId } = require('mongoose').Types;
 const { sendUserCredentials } = require("../utils/mail");
 const { generateTempPassword } = require("../utils/password");
 
@@ -184,7 +185,17 @@ exports.updateUser = async (req, res) => {
 
 exports.getAllUsers = async (req, res) => {
   try {
-    const users = await User.find()
+    const { admin_id } = req.query;
+    const query = {};
+    if (admin_id) {
+      // filter users created by a specific admin
+      try {
+        query.created_by = ObjectId(admin_id);
+      } catch {
+        query.created_by = admin_id;
+      }
+    }
+    const users = await User.find(query)
       .select("-password") // exclude password
       .sort({ created_at: -1 });
 

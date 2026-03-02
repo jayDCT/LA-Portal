@@ -15,6 +15,63 @@ export const useMaster = () => {
 export const MasterProvider = ({ children }) => {
   const { isAuthenticated, loading: authLoading } = useAuth();
   
+  // Utility functions for user role management
+  const getCurrentUserRole = useCallback(() => {
+    // Use authStorage utility to get role from proper storage (localStorage or sessionStorage)
+    const directRole = localStorage.getItem('userRole') || sessionStorage.getItem('userRole')
+
+    if (directRole) {
+      return directRole
+    }
+
+    // Use authStorage utility to get user data from proper storage
+    const userData = localStorage.getItem('user') || sessionStorage.getItem('user')
+
+    if (userData) {
+      try {
+        const parsed = JSON.parse(userData)
+
+        if (parsed.role) {
+          return parsed.role
+        }
+      } catch (e) {
+        console.error('❌ getCurrentUserRole - error parsing userData:', e)
+      }
+    }
+
+    return 'tele_caller'
+  }, []);
+
+  const isAdmin = useCallback(() => {
+    const role = getCurrentUserRole();
+    return role === 'admin' || role === 'super_admin';
+  }, [getCurrentUserRole]);
+
+  const getCurrentUserInfo = useCallback(() => {
+    // Use authStorage utility to get user data from proper storage (localStorage or sessionStorage)
+    const userData = localStorage.getItem('user') || sessionStorage.getItem('user')
+    if (userData) {
+      try {
+        const parsed = JSON.parse(userData)
+        return {
+          user_id: parsed._id || parsed.id || parsed.user_id || 'unknown_user',
+          name: parsed.name || parsed.fullName || 'Unknown User',
+          role: parsed.role || 'tele_caller'
+        }
+      } catch (e) {
+        console.error('❌ Error parsing user data from storage:', e)
+      }
+    }
+
+    // Fallback values when no user data is found
+    const fallbackUser = {
+      user_id: 'unknown_user',
+      name: 'Unknown User',
+      role: 'tele_caller'
+    }
+    return fallbackUser
+  }, []);
+ 
   // Single source of truth for all masters data
   const [masters, setMasters] = useState({
     locations: [],
@@ -45,7 +102,9 @@ export const MasterProvider = ({ children }) => {
     setLoading(prev => ({ ...prev, locations: true, regions: true, zones: true }));
     setError(prev => ({ ...prev, locations: null, regions: null, zones: null }));
     try {
-      const locationsData = await locationsAPI.getAll();
+      const userRole = getCurrentUserRole();
+      const adminId = isAdmin() ? getCurrentUserInfo().user_id : null;
+      const locationsData = await locationsAPI.getAll(userRole, adminId);
       // Transform API data to match component structure
       const transformedLocations = locationsData.map(loc => ({
         id: loc._id,
@@ -110,7 +169,9 @@ export const MasterProvider = ({ children }) => {
     setLoading(prev => ({ ...prev, types: true }));
     setError(prev => ({ ...prev, types: null }));
     try {
-      const typesData = await typesAPI.getAll();
+      const userRole = getCurrentUserRole();
+      const adminId = isAdmin() ? getCurrentUserInfo().user_id : null;
+      const typesData = await typesAPI.getAll(userRole, adminId);
       // Transform API data to match component structure
       const transformedTypes = typesData.map(type => ({
         id: type._id,
@@ -136,7 +197,36 @@ export const MasterProvider = ({ children }) => {
     setLoading(prev => ({ ...prev, stages: true }));
     setError(prev => ({ ...prev, stages: null }));
     try {
-      const stagesData = await stagesAPI.getAll();
+      // Get user role and admin info
+      const directRole = localStorage.getItem('userRole') || sessionStorage.getItem('userRole');
+      const userData = localStorage.getItem('user') || sessionStorage.getItem('user');
+      let userRole = 'tele_caller';
+      let adminId = null;
+      
+      if (directRole) {
+        userRole = directRole;
+      } else if (userData) {
+        try {
+          const parsed = JSON.parse(userData);
+          userRole = parsed.role || 'tele_caller';
+        } catch (e) {
+          console.error('Error parsing user data:', e);
+        }
+      }
+      
+      // Check if user is admin and set adminId
+      if (userRole === 'admin' || userRole === 'super_admin') {
+        if (userData) {
+          try {
+            const parsed = JSON.parse(userData);
+            adminId = parsed._id || parsed.id || parsed.user_id;
+          } catch (e) {
+            console.error('Error parsing user data for adminId:', e);
+          }
+        }
+      }
+      
+      const stagesData = await stagesAPI.getAll(userRole, adminId);
       // Transform API data to match component structure
       const transformedStages = stagesData.map(stage => ({
         id: stage._id,

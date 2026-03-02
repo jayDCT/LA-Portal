@@ -156,9 +156,14 @@ const apiRequest = async (endpoint, options = {}, retryCount = 0) => {
  
 // Mediators API
 export const mediatorsAPI = {
-  // Get all mediators
-  getAll: async () => {
-    const response = await apiRequest('/mediators/all');
+  // Get all mediators (with optional admin_id filtering for admin role)
+  getAll: async (userRole = null, adminId = null) => {
+    const params = new URLSearchParams();
+    if (userRole === 'admin' && adminId) params.append('admin_id', adminId);
+    
+    const queryString = params.toString();
+    const endpoint = `/mediators/all${queryString ? `?${queryString}` : ''}`;
+    const response = await apiRequest(endpoint);
     // The API returns { count: number, data: [...] }
     // We want to return the data array
     return response.data || [];
@@ -234,12 +239,20 @@ export const mediatorsAPI = {
  
 // Leads API
 export const leadsAPI = {
-  // Get all leads (with optional user_id filtering)
-  getAll: async (userId = null) => {
-    const endpoint = userId ? `/leads/pending?user_id=${userId}` : '/leads/pending';
+  getAll: async (userId = null, userRole = null, adminId = null) => {
+    console.log("newwwwwwww", userId, userRole, adminId);
+
+    const params = new URLSearchParams();
+
+    if (userId) params.append('user_id', userId);
+    if (userRole === 'admin' && adminId) params.append('admin_id', adminId);
+
+    const queryString = params.toString();
+
+    const endpoint = `/leads/pending${queryString ? `?${queryString}` : ''}`;
+
     const response = await apiRequest(endpoint);
-    // The API returns { count: number, data: [...] }
-    // We want to return the data array
+
     return response.data || [];
   },
  
@@ -345,8 +358,13 @@ export const leadsAPI = {
   },
  
   // Get approved leads
-  getApproved: async (userId = null) => {
-    const endpoint = userId ? `/leads/approved?user_id=${userId}` : '/leads/approved';
+  getApproved: async (userId = null, userRole = null, adminId = null) => {
+    const params = new URLSearchParams();
+    if (userId) params.append('user_id', userId);
+    if (userRole === 'admin' && adminId) params.append('admin_id', adminId);
+    
+    const queryString = params.toString();
+    const endpoint = `/leads/approved${queryString ? `?${queryString}` : ''}`;
     const response = await apiRequest(endpoint);
     // The API returns { count: number, data: [...] }
     // We want to return the data array
@@ -354,8 +372,13 @@ export const leadsAPI = {
   },
  
   // Get purchased leads
-  getPurchased: async (userId = null) => {
-    const endpoint = userId ? `/leads/purchased?user_id=${userId}` : '/leads/purchased';
+  getPurchased: async (userId = null, userRole = null, adminId = null) => {
+    const params = new URLSearchParams();
+    if (userId) params.append('user_id', userId);
+    if (userRole === 'admin' && adminId) params.append('admin_id', adminId);
+    
+    const queryString = params.toString();
+    const endpoint = `/leads/purchased${queryString ? `?${queryString}` : ''}`;
     const response = await apiRequest(endpoint);
     // The API returns { count: number, data: [...] }
     // We want to return the data array
@@ -365,9 +388,14 @@ export const leadsAPI = {
  
 // Users API
 export const usersAPI = {
-  // Get all users (requires authentication)
-  getAll: async () => {
-    const response = await apiRequest('/users/all');
+  // Get all users (with optional admin_id filtering for admin role)
+  getAll: async (userRole = null, adminId = null) => {
+    const params = new URLSearchParams();
+    if (userRole === 'admin' && adminId) params.append('admin_id', adminId);
+    
+    const queryString = params.toString();
+    const endpoint = `/users/all${queryString ? `?${queryString}` : ''}`;
+    const response = await apiRequest(endpoint);
     // The API returns { message: string, count: number, users: [...] }
     // We want to return the users array
     return response.users || [];
@@ -410,9 +438,14 @@ export const usersAPI = {
  
 // Locations API
 export const locationsAPI = {
-  // Get all locations
-  getAll: async () => {
-    const response = await apiRequest('/locations/all');
+  // Get all locations (with optional admin_id filtering for admin role)
+  getAll: async (userRole = null, adminId = null) => {
+    const params = new URLSearchParams();
+    if (userRole === 'admin' && adminId) params.append('admin_id', adminId);
+    
+    const queryString = params.toString();
+    const endpoint = `/locations/all${queryString ? `?${queryString}` : ''}`;
+    const response = await apiRequest(endpoint);
     // The API returns { message: string, locations: [...] }
     // We want to return the locations array
     return response.locations || [];
@@ -491,9 +524,14 @@ export const locationsAPI = {
 
 // Types API
 export const typesAPI = {
-  // Get all types
-  getAll: async () => {
-    const response = await apiRequest('/types/');
+  // Get all types (with optional admin_id filtering for admin role)
+  getAll: async (userRole = null, adminId = null) => {
+    const params = new URLSearchParams();
+    if (userRole === 'admin' && adminId) params.append('admin_id', adminId);
+    
+    const queryString = params.toString();
+    const endpoint = `/types/${queryString ? `?${queryString}` : ''}`;
+    const response = await apiRequest(endpoint);
     // The API returns { message: string, count: number, data: [...] }
     // We want to return the data array
     return response.data || [];
@@ -530,9 +568,14 @@ export const typesAPI = {
 
 // Stages API
 export const stagesAPI = {
-  // Get all stages
-  getAll: async () => {
-    const response = await apiRequest('/stage/');
+  // Get all stages (with optional admin_id filtering for admin role)
+  getAll: async (userRole = null, adminId = null) => {
+    const params = new URLSearchParams();
+    if (userRole === 'admin' && adminId) params.append('admin_id', adminId);
+    
+    const queryString = params.toString();
+    const endpoint = `/stage/${queryString ? `?${queryString}` : ''}`;
+    const response = await apiRequest(endpoint);
     // The API returns { count: number, data: [...] }
     // We want to return the data array
     return response.data || [];
@@ -569,10 +612,15 @@ export const stagesAPI = {
  
 // Calls API
 export const callsAPI = {
-  // Get all calls
-  getAll: async () => {
-    const response = await apiRequest("/leads/calls/all")
-    return response.data || []
+  // Get all calls (with optional admin_id filtering for admin role)
+  getAll: async (userRole = null, adminId = null) => {
+    const params = new URLSearchParams();
+    if (userRole === 'admin' && adminId) params.append('admin_id', adminId);
+    
+    const queryString = params.toString();
+    const endpoint = `/leads/calls/all${queryString ? `?${queryString}` : ''}`;
+    const response = await apiRequest(endpoint);
+    return response.data || [];
   },
  
   // Get call by ID

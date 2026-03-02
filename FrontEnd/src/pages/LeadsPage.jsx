@@ -105,7 +105,36 @@ export default function LeadsPage() {
   useEffect(() => {
     const fetchLocations = async () => {
       try {
-        const locationsData = await locationsAPI.getAll();
+        // Get user role and admin info
+        const directRole = localStorage.getItem('userRole') || sessionStorage.getItem('userRole');
+        const userData = localStorage.getItem('user') || sessionStorage.getItem('user');
+        let userRole = 'tele_caller';
+        let adminId = null;
+        
+        if (directRole) {
+          userRole = directRole;
+        } else if (userData) {
+          try {
+            const parsed = JSON.parse(userData);
+            userRole = parsed.role || 'tele_caller';
+          } catch (e) {
+            console.error('Error parsing user data:', e);
+          }
+        }
+        
+        // Check if user is admin and set adminId
+        if (userRole === 'admin' || userRole === 'super_admin') {
+          if (userData) {
+            try {
+              const parsed = JSON.parse(userData);
+              adminId = parsed._id || parsed.id || parsed.user_id;
+            } catch (e) {
+              console.error('Error parsing user data for adminId:', e);
+            }
+          }
+        }
+        
+        const locationsData = await locationsAPI.getAll(userRole, adminId);
         setLocations(locationsData);
       } catch (error) {
         console.error('Failed to fetch locations:', error);
@@ -167,7 +196,36 @@ export default function LeadsPage() {
       setSelectedLead(fullLeadData);
       setOpen(true);
       // Fetch calls for this lead
-      const allCalls = await callsAPI.getAll();
+      // Get user role and admin info
+      const directRole = localStorage.getItem('userRole') || sessionStorage.getItem('userRole');
+      const userData = localStorage.getItem('user') || sessionStorage.getItem('user');
+      let userRole = 'tele_caller';
+      let adminId = null;
+      
+      if (directRole) {
+        userRole = directRole;
+      } else if (userData) {
+        try {
+          const parsed = JSON.parse(userData);
+          userRole = parsed.role || 'tele_caller';
+        } catch (e) {
+          console.error('Error parsing user data:', e);
+        }
+      }
+      
+      // Check if user is admin and set adminId
+      if (userRole === 'admin' || userRole === 'super_admin') {
+        if (userData) {
+          try {
+            const parsed = JSON.parse(userData);
+            adminId = parsed._id || parsed.id || parsed.user_id;
+          } catch (e) {
+            console.error('Error parsing user data for adminId:', e);
+          }
+        }
+      }
+      
+      const allCalls = await callsAPI.getAll(userRole, adminId);
       const filteredCalls = allCalls.filter(c => {
         if (!c.leadId) return false;
         if (typeof c.leadId === 'object') return c.leadId._id === (lead._id || lead.id);
@@ -512,44 +570,13 @@ export default function LeadsPage() {
       });
     }
   };
- 
-  const handleView = async (lead) => {
-    setIsFetchingLead(true);
-    try {
-      const loadingToast = toast.loading('Loading lead details...');
-      const fullLeadData = await getLeadById(lead._id || lead.id);
-      setViewLead(fullLeadData);
-      setIsViewMode(true);
-      // Fetch calls for this lead
-      const allCalls = await callsAPI.getAll();
-      const filteredCalls = allCalls.filter(c => {
-        if (!c.leadId) return false;
-        if (typeof c.leadId === 'object') return c.leadId._id === (lead._id || lead.id);
-        return c.leadId === (lead._id || lead.id);
-      });
-      setCalls(filteredCalls);
-      toast.success('Viewing lead details', {
-        id: loadingToast,
-        icon: '👁️',
-        duration: 2000
-      });
-    } catch (err) {
-      console.error('Failed to fetch lead details:', err);
-      const errorMessage = err.response?.data?.message || 'Failed to load lead details. Please try again.';
-      toast.error(errorMessage, {
-        icon: <AlertCircle className="w-5 h-5 text-red-500" />,
-        duration: 5000
-      });
-    } finally {
-      setIsFetchingLead(false);
-    }
-  };
- 
+
   const normalizedLeads = (Array.isArray(leads) ? leads : []).map((lead) => {
     const registeredDate =
       lead.created_at || lead.createdAt || lead.registeredDate
         ? formatDateWithFallback(lead.created_at || lead.createdAt || lead.registeredDate)
         : "N/A";
+
  
     return {
       ...lead,

@@ -1,5 +1,6 @@
 const Mediator = require("../models/Mediator");
 const { uploadFileToS3, deleteFileFromS3 } = require("../config/s3");
+const { ObjectId } = require('mongoose').Types;
 
 exports.createMediator = async (req, res) => {
   try {
@@ -228,9 +229,19 @@ exports.softDeleteMediator = async (req, res) => {
 
 exports.getAllMediators = async (req, res) => {
   try {
-    // Check for location in both query params and request body
+    // Check for location and admin_id in both query params and request body
     const location = req.query.location || (req.body && req.body.location);
+    const admin_id = req.query.admin_id || (req.body && req.body.admin_id);
     let query = { status: "active" };
+    
+    // Filter by admin_id if provided in query parameters
+    if (admin_id) {
+      try {
+        query.admin_id = ObjectId(admin_id);
+      } catch {
+        query.admin_id = admin_id;
+      }
+    }
     
     // Add location filter if provided
     if (location) {

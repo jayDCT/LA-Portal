@@ -37,7 +37,11 @@ function Topbar() {
   const { user, userRole, logout, userAccess } = useAuth();
   const location = useLocation();
   const navigate = useNavigate()
-  const title = pageTitles[location.pathname] || "Dashboard";
+  let title = pageTitles[location.pathname] || "Dashboard";
+  // hide admin title for non-super-admin users
+  if (location.pathname === "/pages/admins" && userRole !== "superAdmin") {
+    title = "Dashboard";
+  }
   const [mobileNavOpen, setMobileNavOpen] = React.useState(false);
   const [selectedLocation, setSelectedLocation] = React.useState("all");
   const [locations, setLocations] = React.useState([
@@ -54,7 +58,36 @@ function Topbar() {
   React.useEffect(() => {
     const fetchLocations = async () => {
       try {
-        const locationsData = await locationsAPI.getAll();
+        // Get user role and admin info
+        const directRole = localStorage.getItem('userRole') || sessionStorage.getItem('userRole');
+        const userData = localStorage.getItem('user') || sessionStorage.getItem('user');
+        let userRole = 'tele_caller';
+        let adminId = null;
+        
+        if (directRole) {
+          userRole = directRole;
+        } else if (userData) {
+          try {
+            const parsed = JSON.parse(userData);
+            userRole = parsed.role || 'tele_caller';
+          } catch (e) {
+            console.error('Error parsing user data:', e);
+          }
+        }
+        
+        // Check if user is admin and set adminId
+        if (userRole === 'admin' || userRole === 'super_admin') {
+          if (userData) {
+            try {
+              const parsed = JSON.parse(userData);
+              adminId = parsed._id || parsed.id || parsed.user_id;
+            } catch (e) {
+              console.error('Error parsing user data for adminId:', e);
+            }
+          }
+        }
+        
+        const locationsData = await locationsAPI.getAll(userRole, adminId);
         const formattedLocations = [
           { label: "All Locations", value: "all" },
           ...locationsData.map(loc => ({

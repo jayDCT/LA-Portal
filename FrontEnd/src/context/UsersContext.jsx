@@ -18,12 +18,71 @@ export const UsersProvider = ({ children }) => {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
- 
+
+  // Utility functions for user role management
+  const getCurrentUserRole = useCallback(() => {
+    // Use authStorage utility to get role from proper storage (localStorage or sessionStorage)
+    const directRole = localStorage.getItem('userRole') || sessionStorage.getItem('userRole')
+
+    if (directRole) {
+      return directRole
+    }
+
+    // Use authStorage utility to get user data from proper storage
+    const userData = localStorage.getItem('user') || sessionStorage.getItem('user')
+
+    if (userData) {
+      try {
+        const parsed = JSON.parse(userData)
+
+        if (parsed.role) {
+          return parsed.role
+        }
+      } catch (e) {
+        console.error('❌ getCurrentUserRole - error parsing userData:', e)
+      }
+    }
+
+    return 'tele_caller'
+  }, []);
+
+  const isAdmin = useCallback(() => {
+    const role = getCurrentUserRole();
+    return role === 'admin' || role === 'super_admin';
+  }, [getCurrentUserRole]);
+
+  const getCurrentUserInfo = useCallback(() => {
+    // Use authStorage utility to get user data from proper storage (localStorage or sessionStorage)
+    const userData = localStorage.getItem('user') || sessionStorage.getItem('user')
+    if (userData) {
+      try {
+        const parsed = JSON.parse(userData)
+        return {
+          user_id: parsed._id || parsed.id || parsed.user_id || 'unknown_user',
+          name: parsed.name || parsed.fullName || 'Unknown User',
+          role: parsed.role || 'tele_caller'
+        }
+      } catch (e) {
+        console.error('❌ Error parsing user data from storage:', e)
+      }
+    }
+
+    // Fallback values when no user data is found
+    const fallbackUser = {
+      user_id: 'unknown_user',
+      name: 'Unknown User',
+      role: 'tele_caller'
+    }
+    return fallbackUser
+  }, []);
+
   const fetchUsers = async () => {
     try {
       setLoading(true);
       setError(null);
-      const response = await usersAPI.getAll();
+      const userRole = getCurrentUserRole();
+      const adminId = isAdmin() ? getCurrentUserInfo().user_id : null;
+      const response = await usersAPI.getAll(userRole, adminId);
       setUsers(response);
     } catch (err) {
       setError(err.message);
