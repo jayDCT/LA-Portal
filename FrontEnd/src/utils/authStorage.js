@@ -203,9 +203,9 @@ const setTheme = (theme) => {
   const rememberMe = isRememberMeEnabled();
   const storage = getStorage(rememberMe);
   if (theme != null) {
-    storage.setItem(THEME_KEY, theme);
+    localStorage.setItem(THEME_KEY, theme);
   } else {
-    storage.removeItem(THEME_KEY);
+    localStorage.removeItem(THEME_KEY);
   }
 };
 

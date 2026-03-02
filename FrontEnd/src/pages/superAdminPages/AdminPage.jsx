@@ -816,7 +816,7 @@ function AdminPage() {
                     onChange={(e) => handleInputChange('theme', e.target.value)}
                   />
                 </div>
-                <div className="space-y-2">
+                {/* <div className="space-y-2">
                   <Label className="text-gray-700 font-medium">Role</Label>
                   <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                     <span
@@ -827,7 +827,7 @@ function AdminPage() {
                       {formData.role}
                     </span>
                   </div>
-                </div>
+                </div> */}
               </CardContent>
               <div className="border-t px-6 py-4 bg-gray-50/50 flex justify-end gap-3">
                 <Tooltip>

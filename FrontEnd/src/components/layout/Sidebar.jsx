@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { useUsers } from "@/context/UsersContext";
 import { useAuth } from "@/context/AuthContext";
 import { hasAccess } from "@/config/rbac";
+import { getTheme } from "@/utils/authStorage";
 import {
   BarChart3,
   FileText,
@@ -76,9 +77,19 @@ function Sidebar() {
     hasAccess: !item.page || hasAccess(userRole, item.page),
     disabled: item.page && !hasAccess(userRole, item.page)
   }));
+  const theme = getTheme();
   return (
-    <aside className="hidden md:fixed md:inset-y-0 md:flex md:w-52 md:flex-col md:border-r md:border-indigo-700 md:bg-indigo-700">
-      <div className="flex h-16 items-center border-b border-indigo-600/60 px-4">
+    // <aside className="hidden md:fixed md:inset-y-0 md:flex md:w-52 md:flex-col md:border-r md:border-indigo-700 md:bg-indigo-700">
+    <aside
+  className="hidden md:fixed md:inset-y-0 md:flex md:w-52 md:flex-col md:border-r"
+  style={{
+    backgroundColor: theme,
+    borderColor: theme,
+  }}
+>
+      <div className="flex h-16 items-center border-b px-4"  style={{
+    borderColor: `${theme}99`, // 60% opacity
+  }}>
         <div className="text-sm font-semibold tracking-tight text-white">
           Land Lead Aggregation
         </div>
@@ -88,7 +99,9 @@ function Sidebar() {
           <div className="px-3 text-[11px] font-semibold tracking-wider text-white/80">
             EMPLOYEE
           </div>
-          <div className="border-t border-indigo-600/60 pt-0.5 mt-2">
+          <div className="border-t pt-0.5 mt-2"  style={{
+    borderColor: `${theme}99`, // 60% opacity
+  }}>
             <div className="mt-2 space-y-1 max-h-82 overflow-y-auto custom-scrollbar">
               {loading ? (
                 <div className="px-3 text-xs text-white/60">Loading users...</div>
@@ -107,11 +120,15 @@ function Sidebar() {
           </div>
         </div>
       
-        <div className="border-t border-indigo-600/60 pt-4">
+        <div className="border-t pt-4" style={{
+    borderColor: `${theme}99`, // 60% opacity
+  }}>
           <div className="px-3 text-[11px] font-semibold tracking-wider text-white/80">
             DOCUMENTS
           </div>
-          <div className="border-t border-indigo-600/60 pt-0.5 mt-2">
+          <div className="border-t pt-0.5 mt-2"  style={{
+    borderColor: `${theme}99`, // 60% opacity
+  }}>
             <div className="mt-2 space-y-1">
               {documentsItems.map((item) => {
                 const Icon = item.icon;

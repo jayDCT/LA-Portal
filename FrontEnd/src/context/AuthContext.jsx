@@ -205,7 +205,7 @@ export const AuthProvider = ({ children }) => {
       setLoading(true);
       setError(null);
       const response = await authAPI.login(credentials);
-
+console.log('responseii :>> ', response);
       if (response?.token) {
         // Validate the new token
         if (isTokenExpired(response.token)) {

@@ -95,7 +95,7 @@ const PhoneInput = React.forwardRef(({
         <Tooltip>
           <TooltipTrigger asChild>
             <Input
-            style ={{width:"580px"}}
+            style ={{width:"380px"}}
               ref={ref}
               type="tel"
               value={inputValue}

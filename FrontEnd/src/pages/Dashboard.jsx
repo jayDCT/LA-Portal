@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useDashboard } from "../context/DashboardContext";
 import { locationsAPI } from "../services/api";
+import { getTheme } from "@/utils/authStorage";
 
 import {
   Card,
@@ -219,7 +220,7 @@ function Dashboard() {
   });
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
-
+  const theme = getTheme();
   // Update date range when fromDate, toDate, or location changes
   useEffect(() => {
     const filters = {};
@@ -373,7 +374,7 @@ function Dashboard() {
         <div className="mb-1 flex items-start justify-between">
           {/* LEFT SIDE - Title */}
           <div>
-            <div className="text-xl font-bold text-indigo-700">
+            <div className="text-xl font-bold "  style={{ color: theme }} >
               Dashboard
             </div>
             <div className="text-sm text-slate-500">

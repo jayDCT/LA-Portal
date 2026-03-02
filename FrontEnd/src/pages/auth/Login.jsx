@@ -35,7 +35,7 @@ function Login() {
   useEffect(() => {
     if (!loading && isAuthenticated) {
       // Always redirect to dashboard after login, regardless of previous page
-      navigate('/pages/dashboard', { replace: true })
+      // navigate('/pages/dashboard', { replace: true })
     }
   }, [isAuthenticated, loading, navigate])
  
@@ -55,9 +55,15 @@ function Login() {
         })
         return
       }
+      if (response?.user?.role == "superAdmin") {
+         // Always redirect to dashboard after successful login
+      navigate('/pages/admins', { replace: true })
+      }
+      else{
+ // Always redirect to dashboard after successful login
+ navigate('/pages/dashboard', { replace: true })
+      }
      
-      // Always redirect to dashboard after successful login
-      navigate('/pages/dashboard', { replace: true })
      
     } catch (err) {
       const errorMessage = err.message || 'Could not log in. Please try again.'
