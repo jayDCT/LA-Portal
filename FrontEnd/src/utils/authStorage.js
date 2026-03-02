@@ -196,7 +196,7 @@ const setCompany = (company) => {
 };
 
 const getTheme = () => {
-  return localStorage.getItem(THEME_KEY) || sessionStorage.getItem(THEME_KEY);
+  return localStorage.getItem(THEME_KEY) || sessionStorage.getItem(THEME_KEY) || "#4f39f6"; 
 };
 
 const setTheme = (theme) => {
