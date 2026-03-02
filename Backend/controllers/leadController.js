@@ -1025,9 +1025,9 @@ exports.getAllLeads = async (req, res) => {
 
   try {
 
-    const { location, userId } = req.query;
+    const { location, userId, admin_id } = req.query;
 
-    const query = {};
+    let query = {};
 
 
 
@@ -1037,19 +1037,26 @@ exports.getAllLeads = async (req, res) => {
 
     }
 
+    // Filter by admin_id if provided in query parameters
+    if (admin_id) {
+      query.admin_id = admin_id;
+    }
 
 
-    const leads = await Lead.find(query)
 
-      .sort({ created_at: -1 });
-
- if (userId) {
+    if (userId) {
 
       // Query for leads assigned to user directly from leads table
 
       query.assignedTo = { $elemMatch: { user_id: userId } };
 
     }
+
+
+
+    const leads = await Lead.find(query)
+
+      .sort({ created_at: -1 });
 
     return res.status(200).json({
 
@@ -1402,9 +1409,9 @@ exports.getAllCalls = async (req, res) => {
 
   try {
 
-    const { leadId, location } = req.query;
+    const { leadId, location, admin_id } = req.query;
 
-    const query = {};
+    let query = {};
 
 
 
@@ -1432,6 +1439,11 @@ exports.getAllCalls = async (req, res) => {
 
       query.location = { $regex: new RegExp(location, 'i') };
 
+    }
+
+    // Filter by admin_id if provided in query parameters
+    if (admin_id) {
+      query.admin_id = admin_id;
     }
 
 
