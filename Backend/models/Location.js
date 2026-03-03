@@ -27,8 +27,8 @@ const locationSchema = new mongoose.Schema({
   location: {
     type: String,
     required: true,
-    unique: true,
     trim: true
+    // Removed global unique constraint - now unique per admin
   },
   regions: [regionSchema],
   status: {
@@ -39,6 +39,12 @@ const locationSchema = new mongoose.Schema({
   created_by: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "User"
+  },
+  // Admin who created this location
+  admin_id: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true
   },
   created_at: {
     type: Date,

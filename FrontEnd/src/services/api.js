@@ -163,6 +163,10 @@ export const mediatorsAPI = {
     
     const queryString = params.toString();
     const endpoint = `/mediators/all${queryString ? `?${queryString}` : ''}`;
+    
+    // Debug logging
+    console.log('mediatorsAPI.getAll: Calling endpoint:', endpoint, 'with userRole:', userRole, 'adminId:', adminId);
+    
     const response = await apiRequest(endpoint);
     // The API returns { count: number, data: [...] }
     // We want to return the data array
@@ -245,7 +249,8 @@ export const leadsAPI = {
     const params = new URLSearchParams();
 
     if (userId) params.append('user_id', userId);
-    if (userRole === 'admin' && adminId) params.append('admin_id', adminId);
+    // append admin_id when provided (caller should supply correct id)
+    if (adminId) params.append('admin_id', adminId);
 
     const queryString = params.toString();
 

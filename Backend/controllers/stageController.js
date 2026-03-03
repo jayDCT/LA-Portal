@@ -12,9 +12,11 @@ exports.createStage = async (req, res) => {
       return res.status(400).json({ message: "Stage name is required" });
     }
 
-    const exists = await Stage.findOne({ stage_name });
+    // ensure the same admin/user doesn't recreate a stage with identical name
+    const adminId = req.user.user_id;
+    const exists = await Stage.findOne({ stage_name, created_by: adminId });
     if (exists) {
-      return res.status(409).json({ message: "Stage already exists" });
+      return res.status(409).json({ message: "Stage already exists for this admin" });
     }
 
     const stage = await Stage.create({
@@ -99,8 +101,10 @@ exports.updateStage = async (req, res) => {
     }
 
     if (stage_name) {
+      const adminId = req.user.user_id;
       const duplicate = await Stage.findOne({
         stage_name,
+        created_by: adminId,
         _id: { $ne: stage._id }
       });
 

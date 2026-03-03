@@ -8,6 +8,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/card'
 import toast from 'react-hot-toast';
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import { leadsAPI } from '../services/api';
 import {
   ChevronLeft,
 
@@ -113,41 +114,40 @@ const FinalReportPage = () => {
   const loadAvailableLeads = async () => {
     try {
       setLoadingLeads(true);
-      const response = await fetch('http://localhost:5000/api/leads/pending', {
-        headers: {
-          'Authorization': `Bearer ${sessionStorage.getItem('token')}`
+
+      // determine role/admin and call shared API helper
+      const adminIdFromStorage = sessionStorage.getItem('user_id');
+      let resolvedRole = sessionStorage.getItem('userRole') || localStorage.getItem('userRole');
+      if (!resolvedRole) {
+        const userData = sessionStorage.getItem('user') || localStorage.getItem('user');
+        if (userData) {
+          try {
+            const parsed = JSON.parse(userData);
+            resolvedRole = parsed.role;
+          } catch (e) {
+            console.error('Error parsing stored user for role', e);
+          }
         }
-      });
-      
-      if (response.ok) {
-        const data = await response.json();
-        console.log('API Response for leads:', data); // Log the full API response
-        const pendingLeads = data.data || data || []; // Access the 'data' array first, fallback to direct response
-        
-        // Log the structure of the first lead to understand the data format
-        if (pendingLeads.length > 0) {
-          console.log('First lead structure:', pendingLeads[0]);
-          console.log('Available fields:', Object.keys(pendingLeads[0]));
-        }
-        
-        // /api/leads/pending already returns leads without final reports, so no need to filter
-        setAvailableLeads(pendingLeads);
-        
-        // Extract unique mediators from pending leads
-        const uniqueMediators = [...new Set(pendingLeads.map(lead => {
-          // Try different possible field names for mediator
-          return lead.mediatorName || lead.mediator_name || lead.mediator || '';
-        }).filter(Boolean))];
-        console.log('Unique mediators:', uniqueMediators);
-        setAvailableMediators(uniqueMediators);
       }
+      const isAdminUser = resolvedRole === 'admin' || resolvedRole === 'super_admin';
+      const adminId = isAdminUser ? adminIdFromStorage : null;
+      console.log('loadAvailableLeads - role', resolvedRole, 'adminId', adminId);
+
+      const pendingLeads = await leadsAPI.getAll(null, resolvedRole, adminId);
+      console.log('API Response for leads via leadsAPI.getAll:', pendingLeads);
+
+      setAvailableLeads(pendingLeads || []);
+      const uniqueMediators = [...new Set((pendingLeads || []).map(lead => {
+        return lead.mediatorName || lead.mediator_name || lead.mediator || '';
+      }).filter(Boolean))];
+      console.log('Unique mediators:', uniqueMediators);
+      setAvailableMediators(uniqueMediators);
     } catch (error) {
       console.error('Error loading leads:', error);
     } finally {
       setLoadingLeads(false);
     }
   };
-
   const loadReportData = async () => {
     try {
       const response = await fetch(`http://localhost:5000/api/leads/${id}`, {

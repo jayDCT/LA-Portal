@@ -9,15 +9,37 @@ exports.createLocation = async (req, res) => {
       return res.status(400).json({ message: "Location is required" });
     }
 
-    const exists = await Location.findOne({ location });
+    // Determine admin_id for the location
+    let adminId = null;
+    
+    // Check if the current user is an admin or super_admin
+    if (req.user.role === 'admin' || req.user.role === 'super_admin') {
+      // For admin users, use their own ID as adminId
+      adminId = req.user.user_id;
+    } else {
+      // For regular users, find their admin creator
+      try {
+        const UserModel = require("../models/User");
+        const creator = await UserModel.findById(req.user.user_id).select('created_by').lean();
+        if (creator && creator.created_by) {
+          adminId = creator.created_by;
+        }
+      } catch (e) {
+        console.error('Could not lookup creator to determine admin_id:', e);
+      }
+    }
+
+    // Check if location already exists for this admin
+    const exists = await Location.findOne({ location, admin_id: adminId });
     if (exists) {
-      return res.status(400).json({ message: "Location already exists" });
+      return res.status(400).json({ message: "Location already exists for this admin" });
     }
 
     const newLocation = new Location({
       location,
       regions: [],
-      created_by: req.user.user_id
+      created_by: req.user.user_id,
+      admin_id: adminId
     });
 
     await newLocation.save();
@@ -117,9 +139,9 @@ exports.getAllLocations = async (req, res) => {
     const query = { status: "active" };
     if (admin_id) {
       try {
-        query.created_by = ObjectId(admin_id);
+        query.admin_id = ObjectId(admin_id);
       } catch {
-        query.created_by = admin_id;
+        query.admin_id = admin_id;
       }
     }
     const locations = await Location.find(query)

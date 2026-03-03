@@ -24,7 +24,6 @@ const stageSchema = new mongoose.Schema({
   stage_name: {
     type: String,
     required: true,
-    unique: true,
     trim: true
   },
 

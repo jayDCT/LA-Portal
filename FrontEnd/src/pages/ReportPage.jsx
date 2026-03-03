@@ -49,8 +49,14 @@ const ReportPage = () => {
     try {
       setLoading(true);
       
-      // Use existing leads API with proper authentication
-      const response = await leadsAPI.getAll(null);
+      // determine current role and adminId from storage
+      const userRoleStr = getUserRole();
+      const isAdminUser = userRoleStr === 'admin' || userRoleStr === 'super_admin';
+      const adminIdFromStorage = sessionStorage.getItem('user_id') || localStorage.getItem('user_id');
+      const adminId = isAdminUser ? adminIdFromStorage : null;
+
+      // Use existing leads API with optional adminId
+      const response = await leadsAPI.getAll(null, userRoleStr, adminId);
       const data = response;
 
       // Display all leads (not filtering for finalReport)
