@@ -40,14 +40,22 @@ exports.createMediator = async (req, res) => {
 
     // determine admin from creator's user record
     let adminId = null;
-    try {
-      const UserModel = require("../models/User");
-      const creator = await UserModel.findById(req.user.user_id).select('created_by').lean();
-      if (creator && creator.created_by) {
-        adminId = creator.created_by;
+    
+    // Check if the current user is an admin or super_admin
+    if (req.user.role === 'admin' || req.user.role === 'super_admin') {
+      // For admin users, use their own ID as adminId
+      adminId = req.user.user_id;
+    } else {
+      // For regular users, find their admin creator
+      try {
+        const UserModel = require("../models/User");
+        const creator = await UserModel.findById(req.user.user_id).select('created_by').lean();
+        if (creator && creator.created_by) {
+          adminId = creator.created_by;
+        }
+      } catch (e) {
+        console.error('Could not lookup user for admin_id in mediator creation:', e);
       }
-    } catch (e) {
-      console.error('Could not lookup user for admin_id in mediator creation:', e);
     }
 
     const mediator = await Mediator.create({
