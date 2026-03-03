@@ -88,7 +88,7 @@ function Sidebar() {
   }}
 >
       <div className="flex h-16 items-center border-b px-4"  style={{
-    borderColor: `${theme}99`, // 60% opacity
+    borderColor: `${theme}99`, 
   }}>
         <div className="text-sm font-semibold tracking-tight text-white">
           Land Lead Aggregation
