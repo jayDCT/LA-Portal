@@ -44,9 +44,9 @@ function AdminPage() {
     email: "",
     role: "admin",
     phone_number: "",
-    location: "",
+    // location: "",
     company: "",
-    theme: "#000000",
+    theme: "",
     status: "active"
   });
 
@@ -131,9 +131,7 @@ function AdminPage() {
       errors.phone_number = '';
     }
     
-    if (!formData.location) {
-      errors.location = '';
-    }
+  
     
     // company is optional; theme always has a value so no validation needed
     
@@ -371,7 +369,7 @@ function AdminPage() {
                           email: "",
                           role: "admin",
                           phone_number: "",
-                          location: "",
+                          // location: "",
                           status: "active",
                         });
                         setMode("add");
@@ -725,7 +723,7 @@ function AdminPage() {
             <Card className="border-0 shadow-md bg-white overflow-hidden">
               <div className="h-2 bg-indigo-500 w-full" />
               <CardHeader>
-                <CardTitle className="text-xl text-gray-800">Admin Information</CardTitle>
+                {/* <CardTitle className="text-xl text-gray-800">Admin Information</CardTitle> */}
                 <CardDescription>Personal and account details.</CardDescription>
               </CardHeader>
               <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -768,7 +766,7 @@ function AdminPage() {
                     showValidation={true}
                   />
                 </div>
-                <div className="space-y-2">
+                {/* <div className="space-y-2">
                   <Label className="text-gray-700 font-medium">Location</Label>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -798,7 +796,7 @@ function AdminPage() {
                   {formErrors.location && (
                     <p className="text-sm text-red-600">{formErrors.location}</p>
                   )}
-                </div>
+                </div> */}
 
                 <div className="space-y-2">
                   <Label className="text-gray-700 font-medium">Company</Label>
