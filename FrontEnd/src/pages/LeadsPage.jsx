@@ -41,7 +41,7 @@ import { useLeads } from "../context/LeadsContext.jsx"
 import { getUserRole } from "../utils/authStorage"
 import toast from "react-hot-toast"
 import { formatDateWithFallback, formatCallDate } from "@/utils/dateUtils";
- 
+ import { getTheme } from "@/utils/authStorage";
 export default function LeadsPage() {
   const [open, setOpen] = useState(false);
   const [selectedLead, setSelectedLead] = useState(null);
@@ -55,7 +55,7 @@ export default function LeadsPage() {
   const [locations, setLocations] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;//working correctly
- 
+  const theme = getTheme();
   // Simple delete modal state
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [leadToDelete, setLeadToDelete] = useState(null);
@@ -693,7 +693,7 @@ export default function LeadsPage() {
           <div className="bg-white border-b px-4 sm:px-8 py-3 sm:py-4">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between max-w-400 mx-auto gap-3 sm:gap-0">
               <div className="w-full sm:w-auto">
-                <h1 className="text-xl sm:text-2xl font-semibold text-indigo-700">Leads</h1>
+                <h1 className="text-xl sm:text-2xl font-semibold " style={{ color: theme }}>Leads</h1>
                 <p className="text-xs sm:text-sm text-gray-500 mt-1">Leads list · Last updated today</p>
               </div>
               <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
@@ -726,6 +726,7 @@ export default function LeadsPage() {
                 </Button>
                 {canCreateLead && (
                   <Button 
+                   style={{ backgroundColor: theme }}
                     className="bg-indigo-600 hover:bg-indigo-700 text-white flex-1 sm:flex-initial text-sm sm:text-base" 
                     onClick={handleCreate}
                     title="Create new lead"

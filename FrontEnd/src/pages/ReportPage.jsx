@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from '../components/ui/dropdown-menu';
 import FinalReportForm from '../components/FinalReportForm';
-
+import { getTheme } from "@/utils/authStorage";
 const ReportPage = () => {
   const navigate = useNavigate();
   const [reports, setReports] = useState([]);
@@ -28,7 +28,7 @@ const ReportPage = () => {
   const [reportToDelete, setReportToDelete] = useState(null);
   const [editFormOpen, setEditFormOpen] = useState(false);
   const [selectedReport, setSelectedReport] = useState(null);
-
+ const theme = getTheme();
   // Check user role for access control
   const userRole = getUserRole();
   const isAdmin = userRole === 'admin';
@@ -287,7 +287,7 @@ const ReportPage = () => {
       <div className="bg-white border-b px-4 sm:px-8 py-3 sm:py-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between max-w-400 mx-auto gap-3 sm:gap-0">
           <div className="w-full sm:w-auto">
-            <h1 className="text-xl sm:text-2xl font-semibold text-indigo-700">Reports</h1>
+            <h1 className="text-xl sm:text-2xl font-semibold "  style={{ color: theme }} >Reports</h1>
             <p className="text-xs sm:text-sm text-gray-500 mt-1">Final reports list · Last updated today</p>
           </div>
           <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">

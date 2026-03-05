@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/select"
 import { format } from "date-fns"
 import { toast } from "react-hot-toast"
-
+import { getTheme } from "@/utils/authStorage";
 export default function Calls() {
     const { calls: apiCalls, loading, error, fetchCalls } = useCalls()
     const [expandedNotes, setExpandedNotes] = useState(new Set())
@@ -83,7 +83,7 @@ export default function Calls() {
     const [toDate, setToDate] = useState("")
     const [currentPage, setCurrentPage] = useState(1)
     const itemsPerPage = 10
-
+ const theme = getTheme();
     useEffect(() => {
         const loadCalls = async () => {
             try {
@@ -191,7 +191,7 @@ export default function Calls() {
             <div className="bg-white border-b px-4 sm:px-8 py-3 sm:py-4">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between max-w-400 mx-auto gap-3 sm:gap-0">
                     <div className="w-full sm:w-auto">
-                        <h1 className="text-xl sm:text-2xl font-semibold text-indigo-700">Calls</h1>
+                        <h1 className="text-xl sm:text-2xl font-semibold"  style={{ color: theme }} >Calls</h1>
                         <p className="text-xs sm:text-sm text-gray-500 mt-1">Call history list · Last updated today</p>
                     </div>
                     <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">

@@ -12,6 +12,7 @@ const REMEMBER_ME_KEY = 'rememberMe';
 const REMEMBERED_EMAIL_KEY = 'rememberedEmail';
 const COMPANY_KEY = 'company';
 const THEME_KEY = 'theme';
+const ADMIN_ID_KEY = 'admin_id';
 
 /**
  * Get storage instance based on remember preference
@@ -209,6 +210,20 @@ const setTheme = (theme) => {
   }
 };
 
+const getAdminId = () => {
+  return localStorage.getItem(ADMIN_ID_KEY) || sessionStorage.getItem(ADMIN_ID_KEY);
+};
+
+const setAdminId = (adminId) => {
+  const rememberMe = isRememberMeEnabled();
+  const storage = getStorage(rememberMe);
+  if (adminId != null) {
+    storage.setItem(ADMIN_ID_KEY, adminId);
+  } else {
+    storage.removeItem(ADMIN_ID_KEY);
+  }
+};
+
 /**
  * Clear all authentication data from both storages
  */
@@ -223,6 +238,7 @@ const clearAllAuthData = () => {
   localStorage.removeItem(REMEMBERED_EMAIL_KEY);
   localStorage.removeItem(COMPANY_KEY);
   localStorage.removeItem(THEME_KEY);
+  localStorage.removeItem(ADMIN_ID_KEY);
   
   // Clear from sessionStorage
   sessionStorage.removeItem(TOKEN_KEY);
@@ -232,6 +248,7 @@ const clearAllAuthData = () => {
   sessionStorage.removeItem(USER_ACCESS_KEY);
   sessionStorage.removeItem(COMPANY_KEY);
   sessionStorage.removeItem(THEME_KEY);
+  sessionStorage.removeItem(ADMIN_ID_KEY);
 };
 
 /**
@@ -259,6 +276,9 @@ const storeAuthSession = (authData) => {
     }
     if (user.theme !== undefined) {
       setTheme(user.theme);
+    }
+    if (user.created_by !== undefined) {
+      setAdminId(user.created_by);
     }
   }
   
@@ -289,6 +309,8 @@ export {
   setCompany,
   getTheme,
   setTheme,
+  getAdminId,
+  setAdminId,
   clearAllAuthData,
   storeAuthSession,
   isRememberMeEnabled

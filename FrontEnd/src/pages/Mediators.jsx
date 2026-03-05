@@ -46,6 +46,7 @@ import {
 import { formatDisplayDate } from "@/utils/dateUtils";
 import PhoneInput from "@/components/ui/PhoneInput";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { getTheme } from "@/utils/authStorage";
 
 function Mediators() {
   const { mediators, loading, error, fetchMediators, refetchMediators, createMediator, updateMediator, deleteMediator } = useMediators();
@@ -167,7 +168,7 @@ function Mediators() {
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
   const paginatedMediators = filteredMediators.slice(startIndex, endIndex);
-
+ const theme = getTheme();
   const handleInputChange = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     // Clear error for this field when user starts typing
@@ -1049,7 +1050,7 @@ function Mediators() {
           <div className="bg-white border-b px-4 sm:px-8 py-3 sm:py-4">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between max-w-[1600px] mx-auto gap-3 sm:gap-0">
               <div className="w-full sm:w-auto">
-                <h1 className="text-xl sm:text-2xl font-semibold text-indigo-700">Mediators</h1>
+                <h1 className="text-xl sm:text-2xl font-semibold" style={{ color: theme }}>Mediators</h1>
                 <p className="text-xs sm:text-sm text-gray-500 mt-1">Mediator list · Last updated today</p>
               </div>
               <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
@@ -1073,6 +1074,7 @@ function Mediators() {
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button
+                     style={{ backgroundColor: theme }}
                       onClick={handleCreate}
                       className="flex-1 sm:flex-initial text-sm sm:text-base"
                     >

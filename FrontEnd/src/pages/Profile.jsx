@@ -12,7 +12,7 @@ import { usersAPI } from "../services/api";
 import PhoneInput from "@/components/ui/PhoneInput";
 import { formatDisplayDate } from "@/utils/dateUtils";
 import toast from "react-hot-toast";
-
+import { getTheme } from "@/utils/authStorage";
 function Profile() {
   const { user, loading, updateUserProfile } = useAuth();
   const navigate = useNavigate();
@@ -24,7 +24,7 @@ function Profile() {
     name: profile.name || '',
     phone_number: profile.phone_number || ''
   });
-
+ const theme = getTheme();
   useEffect(() => {
     if (user) {
       setProfile(user);
@@ -136,7 +136,7 @@ function Profile() {
         <div className="max-w-7xl mx-auto px-6 py-6">
           <div>
             
-            <h1 className="text-2xl font-bold text-indigo-600 tracking-tight">
+            <h1 className="text-2xl font-bold tracking-tight" style={{ color: theme }}>
             Profile 
                   </h1>
             <p className="text-gray-600 mt-1">Manage your account information and security settings</p>

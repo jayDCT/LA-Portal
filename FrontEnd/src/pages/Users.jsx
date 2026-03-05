@@ -24,7 +24,7 @@ import toast from "react-hot-toast";
 import { formatDisplayDate, safeDate } from "@/utils/dateUtils";
 import PhoneInput from "@/components/ui/PhoneInput";
 import Modal from '@/components/ui/modal';
-
+import { getTheme } from "@/utils/authStorage";
 function Users() {
   // Get users data and functions from context
   const { users, loading, error, fetchUsers, createUser, updateUser, deleteUser } = useUsers();
@@ -99,7 +99,7 @@ function Users() {
 
     return () => clearTimeout(timeoutId);
   }, [formData]);
-
+ const theme = getTheme();
   // Calculate pagination
   const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
@@ -339,7 +339,7 @@ function Users() {
           <div className="bg-white border-b px-8 py-4">
             <div className="flex items-center justify-between max-w-[1600px] mx-auto">
               <div>
-                <h1 className="text-2xl font-semibold text-indigo-700">Users</h1>
+                <h1 className="text-2xl font-semibold"  style={{ color: theme }} >Users</h1>
                 <p className="text-sm text-gray-500 mt-1">User list · Last updated today</p>
               </div>
               <div className="flex items-center gap-3">
@@ -365,6 +365,7 @@ function Users() {
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button
+                     style={{ backgroundColor: theme }}
                       onClick={() => {
                         setSelectedUser(null);
                         setFormData({

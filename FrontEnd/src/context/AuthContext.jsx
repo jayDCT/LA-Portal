@@ -15,7 +15,9 @@ import {
   getCompany,
   getTheme,
   setCompany as storeCompany,
-  setTheme as storeTheme
+  setTheme as storeTheme,
+  getAdminId,
+  setAdminId as storeAdminId
 } from '../utils/authStorage';
 
 const AuthContext = createContext(null);
@@ -52,6 +54,7 @@ export const AuthProvider = ({ children }) => {
   const [userAccess, setUserAccess] = useState([]);
   const [company, setCompany] = useState(null);
   const [theme, setTheme] = useState(null);
+  const [adminId, setAdminIdState] = useState(null);
 
   // Clear session helper
   const clearSession = () => {
@@ -63,16 +66,19 @@ export const AuthProvider = ({ children }) => {
     setUserAccess([]);
     setCompany(null);
     setTheme(null);
+    setAdminIdState(null);
   };
 
   useEffect(() => {
     const initAuth = async () => {
       try {
-        // populate company/theme from generic storage in case user object lost
+        // populate company/theme/admin_id from generic storage in case user object lost
         const storedCompany = getCompany();
         const storedTheme = getTheme();
+        const storedAdminId = getAdminId();
         if (storedCompany) setCompany(storedCompany);
         if (storedTheme) setTheme(storedTheme);
+        if (storedAdminId) setAdminIdState(storedAdminId);
 
         const token = getToken(); // Check both localStorage and sessionStorage
         const userId = getUserId();
@@ -103,9 +109,10 @@ export const AuthProvider = ({ children }) => {
             const parsedUser = JSON.parse(userData);
             console.log('AuthContext - Parsed user data:', parsedUser);
             setUser({ ...parsedUser, token });
-            // restore company/theme state
+            // restore company/theme/admin_id state
             if (parsedUser.company) setCompany(parsedUser.company);
             if (parsedUser.theme) setTheme(parsedUser.theme);
+            if (parsedUser.created_by) setAdminIdState(parsedUser.created_by);
             // Check if it's first login from stored data
             if (parsedUser.firstLogin) {
               setIsFirstLogin(true);
@@ -233,6 +240,10 @@ console.log('responseii :>> ', response);
             setTheme(response.user.theme);
             storeTheme(response.user.theme);
           }
+          if (response.user.created_by !== undefined) {
+            storeAdminId(response.user.created_by);
+            setAdminIdState(response.user.created_by);
+          }
 
           // Store access data if available
           if (response.access) {
@@ -335,8 +346,9 @@ console.log('responseii :>> ', response);
         userRole: user?.role,
         userAccess,
         company,
-      theme,
-      clearError: () => setError(null),
+        theme,
+        adminId,
+        clearError: () => setError(null),
       }}
     >
       {children}

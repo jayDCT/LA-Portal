@@ -13,7 +13,7 @@ import {
 import Modal from '@/components/ui/modal';
 import { Edit, Plus, Trash2 } from 'lucide-react';
 import { useMaster } from '@/context/Mastercontext';
-
+import { getTheme } from "@/utils/authStorage";
 const Masters = () => {
   const {
     masters,
@@ -48,7 +48,7 @@ const Masters = () => {
     stage: 1,
   });
   const itemsPerPage = 10;
-
+ const theme = getTheme();
   // Fetch all data on component mount
   useEffect(() => {
     fetchAllData();
@@ -421,7 +421,7 @@ const Masters = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 p-8">
-      <h1 className="text-2xl font-bold text-indigo-600 mb-3">Masters</h1>
+      <h1 className="text-2xl font-bold  mb-3"  style={{ color: theme }} >Masters</h1>
       
       <div className="flex gap-8">
         {/* Tab Navigation */}
@@ -433,9 +433,12 @@ const Masters = () => {
                 onClick={() => setActiveTab(tab.id)}
                 className={`px-3 py-2 rounded-md font-medium text-left transition-colors whitespace-nowrap ${
                   activeTab === tab.id
-                    ? 'bg-blue-600 text-white'
+                    ? `text-white`
                     : 'text-gray-700 hover:bg-gray-100'
                 }`}
+                style={{
+                  backgroundColor: activeTab === tab.id ? theme : 'transparent'
+                }}
               >
                 {tab.label}
               </button>
@@ -448,9 +451,10 @@ const Masters = () => {
           {sidebarTabs.map((tab) => activeTab === tab.id && (
             <div key={tab.id}>
               <div className="flex justify-between items-center mb-6">
-                <h2 className="text-l font-bold text-indigo-700">{tab.label} Management</h2>
+                <h2 className="text-l font-bold " style={{ color: theme }}>{tab.label} Management</h2>
                 <Button 
                   className="flex items-center gap-2"
+                  style={{ backgroundColor: theme }}
                   onClick={() => openForm(tab.id)}
                 >
                   <Plus className="h-4 w-4" />

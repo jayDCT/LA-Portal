@@ -47,7 +47,14 @@ exports.login = async (req, res) => {
     const accessDetails = await Access.findOne({ role: user.role });
     
     // 6️⃣ Get user's theme data
-    const themeData = await Theme.findOne({ user_id: user._id });
+    let themeData;
+    if (user.role === 'admin') {
+      // For admin, get their own theme
+      themeData = await Theme.findOne({ user_id: user._id });
+    } else {
+      // For regular users, get theme from their admin (created_by)
+      themeData = await Theme.findOne({ user_id: user.created_by });
+    }
     
     // 7️⃣ Check if it's first login
     const isFirstLogin = user.firstLogin;
@@ -69,7 +76,8 @@ exports.login = async (req, res) => {
         company: user.company,
         theme: themeData ? themeData.theme : null,
         status: user.status,
-        firstLogin: isFirstLogin
+        firstLogin: isFirstLogin,
+        created_by: user.created_by
       },
       access: accessDetails ? accessDetails.page_names : []
     });

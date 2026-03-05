@@ -71,7 +71,7 @@ export const MasterProvider = ({ children }) => {
     }
     return fallbackUser
   }, []);
- 
+
   // Single source of truth for all masters data
   const [masters, setMasters] = useState({
     locations: [],
@@ -103,7 +103,11 @@ export const MasterProvider = ({ children }) => {
     setError(prev => ({ ...prev, locations: null, regions: null, zones: null }));
     try {
       const userRole = getCurrentUserRole();
-      const adminId = isAdmin() ? getCurrentUserInfo().user_id : null;
+      // Get admin_id from session storage for non-admin users
+      let adminId = null;
+      if (!isAdmin()) {
+        adminId = sessionStorage.getItem('admin_id');
+      }
       const locationsData = await locationsAPI.getAll(userRole, adminId);
       // Transform API data to match component structure
       const transformedLocations = locationsData.map(loc => ({
@@ -162,7 +166,7 @@ export const MasterProvider = ({ children }) => {
     } finally {
       setLoading(prev => ({ ...prev, locations: false, regions: false, zones: false }));
     }
-  }, []);
+  }, [getCurrentUserRole, isAdmin]);
 
   // Fetch types from API
   const fetchTypes = useCallback(async () => {
@@ -170,7 +174,11 @@ export const MasterProvider = ({ children }) => {
     setError(prev => ({ ...prev, types: null }));
     try {
       const userRole = getCurrentUserRole();
-      const adminId = isAdmin() ? getCurrentUserInfo().user_id : null;
+      // Get admin_id from session storage for non-admin users
+      let adminId = null;
+      if (!isAdmin()) {
+        adminId = sessionStorage.getItem('admin_id');
+      }
       const typesData = await typesAPI.getAll(userRole, adminId);
       // Transform API data to match component structure
       const transformedTypes = typesData.map(type => ({
@@ -190,7 +198,7 @@ export const MasterProvider = ({ children }) => {
     } finally {
       setLoading(prev => ({ ...prev, types: false }));
     }
-  }, []);
+  }, [getCurrentUserRole, isAdmin]);
 
   // Fetch stages from API
   const fetchStages = useCallback(async () => {
@@ -198,32 +206,11 @@ export const MasterProvider = ({ children }) => {
     setError(prev => ({ ...prev, stages: null }));
     try {
       // Get user role and admin info
-      const directRole = localStorage.getItem('userRole') || sessionStorage.getItem('userRole');
-      const userData = localStorage.getItem('user') || sessionStorage.getItem('user');
-      let userRole = 'tele_caller';
+      const userRole = getCurrentUserRole();
+      // Get admin_id from session storage for non-admin users
       let adminId = null;
-      
-      if (directRole) {
-        userRole = directRole;
-      } else if (userData) {
-        try {
-          const parsed = JSON.parse(userData);
-          userRole = parsed.role || 'tele_caller';
-        } catch (e) {
-          console.error('Error parsing user data:', e);
-        }
-      }
-      
-      // Check if user is admin and set adminId
-      if (userRole === 'admin' || userRole === 'super_admin') {
-        if (userData) {
-          try {
-            const parsed = JSON.parse(userData);
-            adminId = parsed._id || parsed.id || parsed.user_id;
-          } catch (e) {
-            console.error('Error parsing user data for adminId:', e);
-          }
-        }
+      if (!isAdmin()) {
+        adminId = sessionStorage.getItem('admin_id');
       }
       
       const stagesData = await stagesAPI.getAll(userRole, adminId);
@@ -246,7 +233,7 @@ export const MasterProvider = ({ children }) => {
     } finally {
       setLoading(prev => ({ ...prev, stages: false }));
     }
-  }, []);
+  }, [getCurrentUserRole, isAdmin]);
 
   // Fetch all data
   const fetchAllData = useCallback(async () => {

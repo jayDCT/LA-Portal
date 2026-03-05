@@ -22,7 +22,7 @@ import { callsAPI } from "../services/api";
 import Leads from "./Leads/index";
 import LeadStepper from "@/components/ui/LeadStepper";
 import { getToken } from "@/utils/authStorage";
-
+import { getTheme } from "@/utils/authStorage";
 const getStatusBadge = (status) => {
   switch (status?.toUpperCase()) {
     case 'PURCHASED':
@@ -48,7 +48,7 @@ const PurchasedLeads = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [calls, setCalls] = useState([]);
   const itemsPerPage = 10;//checked
- 
+  const theme = getTheme();
   const leadComments = [
     selectedLead?.remark,
     selectedLead?.comment,
@@ -224,7 +224,7 @@ const PurchasedLeads = () => {
           <div className="bg-white border-b px-4 sm:px-8 py-3 sm:py-4">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between max-w-[1600px] mx-auto gap-3 sm:gap-0">
               <div className="w-full sm:w-auto">
-                <h1 className="text-xl sm:text-2xl font-semibold text-indigo-700">Purchased Leads</h1>
+                <h1 className="text-xl sm:text-2xl font-semibold " style={{ color: theme }}>Purchased Leads</h1>
                 <p className="text-xs sm:text-sm text-gray-500 mt-1">Purchased leads list · Last updated today</p>
               </div>
               <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">

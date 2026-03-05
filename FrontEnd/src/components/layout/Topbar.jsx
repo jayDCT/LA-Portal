@@ -16,7 +16,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "../../context/AuthContext";
 import { locationsAPI } from "@/services/api";
-
+import { getTheme } from "@/utils/authStorage";
 const pageTitles = {
   "/pages": "Dashboard",
   "/pages/dashboard": "Dashboard",
@@ -47,7 +47,7 @@ function Topbar() {
   const [locations, setLocations] = React.useState([
     { label: "All Locations", value: "all" }
   ]);
-
+ const theme = getTheme();
   // Handle logout
   const handleLogout = () => {
     logout();
@@ -250,9 +250,12 @@ function Topbar() {
                     className={
                       "rounded-full px-3 py-2 text-sm font-medium transition-colors " +
                       (active
-                        ? "bg-indigo-50 text-indigo-700"
+                        ? `text-white`
                         : "text-slate-600 hover:bg-slate-50 hover:text-slate-900")
                     }
+                    style={{
+                      backgroundColor: active ? theme : 'transparent'
+                    }}
                   >
                     {item.label}
                   </Link>

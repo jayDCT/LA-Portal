@@ -159,7 +159,7 @@ export const mediatorsAPI = {
   // Get all mediators (with optional admin_id filtering for admin role)
   getAll: async (userRole = null, adminId = null) => {
     const params = new URLSearchParams();
-    if (userRole === 'admin' && adminId) params.append('admin_id', adminId);
+    if (userRole !== 'admin' && userRole !== 'super_admin' && adminId) params.append('admin_id', adminId);
     
     const queryString = params.toString();
     const endpoint = `/mediators/all${queryString ? `?${queryString}` : ''}`;
@@ -366,7 +366,7 @@ export const leadsAPI = {
   getApproved: async (userId = null, userRole = null, adminId = null) => {
     const params = new URLSearchParams();
     if (userId) params.append('user_id', userId);
-    if (userRole === 'admin' && adminId) params.append('admin_id', adminId);
+    if (userRole !== 'admin' && userRole !== 'super_admin' && adminId) params.append('admin_id', adminId);
     
     const queryString = params.toString();
     const endpoint = `/leads/approved${queryString ? `?${queryString}` : ''}`;
@@ -380,7 +380,7 @@ export const leadsAPI = {
   getPurchased: async (userId = null, userRole = null, adminId = null) => {
     const params = new URLSearchParams();
     if (userId) params.append('user_id', userId);
-    if (userRole === 'admin' && adminId) params.append('admin_id', adminId);
+    if (userRole !== 'admin' && userRole !== 'super_admin' && adminId) params.append('admin_id', adminId);
     
     const queryString = params.toString();
     const endpoint = `/leads/purchased${queryString ? `?${queryString}` : ''}`;
@@ -396,7 +396,7 @@ export const usersAPI = {
   // Get all users (with optional admin_id filtering for admin role)
   getAll: async (userRole = null, adminId = null) => {
     const params = new URLSearchParams();
-    if (userRole === 'admin' && adminId) params.append('admin_id', adminId);
+    if (userRole !== 'admin' && userRole !== 'super_admin' && adminId) params.append('admin_id', adminId);
     
     const queryString = params.toString();
     const endpoint = `/users/all${queryString ? `?${queryString}` : ''}`;
@@ -446,7 +446,7 @@ export const locationsAPI = {
   // Get all locations (with optional admin_id filtering for admin role)
   getAll: async (userRole = null, adminId = null) => {
     const params = new URLSearchParams();
-    if (userRole === 'admin' && adminId) params.append('admin_id', adminId);
+    if (userRole !== 'admin' && userRole !== 'super_admin' && adminId) params.append('admin_id', adminId);
     
     const queryString = params.toString();
     const endpoint = `/locations/all${queryString ? `?${queryString}` : ''}`;
@@ -532,7 +532,7 @@ export const typesAPI = {
   // Get all types (with optional admin_id filtering for admin role)
   getAll: async (userRole = null, adminId = null) => {
     const params = new URLSearchParams();
-    if (userRole === 'admin' && adminId) params.append('admin_id', adminId);
+    if (userRole !== 'admin' && userRole !== 'super_admin' && adminId) params.append('admin_id', adminId);
     
     const queryString = params.toString();
     const endpoint = `/types/${queryString ? `?${queryString}` : ''}`;
@@ -576,7 +576,7 @@ export const stagesAPI = {
   // Get all stages (with optional admin_id filtering for admin role)
   getAll: async (userRole = null, adminId = null) => {
     const params = new URLSearchParams();
-    if (userRole === 'admin' && adminId) params.append('admin_id', adminId);
+    if (userRole !== 'admin' && userRole !== 'super_admin' && adminId) params.append('admin_id', adminId);
     
     const queryString = params.toString();
     const endpoint = `/stage/${queryString ? `?${queryString}` : ''}`;
@@ -620,7 +620,7 @@ export const callsAPI = {
   // Get all calls (with optional admin_id filtering for admin role)
   getAll: async (userRole = null, adminId = null) => {
     const params = new URLSearchParams();
-    if (userRole === 'admin' && adminId) params.append('admin_id', adminId);
+    if (userRole !== 'admin' && userRole !== 'super_admin' && adminId) params.append('admin_id', adminId);
     
     const queryString = params.toString();
     const endpoint = `/leads/calls/all${queryString ? `?${queryString}` : ''}`;
