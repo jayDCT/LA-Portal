@@ -103,9 +103,12 @@ export const MasterProvider = ({ children }) => {
     setError(prev => ({ ...prev, locations: null, regions: null, zones: null }));
     try {
       const userRole = getCurrentUserRole();
-      // Get admin_id from session storage for non-admin users
+      // For admin users: send their own user_id as admin_id
+      // For non-admin users: get admin_id from session storage
       let adminId = null;
-      if (!isAdmin()) {
+      if (isAdmin()) {
+        adminId = getCurrentUserInfo().user_id;
+      } else {
         adminId = sessionStorage.getItem('admin_id');
       }
       const locationsData = await locationsAPI.getAll(userRole, adminId);
@@ -166,7 +169,7 @@ export const MasterProvider = ({ children }) => {
     } finally {
       setLoading(prev => ({ ...prev, locations: false, regions: false, zones: false }));
     }
-  }, [getCurrentUserRole, isAdmin]);
+  }, [getCurrentUserRole, isAdmin, getCurrentUserInfo]);
 
   // Fetch types from API
   const fetchTypes = useCallback(async () => {
@@ -174,9 +177,12 @@ export const MasterProvider = ({ children }) => {
     setError(prev => ({ ...prev, types: null }));
     try {
       const userRole = getCurrentUserRole();
-      // Get admin_id from session storage for non-admin users
+      // For admin users: send their own user_id as admin_id
+      // For non-admin users: get admin_id from session storage
       let adminId = null;
-      if (!isAdmin()) {
+      if (isAdmin()) {
+        adminId = getCurrentUserInfo().user_id;
+      } else {
         adminId = sessionStorage.getItem('admin_id');
       }
       const typesData = await typesAPI.getAll(userRole, adminId);
@@ -198,7 +204,7 @@ export const MasterProvider = ({ children }) => {
     } finally {
       setLoading(prev => ({ ...prev, types: false }));
     }
-  }, [getCurrentUserRole, isAdmin]);
+  }, [getCurrentUserRole, isAdmin, getCurrentUserInfo]);
 
   // Fetch stages from API
   const fetchStages = useCallback(async () => {
@@ -207,9 +213,12 @@ export const MasterProvider = ({ children }) => {
     try {
       // Get user role and admin info
       const userRole = getCurrentUserRole();
-      // Get admin_id from session storage for non-admin users
+      // For admin users: send their own user_id as admin_id
+      // For non-admin users: get admin_id from session storage
       let adminId = null;
-      if (!isAdmin()) {
+      if (isAdmin()) {
+        adminId = getCurrentUserInfo().user_id;
+      } else {
         adminId = sessionStorage.getItem('admin_id');
       }
       
@@ -233,7 +242,7 @@ export const MasterProvider = ({ children }) => {
     } finally {
       setLoading(prev => ({ ...prev, stages: false }));
     }
-  }, [getCurrentUserRole, isAdmin]);
+  }, [getCurrentUserRole, isAdmin, getCurrentUserInfo]);
 
   // Fetch all data
   const fetchAllData = useCallback(async () => {
