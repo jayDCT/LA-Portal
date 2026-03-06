@@ -5,6 +5,30 @@ const { ObjectId } = require('mongoose').Types;
 const { sendUserCredentials } = require("../utils/mail");
 const { generateTempPassword } = require("../utils/password");
 
+// Helper function to extract domain from email
+const getEmailDomain = (email) => {
+  const atIndex = email.lastIndexOf('@');
+  if (atIndex === -1 || atIndex === email.length - 1) {
+    return null;
+  }
+  return email.substring(atIndex + 1).toLowerCase();
+};
+
+// Helper function to check if domain already exists for admin users
+const checkAdminDomainExists = async (domain, excludeUserId = null) => {
+  const query = { 
+    role: 'admin',
+    'email': { $regex: `@${domain}$`, $options: 'i' }
+  };
+  
+  if (excludeUserId) {
+    query._id = { $ne: excludeUserId };
+  }
+  
+  const existingAdmin = await User.findOne(query);
+  return existingAdmin !== null;
+};
+
 exports.createUser = async (req, res) => {
   try {
     const {
@@ -26,12 +50,48 @@ exports.createUser = async (req, res) => {
       });
     }
 
+    // Validate email format
+    const newUserDomain = getEmailDomain(email);
+    if (!newUserDomain) {
+      return res.status(400).json({
+        message: "Invalid email format"
+      });
+    }
+
     // Check email uniqueness
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(409).json({
         message: "User with this email already exists"
       });
+    }
+
+    // Domain validation logic
+    if (role === 'admin') {
+      // For admin creation: check if domain already exists for other admins
+      const domainExists = await checkAdminDomainExists(newUserDomain);
+      if (domainExists) {
+        return res.status(409).json({
+          message: `Email domain '@${newUserDomain}' is already registered by another admin. Each admin must have a unique email domain.`
+        });
+      }
+    } else {
+      // For non-admin users: check if creator is admin and domain matches
+      if (created_by) {
+        try {
+          const creatorUser = await User.findById(created_by);
+          if (creatorUser && (creatorUser.role === 'admin' || creatorUser.role === 'super_admin')) {
+            const creatorDomain = getEmailDomain(creatorUser.email);
+            if (creatorDomain && creatorDomain !== newUserDomain) {
+              return res.status(403).json({
+                message: `Email domain mismatch. Users must have the same email domain as their creator admin (@${creatorDomain}).`
+              });
+            }
+          }
+        } catch (error) {
+          console.error('Error validating creator domain:', error);
+        }
+      }
     }
 
     // For admin role, check company uniqueness and convert to uppercase
@@ -110,7 +170,7 @@ exports.createUser = async (req, res) => {
 exports.updateUser = async (req, res) => {
   try {
     const { user_id } = req.params;
-    const { name, phone_number, location, status, company, theme } = req.body;
+    const { name, phone_number, location, status, company, theme, email } = req.body;
 
     // logged-in user (from JWT middleware)
     const updatedBy = req.user._id;
@@ -123,7 +183,56 @@ exports.updateUser = async (req, res) => {
       });
     }
 
-    // 2️⃣ Update ONLY allowed fields on User
+    // 2️⃣ Email domain validation if email is being updated
+    if (email && email !== user.email) {
+      // Validate email format
+      const newEmailDomain = getEmailDomain(email);
+      if (!newEmailDomain) {
+        return res.status(400).json({
+          message: "Invalid email format"
+        });
+      }
+
+      // Check email uniqueness
+      const existingUser = await User.findOne({ email });
+      if (existingUser) {
+        return res.status(409).json({
+          message: "User with this email already exists"
+        });
+      }
+
+      // For admin role: check if new domain already exists for other admins
+      if (user.role === 'admin') {
+        const domainExists = await checkAdminDomainExists(newEmailDomain, user_id);
+        if (domainExists) {
+          return res.status(409).json({
+            message: `Email domain '@${newEmailDomain}' is already registered by another admin. Each admin must have a unique email domain.`
+          });
+        }
+      } else {
+        // For non-admin users: check if creator is admin and domain matches
+        if (user.created_by) {
+          try {
+            const creatorUser = await User.findById(user.created_by);
+            if (creatorUser && (creatorUser.role === 'admin' || creatorUser.role === 'super_admin')) {
+              const creatorDomain = getEmailDomain(creatorUser.email);
+              if (creatorDomain && creatorDomain !== newEmailDomain) {
+                return res.status(403).json({
+                  message: `Email domain mismatch. Users must have the same email domain as their creator admin (@${creatorDomain}).`
+                });
+              }
+            }
+          } catch (error) {
+            console.error('Error validating creator domain:', error);
+          }
+        }
+      }
+
+      // Update email if all validations pass
+      user.email = email;
+    }
+
+    // 3️⃣ Update ONLY allowed fields on User
     if (name !== undefined) user.name = name;
     if (phone_number !== undefined) user.phone_number = phone_number;
     if (location !== undefined) user.location = location;
