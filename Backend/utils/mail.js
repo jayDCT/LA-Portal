@@ -1,22 +1,21 @@
 const nodemailer = require("nodemailer");
 
 const transporter = nodemailer.createTransport({
-  host: "smtp.zoho.com",
-  port: 465,
-  secure: true, // true for 465, false for other ports
+  host: "smtp.gmail.com",
+  port: 587,
+  secure: false, // true for 465, false for other ports
   auth: {
-    user: "zulaikha.a@jitglobalinfosystems.com",
-    pass: "SZ0K ESdi XzVN" // Changed from MAIL_PASS to MAIL_PASSWORD
+    user: "a.rajanraj2000@gmail.com",
+    pass: "uzzd azkt jmay rzdl" // Gmail app password
   },
   tls: {
-    // rejectUnauthorized: false // Only use this in development
-    family: 4
+    rejectUnauthorized: false // Only use this in development
   }
 });
 
 exports.sendUserCredentials = async (to, name, password) => {
   const mailOptions = {
-    from: `"App Admin" <zulaikha.a@jitglobalinfosystems.com>`,
+    from: `"App Admin" <a.rajanraj2000@gmail.com>`,
     to,
     subject: "Your Account Credentials",
     html: `
@@ -33,7 +32,7 @@ exports.sendUserCredentials = async (to, name, password) => {
 
 exports.sendPasswordResetOtp = async (to, name, otp) => {
   const mailOptions = {
-    from: `"Password Reset" <zulaikha.a@jitglobalinfosystems.com>`,
+    from: `"Password Reset" <a.rajanraj2000@gmail.com>`,
     to,
     subject: "Password Reset OTP",
     html: `
