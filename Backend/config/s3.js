@@ -9,6 +9,29 @@ const s3 = new AWS.S3({
 });
 
 /**
+ * Get admin-specific folder path for file uploads
+ * @param {string} adminId - Admin user ID
+ * @param {string} adminCompany - Admin company name (fallback folder name)
+ * @param {string} fileType - Type of file ('leads/fmb', 'leads/patta-chitta', 'mediators/aadhar', 'mediators/pan')
+ * @returns {string} - Admin-specific folder path
+ */
+const getAdminFolderPath = async (adminId, adminCompany, fileType) => {
+  try {
+    // If admin has a company name, use it; otherwise use admin ID as fallback
+    const folderName = adminCompany && adminCompany.trim() ? adminCompany.trim() : `admin-${adminId}`;
+    
+    // Construct the path: {folderName}/{fileType}
+    // Examples: "CompanyABC/leads/fmb", "admin-123/mediators/aadhar"
+    const path = `${folderName}/${fileType}`;
+    return path;
+  } catch (error) {
+    console.error('Error generating admin folder path:', error);
+    // Fallback to original structure if there's an error
+    return fileType.replace('/', '-docs/');
+  }
+};
+
+/**
  * Upload file to S3 bucket
  * @param {Object} file - File object from multer
  * @param {string} folder - Folder name in S3 bucket (e.g., 'mediator-docs')
@@ -72,5 +95,6 @@ const deleteFileFromS3 = async (fileUrl) => {
 module.exports = {
   uploadFileToS3,
   deleteFileFromS3,
+  getAdminFolderPath,
   s3
 };

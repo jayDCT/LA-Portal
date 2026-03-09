@@ -1,5 +1,5 @@
 const Mediator = require("../models/Mediator");
-const { uploadFileToS3, deleteFileFromS3 } = require("../config/s3");
+const { uploadFileToS3, deleteFileFromS3, getAdminFolderPath } = require("../config/s3");
 const { ObjectId } = require('mongoose').Types;
 
 exports.createMediator = async (req, res) => {
@@ -21,12 +21,6 @@ exports.createMediator = async (req, res) => {
       address
     } = jsonData;
 
-    if (!req.files?.pan_upload || !req.files?.aadhar_upload) {
-      return res.status(400).json({
-        message: "PAN and Aadhar images are required"
-      });
-    }
-
     const existingMediator = await Mediator.findOne({ email });
     if (existingMediator) {
       return res.status(409).json({
@@ -34,17 +28,22 @@ exports.createMediator = async (req, res) => {
       });
     }
 
-    // Upload files to S3
-    const panUploadUrl = await uploadFileToS3(req.files.pan_upload[0], 'mediator-docs/pan');
-    const aadharUploadUrl = await uploadFileToS3(req.files.aadhar_upload[0], 'mediator-docs/aadhar');
-
     // determine admin from creator's user record
     let adminId = null;
+    let adminCompany = null;
     
     // Check if the current user is an admin or super_admin
     if (req.user.role === 'admin' || req.user.role === 'super_admin') {
       // For admin users, use their own ID as adminId
       adminId = req.user.user_id;
+      // Get admin's company name for folder structure
+      try {
+        const UserModel = require("../models/User");
+        const adminUser = await UserModel.findById(adminId).select('company').lean();
+        adminCompany = adminUser?.company || null;
+      } catch (e) {
+        console.error('Could not get admin company info:', e);
+      }
     } else {
       // For regular users, find their admin creator
       try {
@@ -52,10 +51,29 @@ exports.createMediator = async (req, res) => {
         const creator = await UserModel.findById(req.user.user_id).select('created_by').lean();
         if (creator && creator.created_by) {
           adminId = creator.created_by;
+          // Get admin's company name for folder structure
+          const adminUser = await UserModel.findById(adminId).select('company').lean();
+          adminCompany = adminUser?.company || null;
         }
       } catch (e) {
         console.error('Could not lookup user for admin_id in mediator creation:', e);
       }
+    }
+
+    // Upload files to S3 with admin-specific folder structure
+    let panUploadUrl, aadharUploadUrl;
+    
+    if (req.files?.pan_upload && req.files?.aadhar_upload) {
+      // Get admin-specific folder paths
+      const panFolderPath = await getAdminFolderPath(adminId, adminCompany, 'mediators/pan');
+      const aadharFolderPath = await getAdminFolderPath(adminId, adminCompany, 'mediators/aadhar');
+      
+      panUploadUrl = await uploadFileToS3(req.files.pan_upload[0], panFolderPath);
+      aadharUploadUrl = await uploadFileToS3(req.files.aadhar_upload[0], aadharFolderPath);
+    } else {
+      return res.status(400).json({
+        message: "PAN and Aadhar images are required"
+      });
     }
 
     const mediator = await Mediator.create({
@@ -120,8 +138,21 @@ exports.updateMediator = async (req, res) => {
           console.error('Error deleting old PAN file:', error);
         }
       }
-      // Upload new PAN file to S3
-      const panUploadUrl = await uploadFileToS3(req.files.pan_upload[0], 'mediator-docs/pan');
+      
+      // Get admin info for folder structure
+      let adminId = mediator.admin_id;
+      let adminCompany = null;
+      try {
+        const UserModel = require("../models/User");
+        const adminUser = await UserModel.findById(adminId).select('company').lean();
+        adminCompany = adminUser?.company || null;
+      } catch (e) {
+        console.error('Could not get admin company info for PAN update:', e);
+      }
+      
+      // Upload new PAN file to S3 with admin-specific folder
+      const panFolderPath = await getAdminFolderPath(adminId, adminCompany, 'mediators/pan');
+      const panUploadUrl = await uploadFileToS3(req.files.pan_upload[0], panFolderPath);
       mediator.pan_upload = panUploadUrl;
     }
 
@@ -135,8 +166,21 @@ exports.updateMediator = async (req, res) => {
           console.error('Error deleting old Aadhar file:', error);
         }
       }
-      // Upload new Aadhar file to S3
-      const aadharUploadUrl = await uploadFileToS3(req.files.aadhar_upload[0], 'mediator-docs/aadhar');
+      
+      // Get admin info for folder structure
+      let adminId = mediator.admin_id;
+      let adminCompany = null;
+      try {
+        const UserModel = require("../models/User");
+        const adminUser = await UserModel.findById(adminId).select('company').lean();
+        adminCompany = adminUser?.company || null;
+      } catch (e) {
+        console.error('Could not get admin company info for Aadhar update:', e);
+      }
+      
+      // Upload new Aadhar file to S3 with admin-specific folder
+      const aadharFolderPath = await getAdminFolderPath(adminId, adminCompany, 'mediators/aadhar');
+      const aadharUploadUrl = await uploadFileToS3(req.files.aadhar_upload[0], aadharFolderPath);
       mediator.aadhar_upload = aadharUploadUrl;
     }
 

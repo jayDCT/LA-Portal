@@ -5,7 +5,7 @@ const LeadHistory = require("../models/LeadHistory");
 const Call = require("../models/Call");
 const { calculateLeadYield } = require("../utils/leadYieldCalculator");
 const { calculateFinalReport } = require("../utils/finalReportCalculator");
-const { uploadFileToS3, deleteFileFromS3 } = require("../config/s3");
+const { uploadFileToS3, deleteFileFromS3, getAdminFolderPath } = require("../config/s3");
 
 // Helper function to calculate yields
 // const calculateYields = (leadData, userId) => {
@@ -113,11 +113,20 @@ exports.createLead = async (req, res) => {
 
     // determine admin responsible for this user
     let adminId = null;
+    let adminCompany = null;
     
     // Check if the current user is an admin or super_admin
     if (req.user.role === 'admin' || req.user.role === 'super_admin') {
       // For admin users, use their own ID as adminId
       adminId = req.user.user_id;
+      // Get admin's company name for folder structure
+      try {
+        const UserModel = require("../models/User");
+        const adminUser = await UserModel.findById(adminId).select('company').lean();
+        adminCompany = adminUser?.company || null;
+      } catch (e) {
+        console.error('Could not get admin company info:', e);
+      }
     } else {
       // For regular users, find their admin creator
       try {
@@ -125,6 +134,9 @@ exports.createLead = async (req, res) => {
         const creator = await UserModel.findById(createdBy).select('created_by').lean();
         if (creator && creator.created_by) {
           adminId = creator.created_by;
+          // Get admin's company name for folder structure
+          const adminUser = await UserModel.findById(adminId).select('company').lean();
+          adminCompany = adminUser?.company || null;
         }
       } catch (e) {
         console.error('Could not lookup creator to determine admin_id:', e);
@@ -200,7 +212,7 @@ exports.createLead = async (req, res) => {
     } = leadData;
 
 
-    // Handle file uploads to S3
+    // Handle file uploads to S3 with admin-specific folder structure
     let uploadedFmbSketchPath = "";
     let uploadedPattaChittaPath = "";
     
@@ -210,13 +222,15 @@ exports.createLead = async (req, res) => {
     try {
       if (req.files?.fmb_sketch?.[0]) {
         console.log('Found FMB sketch file, attempting S3 upload...');
-        uploadedFmbSketchPath = await uploadFileToS3(req.files.fmb_sketch[0], 'lead-docs/fmb-sketch');
+        const fmbFolderPath = await getAdminFolderPath(adminId, adminCompany, 'leads/fmb');
+        uploadedFmbSketchPath = await uploadFileToS3(req.files.fmb_sketch[0], fmbFolderPath);
         console.log('FMB sketch uploaded to:', uploadedFmbSketchPath);
       }
       
       if (req.files?.patta_chitta?.[0]) {
         console.log('Found Patta Chitta file, attempting S3 upload...');
-        uploadedPattaChittaPath = await uploadFileToS3(req.files.patta_chitta[0], 'lead-docs/patta-chitta');
+        const pattaChittaFolderPath = await getAdminFolderPath(adminId, adminCompany, 'leads/patta-chitta');
+        uploadedPattaChittaPath = await uploadFileToS3(req.files.patta_chitta[0], pattaChittaFolderPath);
         console.log('Patta Chitta uploaded to:', uploadedPattaChittaPath);
       }
     } catch (error) {
@@ -592,17 +606,38 @@ exports.updateLead = async (req, res) => {
 
     const { leadId } = req.params;
 
-    // Handle file uploads to S3
+    // Get the existing lead to determine admin info
+    const existingLead = await Lead.findById(leadId);
+    if (!existingLead) {
+      return res.status(404).json({
+        message: "Lead not found"
+      });
+    }
+
+    // Get admin info for folder structure
+    let adminId = existingLead.admin_id;
+    let adminCompany = null;
+    try {
+      const UserModel = require("../models/User");
+      const adminUser = await UserModel.findById(adminId).select('company').lean();
+      adminCompany = adminUser?.company || null;
+    } catch (e) {
+      console.error('Could not get admin company info for lead update:', e);
+    }
+
+    // Handle file uploads to S3 with admin-specific folder structure
     let fmbSketchPath = "";
     let pattaChittaPath = "";
 
     try {
       if (req.files?.fmb_sketch?.[0]) {
-        fmbSketchPath = await uploadFileToS3(req.files.fmb_sketch[0], 'lead-docs/fmb-sketch');
+        const fmbFolderPath = await getAdminFolderPath(adminId, adminCompany, 'leads/fmb');
+        fmbSketchPath = await uploadFileToS3(req.files.fmb_sketch[0], fmbFolderPath);
       }
       
       if (req.files?.patta_chitta?.[0]) {
-        pattaChittaPath = await uploadFileToS3(req.files.patta_chitta[0], 'lead-docs/patta-chitta');
+        const pattaChittaFolderPath = await getAdminFolderPath(adminId, adminCompany, 'leads/patta-chitta');
+        pattaChittaPath = await uploadFileToS3(req.files.patta_chitta[0], pattaChittaFolderPath);
       }
     } catch (error) {
       console.error('Error uploading files to S3:', error);
