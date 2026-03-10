@@ -327,6 +327,7 @@ function AdminPage() {
   const getCategoryColor = (role) => {
     const colors = {
       admin: "bg-red-100 text-red-700",
+      test:"bg-blue-100 text-blue-700"
     };
     return colors[role] || "bg-red-100 text-red-700";
   };
@@ -339,7 +340,14 @@ function AdminPage() {
           <div className="bg-white border-b px-8 py-4">
             <div className="flex items-center justify-between max-w-[1600px] mx-auto">
               <div>
-                <h1 className="text-2xl font-semibold text-indigo-700">Admin Users</h1>
+                <h1 className="text-2xl font-semibold text-indigo-700">Admin Users <span
+                            className={`inline-flex px-2 sm:px-2 py-3 rounded-full text-xs font-medium ${getCategoryColor(
+                              "test"
+                            )} capitalize`}
+                          >
+                           {filteredUsers.length}
+
+                          </span></h1>
                 <p className="text-sm text-gray-500 mt-1">Admin user list · Last updated today</p>
               </div>
               <div className="flex items-center gap-3">
@@ -403,7 +411,7 @@ function AdminPage() {
                 </div>
 
                 {/* Location Filter */}
-                <div className="flex items-center gap-2">
+                {/* <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">Location:</Label>
                   <Select
                     value={locationFilter}
@@ -424,7 +432,7 @@ function AdminPage() {
                       ))}
                     </SelectContent>
                   </Select>
-                </div>
+                </div> */}
 
                 <div className="flex items-center gap-2">
                   <Label className="text-sm text-gray-600 whitespace-nowrap">From:</Label>
@@ -490,9 +498,9 @@ function AdminPage() {
                       <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Email
                       </TableHead>
-                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      {/* <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Location
-                      </TableHead>
+                      </TableHead> */}
                       <TableHead className="px-3 sm:px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Status
                       </TableHead>
@@ -528,9 +536,9 @@ function AdminPage() {
                         <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                           {user.email}
                         </TableCell>
-                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                        {/* <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                           {user.location || 'N/A'}
-                        </TableCell>
+                        </TableCell> */}
                         <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm">
                           <div className="flex items-center justify-center gap-3">
                             <Tooltip>
