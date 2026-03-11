@@ -59,11 +59,12 @@ export const MediatorsProvider = ({ children }) => {
 
     const isAdmin = () => {
       const role = getCurrentUserRole();
+      console.log('roleeeeeeeeeeee:',role);
       return role === 'admin' || role === 'super_admin';
     };
 
     const userRole = getCurrentUserRole();
-    const adminId = isAdmin() ? getCurrentUserInfo().user_id : null;
+    const adminId = isAdmin() ? getCurrentUserInfo().user_id : sessionStorage.getItem('admin_id');
     const currentUserKey = `${userRole}-${adminId}`;
     
     // Debug logging - check what values we're getting

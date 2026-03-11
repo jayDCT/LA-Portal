@@ -330,6 +330,7 @@ exports.getAllUsers = async (req, res) => {
           location: user.location,
           company: user.company,
           status: user.status,
+          created_by: user.created_by,
           created_at: user.created_at,
           updated_at: user.updated_at,
           theme: userTheme ? {

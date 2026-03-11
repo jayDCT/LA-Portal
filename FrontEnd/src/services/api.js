@@ -1,7 +1,7 @@
 import { getToken, clearAllAuthData } from '../utils/authStorage';
 
-const API_BASE_URL = 'http://13.201.132.94:5000/api';
-// const API_BASE_URL = 'http://13.201.132.94:5000/api';
+const API_BASE_URL = 'http://localhost:5000/api';
+// const API_BASE_URL = 'http://localhost:5000/api';
 const REQUEST_TIMEOUT = 30000; // 30 seconds
 const MAX_RETRIES = 2;
 
@@ -157,19 +157,24 @@ const apiRequest = async (endpoint, options = {}, retryCount = 0) => {
 // Mediators API
 export const mediatorsAPI = {
   // Get all mediators (with optional admin_id filtering for admin role)
-  getAll: async (userRole = null, adminId = null) => {
+  getAll: async ( userRole = null, adminId = null,userId = null,) => {
+    console.log("mediatorsAPI.getAll:", userRole, adminId,userId);
+
     const params = new URLSearchParams();
-    if ((userRole === 'admin' || (userRole !== 'admin' && userRole !== 'super_admin')) && adminId) params.append('admin_id', adminId);
+
+    if (userId) params.append('user_id', userId);
+    // Use userRole as user_id if userId is not provided
+   
     
+    // append admin_id when provided (caller should supply correct id)
+    if (adminId) params.append('admin_id', adminId);
+
     const queryString = params.toString();
+
     const endpoint = `/mediators/all${queryString ? `?${queryString}` : ''}`;
-    
-    // Debug logging
-    console.log('mediatorsAPI.getAll: Calling endpoint:', endpoint, 'with userRole:', userRole, 'adminId:', adminId);
-    
+
     const response = await apiRequest(endpoint);
-    // The API returns { count: number, data: [...] }
-    // We want to return the data array
+
     return response.data || [];
   },
  
@@ -395,8 +400,9 @@ export const leadsAPI = {
 export const usersAPI = {
   // Get all users (with optional admin_id filtering for admin role)
   getAll: async (userRole = null, adminId = null) => {
+    console.log('usersAPI.getAll - userRole:', userRole, 'adminId:', adminId);
     const params = new URLSearchParams();
-    if ((userRole === 'admin' || (userRole !== 'admin' && userRole !== 'super_admin')) && adminId) params.append('admin_id', adminId);
+    if (userRole === 'admin' && adminId) params.append('admin_id', adminId);
     
     const queryString = params.toString();
     const endpoint = `/users/all${queryString ? `?${queryString}` : ''}`;
