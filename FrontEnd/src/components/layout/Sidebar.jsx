@@ -20,19 +20,6 @@ import {
   Settings,
 } from "lucide-react";
 
-// export const navItems = [
-//   { path: "/pages/dashboard", label: "Dashboard", icon: LayoutDashboard },
-//   { path: "/pages/leads", label: "Leads", icon: Users },
-//   { path: "/pages/users", label: "Users", icon: UserRound },
-//   { path: "/pages/approvedleads", label: "Approval", icon: UserRound },
-//   { path: "/pages/purchasedleads", label: "Purchased", icon: UserRound },
-//   { path: "/pages/calls", label: "Call", icon: FileText },
-//   // { path: "/pages/owners", label: "Approval", icon: Users },
-//   { path: "/pages/mediators", label: "Mediators", icon: Handshake },
-//   { path: "/pages/masters", label: "Masters", icon: Settings },
-//   { path: "/pages/reports", label: "Reports", icon: BarChart3 },
-// ]
-
 export const navItems = [
   { path: "/pages/dashboard", label: "Dashboard", icon: LayoutDashboard ,page: "dashboard"},
   { path: "/pages/leads", label: "Leads", icon: Users , page: "lead"},
