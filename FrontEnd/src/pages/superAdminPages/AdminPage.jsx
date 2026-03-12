@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -15,7 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Search, Plus, Edit, Trash2, Eye, MoreVertical, RefreshCw, ChevronLeft, X } from "lucide-react";
+import { Search, Plus, Edit, Trash2, Eye, MoreVertical, RefreshCw, ChevronLeft, X, ChevronDown } from "lucide-react";
 import { useUsers } from "@/context/UsersContext";
 import { useMaster } from "@/context/Mastercontext";
 import ConfirmModal from "@/components/ui/ConfirmModal";
@@ -58,10 +58,14 @@ function AdminPage() {
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [itemsPerPage, setItemsPerPage] = useState(25);
 
   // Delete dialog state
   const [deleteDialog, setDeleteDialog] = useState({ open: false, type: '', item: null });
+
+  // State for managing dropdown visibility and created users
+  const [expandedAdmins, setExpandedAdmins] = useState(new Set());
+  const [adminCreatedUsers, setAdminCreatedUsers] = useState({});
 
   // Entity action hook for status-aware delete
   const { handleDelete, canPerformAction, confirmModal } = useEntityAction('user');
@@ -324,16 +328,88 @@ function AdminPage() {
     setMode("view");
   };
 
+  // Function to fetch users created by a specific admin
+  const fetchUsersCreatedByAdmin = async (adminId) => {
+    if (adminCreatedUsers[adminId]) {
+      // If already fetched, just return the cached data
+      return adminCreatedUsers[adminId];
+    }
+    
+    try {
+      const { usersAPI } = await import('@/services/api');
+      // Call the API with the admin's user_id as admin_id parameter
+      const createdUsers = await usersAPI.getAll('super_admin', adminId);
+      
+      console.log('Users fetched for admin', adminId, ':', createdUsers);
+      
+      // Filter out admin users to show only non-admin users created by this admin
+      const nonAdminUsers = createdUsers.filter(user => user.role !== 'admin');
+      
+      setAdminCreatedUsers(prev => ({
+        ...prev,
+        [adminId]: nonAdminUsers
+      }));
+      
+      return nonAdminUsers;
+    } catch (error) {
+      console.error('Error fetching users created by admin:', error);
+      toast.error('Failed to fetch users created by this admin');
+      return [];
+    }
+  };
+
+  // Function to toggle dropdown for an admin
+  const toggleAdminDropdown = async (adminId) => {
+    const newExpanded = new Set(expandedAdmins);
+    
+    if (newExpanded.has(adminId)) {
+      // Collapse if already expanded
+      newExpanded.delete(adminId);
+      setExpandedAdmins(newExpanded);
+    } else {
+      // Close all other dropdowns and open only this one
+      setExpandedAdmins(new Set([adminId]));
+      
+      // Fetch users if not already cached
+      if (!adminCreatedUsers[adminId]) {
+        await fetchUsersCreatedByAdmin(adminId);
+      }
+    }
+  };
+
+  // Function to close all dropdowns
+  const closeAllDropdowns = () => {
+    setExpandedAdmins(new Set());
+  };
+
+  // Click outside handler
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      // Check if click is outside any dropdown
+      const isClickInsideDropdown = event.target.closest('.admin-dropdown');
+      const isClickOnDropdownButton = event.target.closest('.dropdown-button');
+      
+      if (!isClickInsideDropdown && !isClickOnDropdownButton) {
+        closeAllDropdowns();
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
   const getCategoryColor = (role) => {
     const colors = {
       admin: "bg-red-100 text-red-700",
-      test:"bg-blue-100 text-blue-700"
+      test: "bg-blue-100 text-blue-700"
     };
     return colors[role] || "bg-red-100 text-red-700";
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50" style={{ marginLeft: 0, paddingLeft: 0 }}>
       {mode === "list" && (
         <>
           {/* Header */}
@@ -518,8 +594,95 @@ function AdminPage() {
                         key={user.user_id}
                         className="hover:bg-gray-50 transition-colors"
                       >
-                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                          {user.name}
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-900 relative">
+                          <div className="flex items-center gap-2">
+                            <span>{user.name}</span>
+                            <div className="relative">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-6 w-6 p-0 hover:bg-gray-100 dropdown-button"
+                                onClick={() => toggleAdminDropdown(user.user_id)}
+                              >
+                                <ChevronDown 
+                                  className={`h-4 w-4 transition-transform duration-200 ${
+                                    expandedAdmins.has(user.user_id) ? 'rotate-180' : ''
+                                  }`} 
+                                />
+                              </Button>
+                              
+                              {/* Dropdown Overlay */}
+                              {expandedAdmins.has(user.user_id) && (
+                                <div className="absolute top-full left-0 z-50 mt-1 w-[900px] bg-white rounded-lg border border-gray-200 shadow-lg overflow-hidden admin-dropdown">
+                                  <div className="text-xs font-medium text-gray-700 p-3 bg-gray-100 border-b border-gray-200">
+                                    Users Created by {user.name} ({adminCreatedUsers[user.user_id]?.length || 0})
+                                  </div>
+                                  <div className="max-h-64 overflow-y-auto">
+                                    {adminCreatedUsers[user.user_id]?.length > 0 ? (
+                                      <table className="w-full text-xs">
+                                        <thead className="bg-gray-50 border-b border-gray-200 sticky top-0 z-10">
+                                          <tr>
+                                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                              Name
+                                            </th>
+                                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                              Email
+                                            </th>
+                                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                              Phone
+                                            </th>
+                                            <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                              Role
+                                            </th>
+                                            <th className="px-3 py-2 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                              Status
+                                            </th>
+                                          </tr>
+                                        </thead>
+                                        <tbody className="bg-white divide-y divide-gray-100">
+                                          {adminCreatedUsers[user.user_id].map((createdUser) => (
+                                            <tr key={createdUser.user_id} className="hover:bg-gray-50">
+                                              <td className="px-3 py-2 whitespace-nowrap text-xs font-medium text-gray-900">
+                                                {createdUser.name}
+                                              </td>
+                                              <td className="px-3 py-2 whitespace-nowrap text-xs text-gray-600">
+                                                {createdUser.email}
+                                              </td>
+                                              <td className="px-3 py-2 whitespace-nowrap text-xs text-gray-600">
+                                                {createdUser.phone_number}
+                                              </td>
+                                              <td className="px-3 py-2 whitespace-nowrap text-xs">
+                                                <span
+                                                  className={`inline-flex px-2 py-1 rounded-full text-xs font-medium ${getCategoryColor(
+                                                    createdUser.role
+                                                  )} capitalize`}
+                                                >
+                                                  {createdUser.role}
+                                                </span>
+                                              </td>
+                                              <td className="px-3 py-2 whitespace-nowrap text-xs text-center">
+                                                <span
+                                                  className={`inline-flex px-2 py-1 rounded-full text-xs font-medium ${
+                                                    createdUser.status === 'active' 
+                                                      ? 'bg-green-100 text-green-700' 
+                                                      : 'bg-gray-100 text-gray-700'
+                                                  }`}
+                                                >
+                                                  {createdUser.status}
+                                                </span>
+                                              </td>
+                                            </tr>
+                                          ))}
+                                        </tbody>
+                                      </table>
+                                    ) : (
+                                      <div className="p-4 text-center text-xs text-gray-500">No users created by this admin</div>
+                                    )}
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          </div>
                         </TableCell>
                         <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm">
                           <span

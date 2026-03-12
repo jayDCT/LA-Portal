@@ -402,7 +402,8 @@ export const usersAPI = {
   getAll: async (userRole = null, adminId = null) => {
     console.log('usersAPI.getAll - userRole:', userRole, 'adminId:', adminId);
     const params = new URLSearchParams();
-    if (userRole === 'admin' && adminId) params.append('admin_id', adminId);
+    // Always pass admin_id if provided, regardless of userRole
+    if (adminId) params.append('admin_id', adminId);
     
     const queryString = params.toString();
     const endpoint = `/users/all${queryString ? `?${queryString}` : ''}`;
