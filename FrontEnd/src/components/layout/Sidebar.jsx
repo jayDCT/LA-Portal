@@ -53,14 +53,14 @@ const documentsItems = [
   { hash: "#wikimapia", label: "Wikimapia", icon: Globe },
   { hash: "#guideline-value", label: "Guideline Value", icon: Scale },
 ];
-
 function Sidebar() {
   const location = useLocation();
   const { users, fetchUsers, loading } = useUsers();
-  const { userRole } = useAuth();
+  const { userRole, user } = useAuth();
   const activeDocHash =
     location.pathname === "/pages/documents" ? location.hash || "#policies" : "";
-
+  const isSuperAdmin = user?.role === 'superAdmin';
+console.log("isSuperAdmin",isSuperAdmin)
   // Fetch users on component mount
   useEffect(() => {
     fetchUsers();
@@ -94,6 +94,7 @@ function Sidebar() {
           Land Lead Aggregation
         </div>
       </div>
+      {isSuperAdmin == false ?  (
       <div className="flex-1 overflow-y-auto">
         <div className="px-3 py-4">
           <div className="px-3 text-[11px] font-semibold tracking-wider text-white/80">
@@ -154,7 +155,7 @@ function Sidebar() {
             </div>
           </div>
         </div>
-      </div>
+      </div>) : null}
       <div className="border-t border-indigo-600/60 p-3">
         <div className="rounded-lg bg-white/10 px-3 py-2 text-xs text-white/80">
           Land Lead Aggregation

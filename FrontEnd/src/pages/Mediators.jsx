@@ -375,7 +375,7 @@ function Mediators() {
                 </Button>
                 <div className="flex-1 sm:flex-initial">
                   <div className="flex items-center gap-2 sm:gap-3">
-                    <h1 className="text-lg sm:text-xl font-bold bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent">
+                    <h1   style={{ color: theme }} className="text-lg sm:text-xl font-bold bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent">
                       {selectedMediator ? "Edit Mediator" : "Add New Mediator"}
                     </h1>
                   </div>
@@ -389,7 +389,7 @@ function Mediators() {
 
             {/* Enhanced Form Card */}
             <Card className="border-0 shadow-xl bg-white/80 backdrop-blur-sm overflow-hidden">
-              <div className="h-1.5 bg-indigo-500" />
+              <div  style={{ backgroundColor: theme }} className="h-1.5 bg-indigo-500" />
               <CardHeader className="bg-gradient-to-br from-slate-50 to-blue-50/30 border-b border-slate-100 p-4 sm:p-6">
                 <div className="flex items-center gap-2 sm:gap-3">
                   <div className="p-1.5 sm:p-2 bg-indigo-100 rounded-lg">

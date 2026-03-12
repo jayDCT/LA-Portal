@@ -265,32 +265,19 @@ function Topbar() {
         </div>
 
         <div className="flex items-center gap-2">
-          {/* <Select value={selectedLocation} onValueChange={setSelectedLocation}>
-            <SelectTrigger className="w-[140px]">
-              <SelectValue placeholder="Location" />
-            </SelectTrigger>
-            <SelectContent className="bg-white border border-gray-200 shadow-lg">
-              {locations.map((location) => (
-                <SelectItem key={location.value} value={location.value}>
-                  {location.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Button variant="ghost" size="icon" aria-label="Notifications">
-            <Bell />
-          </Button> */}
+         
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
+              
                 variant="ghost"
                 size="icon"
                 className="rounded-full"
                 aria-label="Open user menu"
               >
                 <Avatar className="h-9 w-9">
-                  <AvatarFallback className="bg-indigo-600 text-white">
+                  <AvatarFallback  style={{ backgroundColor: theme }} className="bg-indigo-600 text-white">
                     {getInitials(user?.name)}
                   </AvatarFallback>
                 </Avatar>

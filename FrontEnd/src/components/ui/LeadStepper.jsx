@@ -1,7 +1,7 @@
 
 
 import { Check, Users, Calendar, FileText, ChevronRight } from "lucide-react"
-
+import { getTheme } from "@/utils/authStorage";
 
 const STAGES = [
   { id: "tele_caller", label: "TeleCaller" },
@@ -19,7 +19,7 @@ const STAGES = [
 ]
 
 export default function LeadStepper({ stageName, currentStep = 1, onStepChange, className, isNewLead = false }) {
-
+ const theme = getTheme();
   // Normalize stageName to match against STAGES
   const findStepIndex = (name) => {
     if (!name || typeof name !== 'string') return 0
@@ -84,13 +84,16 @@ export default function LeadStepper({ stageName, currentStep = 1, onStepChange, 
                 return (
                   <div key={s.id} className="flex items-center flex-1">
                     <div className="flex flex-col items-center w-full">
-                      <div className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold transition-colors flex-shrink-0
-                        ${active ? "bg-indigo-600 text-white" : "bg-gray-200 text-gray-600"}`}>
-                        {active > step ? <Check size={10} /> : step}
-                      </div>
-                      <span className={`text-xs font-medium whitespace-nowrap mt-1 ${
-                        active ? "text-indigo-700" : "text-gray-500"
-                      }`}>
+                      <div
+  className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold transition-colors flex-shrink-0
+    ${active ? "text-white" : "bg-gray-200 text-gray-600"}`}
+  style={active ? { backgroundColor: theme } : {}}
+>
+  {active > step ? <Check size={10} /> : step}
+</div>
+                      <span className={`text-xs font-medium whitespace-nowrap mt-1  ${active ? "text-white" : " text-gray-600"}`}
+  style={active ? { color: theme } : {}}
+>
                         {s.label.split(' ')[0]}
                       </span>
                     </div>

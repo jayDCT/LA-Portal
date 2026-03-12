@@ -400,7 +400,7 @@ export const leadsAPI = {
 export const usersAPI = {
   // Get all users (with optional admin_id filtering for admin role)
   getAll: async (userRole = null, adminId = null) => {
-    console.log('usersAPI.getAll - userRole:', userRole, 'adminId:', adminId);
+    console.log('usersAPI.getAll - userRoleeeeeeee:', userRole, 'adminId:', adminId);
     const params = new URLSearchParams();
     // Always pass admin_id if provided, regardless of userRole
     if (adminId) params.append('admin_id', adminId);
@@ -486,7 +486,7 @@ export const locationsAPI = {
  
   // Delete location
   delete: async (id) => {
-    return await apiRequest(`/locations/${id}`, {
+    return await apiRequest(`/locations/delete/${id}`, {
       method: 'DELETE',
     });
   },
@@ -528,7 +528,7 @@ export const locationsAPI = {
   },
 
   deleteZone: async (locationId, regionId, zoneId) => {
-    return await apiRequest(`/locations/${locationId}/regions/${regionId}/zones/${zoneId}`, {
+    return await apiRequest(`/locations/${locationId}/regions/${regionId}/zones/delete/${zoneId}`, {
       method: "DELETE",
     })
   },

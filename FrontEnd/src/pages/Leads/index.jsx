@@ -18,7 +18,7 @@ import { YieldCalculationCard } from "./YieldCalculationCard"
 import { CallHistoryCard } from "./CallHistoryCard"
 import { useLeadForm } from "./useLeadForm"
 import { useLeadRoles } from "./useLeadRoles"
-
+import { getTheme } from "@/utils/authStorage";
 export default function Leads({ data = null, onSubmit, onClose, viewMode = false, currentStep, onStepChange, editableFields = null, stepperOnly = false, hideStepper = false, calls = [] }) {
   const { mediators, loading: mediatorsLoading, fetched: mediatorsFetched, fetchMediators } = useMediators()
   const { users, loading: usersLoading, fetchUsers } = useUsers()
@@ -63,7 +63,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   const [currentStage, setCurrentStage] = useState("tele_caller");
   const [stepperStageName, setStepperStageName] = useState(() => getCurrentUserRole() || 'tele_caller');
   const [forceUpdate, setForceUpdate] = useState(0);
-
+ const theme = getTheme();
   const stepperStageNameRef = useRef(stepperStageName);
 
   useEffect(() => {
@@ -477,7 +477,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                 </Button>
               )}
               <div className="flex-1 sm:flex-initial">
-                <h1 className="text-xl sm:text-2xl font-bold text-indigo-600 tracking-tight">
+                <h1  style={{ color: theme }} className="text-xl sm:text-2xl font-bold text-indigo-600 tracking-tight">
                   {viewMode ? "View Lead" : data ? "Edit Lead" : "New Lead"}
                 </h1>
                 <p className="text-gray-500 text-xs sm:text-sm mt-1">

@@ -2,7 +2,7 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { BasicInfoFields } from "./BasicInfoFields"
 import { RoleAssignmentFields } from "./RoleAssignmentFields"
-
+import { getTheme } from "@/utils/authStorage";
 export function BasicInformationCard({
   formData,
   viewMode,
@@ -24,9 +24,10 @@ export function BasicInformationCard({
   getFilteredStaticRoles,
   canSelectRole
 }) {
+  const theme = getTheme();
   return (
     <Card className="border-0 shadow-md bg-white overflow-hidden">
-      <div className="h-2 bg-indigo-500 w-full" />
+      <div  style={{ backgroundColor: theme }} className="h-1 w-full" />
       <CardHeader>
         <CardTitle className="text-xl text-gray-800">Basic Information</CardTitle>
         <CardDescription>Primary contact and property details.</CardDescription>

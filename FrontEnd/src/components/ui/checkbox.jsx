@@ -423,7 +423,7 @@ export default function Leads({ data = null, onSubmit, onClose }) {
               </Button>
             )}
             <div>
-                <h1 className="text-3xl font-bold text-gray-900 tracking-tight">
+                <h1  className="text-3xl font-bold text-gray-900 tracking-tight">
                     {data ? "Edit Lead" : "New Lead"}
                 </h1>
                 <p className="text-gray-500 text-sm mt-1">Fill in the details below to create a new property lead.</p>
@@ -465,6 +465,7 @@ export default function Leads({ data = null, onSubmit, onClose }) {
                     <button
                         key={type}
                         onClick={() => handleChange("leadType", type)}
+                        
                         className={`px-4 py-1.5 rounded-md text-sm font-medium capitalize transition-all ${
                             formData.leadType === type
                             ? 'bg-white text-indigo-600 shadow-sm'

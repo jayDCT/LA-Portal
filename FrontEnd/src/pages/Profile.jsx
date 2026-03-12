@@ -148,7 +148,7 @@ function Profile() {
       <div className="max-w-7xl mx-auto px-6 py-8">
         {/* Profile Header Card */}
         <Card className="bg-white shadow-sm mb-6 overflow-hidden">
-          <div className="bg-indigo-500 h-32"></div>
+          <div style={{ backgroundColor: theme }} className="bg-indigo-500 h-32"></div>
           <div className="px-8 pb-8">
             <div className="flex flex-col md:flex-row md:items-end md:justify-between -mt-16">
               <div className="flex flex-col sm:flex-row items-start sm:items-end gap-6">
@@ -157,7 +157,7 @@ function Profile() {
                     {profile.avatar ? (
                       <img src={profile.avatar} alt="Avatar" className="w-full h-full object-cover" />
                     ) : (
-                      <span className="text-4xl font-bold text-indigo-600">
+                      <span style={{ color: theme }} className="text-4xl font-bold text-indigo-600">
                         {getInitials(profile.name)}
                       </span>
                     )}
@@ -167,7 +167,7 @@ function Profile() {
                   </button> */}
                 </div>
                 <div className="pb-2 mb-5">
-                  <h2 className="text-2xl font-bold text-white">{profile.name.toUpperCase()  || 'Unknown User'}</h2>
+                  <h2 className="text-2xl font-bold text-white" >{profile.name.toUpperCase()  || 'Unknown User'}</h2>
                   {/* <p className="text-gray-600 mt-1">{profile.email || 'No email available'}</p> */}
                   <div className="flex flex-wrap gap-2 mt-3">
                     <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border ${getRoleColor(profile.role)}`}>
@@ -193,7 +193,7 @@ function Profile() {
 
                 <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
                   <DialogTrigger asChild>
-                    <Button className="bg-indigo-600 hover:bg-indigo-700">
+                    <Button  style={{ backgroundColor: theme }} className="bg-indigo-600 hover:bg-indigo-700">
                       <Edit className="mr-2 h-4 w-4" />
                       Edit Profile
                     </Button>
