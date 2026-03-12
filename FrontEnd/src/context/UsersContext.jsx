@@ -81,8 +81,8 @@ export const UsersProvider = ({ children }) => {
       setLoading(true);
       setError(null);
       const userRole = getCurrentUserRole();
-      const adminId = isAdmin() ? getCurrentUserInfo().user_id : null;
-      const response = await usersAPI.getAll(userRole, adminId);
+       const adminId = isAdmin() ? getCurrentUserInfo().user_id : sessionStorage.getItem('admin_id');
+       const response = await usersAPI.getAll(userRole, adminId);
       setUsers(response);
     } catch (err) {
       setError(err.message);

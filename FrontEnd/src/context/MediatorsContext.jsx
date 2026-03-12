@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState } from 'react';
 import { mediatorsAPI } from '../services/api';
+import toast from 'react-hot-toast';
 
 const MediatorsContext = createContext(null);
 
@@ -124,6 +125,7 @@ export const MediatorsProvider = ({ children }) => {
       return response.data;
     } catch (err) {
       setError(err.message);
+      toast.error(err.message);
       throw err;
     } finally {
       setLoading(false);

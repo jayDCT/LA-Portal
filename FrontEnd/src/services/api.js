@@ -399,19 +399,38 @@ export const leadsAPI = {
 // Users API
 export const usersAPI = {
   // Get all users (with optional admin_id filtering for admin role)
-  getAll: async (userRole = null, adminId = null) => {
-    console.log('usersAPI.getAll - userRoleeeeeeee:', userRole, 'adminId:', adminId);
-    const params = new URLSearchParams();
-    // Always pass admin_id if provided, regardless of userRole
-    if (adminId) params.append('admin_id', adminId);
+  // getAll: async (userRole = null, adminId = null) => {
+  //   console.log('usersAPI.getAll - userRoleeeeeeee:', userRole, 'adminId:', adminId);
+  //   const params = new URLSearchParams();
+  //   // Always pass admin_id if provided, regardless of userRole
+  //   if (adminId) params.append('admin_id', adminId);
     
-    const queryString = params.toString();
-    const endpoint = `/users/all${queryString ? `?${queryString}` : ''}`;
-    const response = await apiRequest(endpoint);
-    // The API returns { message: string, count: number, users: [...] }
-    // We want to return the users array
-    return response.users || [];
-  },
+  //   const queryString = params.toString();
+  //   const endpoint = `/users/all${queryString ? `?${queryString}` : ''}`;
+  //   const response = await apiRequest(endpoint);
+  //   // The API returns { message: string, count: number, users: [...] }
+  //   // We want to return the users array
+  //   return response.users || [];
+  // },
+
+  getAll: async (userRole = null, adminId = null) => {
+  console.log('usersAPI.getAll - userRole:', userRole, 'adminId:', adminId);
+
+  const params = new URLSearchParams();
+
+  // Only pass admin_id if user is NOT superadmin
+  if (userRole !== "superAdmin" && adminId) {
+    params.append("admin_id", adminId);
+  }
+
+  const queryString = params.toString();
+  const endpoint = `/users/all${queryString ? `?${queryString}` : ""}`;
+
+  const response = await apiRequest(endpoint);
+
+  // API returns { message, count, users }
+  return response.users || [];
+},
  
   // Get user by ID
   getById: async (id) => {
