@@ -1,11 +1,15 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Filter, Calendar, Download, Eye, Edit, Trash2, MoreVertical } from 'lucide-react';
+import { Search, Filter, Calendar, Download, Eye, Edit, Trash2, MoreVertical, AlertCircle } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { format } from 'date-fns';
+import { Label } from "@/components/ui/label";
+import toast from "react-hot-toast";
+
 import { leadsAPI } from '../services/api';
 import { getUserRole } from '../utils/authStorage';
+import { formatDateWithFallback } from '../utils/dateUtils';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -44,6 +48,7 @@ const ReportPage = () => {
     };
   };
 
+  
   // Fetch reports data using existing leads endpoint
   const fetchReports = async () => {
     try {
@@ -180,18 +185,276 @@ const ReportPage = () => {
   };
 
   const handleDownloadCSV = () => {
-    // Download reports as CSV
-    const csvContent = [
-      ['Lead ID', 'Location', 'Created At', 'Mediator Name'],
-    ].map(row => row.join(',')).join('\n');
-
-    const blob = new Blob([csvContent], { type: 'text/csv' });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `reports_${new Date().toISOString().split('T')[0]}.csv`;
-    a.click();
-    window.URL.revokeObjectURL(url);
+    try {
+      // Define comprehensive CSV headers - all possible fields
+      const headers = [
+        'ID',
+        'Lead Type',
+        'Mediator/Owner Name',
+        'Contact Number',
+        'Location',
+        'Zone',
+        'Area',
+        'Area Value',
+        'Area Unit',
+        'Land Name',
+        'Source Category',
+        'Source',
+        'Extent',
+        'Unit',
+        'Property Type',
+        'FSI',
+        'ASP',
+        'Revenue',
+        'Transaction Type',
+        'Rate',
+        'Builder Share',
+        'Refundable',
+        'Non-Refundable',
+        'Landmark',
+        'Frontage',
+        'Road Width',
+        'SSPDE',
+        'Lead Status',
+        'Lead Stage',
+        'Remark',
+        'Yield %',
+        'Assigned To',
+        'Assigned User',
+        'Inquired By',
+        'L1 Qualification',
+        'Director SV Status',
+        'Registered Date',
+        'Last Updated',
+        // Competitor Analysis
+        'Competitor Developer Name',
+        'Competitor Project Name',
+        'Competitor Product Type',
+        'Competitor Location',
+        'Competitor Plot Size',
+        'Competitor Land Extent',
+        'Competitor Price Range',
+        'Competitor Approx Price',
+        'Competitor Approx Price/Cent',
+        'Competitor Total Units',
+        'Competitor Key Amenities',
+        'Competitor USP',
+        // Site Visit Checklist
+        'Check Land Location',
+        'Check Land Extent',
+        'Check Land Zone',
+        'Check Land Classification',
+        'Check Google Pin',
+        'Check Approach Road Width',
+        'Check Soil Type',
+        'Check Selling Price',
+        'Check Guideline Value',
+        'Check Location Selling Price',
+        'Check Marketing Price',
+        'Check Road Width',
+        'Check Total Saleable Area',
+        'Check Owner Name',
+        'Check Consultant Name',
+        'Check Notes',
+        'Check Projects',
+        'Check Google Location',
+        // Checkboxes
+        'EB Line',
+        'Quarry/Crusher',
+        'Govt Land Acquisition',
+        'Railway Track NOC',
+        'Bank Issues',
+        'Dumpyard/Quarry',
+        'Waterbody Nearby',
+        'Nearby HT Line',
+        'Temple Land',
+        'Future Govt Projects',
+        'Farm Land',
+        'Land Cleaning',
+        'Sub Division',
+        'Soil Test',
+        'Water List',
+        'FMB Sketch',
+        'Patta/Chitta'
+      ];
+ 
+      // Convert leads data to CSV rows with all fields
+      const csvRows = filteredReports.map(lead => {
+        // Handle area field - it might be an object with value and unit
+        let areaValue = '';
+        let areaValueOnly = '';
+        let areaUnitOnly = '';
+       
+        if (lead.area) {
+          if (typeof lead.area === 'object') {
+            areaValueOnly = lead.area.value || lead.areaValue || '';
+            areaUnitOnly = lead.area.unit || lead.areaUnit || '';
+            areaValue = areaValueOnly && areaUnitOnly ? `${areaValueOnly} ${areaUnitOnly}` : areaValueOnly || '';
+          } else {
+            areaValue = String(lead.area);
+          }
+        } else {
+          areaValueOnly = lead.areaValue || '';
+          areaUnitOnly = lead.areaUnit || '';
+          areaValue = areaValueOnly && areaUnitOnly ? `${areaValueOnly} ${areaUnitOnly}` : areaValueOnly || '';
+        }
+ 
+        // Handle assignedTo - might be an array or string
+        let assignedToRole = '';
+        let assignedToUser = '';
+        if (Array.isArray(lead.assignedTo) && lead.assignedTo.length > 0) {
+          assignedToRole = lead.assignedTo[0].role || '';
+          assignedToUser = lead.assignedTo[0].user_id || lead.assignedTo[0].userName || '';
+        } else if (typeof lead.assignedTo === 'string') {
+          assignedToRole = lead.assignedTo;
+        }
+ 
+        // Get competitor analysis data
+        const competitor = Array.isArray(lead.competitorAnalysis) && lead.competitorAnalysis.length > 0
+          ? lead.competitorAnalysis[0]
+          : {};
+ 
+        // Get checklist data
+        const checklist = Array.isArray(lead.checkListPage) && lead.checkListPage.length > 0
+          ? lead.checkListPage[0]
+          : {};
+ 
+        // Helper function to convert Yes/No to readable format
+        const formatYesNo = (value) => {
+          if (!value) return '';
+          return String(value).toLowerCase() === 'yes' ? 'Yes' : 'No';
+        };
+ 
+        return [
+          lead.lead_id || lead.id || '',
+          lead.leadType || lead.lead_type || '',
+          lead.mediatorName || lead.landName || '',
+          lead.contactNumber || '',
+          lead.location || '',
+          lead.zone || '',
+          areaValue,
+          areaValueOnly,
+          areaUnitOnly,
+          lead.landName || '',
+          lead.sourceCategory || '',
+          lead.source || '',
+          lead.extent || '',
+          lead.unit || '',
+          lead.propertyType || '',
+          lead.fsi || '',
+          lead.asp || '',
+          lead.revenue || '',
+          lead.transactionType || '',
+          lead.rate || '',
+          lead.builderShare || '',
+          lead.refundable || '',
+          lead.nonRefundable || '',
+          lead.landmark || '',
+          lead.frontage || '',
+          lead.roadWidth || '',
+          lead.sspde || '',
+          lead.lead_status || lead.leadStatus || '',
+          lead.lead_stage || '',
+          lead.remark || lead.comment || '',
+          lead.yield || (lead.yieldCalculation?.yieldPercentage ? (lead.yieldCalculation.yieldPercentage * 100).toFixed(2) : ''),
+          assignedToRole,
+          assignedToUser,
+          lead.inquiredBy || '',
+          lead.L1_Qualification || '',
+          lead.directorSVStatus || '',
+          lead.registeredDate || formatDateWithFallback(lead.created_at || lead.createdAt),
+          formatDateWithFallback(lead.updated_at || lead.updatedAt),
+          // Competitor Analysis
+          competitor.developerName || '',
+          competitor.projectName || '',
+          competitor.productType || '',
+          competitor.location || '',
+          competitor.plotUnitSize || '',
+          competitor.landExtent || '',
+          competitor.priceRange || '',
+          competitor.approxPrice || '',
+          competitor.approxPriceCent || '',
+          competitor.totalPlotsUnits || '',
+          Array.isArray(competitor.keyAmenities) ? competitor.keyAmenities.join('; ') : (competitor.keyAmenities || ''),
+          competitor.uspPositioning || '',
+          // Site Visit Checklist
+          checklist.landLocation || '',
+          checklist.landExtent || '',
+          checklist.landZone || '',
+          checklist.classificationOfLand || '',
+          checklist.googlePin || '',
+          checklist.approachRoadWidth || '',
+          checklist.soilType || '',
+          checklist.sellingPrice || '',
+          checklist.guidelineValue || '',
+          checklist.locationSellingPrice || '',
+          checklist.marketingPrice || '',
+          checklist.roadWidth || '',
+          checklist.totalSaleableArea || '',
+          checklist.ownerName || '',
+          checklist.consultantName || '',
+          checklist.notes || '',
+          checklist.projects || '',
+          checklist.googleLocation || '',
+          // Checkboxes
+          formatYesNo(checklist.ebLine),
+          formatYesNo(checklist.quarryCrusher),
+          formatYesNo(checklist.govtLandAcquisition),
+          formatYesNo(checklist.railwayTrackNoc),
+          formatYesNo(checklist.bankIssues),
+          formatYesNo(checklist.dumpyardQuarryCheck),
+          formatYesNo(checklist.waterbodyNearby),
+          formatYesNo(checklist.nearbyHtLine),
+          formatYesNo(checklist.templeLand),
+          formatYesNo(checklist.futureGovtProjects),
+          formatYesNo(checklist.farmLand),
+          formatYesNo(checklist.landCleaning),
+          formatYesNo(checklist.subDivision),
+          formatYesNo(checklist.soilTest),
+          formatYesNo(checklist.waterList),
+          checklist.fmbSketchPath ? 'Yes' : '',
+          checklist.pattaChittaPath ? 'Yes' : ''
+        ];
+      });
+ 
+      // Combine headers and rows
+      const csvContent = [
+        headers.join(','),
+        ...csvRows.map(row =>
+          row.map(cell => {
+            // Escape cells containing commas, quotes, or newlines
+            const cellStr = String(cell).replace(/"/g, '""');
+            return cellStr.includes(',') || cellStr.includes('"') || cellStr.includes('\n')
+              ? `"${cellStr}"`
+              : cellStr;
+          }).join(',')
+        )
+      ].join('\n');
+ 
+      // Create blob and download
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+     
+      link.setAttribute('href', url);
+      link.setAttribute('download', `leads_${new Date().toISOString().split('T')[0]}.csv`);
+      link.style.visibility = 'hidden';
+     
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+     
+      toast.success('CSV downloaded successfully', {
+        icon: <Download className="w-5 h-5 text-green-500" />,
+        duration: 2000
+      });
+    } catch (error) {
+      console.error('Failed to download CSV:', error);
+      toast.error('Failed to download CSV. Please try again.', {
+        icon: <AlertCircle className="w-5 h-5 text-red-500" />,
+        duration: 3000
+      });
+    }
   };
 
   const handleCreateFinalReportFromLead = (report) => {
@@ -332,6 +595,9 @@ const ReportPage = () => {
                   </div>
                 </div>
                 <div className="flex gap-2">
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap">From:</Label>
+
                   <Input
                     type="date"
                     value={dateFrom}
@@ -343,6 +609,10 @@ const ReportPage = () => {
                     placeholder="From date"
                     max={dateTo || new Date().toISOString().split('T')[0]}
                   />
+                  </div>
+                  <div className="flex items-center gap-2 w-full sm:w-auto">
+                                  <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap">To:</Label>
+
                   <Input
                     type="date"
                     value={dateTo}
@@ -355,6 +625,17 @@ const ReportPage = () => {
                     min={dateFrom}
                     max={new Date().toISOString().split('T')[0]}
                   />
+                   <Button
+                  variant="outline"
+                  onClick={handleDownloadCSV}
+                  disabled={filteredReports.length === 0}
+                  className="hover:bg-indigo-50 w-full sm:w-auto text-sm sm:text-base"
+                  title="Download leads as CSV"
+                >
+                  <Download className="h-4 w-4 mr-0 sm:mr-0" />
+                  {/* <span className="sm:inline hidden">Download</span>x */}
+                </Button>
+                  </div>
                   {/* Clear Filters Button */}
                   {(searchTerm || dateFrom || dateTo) && (
                     <Button

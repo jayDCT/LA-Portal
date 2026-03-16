@@ -124,9 +124,10 @@ const PurchasedLeads = () => {
   const filteredLeads = purchasedLeads.filter((lead) => {
     const searchLower = searchTerm.toLowerCase();
     const matchesSearch = searchTerm === "" ||
+    
       (lead.mediatorName && lead.mediatorName.toLowerCase().includes(searchLower)) ||
       (lead.contactNumber && lead.contactNumber.includes(searchTerm)) ||
-      (lead.lead_id && lead.lead_id.toLowerCase().includes(searchLower)) ||
+      (lead.lead_id?.toString().includes(searchTerm)) ||    
       (lead.location && lead.location.toLowerCase().includes(searchLower)) ||
       (lead.leadType && lead.leadType.toLowerCase().includes(searchLower));
  

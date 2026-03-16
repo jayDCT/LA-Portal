@@ -66,6 +66,9 @@ export function BasicInfoFields({
           ) : (
             <Input
               type="number"
+              max ={10}
+              min ={10}
+              pattern="[0-9]{10}"
               value={formData.contactNumber}
               onChange={(e) => handleChange("contactNumber", e.target.value)}
               className={errors.contactNumber ? "border-red-500 focus:border-red-500" : ""}
@@ -531,7 +534,7 @@ export function BasicInfoFields({
       </div>
 
       {/* Lead Stage */}
-      <div className="space-y-2">
+      {/* <div className="space-y-2">
         <Label className="text-gray-700 font-medium">Lead Stage <span className="text-red-500">*</span></Label>
         {!isFieldEditable('lead_stage') ? (
           <div className="p-2 bg-white border border-gray-300 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
@@ -543,7 +546,6 @@ export function BasicInfoFields({
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="bg-white z-50 shadow-lg">
-              {/* When current stage is Approved, only show Purchased option */}
               {formData.lead_stage === "Approved" ? (
                 <SelectItem value="Purchased">Purchased</SelectItem>
               ) : (
@@ -555,7 +557,6 @@ export function BasicInfoFields({
                           {stage.name}
                         </SelectItem>
                       ))}
-                      {/* Show Purchased option when current value is Purchased */}
                       {formData.lead_stage === "Purchased" && (
                         <SelectItem value="Purchased">Purchased</SelectItem>
                       )}
@@ -566,7 +567,48 @@ export function BasicInfoFields({
             </SelectContent>
           </Select>
         )}
-      </div>
+      </div> */}
+
+<div className="space-y-2">
+  <Label className="text-gray-700 font-medium">
+    Lead Stage <span className="text-red-500">*</span>
+  </Label>
+
+  {!isFieldEditable("lead_stage") ? (
+    <div className="p-2 bg-white border border-gray-300 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
+      {formData.lead_stage || "-"}
+    </div>
+  ) : (
+    <Select
+      value={formData.lead_stage || ""}
+      onValueChange={(value) => handleChange("lead_stage", value)}
+    >
+      <SelectTrigger className="bg-white border-gray-300" data-editable="true">
+        <SelectValue placeholder="Select Lead Stage" />
+      </SelectTrigger>
+
+      <SelectContent className="bg-white z-50 shadow-lg">
+
+        {/* If lead already approved, only allow Purchased */}
+        {formData.isApprovedLead ? (
+          <SelectItem value="Purchased">Purchased</SelectItem>
+        ) : (
+          <>
+            {masters?.stages?.map((stage) => (
+              <SelectItem
+                key={stage.id || stage.stage_id}
+                value={stage.name}
+              >
+                {stage.name}
+              </SelectItem>
+            ))}
+          </>
+        )}
+
+      </SelectContent>
+    </Select>
+  )}
+</div>
 
       {/* Inquired By - only show when Lead Stage is "Enquired" */}
       {formData.lead_stage === "Enquired" && (

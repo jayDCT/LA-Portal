@@ -31,7 +31,9 @@ export const navItems = [
   // { path: "/pages/owners", label: "Approval", icon: Users },
   { path: "/pages/mediators", label: "Mediators", icon: Handshake , page: "mediator"},
   { path: "/pages/masters", label: "Masters", icon: Settings , page: "masters"  },
+  { path: "/pages/reports", label: "Calculation", icon: BarChart3, page: "reports" },
   { path: "/pages/reports", label: "Reports", icon: BarChart3, page: "reports" },
+
 ]
 
 const documentsItems = [
@@ -47,7 +49,6 @@ function Sidebar() {
   const activeDocHash =
     location.pathname === "/pages/documents" ? location.hash || "#policies" : "";
   const isSuperAdmin = user?.role === 'superAdmin';
-console.log("isSuperAdmin",isSuperAdmin)
   // Fetch users on component mount
   useEffect(() => {
     fetchUsers();
@@ -83,7 +84,8 @@ console.log("isSuperAdmin",isSuperAdmin)
       </div>
       {isSuperAdmin == false ?  (
       <div className="flex-1 overflow-y-auto">
-        <div className="px-3 py-4">
+          
+        {/* <div className="px-3 py-4">
           <div className="px-3 text-[11px] font-semibold tracking-wider text-white/80">
             EMPLOYEE
           </div>
@@ -106,15 +108,17 @@ console.log("isSuperAdmin",isSuperAdmin)
               )}
             </div>
           </div>
-        </div>
+        </div> */}
       
-        <div className="border-t pt-4" style={{
+        <div className="border-t pt-2" style={{
     borderColor: `${theme}99`, // 60% opacity
   }}>
           <div className="px-3 text-[11px] font-semibold tracking-wider text-white/80">
             DOCUMENTS
           </div>
-          <div className="border-t pt-0.5 mt-2"  style={{
+
+
+          <div className="border-t pt-0.5 mt-1"  style={{
     borderColor: `${theme}99`, // 60% opacity
   }}>
             <div className="mt-2 space-y-1">
@@ -141,8 +145,18 @@ console.log("isSuperAdmin",isSuperAdmin)
               })}
             </div>
           </div>
+
+
+
         </div>
+        <div className="px-3 py-6 text-[11px] font-semibold tracking-wider text-white/80">
+            RECENT ACTIVE LEADS
+          </div>
       </div>) : null}
+       <div className="px-3 py-4">
+        
+         
+        </div>
       <div className="border-t border-indigo-600/60 p-3">
         <div className="rounded-lg bg-white/10 px-3 py-2 text-xs text-white/80">
           Land Lead Aggregation

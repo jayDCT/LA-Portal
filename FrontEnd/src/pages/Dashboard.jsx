@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useDashboard } from "../context/DashboardContext";
 import { locationsAPI } from "../services/api";
 import { getTheme } from "@/utils/authStorage";
-
+import { useNavigate } from "react-router-dom";
 import {
   Card,
   CardContent,
@@ -154,7 +154,7 @@ function StatusCard({ icon: Icon, label, value, tone }) {
 
 /* -------------------- WIDE CARD -------------------- */
 
-function WideMetricCard({ icon: Icon, label, value, tone = "default" }) {
+function WideMetricCard({ icon: Icon, label, value, tone = "default",onClick }) {
   const cardStyles = {
     default: "relative overflow-hidden rounded-2xl   bg-gradient-to-br from-white/90 to-white/50 hover:shadow-xl transition-all duration-300 hover:scale-105 before:absolute before:left-0 before:top-0 before:h-full before:w-1 before:bg-gray-500",
     success: "relative overflow-hidden rounded-2xl  bg-gradient-to-br from-emerald-50/90 to-green-50/90 hover:shadow-xl hover:shadow-emerald-500/20 transition-all duration-300 hover:scale-105 before:absolute before:left-0 before:top-0 before:h-full before:w-1 before:bg-emerald-500",
@@ -174,7 +174,7 @@ function WideMetricCard({ icon: Icon, label, value, tone = "default" }) {
   };
 
   return (
-    <div className={cardStyles[tone] || cardStyles.default}>
+    <div className={cardStyles[tone] || cardStyles.default} onClick={onClick}>
       <div className="p-6">
         <div className="flex items-center justify-between">
           <div>
@@ -210,7 +210,7 @@ function Dashboard() {
       location: selectedLocation.name !== "All Locations" ? selectedLocation.name : undefined
     });
   };
-
+const navigate = useNavigate()
   const [locations, setLocations] = useState([
     { label: "All Locations", value: "all" },
   ]);
@@ -559,9 +559,9 @@ function Dashboard() {
               </div>
             </div>
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-              <WideMetricCard icon={FileCheck2} label="Pending Leads" value={totals.pendingLeads} tone="warning" />
-              <WideMetricCard icon={Users} label="Approved Leads" value={totals.approvedLeads} tone="success" />
-              <WideMetricCard icon={FileCheck2} label="Purchased Leads" value={purchasedLeadsCount} tone="info" />
+              <WideMetricCard icon={FileCheck2} label="Pending Leads" value={totals.pendingLeads} tone="warning" onClick={()=>{navigate('/pages/leads')}} />
+              <WideMetricCard icon={Users} label="Approved Leads" value={totals.approvedLeads} tone="success" onClick={()=>{navigate('/pages/approvedleads')}} />
+              <WideMetricCard icon={FileCheck2} label="Purchased Leads" value={purchasedLeadsCount} tone="info"  onClick={()=>{navigate('/pages/purchasedleads')}}/>
             </div>
           </div>
 
@@ -620,9 +620,9 @@ function Dashboard() {
               </div>
             </div>
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-              <WideMetricCard icon={Phone} label="Total Calls" value={totalCallsCount} tone="purple" />
-              <WideMetricCard icon={Phone} label="Today's Calls" value={todayCallsCount} tone="info" />
-              <WideMetricCard icon={Phone} label="Yesterday's Calls" value={yesterdayCallsCount} tone="destructive" />
+              <WideMetricCard icon={Phone} label="Total Calls" value={totalCallsCount} tone="purple"  onClick={()=>{navigate('/pages/calls')}}/>
+              <WideMetricCard icon={Phone} label="Today's Calls" value={todayCallsCount} tone="info"  onClick={()=>{navigate('/pages/calls')}}/>
+              <WideMetricCard icon={Phone} label="Yesterday's Calls" value={yesterdayCallsCount} tone="destructive"  onClick={()=>{navigate('/pages/calls')}}/>
             </div>
           </div>
         </section>
