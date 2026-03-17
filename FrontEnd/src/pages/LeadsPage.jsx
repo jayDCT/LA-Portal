@@ -60,9 +60,11 @@ export default function LeadsPage() {
   // Simple delete modal state
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [leadToDelete, setLeadToDelete] = useState(null);
- 
+  const [selectedLeads, setSelectedLeads] = useState([]);
+  const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
   const { leads, loading, error, fetchLeads, createLead, updateLead, deleteLead, getLeadById } = useLeads()
- 
+  const [assignRole, setAssignRole] = useState("");
+  const [assignUser, setAssignUser] = useState("");
   const [currentStep, setCurrentStep] = useState(1)
   const [isFetchingLead, setIsFetchingLead] = useState(false)
  
@@ -322,11 +324,46 @@ export default function LeadsPage() {
     fetchLeads();
   };
  
+  const handleBulkAssign = async () => {
+    try {
+      const payload = {
+        assignedTo: assignRole,
+        assignToUser: assignUser,
+        leadIds: selectedLeads,
+      };
+  
+      await updateLeadBulk(payload); // create this API
+  
+      toast.success("Leads assigned successfully");
+  
+      setSelectedLeads([]);
+      setIsAssignModalOpen(false);
+      fetchLeads();
+    } catch (err) {
+      toast.error("Failed to assign leads");
+    }
+  };
   const handleDeleteLead = (lead) => {
     setLeadToDelete(lead);
     setDeleteModalOpen(true);
   };
  
+
+  const handleSelectAll = (checked) => {
+    if (checked) {
+      setSelectedLeads(paginatedLeads.map(l => l._id || l.id));
+    } else {
+      setSelectedLeads([]);
+    }
+  };
+  
+  const handleSelectOne = (id) => {
+    setSelectedLeads(prev =>
+      prev.includes(id)
+        ? prev.filter(item => item !== id)
+        : [...prev, id]
+    );
+  };
   const handleConfirmDelete = async () => {
     if (!leadToDelete) return;
  
@@ -899,9 +936,17 @@ export default function LeadsPage() {
                     Clear Dates
                   </Button>
                 )}
+                {selectedLeads.length > 0 && (
+  <Button
+    onClick={() => setIsAssignModalOpen(true)}
+    className="bg-green-600 text-white"
+  >
+    Assign ({selectedLeads.length})
+  </Button>
+)}
               </div>
  
-              <div className="overflow-x-auto">
+              {/* <div className="overflow-x-auto">
                 <Table className="w-full">
                   <TableHeader>
                     <TableRow className="border-b bg-gray-50">
@@ -980,7 +1025,150 @@ export default function LeadsPage() {
                     ))}
                   </TableBody>
                 </Table>
-              </div>
+              </div> */}
+
+<div className="overflow-x-auto">
+  <Table className="w-full">
+    <TableHeader>
+      <TableRow className="border-b bg-gray-50">
+
+        {/* ✅ CHECKBOX HEADER */}
+        <TableHead className="px-3 sm:px-6 py-3">
+          <input
+            type="checkbox"
+            checked={
+              paginatedLeads.length > 0 &&
+              selectedLeads.length === paginatedLeads.length
+            }
+            onChange={(e) => handleSelectAll(e.target.checked)}
+          />
+        </TableHead>
+
+        <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</TableHead>
+        <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</TableHead>
+        <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Phone</TableHead>
+        <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Location</TableHead>
+        <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Zone</TableHead>
+        <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</TableHead>
+        <TableHead className="px-3 sm:px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Lead Stage</TableHead>
+        <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Action</TableHead>
+
+      </TableRow>
+    </TableHeader>
+
+    <TableBody className="bg-white divide-y divide-gray-200">
+      {paginatedLeads.map((lead) => {
+        const id = lead._id || lead.id;
+
+        return (
+          <TableRow
+            key={id}
+            className={`hover:bg-gray-50 transition-colors ${
+              selectedLeads.includes(id) ? "bg-blue-50" : ""
+            }`}
+          >
+
+            {/* ✅ CHECKBOX CELL */}
+            <TableCell className="px-3 sm:px-6 py-4">
+              <input
+                type="checkbox"
+                checked={selectedLeads.includes(id)}
+                onChange={() => handleSelectOne(id)}
+              />
+            </TableCell>
+
+            <TableCell className="px-3 sm:px-6 py-4 text-sm text-gray-900">
+              {lead.lead_id || lead.id || "—"}
+            </TableCell>
+
+            <TableCell className="px-3 sm:px-6 py-4 text-sm text-gray-900">
+              {lead.name}
+            </TableCell>
+
+            <TableCell className="px-3 sm:px-6 py-4 text-sm text-gray-600">
+              {lead.phone}
+            </TableCell>
+
+            <TableCell className="px-3 sm:px-6 py-4 text-sm text-gray-600">
+              {lead.location || "—"}
+            </TableCell>
+
+            <TableCell className="px-3 sm:px-6 py-4 text-sm text-gray-600">
+              {lead.zone || "—"}
+            </TableCell>
+
+            <TableCell className="px-3 sm:px-6 py-4 text-sm text-gray-600">
+              {lead.date
+                ? format(new Date(lead.date), "MMM dd, yyyy")
+                : "—"}
+            </TableCell>
+
+            <TableCell className="px-3 sm:px-6 py-4 text-center text-sm">
+              <span
+                className={`inline-flex px-2 sm:px-3 py-1 rounded-full text-xs font-medium ${
+                  String(lead.lead_stage) == "Enquired"
+                    ? "bg-blue-100 text-blue-700"
+                    : String(lead.lead_stage) == "Lead allocated"
+                    ? "bg-purple-100 text-purple-700"
+                    : String(lead.lead_stage) == "First called"
+                    ? "bg-green-100 text-green-700"
+                    : String(lead.lead_stage) == "Site visit"
+                    ? "bg-emerald-100 text-emerald-700"
+                    : String(lead.lead_stage) == "Lost"
+                    ? "bg-red-100 text-red-700"
+                    : String(lead.lead_stage) == "Hold"
+                    ? "bg-amber-100 text-amber-700"
+                    : String(lead.lead_stage) == "Pending"
+                    ? "bg-orange-100 text-orange-700"
+                    : "bg-gray-100 text-gray-700"
+                }`}
+              >
+                {lead.lead_stage || "—"}
+              </span>
+            </TableCell>
+
+            <TableCell className="px-3 sm:px-6 py-4 text-sm">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                    <MoreVertical className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+
+                <DropdownMenuContent align="end" className="bg-white border shadow-lg">
+                  <DropdownMenuItem
+                    onClick={() => handleView(lead)}
+                    disabled={isFetchingLead}
+                  >
+                    <Eye className="h-4 w-4 mr-2" />
+                    View
+                  </DropdownMenuItem>
+
+                  <DropdownMenuItem
+                    onClick={() => handleEdit(lead)}
+                    disabled={isFetchingLead}
+                  >
+                    <Edit className="h-4 w-4 mr-2" />
+                    Edit
+                  </DropdownMenuItem>
+
+                  <DropdownMenuItem
+                    onClick={() => handleDeleteLead(lead)}
+                    className="text-red-600 hover:bg-red-50"
+                  >
+                    <Trash2 className="h-4 w-4 mr-2" />
+                    Delete
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </TableCell>
+
+          </TableRow>
+        );
+      })}
+    </TableBody>
+  </Table>
+</div>
  
               {/* {loading && <div className="text-center py-12 text-gray-500"><p>Loading leads...</p></div>} */}
               {error && <div className="text-center py-12 text-red-500"><p>Error: {error}</p></div>}
@@ -1053,6 +1241,66 @@ export default function LeadsPage() {
           </div>
         </div>
       )}
+
+{isAssignModalOpen && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+    <div className="bg-white p-6 rounded-lg w-full max-w-md">
+      <h2 className="text-lg font-semibold mb-4">Assign Leads</h2>
+
+      {/* ROLE FIELD */}
+      <div className="mb-4">
+        <Label>Assigned To (Role)</Label>
+        <Select
+          value={assignRole}
+          onValueChange={(v) => setAssignRole(v)}
+        >
+          <SelectTrigger>
+            <SelectValue placeholder="Select Role" />
+          </SelectTrigger>
+          {/* <SelectContent>
+            {getFilteredStaticRoles().map((role) => (
+              <SelectItem key={role} value={role}>
+                {role}
+              </SelectItem>
+            ))}
+          </SelectContent> */}
+        </Select>
+      </div>
+
+      {/* USER FIELD */}
+      <div className="mb-4">
+        <Label>Assign To (User)</Label>
+        <Select
+          value={assignUser}
+          onValueChange={(v) => setAssignUser(v)}
+        >
+          <SelectTrigger>
+            <SelectValue placeholder="Select User" />
+          </SelectTrigger>
+          <SelectContent>
+            {/* {users
+              .filter(u => u.role === assignRole)
+              .map((user) => (
+                <SelectItem key={user._id} value={user._id}>
+                  {user.name}
+                </SelectItem>
+              ))} */}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="flex justify-end gap-2 mt-4">
+        <Button onClick={() => setIsAssignModalOpen(false)} variant="outline">
+          Cancel
+        </Button>
+
+        <Button  style={{backgroundColor:theme}} onClick={handleBulkAssign}>
+          Assign
+        </Button>
+      </div>
+    </div>
+  </div>
+)}
     </div>
   );
 }
