@@ -259,42 +259,6 @@ exports.createLead = async (req, res) => {
 
       : [];// documents uploaded to s3
 
-    const formattedCompetitorAnalysis = Array.isArray(competitorAnalysis)
-
-      ? competitorAnalysis.map(comp => ({
-
-        developerName: comp.developerName || '',
-
-        projectName: comp.projectName || '',
-
-        productType: comp.productType || '',
-
-        location: comp.location || '',
-
-        plotUnitSize: comp.plotUnitSize || '',
-
-        landExtent: comp.landExtent || '',
-
-        priceRange: comp.priceRange || '',
-
-        approxPrice: comp.approxPrice || '',
-
-        approxPriceCent: comp.approxPriceCent || '',
-
-        totalPlotsUnits: comp.totalPlotsUnits || '',
-
-        keyAmenities: Array.isArray(comp.keyAmenities) ? comp.keyAmenities : [],
-
-        uspPositioning: comp.uspPositioning || '',
-
-        timestamp: new Date()
-
-      }))
-
-      : [];
-
-
-
     // Build yield input from leadData (support nested objects and form-data JSON strings)
     const parseField = (v) => {
       if (v == null) return undefined;
@@ -311,6 +275,50 @@ exports.createLead = async (req, res) => {
       }
       return v;
     };
+
+    // Handle competitorAnalysis objects (competitorAnalysis1, competitorAnalysis2, etc.) or array
+    let formattedCompetitorAnalysis = [];
+    
+    console.log('=== COMPETITOR ANALYSIS DEBUG ===');
+    console.log('leadData keys:', Object.keys(leadData));
+    console.log('competitorAnalysis from leadData:', leadData.competitorAnalysis);
+    console.log('competitorAnalysis type:', typeof leadData.competitorAnalysis);
+    console.log('Is array:', Array.isArray(leadData.competitorAnalysis));
+    
+    // First check for multiple competitor analysis objects (competitorAnalysis1, competitorAnalysis2, etc.)
+    Object.keys(leadData).forEach(key => {
+      if (key.startsWith('competitorAnalysis') && key !== 'competitorAnalysis') {
+        console.log(`Found ${key}:`, leadData[key]);
+        const analysis = parseField(leadData[key]);
+        if (analysis && typeof analysis === 'object') {
+          formattedCompetitorAnalysis.push({
+            ...analysis,
+            timestamp: new Date()
+          });
+        }
+      }
+    });
+
+    // If no numbered objects found, check for competitorAnalysis array
+    if (formattedCompetitorAnalysis.length === 0) {
+      if (Array.isArray(competitorAnalysis)) {
+        console.log('Processing competitorAnalysis array:', competitorAnalysis);
+        formattedCompetitorAnalysis = competitorAnalysis.map(comp => ({
+          ...comp,
+          timestamp: new Date()
+        }));
+      } else if (competitorAnalysis && typeof competitorAnalysis === 'object') {
+        // Handle single competitorAnalysis object
+        console.log('Processing single competitorAnalysis object:', competitorAnalysis);
+        formattedCompetitorAnalysis = [{
+          ...competitorAnalysis,
+          timestamp: new Date()
+        }];
+      }
+    }
+    
+    console.log('Final formattedCompetitorAnalysis:', formattedCompetitorAnalysis);
+    console.log('=== END COMPETITOR ANALYSIS DEBUG ===');
     const parsedSiteArea = parseField(leadData.siteArea);
     const yieldInput = {
       area: parseField(leadData.area) || parsedSiteArea || {
