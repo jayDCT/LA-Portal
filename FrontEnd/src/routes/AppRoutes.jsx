@@ -6,6 +6,7 @@ import Users from "@/pages/Users";
 import AdminPage from "@/pages/superAdminPages/AdminPage";
 import LeadsPage from "@/pages/LeadsPage";
 import ReportPage from "@/pages/ReportPage";
+import LeadHistoryPage from "@/pages/LeadHistoryPage";
 import FinalReportPage from "@/pages/FinalReportPage";
 import Documents from "@/pages/Documents";
 import Mediators from "@/pages/Mediators";
@@ -165,6 +166,7 @@ function AppRoutes() {
               </ProtectedRoute>
             } />
             <Route path="reports" element={<ReportPage />} />
+            <Route path="lead-history/:leadId" element={<LeadHistoryPage />} />
             <Route path="final-report/" element={
               <ProtectedRoute requiredPermission={PERMISSIONS.PAGE_REPORTS}>
                 <FinalReportPage />

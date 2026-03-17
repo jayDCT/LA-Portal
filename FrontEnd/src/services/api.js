@@ -386,6 +386,29 @@ export const leadsAPI = {
     // We want to return the data array
     return response.data || [];
   },
+
+  // Get all leads with history
+  getHistory: async (userId = null, userRole = null, adminId = null, location = null) => {
+    const params = new URLSearchParams();
+    if (userId) params.append('user_id', userId);
+    if (location) params.append('location', location);
+    if ((userRole === 'admin' || (userRole !== 'admin' && userRole !== 'super_admin')) && adminId) params.append('admin_id', adminId);
+    
+    const queryString = params.toString();
+    const endpoint = `/leads/history${queryString ? `?${queryString}` : ''}`;
+    const response = await apiRequest(endpoint);
+    // The API returns { count: number, data: [...] }
+    // We want to return the data array
+    return response.data || [];
+  },
+
+  // Get lead history by ID
+  getHistoryById: async (leadId) => {
+    const response = await apiRequest(`/leads/history/${leadId}`);
+    // The API returns { data: {...} }
+    // We want to return the data object
+    return response.data || response;
+  },
 };
  
 // Users API

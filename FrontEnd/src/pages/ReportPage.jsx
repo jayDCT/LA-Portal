@@ -464,6 +464,11 @@ const ReportPage = () => {
     navigate(`/pages/final-report?leadId=${report._id}&leadNumber=${report.lead_id}`);
   };
 
+  const handleViewHistory = (report) => {
+    // Navigate to lead history page
+    navigate(`/pages/lead-history/${report._id}?leadNumber=${report.lead_id}`);
+  };
+
   const handleCreateFinalReport = () => {
     navigate('/pages/final-report');
   };
@@ -706,48 +711,15 @@ const ReportPage = () => {
                         {report.created_at ? format(new Date(report.created_at), 'MMM dd, yyyy') : '-'}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                              <MoreVertical className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="bg-white border shadow-lg">
-                            {report.finalReport ? (
-                              <>
-                                <DropdownMenuItem
-                                  onClick={() => handleViewReport(report)}
-                                  className="cursor-pointer"
-                                >
-                                  <Eye className="h-4 w-4 mr-2" />
-                                  View
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  onClick={() => handleEditReport(report)}
-                                  className="cursor-pointer"
-                                >
-                                  <Edit className="h-4 w-4 mr-2" />
-                                  Edit
-                                </DropdownMenuItem>
-                              </>
-                            ) : (
-                              <DropdownMenuItem
-                                onClick={() => handleCreateFinalReportFromLead(report)}
-                                className="cursor-pointer"
-                              >
-                                <Edit className="h-4 w-4 mr-2" />
-                                Create
-                              </DropdownMenuItem>
-                            )}
-                            {/* <DropdownMenuItem
-                              onClick={() => handleDeleteReport(report)}
-                              className="cursor-pointer text-red-600 hover:bg-red-50"
-                            >
-                              <Trash2 className="h-4 w-4 mr-2" />
-                              Delete
-                            </DropdownMenuItem> */}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleViewHistory(report)}
+                          className="h-8 w-8 p-0 hover:bg-blue-50 hover:text-blue-600"
+                          title="View Lead History"
+                        >
+                          <Eye className="h-4 w-4" />
+                        </Button>
                       </td>
                     </tr>
                   ))}

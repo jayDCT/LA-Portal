@@ -1072,6 +1072,119 @@ exports.deleteLead = async (req, res) => {
 
 
 
+exports.getLeadHistoryById = async (req, res) => {
+
+  try {
+
+    const { leadId } = req.params;
+
+    if (!leadId) {
+      return res.status(400).json({
+        message: "Lead ID is required"
+      });
+    }
+
+    // Find the lead by ID
+    const lead = await Lead.findById(leadId);
+
+    if (!lead) {
+      return res.status(404).json({
+        message: "Lead not found"
+      });
+    }
+
+    // Get the lead history
+    const leadHistory = await LeadHistory.find({ leadId: lead._id })
+      .sort({ createdAt: -1 })
+      .populate('createdBy', 'name email');
+
+    // Return lead with history
+    const leadWithHistory = {
+      ...lead.toObject(),
+      history: leadHistory
+    };
+
+    return res.status(200).json({
+      data: leadWithHistory
+    });
+
+  } catch (error) {
+
+    return res.status(500).json({
+      message: "Could not load lead history. Please try again.",
+      error: error.message
+    });
+
+  }
+
+};
+
+exports.getLeadHistory = async (req, res) => {
+
+  try {
+
+    const { location, userId, admin_id } = req.query;
+
+    let query = {};
+
+    if (location) {
+
+      query.location = { $regex: new RegExp(`^${location}$`, 'i') };
+
+    }
+
+    // Filter by admin_id if provided in query parameters
+    if (admin_id) {
+      // cast to ObjectId for reliability
+      try {
+        query.admin_id = ObjectId(admin_id);
+      } catch {
+        query.admin_id = admin_id;
+      }
+    }
+
+    if (userId) {
+
+      // Query for leads assigned to user directly from leads table
+
+      query.assignedTo = { $elemMatch: { user_id: userId } };
+
+    }
+
+    // Get all leads matching the query
+    const leads = await Lead.find(query)
+      .sort({ created_at: -1 });
+
+    // For each lead, get its history from LeadHistory collection
+    const leadsWithHistory = await Promise.all(
+      leads.map(async (lead) => {
+        const leadHistory = await LeadHistory.find({ leadId: lead._id })
+          .sort({ createdAt: -1 })
+          .populate('createdBy', 'name email');
+        
+        return {
+          ...lead.toObject(),
+          history: leadHistory
+        };
+      })
+    );
+
+    return res.status(200).json({
+      count: leadsWithHistory.length,
+      data: leadsWithHistory
+    });
+
+  } catch (error) {
+
+    return res.status(500).json({
+      message: "Could not load lead history. Please try again.",
+      error: error.message
+    });
+
+  }
+
+};
+
 exports.getAllLeads = async (req, res) => {
 
   try {
@@ -1126,7 +1239,6 @@ exports.getAllLeads = async (req, res) => {
 
     return res.status(500).json({
       message: "Could not load leads. Please try again.",
-
       error: error.message
     });
 

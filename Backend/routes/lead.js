@@ -16,6 +16,8 @@ router.put("/update/:leadId",verifyToken, upload.fields([
 router.delete("/delete/:leadId", verifyToken, leadController.deleteLead);
 router.get("/pending", verifyToken, leadController.getPendingLeads);
 router.get("/all", verifyToken, leadController.getAllLeads);
+router.get("/history", verifyToken, leadController.getLeadHistory);
+router.get("/history/:leadId", verifyToken, leadController.getLeadHistoryById);
 router.get("/approved", verifyToken, leadController.getApprovedLeads);
 router.get("/purchased", verifyToken, leadController.getPurchasedLeads);
 router.get("/:leadId", verifyToken, leadController.getLeadById);
