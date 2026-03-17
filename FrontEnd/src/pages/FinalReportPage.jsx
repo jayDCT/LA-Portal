@@ -150,7 +150,8 @@ const FinalReportPage = () => {
   };
   const loadReportData = async () => {
     try {
-      const response = await fetch(`http://localhost:5000/api/leads/${id}`, {
+      const response = await fetch(`http://13.201.132.94
+ :5000/api/leads/${id}`, {
         headers: {
           'Authorization': `Bearer ${sessionStorage.getItem('token')}`
         }
@@ -357,7 +358,8 @@ const FinalReportPage = () => {
 
       if (id) {
         // Update existing lead
-        const response = await fetch(`http://localhost:5000/api/leads/update/${id}`, {
+        const response = await fetch(`http://13.201.132.94
+ :5000/api/leads/update/${id}`, {
           method: 'PUT',
           headers: {
             'Authorization': `Bearer ${sessionStorage.getItem('token')}`,
@@ -384,7 +386,8 @@ const FinalReportPage = () => {
           return;
         }
         
-        const response = await fetch(`http://localhost:5000/api/leads/update/${formData.leadId}`, {
+        const response = await fetch(`http://13.201.132.94
+ :5000/api/leads/update/${formData.leadId}`, {
           method: 'PUT',
           headers: {
             'Authorization': `Bearer ${sessionStorage.getItem('token')}`,

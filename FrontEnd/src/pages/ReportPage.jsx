@@ -127,7 +127,8 @@ const ReportPage = () => {
       };
 
       // Update the lead
-      await fetch(`http://localhost:5000/api/leads/${selectedReport._id}`, {
+      await fetch(`http://13.201.132.94
+ :5000/api/leads/${selectedReport._id}`, {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${sessionStorage.getItem('token')}`,
@@ -162,7 +163,8 @@ const ReportPage = () => {
     
     try {
       // Use the same delete API as LeadsPage
-      await fetch(`http://localhost:5000/api/leads/${reportToDelete._id}`, {
+      await fetch(`http://13.201.132.94
+ :5000/api/leads/${reportToDelete._id}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${sessionStorage.getItem('token')}`,
