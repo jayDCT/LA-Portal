@@ -61,7 +61,7 @@ const CalculationPage = () => {
       const adminId = isAdminUser ? adminIdFromStorage : null;
 
       // Use existing leads API with optional adminId
-      const response = await leadsAPI.getAll(null, userRoleStr, adminId);
+      const response = await leadsAPI.getAllLeads(null, userRoleStr, adminId);
       const data = response;
 
       // Display all leads (not filtering for finalReport)

@@ -265,6 +265,25 @@ export const leadsAPI = {
     return response.data || [];
   },
  
+  // Get all leads
+  getAllLeads: async (userId = null, userRole = null, adminId = null, location = null) => {
+    const params = new URLSearchParams();
+    
+    if (userId) params.append('user_id', userId);
+    if (location) params.append('location', location);
+    if ((userRole === 'admin' || (userRole !== 'admin' && userRole !== 'super_admin')) && adminId) {
+      params.append('admin_id', adminId);
+    }
+    
+    const queryString = params.toString();
+    const endpoint = `/leads/all${queryString ? `?${queryString}` : ''}`;
+    const response = await apiRequest(endpoint);
+    
+    // The API returns { count: number, data: [...] }
+    // We want to return the data array
+    return response.data || [];
+  },
+
   // Get lead by ID
   getById: async (id) => {
     const response = await apiRequest(`/leads/${id}`);
