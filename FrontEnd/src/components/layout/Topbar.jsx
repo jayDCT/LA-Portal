@@ -30,6 +30,9 @@ const pageTitles = {
   "/pages/documents": "Documents",
   "/pages/profile": "Profile",
   "/pages/calls": "Calls",
+  "/pages/calculation": "Calculation",
+  "/pages/reports": "Reports",
+
 };
 
 

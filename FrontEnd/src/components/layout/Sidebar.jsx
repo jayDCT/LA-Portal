@@ -31,7 +31,7 @@ export const navItems = [
   // { path: "/pages/owners", label: "Approval", icon: Users },
   { path: "/pages/mediators", label: "Mediators", icon: Handshake , page: "mediator"},
   { path: "/pages/masters", label: "Masters", icon: Settings , page: "masters"  },
-  { path: "/pages/reports", label: "Calculation", icon: BarChart3, page: "reports" },
+  { path: "/pages/calculation", label: "Calculation", icon: BarChart3, page: "calculation" },
   { path: "/pages/reports", label: "Reports", icon: BarChart3, page: "reports" },
 
 ]

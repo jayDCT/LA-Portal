@@ -36,6 +36,7 @@ const Owners = () => (
 );
 import Masters from "@/pages/Masters";
 import Profile from "@/pages/Profile";
+import CalculationPage from "@/pages/Calculation";
 
 // Simple redirect component
 const DashboardRedirect = () => {
@@ -156,6 +157,11 @@ function AppRoutes() {
             <Route path="calls" element={
               <ProtectedRoute requiredPermission={PERMISSIONS.PAGE_CALLS}>
                 <Calls />
+              </ProtectedRoute>
+            } />
+             <Route path="calculation" element={
+              <ProtectedRoute requiredPermission={PERMISSIONS.PAGE_CALCULATION}>
+                <CalculationPage />
               </ProtectedRoute>
             } />
             <Route path="reports" element={<ReportPage />} />
