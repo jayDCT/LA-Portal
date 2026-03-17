@@ -1,6 +1,6 @@
 import { getToken, clearAllAuthData } from '../utils/authStorage';
 
-const API_BASE_URL = 'http://13.201.132.94:5000/api';
+const API_BASE_URL = 'http://localhost:5000/api';
 // const API_BASE_URL = 'http://13.201.132.94:5000/api';
 const REQUEST_TIMEOUT = 30000; // 30 seconds
 const MAX_RETRIES = 2;
@@ -249,7 +249,6 @@ export const mediatorsAPI = {
 // Leads API
 export const leadsAPI = {
   getAll: async (userId = null, userRole = null, adminId = null) => {
-    console.log("newwwwwwww", userId, userRole, adminId);
 
     const params = new URLSearchParams();
 
@@ -289,17 +288,13 @@ export const leadsAPI = {
     const formData = new FormData();
     formData.append('data', JSON.stringify(leadData));
 
-    if (files.fmb_sketch) {
-      console.log('Adding FMB sketch to FormData:', files.fmb_sketch.name);
-      formData.append('fmb_sketch', files.fmb_sketch);
+    if (files.fmb_sketch) {      formData.append('fmb_sketch', files.fmb_sketch);
     }
     if (files.patta_chitta) {
-      console.log('Adding Patta/Chitta to FormData:', files.patta_chitta.name);
       formData.append('patta_chitta', files.patta_chitta);
     }
 
     // Debug: Log FormData contents
-    console.log('FormData contents being sent:');
     for (let [key, value] of formData.entries()) {
       if (value instanceof File) {
         console.log(`${key}:`, value.name, value.size, value.type);
@@ -325,16 +320,13 @@ export const leadsAPI = {
 
       // Add file uploads if present
       if (files.fmb_sketch) {
-        console.log('Adding FMB sketch to FormData (UPDATE):', files.fmb_sketch.name);
         formData.append('fmb_sketch', files.fmb_sketch);
       }
       if (files.patta_chitta) {
-        console.log('Adding Patta/Chitta to FormData (UPDATE):', files.patta_chitta.name);
         formData.append('patta_chitta', files.patta_chitta);
       }
 
       // Debug: Log FormData contents for update
-      console.log('FormData contents being sent (UPDATE):');
       for (let [key, value] of formData.entries()) {
         if (value instanceof File) {
           console.log(`${key}:`, value.name, value.size, value.type);

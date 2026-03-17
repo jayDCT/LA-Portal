@@ -20,6 +20,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { format } from "date-fns";
 import {
   Plus,
   RefreshCw,
@@ -659,10 +660,12 @@ export default function LeadsPage() {
  
   // Filter and paginate leads
   const filteredLeads = normalizedLeads.filter((lead) => {
+    console.log('lead :>> ', lead);
     const matchesSearch = !searchTerm ||
       lead.mediatorName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       lead.landName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       lead.contactNumber?.includes(searchTerm) ||
+      lead.lead_id?.toString().includes(searchTerm) ||
       lead.location?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       lead.zone?.toLowerCase().includes(searchTerm.toLowerCase());
  
@@ -907,7 +910,9 @@ export default function LeadsPage() {
                       <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</TableHead>
                       <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</TableHead>
                       <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Zone</TableHead>
-                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Property</TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Date
+                      </TableHead>
                       <TableHead className="px-3 sm:px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Lead Stage</TableHead>
                       <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</TableHead>
                     </TableRow>
@@ -920,16 +925,18 @@ export default function LeadsPage() {
                         <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.phone}</TableCell>
                         <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.location || "—"}</TableCell>
                         <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.zone || "—"}</TableCell>
-                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.property}</TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                            {lead.date ? format(new Date(lead.date), 'MMM dd, yyyy') : "—"}
+                          </TableCell>
                         <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-center">
                           <span className={`inline-flex px-2 sm:px-3 py-1 rounded-full text-xs font-medium ${
                             String(lead.lead_stage) == "Enquired" ? "bg-blue-100 text-blue-700" :
                             String(lead.lead_stage) == "Lead allocated" ? "bg-purple-100 text-purple-700" :
                             String(lead.lead_stage) == "First called" ? "bg-green-100 text-green-700" :
                             String(lead.lead_stage) == "Site visit" ? "bg-emerald-100 text-emerald-700" :
-                            String(lead.lead_stage) == "lost" ? "bg-red-100 text-red-700" :
-                            String(lead.lead_stage) == "hold" ? "bg-amber-100 text-amber-700" :
-                            String(lead.lead_stage) == "pending" ? "bg-orange-100 text-orange-700" :
+                            String(lead.lead_stage) == "Lost" ? "bg-red-100 text-red-700" :
+                            String(lead.lead_stage) == "Hold" ? "bg-amber-100 text-amber-700" :
+                            String(lead.lead_stage) == "Pending" ? "bg-orange-100 text-orange-700" :
                             "bg-gray-100 text-gray-700"
                           }`}>
                             {lead.lead_stage || "—"}

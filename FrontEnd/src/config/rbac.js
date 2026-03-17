@@ -10,6 +10,7 @@ export const PERMISSIONS = {
   PAGE_OWNERS: 'page:owners',
   PAGE_MEDIATORS: 'page:mediators',
   PAGE_CALLS:'page:calls',
+  PAGE_CALCULATION:'page:calculation',
   PAGE_ADMINS: 'page:admins',
   // Action permissions
   LEAD_CREATE: 'lead:create',
@@ -276,6 +277,7 @@ export const ROLE_PERMISSIONS = {
     PERMISSIONS.PAGE_DOCUMENTS,
     PERMISSIONS.PAGE_MASTERS,
     PERMISSIONS.PAGE_REPORTS,
+    PERMISSIONS.PAGE_CALCULATION,
     PERMISSIONS.PAGE_OWNERS,
     PERMISSIONS.PAGE_MEDIATORS,
     PERMISSIONS.PAGE_CALLS,

@@ -125,8 +125,8 @@ export function NotesAndCallsCard({
                 <div>
                   <Input
                     type="date"
-                    // value={formData.callDate || ""}
-                      value= {""}
+                    value={formData.callDate || ""}
+                      // value= {""}
                     onChange={(e) => {
                       const selectedDate = e.target.value;
                       // Clear time if date is today and time is in future
@@ -175,8 +175,8 @@ export function NotesAndCallsCard({
                 <div className={`flex gap-2 ${!formData.callDate ? "opacity-50" : ""}`}>
                   {/* Hours Dropdown */}
                   <Select
-                    // value={timeComponents.hours}
-                    value= {""}
+                    value={timeComponents.hours}
+                    // value= {""}
                     onValueChange={(value) => handleTimeChange("hours", value)}
                     disabled={!formData.callDate}
                   >
@@ -205,8 +205,8 @@ export function NotesAndCallsCard({
                   
                   {/* Minutes Dropdown */}
                   <Select
-                    // value={timeComponents.minutes}
-                      value= {""}
+                    value={timeComponents.minutes}
+                      // value= {""}
                     onValueChange={(value) => handleTimeChange("minutes", value)}
                     disabled={!formData.callDate}
                   >
@@ -232,8 +232,8 @@ export function NotesAndCallsCard({
                   
                   {/* AM/PM Dropdown */}
                   <Select
-                    value= {""}
-                    // value={timeComponents.ampm}
+                    // value= {""}
+                    value={timeComponents.ampm}
                     onValueChange={(value) => handleTimeChange("ampm", value)}
                     disabled={!formData.callDate}
                   >
@@ -275,8 +275,7 @@ export function NotesAndCallsCard({
             ) : (
               <Input
                 type="text"
-                value= {""}
-                // value={formData.callNotes || ""}
+                value={formData.callNotes || ""}
                 onChange={(e) => handleCallChange("note", e.target.value)}
                 placeholder="Enter call notes..."
                 className="bg-gray-50/50"
@@ -293,8 +292,7 @@ export function NotesAndCallsCard({
             </div>
           ) : (
             <Textarea
-              // value={formData.remark}
-               value= {""}
+              value={formData.remark || ""}
               onChange={(e) => handleChange("remark", e.target.value)}
               rows={4}
               placeholder="Add any additional context here..."

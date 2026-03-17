@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react"
 export function useLeadForm(data, calls, viewMode, editableFields, validateLeadForm) {
   const [formData, setFormData] = useState({
     leadType: "mediator",
+    isApprovedLead: false,
     contactNumber: "",
     mediatorName: "",
     mediatorId: "",
@@ -128,6 +129,7 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
   })
 
   const [originalData, setOriginalData] = useState(null)
+  const [originalLeadStage, setOriginalLeadStage] = useState("")
   const [errors, setErrors] = useState({})
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -138,6 +140,7 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
     if (!data) {
       setFormData({
         leadType: "mediator",
+        isApprovedLead: false,
         contactNumber: "",
         mediatorName: "",
         mediatorId: "",
@@ -261,6 +264,7 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
         highwayNearBoundary: "",
       })
       setOriginalData(null)
+      setOriginalLeadStage("")
       setHasUnsavedChanges(false)
     }
   }, [data])
@@ -747,16 +751,40 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
 
     setFormData((prev) => ({ ...prev, ...hydratedData }))
     setOriginalData(JSON.parse(JSON.stringify(hydratedData)))
+    setOriginalLeadStage(data.lead_stage || "Enquired")
 
     setIsHydrating(false); // End hydration
 
   }, [data?._id, calls?.length, calls?.[0]?._id, calls?.[0]?.updatedAt])
+
+  // Keep Lead Stage restriction in the hook:
+  // If backend was Approved OR Purchased → allow Purchased only (even after reopening).
+  useEffect(() => {
+    // Avoid forcing values while hydrating/switching leads
+    if (isHydrating) return
+
+    // Only enforce this rule for existing leads (edit mode)
+    if (!data) return
+
+    const locked = originalLeadStage === "Approved" || originalLeadStage === "Purchased"
+
+    // expose the lock to UI via existing flag
+    if (formData.isApprovedLead !== locked) {
+      setFormData((prev) => ({ ...prev, isApprovedLead: locked }))
+    }
+
+    // If locked, force the current value to Purchased to avoid showing other stages
+    if (locked && formData.lead_stage !== "Purchased") {
+      setFormData((prev) => ({ ...prev, lead_stage: "Purchased", isApprovedLead: true }))
+    }
+  }, [data, isHydrating, originalLeadStage, formData.lead_stage, formData.isApprovedLead])
 
   return {
     formData,
     setFormData,
     originalData,
     setOriginalData,
+    originalLeadStage,
     errors,
     setErrors,
     hasUnsavedChanges,

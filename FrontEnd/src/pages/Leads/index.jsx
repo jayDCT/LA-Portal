@@ -597,6 +597,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
               <Button
                 size="lg"
                 onClick={handleSubmit}
+                style={{background:theme}}
                 className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 shadow-lg"
                 disabled={formLoading.submit}
               >
