@@ -13,6 +13,7 @@ import {
   ChevronLeft,
 
 } from "lucide-react";
+import { getTheme } from "../utils/authStorage";
 const FinalReportPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -20,7 +21,7 @@ const FinalReportPage = () => {
   
   // Check if we're in view mode (no edit parameter and has an ID)
   const isViewMode = !window.location.pathname.includes('/edit') && id;
-
+const theme = getTheme();
   const [formData, setFormData] = useState({
     leadId: '',
     mediatorName: '',
@@ -681,10 +682,10 @@ const FinalReportPage = () => {
     <ChevronLeft className="h-5 w-5 text-slate-700" />
   </Button>
 
-  <h1 className="text-xl sm:text-2xl font-semibold text-indigo-700">
+  <h1 className="text-xl sm:text-2xl font-semibold" style={{color:theme}}>
     {id 
-      ? (isViewMode ? "View Report" : "Edit Report") 
-      : "Create Report"}
+      ? (isViewMode ? "View Calculation" : "Edit Calculation") 
+      : "Create Calculation"}
   </h1>
 </div>
 
@@ -1204,74 +1205,13 @@ const FinalReportPage = () => {
         )}
 
         <form onSubmit={handleSave}>
-          {/* Lead Selection Card - Only show in create mode */}
-          {/* {!id && (
-            <Card className="border border-gray-200 mb-6">
-              <CardHeader>
-                <CardTitle>Select Lead</CardTitle>
-              </CardHeader>
-              <CardContent className="pt-0">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="leadId">Lead ID</Label>
-                    <Select value={formData.leadId} onValueChange={(value) => handleInputChange('leadId', value)} disabled={isViewMode}>
-                      <SelectTrigger className={isViewMode ? "bg-gray-50" : ""}>
-                        <SelectValue placeholder="Select a lead" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {console.log('Dropdown rendering - availableLeads:', availableLeads, 'loadingLeads:', loadingLeads)}
-                        {loadingLeads ? (
-                          <div className="p-2 text-center text-sm text-gray-500">Loading leads...</div>
-                        ) : availableLeads.length > 0 ? (
-                          availableLeads.map((lead) => (
-                            <SelectItem key={lead._id} value={lead._id}>
-                              {lead.lead_id || lead.id}
-                            </SelectItem>
-                          ))
-                        ) : (
-                          <div className="p-2 text-center text-sm text-gray-500">No leads available</div>
-                        )}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="mediatorName">Mediator Name</Label>
-                    <Input
-                      id="mediatorName"
-                      value={formData.mediatorName}
-                      onChange={(e) => handleInputChange('mediatorName', e.target.value)}
-                      placeholder="Auto-populated from lead selection"
-                      disabled={isViewMode || !!formData.leadId}
-                      className={(isViewMode || !!formData.leadId) ? "bg-gray-50" : "bg-white"}
-                      readOnly={!!formData.leadId}
-                    />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )} */}
-
-          {/* Debug Display - Remove this after fixing */}
-          {/* <div className="mb-4 p-4 bg-yellow-100 border border-yellow-300 rounded">
-            <h3 className="font-bold text-sm">Debug - FormData Values:</h3>
-            <p className="text-xs">A: {formData.A} | Unit: {formData.unit} | Amount: {formData.A_amount}</p>
-            <p className="text-xs">B: {formData.B} | D: {formData.D} | E: {formData.E}</p>
-          </div> */}
-
-          {/* Debug Display for ViewMode - Remove this after fixing */}
-          {/* {isViewMode && (
-            <div className="mb-4 p-4 bg-blue-100 border border-blue-300 rounded">
-              <h3 className="font-bold text-sm">Debug - ViewData Amounts:</h3>
-              <p className="text-xs">A_amount: {viewData.A_amount} | B_amount: {viewData.B_amount}</p>
-              <p className="text-xs">C_amount: {viewData.C_amount} | I_amount: {viewData.I_amount}</p>
-            </div>
-          )} */}
+         
 
           {/* Total Extent Card */}
           {!isViewMode && (
           <Card className="border border-gray-200 mb-6">
             <CardHeader>
-              <CardTitle className="text-indigo-500">Total Extent (as per deed)</CardTitle>
+              <CardTitle style={{color:theme}}>Total Extent (as per deed)</CardTitle>
             </CardHeader>
             <CardContent className="pt-0">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1320,7 +1260,7 @@ const FinalReportPage = () => {
           {!isViewMode && (
           <Card className="border border-gray-200 mb-6">
             <CardHeader>
-              <CardTitle className="text-indigo-500" >Deductions</CardTitle>
+              <CardTitle style={{color:theme}} >Deductions</CardTitle>
             </CardHeader>
             <CardContent className="pt-0">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
