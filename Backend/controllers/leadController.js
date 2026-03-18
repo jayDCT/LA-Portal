@@ -259,42 +259,6 @@ exports.createLead = async (req, res) => {
 
       : [];// documents uploaded to s3
 
-    const formattedCompetitorAnalysis = Array.isArray(competitorAnalysis)
-
-      ? competitorAnalysis.map(comp => ({
-
-        developerName: comp.developerName || '',
-
-        projectName: comp.projectName || '',
-
-        productType: comp.productType || '',
-
-        location: comp.location || '',
-
-        plotUnitSize: comp.plotUnitSize || '',
-
-        landExtent: comp.landExtent || '',
-
-        priceRange: comp.priceRange || '',
-
-        approxPrice: comp.approxPrice || '',
-
-        approxPriceCent: comp.approxPriceCent || '',
-
-        totalPlotsUnits: comp.totalPlotsUnits || '',
-
-        keyAmenities: Array.isArray(comp.keyAmenities) ? comp.keyAmenities : [],
-
-        uspPositioning: comp.uspPositioning || '',
-
-        timestamp: new Date()
-
-      }))
-
-      : [];
-
-
-
     // Build yield input from leadData (support nested objects and form-data JSON strings)
     const parseField = (v) => {
       if (v == null) return undefined;
@@ -311,6 +275,50 @@ exports.createLead = async (req, res) => {
       }
       return v;
     };
+
+    // Handle competitorAnalysis objects (competitorAnalysis1, competitorAnalysis2, etc.) or array
+    let formattedCompetitorAnalysis = [];
+    
+    console.log('=== COMPETITOR ANALYSIS DEBUG ===');
+    console.log('leadData keys:', Object.keys(leadData));
+    console.log('competitorAnalysis from leadData:', leadData.competitorAnalysis);
+    console.log('competitorAnalysis type:', typeof leadData.competitorAnalysis);
+    console.log('Is array:', Array.isArray(leadData.competitorAnalysis));
+    
+    // First check for multiple competitor analysis objects (competitorAnalysis1, competitorAnalysis2, etc.)
+    Object.keys(leadData).forEach(key => {
+      if (key.startsWith('competitorAnalysis') && key !== 'competitorAnalysis') {
+        console.log(`Found ${key}:`, leadData[key]);
+        const analysis = parseField(leadData[key]);
+        if (analysis && typeof analysis === 'object') {
+          formattedCompetitorAnalysis.push({
+            ...analysis,
+            timestamp: new Date()
+          });
+        }
+      }
+    });
+
+    // If no numbered objects found, check for competitorAnalysis array
+    if (formattedCompetitorAnalysis.length === 0) {
+      if (Array.isArray(competitorAnalysis)) {
+        console.log('Processing competitorAnalysis array:', competitorAnalysis);
+        formattedCompetitorAnalysis = competitorAnalysis.map(comp => ({
+          ...comp,
+          timestamp: new Date()
+        }));
+      } else if (competitorAnalysis && typeof competitorAnalysis === 'object') {
+        // Handle single competitorAnalysis object
+        console.log('Processing single competitorAnalysis object:', competitorAnalysis);
+        formattedCompetitorAnalysis = [{
+          ...competitorAnalysis,
+          timestamp: new Date()
+        }];
+      }
+    }
+    
+    console.log('Final formattedCompetitorAnalysis:', formattedCompetitorAnalysis);
+    console.log('=== END COMPETITOR ANALYSIS DEBUG ===');
     const parsedSiteArea = parseField(leadData.siteArea);
     const yieldInput = {
       area: parseField(leadData.area) || parsedSiteArea || {
@@ -1691,6 +1699,106 @@ exports.getAllCalls = async (req, res) => {
 
   }
 
+};
+
+// Bulk update leads - update currentRole and assignedTo for multiple leads and create history records
+exports.updateSetOfLeads = async (req, res) => {
+  try {
+    const { leadIds, currentRole, assignedTo } = req.body;
+
+    // Validate required fields
+    if (!leadIds || !Array.isArray(leadIds) || leadIds.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Lead IDs array is required'
+      });
+    }
+
+    if (!currentRole || !Array.isArray(currentRole) || currentRole.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Current role array is required'
+      });
+    }
+
+    if (!assignedTo || !Array.isArray(assignedTo) || assignedTo.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Assigned to array is required'
+      });
+    }
+
+    // Update all leads and create history records
+    const updatePromises = leadIds.map(async (leadId) => {
+      try {
+        // Validate lead ID
+        if (!mongoose.Types.ObjectId.isValid(leadId)) {
+          throw new Error(`Invalid lead ID: ${leadId}`);
+        }
+
+        // Update the lead
+        const updatedLead = await Lead.findByIdAndUpdate(
+          leadId,
+          {
+            $set: {
+              currentRole: currentRole,
+              assignedTo: assignedTo,
+              updated_at: new Date()
+            }
+          },
+          { new: true, runValidators: true }
+        );
+
+        if (!updatedLead) {
+          throw new Error(`Lead not found: ${leadId}`);
+        }
+
+        // Create lead history record
+        const historyRecord = await LeadHistory.create({
+          leadId: updatedLead._id,
+          currentRole: currentRole,
+          assignedTo: assignedTo,
+          createdBy: currentRole[0]?.user_id || req.user.id
+        });
+
+        return { leadId, success: true, updatedLead, historyRecord };
+      } catch (error) {
+        console.error(`Error updating lead ${leadId}:`, error);
+        return { leadId, success: false, error: error.message };
+      }
+    });
+
+    // Wait for all updates to complete
+    const results = await Promise.all(updatePromises);
+
+    // Check if any updates failed
+    const failedUpdates = results.filter(result => !result.success);
+    const successfulUpdates = results.filter(result => result.success);
+
+    if (failedUpdates.length > 0) {
+      console.error('Some lead updates failed:', failedUpdates);
+      return res.status(207).json({
+        success: false,
+        message: `Partial success. ${successfulUpdates.length} leads updated successfully, ${failedUpdates.length} failed.`,
+        successful: successfulUpdates.map(r => ({ leadId: r.leadId, updatedLead: r.updatedLead })),
+        failed: failedUpdates.map(r => ({ leadId: r.leadId, error: r.error }))
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: `Successfully updated ${successfulUpdates.length} leads`,
+      data: successfulUpdates.map(r => ({ leadId: r.leadId, updatedLead: r.updatedLead }))
+    });
+
+  } catch (error) {
+    console.error('Error in updateSetOfLeads:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to update leads',
+      error: error.message
+    });
+  }
 };
 
 

@@ -265,6 +265,25 @@ export const leadsAPI = {
     return response.data || [];
   },
  
+  // Get all leads
+  getAllLeads: async (userId = null, userRole = null, adminId = null, location = null) => {
+    const params = new URLSearchParams();
+    
+    if (userId) params.append('user_id', userId);
+    if (location) params.append('location', location);
+    if ((userRole === 'admin' || (userRole !== 'admin' && userRole !== 'super_admin')) && adminId) {
+      params.append('admin_id', adminId);
+    }
+    
+    const queryString = params.toString();
+    const endpoint = `/leads/all${queryString ? `?${queryString}` : ''}`;
+    const response = await apiRequest(endpoint);
+    
+    // The API returns { count: number, data: [...] }
+    // We want to return the data array
+    return response.data || [];
+  },
+
   // Get lead by ID
   getById: async (id) => {
     const response = await apiRequest(`/leads/${id}`);
@@ -409,10 +428,20 @@ export const leadsAPI = {
     // We want to return the data object
     return response.data || response;
   },
+
+  // Bulk update leads - update currentRole and assignedTo for multiple leads
+  updateSetOfLeads: async (leadIds, currentRole, assignedTo) => {
+    const response = await apiRequest('/leads/updateSetOfLeads', {
+      method: 'PUT',
+      body: JSON.stringify({ leadIds, currentRole, assignedTo }),
+    });
+    return response;
+  },
 };
- 
+
 // Users API
 export const usersAPI = {
+  // ... (rest of the code remains the same)
   // Get all users (with optional admin_id filtering for admin role)
   // getAll: async (userRole = null, adminId = null) => {
   //   console.log('usersAPI.getAll - userRoleeeeeeee:', userRole, 'adminId:', adminId);

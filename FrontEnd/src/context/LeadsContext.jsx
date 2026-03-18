@@ -683,25 +683,24 @@ export const LeadsProvider = ({ children }) => {
     const yesNo = (v) => (v ? "Yes" : "No")
     const currentRoleValue = getCurrentUserRole()
 
-    const competitorAnalysis = [
-      {
-        developerName: formData.competitorDeveloperName || "",
-        projectName: formData.competitorProjectName || "",
-        productType: formData.competitorProductType || "",
-        location: formData.competitorLocation || "",
-        plotUnitSize: formData.competitorPlotSize || "",
-        landExtent: formData.competitorLandExtent || "",
-        priceRange: formData.competitorPriceRange || "",
-        approxPrice: formData.competitorApproxPrice || "",
-        approxPriceCent: formData.competitorApproxPriceCent || "",
-        totalPlotsUnits: formData.competitorTotalUnits || "",
-        keyAmenities: String(formData.competitorKeyAmenities || "")
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
-        uspPositioning: formData.competitorUSP || "",
-      },
-    ]
+    // Use competitorAnalysis array from CompetitorAnalysisCard component
+    const competitorAnalysis = Array.isArray(formData.competitorAnalysis) 
+      ? formData.competitorAnalysis.map(comp => ({
+          developerName: comp.developerName || "",
+          projectName: comp.projectName || "",
+          productType: comp.productType || "",
+          location: comp.location || "",
+          plotUnitSize: comp.plotUnitSize || "",
+          landExtent: comp.landExtent || "",
+          priceRange: comp.priceRange || "",
+          approxPrice: comp.approxPrice || "",
+          approxPriceCent: comp.approxPriceCent || "",
+          totalPlotsUnits: comp.totalPlotsUnits || "",
+          keyAmenities: Array.isArray(comp.keyAmenities) ? comp.keyAmenities : 
+            (String(comp.keyAmenities || "").split(",").map((s) => s.trim()).filter(Boolean)),
+          uspPositioning: comp.uspPositioning || "",
+        }))
+      : [];
 
     const checkListPage = [
       {

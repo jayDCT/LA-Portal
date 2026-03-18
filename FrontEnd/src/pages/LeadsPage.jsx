@@ -14,6 +14,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useUsers } from "./../context/UsersContext"
+import { useLeadRoles } from "./Leads/useLeadRoles.js" // Fix: Added .js extension
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,17 +35,27 @@ import {
   X,
   AlertCircle,
   AlertTriangle,
-  Download
+  Download,
+  Loader2
 } from "lucide-react";
 // import LeadStepper from "@/components/ui/LeadStepper"
 import Leads from "./Leads/index"
-import { callsAPI, locationsAPI } from "../services/api"
+import { callsAPI, locationsAPI, leadsAPI } from "../services/api"
 import { useLeads } from "../context/LeadsContext.jsx"
 import { getUserRole } from "../utils/authStorage"
 import toast from "react-hot-toast"
 import { formatDateWithFallback, formatCallDate } from "@/utils/dateUtils";
  import { getTheme } from "@/utils/authStorage";
 export default function LeadsPage() {
+  const {
+    STATIC_ROLES,
+    roleHierarchy,
+    getFilteredStaticRoles,
+    canSelectRole,
+    canViewSection,
+    canViewField
+  } = useLeadRoles()
+  const { users, loading: usersLoading, fetchUsers } = useUsers()
   const [open, setOpen] = useState(false);
   const [selectedLead, setSelectedLead] = useState(null);
   const [viewLead, setViewLead] = useState(null);
@@ -146,7 +158,22 @@ export default function LeadsPage() {
    
     fetchLocations();
   }, [])
- 
+
+  // Fetch users
+  useEffect(() => {
+    const loadUsers = async () => {
+      if (!usersLoading && (!users || users.length === 0)) {
+        try {
+          await fetchUsers();
+        } catch (err) {
+          console.error('Failed to load users:', err);
+        }
+      }
+    };
+    
+    loadUsers();
+  }, [])
+
   // Update currentStep when selectedLead changes, based on assignedTo
   useEffect(() => {
     const getStepFromAssignedTo = (lead) => {
@@ -325,14 +352,58 @@ export default function LeadsPage() {
   };
  
   const handleBulkAssign = async () => {
+    console.log('handleBulkAssign called with:', {
+      selectedLeads,
+      assignRole,
+      assignUser,
+      users: users?.length || 0
+    });
+    
     try {
+      // Get current user information
+      const userData = localStorage.getItem('user') || sessionStorage.getItem('user');
+      let currentUser = { user_id: '', name: '', role: '' };
+      
+      if (userData) {
+        try {
+          const parsed = JSON.parse(userData);
+          currentUser = {
+            user_id: parsed._id || parsed.id || parsed.user_id || '',
+            name: parsed.name || '',
+            role: parsed.role || ''
+          };
+        } catch (e) {
+          console.error('Error parsing current user data:', e);
+        }
+      }
+      
+      // Find the assigned user details
+      const assignedUserDetails = users.find(u => 
+        (u._id === assignUser) || (u.user_id === assignUser) || (u.id === assignUser)
+      );
+      
+      if (!assignedUserDetails) {
+        toast.error('Selected user not found');
+        return;
+      }
+      
       const payload = {
-        assignedTo: assignRole,
-        assignToUser: assignUser,
         leadIds: selectedLeads,
+        currentRole: [{
+          user_id: currentUser.user_id,
+          name: currentUser.name,
+          role: currentUser.role
+        }],
+        assignedTo: [{
+          user_id: assignedUserDetails._id || assignedUserDetails.user_id || assignedUserDetails.id,
+          name: assignedUserDetails.name,
+          role: assignRole
+        }]
       };
+      
+      console.log('Sending payload:', payload);
   
-      await updateLeadBulk(payload); // create this API
+      await leadsAPI.updateSetOfLeads(selectedLeads, payload.currentRole, payload.assignedTo);
   
       toast.success("Leads assigned successfully");
   
@@ -340,7 +411,9 @@ export default function LeadsPage() {
       setIsAssignModalOpen(false);
       fetchLeads();
     } catch (err) {
-      toast.error("Failed to assign leads");
+      console.error('Bulk assign error:', err);
+      const errorMessage = err.response?.data?.message || err.message || 'Failed to assign leads';
+      toast.error(errorMessage);
     }
   };
   const handleDeleteLead = (lead) => {
@@ -1257,13 +1330,13 @@ export default function LeadsPage() {
           <SelectTrigger>
             <SelectValue placeholder="Select Role" />
           </SelectTrigger>
-          {/* <SelectContent>
+          <SelectContent className="bg-white">
             {getFilteredStaticRoles().map((role) => (
               <SelectItem key={role} value={role}>
                 {role}
               </SelectItem>
             ))}
-          </SelectContent> */}
+          </SelectContent>
         </Select>
       </div>
 
@@ -1277,15 +1350,25 @@ export default function LeadsPage() {
           <SelectTrigger>
             <SelectValue placeholder="Select User" />
           </SelectTrigger>
-          <SelectContent>
-            {/* {users
-              .filter(u => u.role === assignRole)
-              .map((user) => (
-                <SelectItem key={user._id} value={user._id}>
-                  {user.name}
-                </SelectItem>
-              ))} */}
-          </SelectContent>
+          <SelectContent className="bg-white">
+            {users
+              .filter(u => u.role === assignRole).length > 0 ? (
+              users
+                .filter(u => u.role === assignRole)
+                .map((user) => {
+                  const userId = user._id || user.user_id || user.id;
+                  return (
+                    <SelectItem key={userId} value={String(userId)}>
+                      {user.name} ({user.role ? (typeof user.role === 'string' ? user.role.replace(/_/g, ' ') : String(user.role)) : 'No role'})
+                    </SelectItem>
+                  );
+                })
+              ) : (
+                <div className="px-2 py-1 text-sm text-gray-500 italic">
+                  No users found for role: {typeof assignRole === 'string' ? assignRole.replace(/_/g, ' ') : String(assignRole)}
+                </div>
+              )}
+            </SelectContent>
         </Select>
       </div>
 
@@ -1294,7 +1377,7 @@ export default function LeadsPage() {
           Cancel
         </Button>
 
-        <Button  style={{backgroundColor:theme}} onClick={handleBulkAssign}>
+        <Button  style={{backgroundColor:theme}} onClick={handleBulkAssign} disabled={!assignRole || !assignUser}>
           Assign
         </Button>
       </div>
