@@ -428,10 +428,20 @@ export const leadsAPI = {
     // We want to return the data object
     return response.data || response;
   },
+
+  // Bulk update leads - update currentRole and assignedTo for multiple leads
+  updateSetOfLeads: async (leadIds, currentRole, assignedTo) => {
+    const response = await apiRequest('/leads/updateSetOfLeads', {
+      method: 'PUT',
+      body: JSON.stringify({ leadIds, currentRole, assignedTo }),
+    });
+    return response;
+  },
 };
- 
+
 // Users API
 export const usersAPI = {
+  // ... (rest of the code remains the same)
   // Get all users (with optional admin_id filtering for admin role)
   // getAll: async (userRole = null, adminId = null) => {
   //   console.log('usersAPI.getAll - userRoleeeeeeee:', userRole, 'adminId:', adminId);
