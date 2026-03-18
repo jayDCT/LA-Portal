@@ -151,8 +151,7 @@ const theme = getTheme();
   };
   const loadReportData = async () => {
     try {
-      const response = await fetch(`http://13.201.132.94
- :5000/api/leads/${id}`, {
+      const response = await fetch(`http://13.201.132.94:5000/api/leads/${id}`, {
         headers: {
           'Authorization': `Bearer ${sessionStorage.getItem('token')}`
         }

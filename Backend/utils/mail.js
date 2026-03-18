@@ -40,8 +40,7 @@ exports.sendPasswordResetOtp = async (to, name, otp) => {
       <h2 style="color: #2563eb; font-size: 24px; font-weight: bold; text-align: center; margin: 20px 0;">${otp}</h2>
       <p>This OTP is valid for 10 minutes.</p>
       <p>If you didn't request this, please ignore this email or contact support.</p>
-       <a href="http://13.201.132.94
- :5173/login" target="_blank">Login here</a>
+       <a href="http://13.201.132.94/login" target="_blank">Login here</a>
     `
   };
 
