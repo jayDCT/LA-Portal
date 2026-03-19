@@ -15,7 +15,7 @@ const transporter = nodemailer.createTransport({
 
 exports.sendUserCredentials = async (to, name, password) => {
   const mailOptions = {
-    from: `"App Admin" <a.rajanraj2000@gmail.com>`,
+    from: `"Land Lead Aggregation" <a.rajanraj2000@gmail.com>`,
     to,
     subject: "Your Account Credentials",
     html: `
@@ -23,8 +23,7 @@ exports.sendUserCredentials = async (to, name, password) => {
       <p>Your account has been created.</p>
       <p><b>Temporary Password:</b> ${password}</p>
       <p>Please login and change your password immediately.</p>
-      <a href="http://13.201.132.94
- :5173/login" target="_blank">Login here</a>
+      <a href="http://13.201.132.94/login" target="_blank">Login here</a>
     `
   };
 
@@ -42,8 +41,7 @@ exports.sendPasswordResetOtp = async (to, name, otp) => {
       <h2 style="color: #2563eb; font-size: 24px; font-weight: bold; text-align: center; margin: 20px 0;">${otp}</h2>
       <p>This OTP is valid for 10 minutes.</p>
       <p>If you didn't request this, please ignore this email or contact support.</p>
-       <a href="http://13.201.132.94
- :5173/login" target="_blank">Login here</a>
+       <a href="http://13.201.132.94/login" target="_blank">Login here</a>
     `
   };
 
