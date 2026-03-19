@@ -734,7 +734,7 @@ function Users() {
                 </Button>
                 <div className="flex items-center gap-0">
                   <div>
-                    <h1 className="text-2xl font-bold text-blue-700 tracking-tight">Add New User</h1>
+                    <h1 className="text-2xl font-bold tracking-tight" style={{color:theme}}>Add New User</h1>
                     <p className="text-gray-500 text-sm mt-1">Create a new user account with the details below.</p>
                   </div>
                 </div>
@@ -742,7 +742,7 @@ function Users() {
             </div>
 
             <Card className="border-0 shadow-md bg-white overflow-hidden">
-              <div className="h-2 bg-indigo-500 w-full" />
+              <div className="h-2 w-full" style={{backgroundColor:theme}}/>
               <CardHeader>
                 <CardTitle className="text-xl text-gray-800">User Information</CardTitle>
                 <CardDescription>Personal and account details.</CardDescription>

@@ -65,6 +65,7 @@ export default function LeadsPage() {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [selectedLocation, setSelectedLocation] = useState("all");
+  // const [selectedLeadStage, setSelectedLeadStage] = useState("all");
   const [locations, setLocations] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;//working correctly
@@ -767,10 +768,14 @@ export default function LeadsPage() {
       .map(lead => lead.location)
       .filter(location => location && location.trim() !== "")
   )].sort();
+    const uniqueLeadStages = [...new Set(
+    normalizedLeads
+      .map(lead => lead.lead_stage)
+      .filter(lead_stage => lead_stage && lead_stage.trim() !== "")
+  )].sort();
  
   // Filter and paginate leads
   const filteredLeads = normalizedLeads.filter((lead) => {
-    console.log('lead :>> ', lead);
     const matchesSearch = !searchTerm ||
       lead.mediatorName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       lead.landName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -781,7 +786,7 @@ export default function LeadsPage() {
  
     // Location filtering
     const matchesLocation = selectedLocation === "all" || lead.location === selectedLocation;
- 
+  //  const matchesLeadStage = selectedLeadStage === "all" || lead.lead_stage === selectedLeadStage;
     // Enhanced date filtering with better error handling
     let matchesDateFrom = true;
     let matchesDateTo = true;
@@ -824,7 +829,7 @@ export default function LeadsPage() {
       }
     }
  
-    return matchesSearch && matchesLocation && matchesDateFrom && matchesDateTo;
+    return matchesSearch && matchesLocation  && matchesDateFrom && matchesDateTo;
   });
  
   const totalPages = Math.ceil(filteredLeads.length / itemsPerPage);
@@ -927,11 +932,31 @@ export default function LeadsPage() {
                   />
                 </div>
  
-               
+                {/* <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <Select
+                    value={selectedLocation}
+                    onValueChange={(value) => {
+                      setSelectedLeadStage(value);
+                      setCurrentPage(1); // Reset to first page when filter changes
+                    }}
+                  >
+                    <SelectTrigger className="w-full sm:w-[150px] border-gray-300 text-sm sm:text-base">
+                      <SelectValue placeholder="Select location" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-white border border-gray-200 shadow-lg">
+                      <SelectItem value="all">All Stages</SelectItem>
+                      {uniqueLeadStages.map((lead_stage, index) => (
+                        <SelectItem key={index} value={lead_stage}>
+                          {lead_stage}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div> */}
  
                 {/* Location Filter */}
                 <div className="flex items-center gap-2 w-full sm:w-auto">
-                  <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap">Location:</Label>
+                  {/* <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap">Location:</Label> */}
                   <Select
                     value={selectedLocation}
                     onValueChange={(value) => {
@@ -952,6 +977,7 @@ export default function LeadsPage() {
                     </SelectContent>
                   </Select>
                 </div>
+
 
                 <div className="flex items-center gap-2 w-full sm:w-auto">
                   <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap">From:</Label>
