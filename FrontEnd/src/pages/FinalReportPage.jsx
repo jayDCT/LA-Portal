@@ -151,7 +151,7 @@ const theme = getTheme();
   };
   const loadReportData = async () => {
     try {
-      const response = await fetch(`http://13.201.132.94:5000/api/leads/${id}`, {
+      const response = await fetch(`http://localhost:5000/api/leads/${id}`, {
         headers: {
           'Authorization': `Bearer ${sessionStorage.getItem('token')}`
         }
@@ -358,8 +358,7 @@ const theme = getTheme();
 
       if (id) {
         // Update existing lead
-        const response = await fetch(`http://13.201.132.94
- :5000/api/leads/update/${id}`, {
+        const response = await fetch(`http://localhost:5000/api/leads/update/${id}`, {
           method: 'PUT',
           headers: {
             'Authorization': `Bearer ${sessionStorage.getItem('token')}`,
@@ -378,7 +377,7 @@ const theme = getTheme();
         console.log('Update API Response:', result);
         
         toast.success('Final report updated successfully!');
-        navigate('/pages/reports');
+        navigate('/pages/calculation');
       } else {
         // Create new final report for existing lead
         if (!formData.leadId) {
@@ -386,8 +385,7 @@ const theme = getTheme();
           return;
         }
         
-        const response = await fetch(`http://13.201.132.94
- :5000/api/leads/update/${formData.leadId}`, {
+        const response = await fetch(`http://localhost:5000/api/leads/update/${formData.leadId}`, {
           method: 'PUT',
           headers: {
             'Authorization': `Bearer ${sessionStorage.getItem('token')}`,

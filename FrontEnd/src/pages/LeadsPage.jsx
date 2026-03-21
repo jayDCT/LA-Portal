@@ -1,6 +1,6 @@
-
 //Leads table
 import { useState, useEffect } from "react";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -47,6 +47,10 @@ import toast from "react-hot-toast"
 import { formatDateWithFallback, formatCallDate } from "@/utils/dateUtils";
  import { getTheme } from "@/utils/authStorage";
 export default function LeadsPage() {
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const stageFilter = searchParams.get('stage') || '';
+  
   const {
     STATIC_ROLES,
     roleHierarchy,
@@ -783,10 +787,13 @@ export default function LeadsPage() {
       lead.lead_id?.toString().includes(searchTerm) ||
       lead.location?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       lead.zone?.toLowerCase().includes(searchTerm.toLowerCase());
- 
+
     // Location filtering
     const matchesLocation = selectedLocation === "all" || lead.location === selectedLocation;
-  //  const matchesLeadStage = selectedLeadStage === "all" || lead.lead_stage === selectedLeadStage;
+    
+    // Stage filtering from URL parameter
+    const matchesStage = !stageFilter || lead.lead_stage === stageFilter;
+    
     // Enhanced date filtering with better error handling
     let matchesDateFrom = true;
     let matchesDateTo = true;
@@ -828,8 +835,8 @@ export default function LeadsPage() {
         matchesDateTo = false;
       }
     }
- 
-    return matchesSearch && matchesLocation  && matchesDateFrom && matchesDateTo;
+
+    return matchesSearch && matchesLocation && matchesStage && matchesDateFrom && matchesDateTo;
   });
  
   const totalPages = Math.ceil(filteredLeads.length / itemsPerPage);
@@ -853,6 +860,8 @@ export default function LeadsPage() {
         </div>
         <div className="w-full">
           <div className="bg-white rounded-lg shadow-md p-3 sm:p-6 rounded-t-none">
+            {console.log('LeadsPage - rendering Leads with data:', open ? selectedLead : viewLead)}
+            {console.log('LeadsPage - viewMode:', !open)}
             <Leads
               data={open ? selectedLead : viewLead}
               viewMode={!open}
@@ -873,7 +882,25 @@ export default function LeadsPage() {
           <div className="bg-white border-b px-4 sm:px-8 py-3 sm:py-4">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between max-w-400 mx-auto gap-3 sm:gap-0">
               <div className="w-full sm:w-auto">
-                <h1 className="text-xl sm:text-2xl font-semibold " style={{ color: theme }}>Leads</h1>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-xl sm:text-2xl font-semibold " style={{ color: theme }}>Leads</h1>
+                  {stageFilter && (
+                    <div className="flex items-center gap-1">
+                      <span className="px-2 py-1 bg-blue-100 text-blue-700 text-xs font-medium rounded-full">
+                        {stageFilter}
+                      </span>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => navigate('/pages/leads')}
+                        className="h-5 w-5 p-0 text-blue-600 hover:bg-blue-100"
+                        title="Clear stage filter"
+                      >
+                        <X className="h-3 w-3" />
+                      </Button>
+                    </div>
+                  )}
+                </div>
                 <p className="text-xs sm:text-sm text-gray-500 mt-1">Leads list · Last updated today</p>
               </div>
               <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
