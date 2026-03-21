@@ -89,7 +89,6 @@ export function CompetitorAnalysisCard({ formData, viewMode, handleChange, leadI
     if (viewMode || isInitializing) return
 
     const competitorAnalysis = competitors
-      .filter((c) => Object.values(c).some((v) => (v ?? "").toString().trim() !== ""))
       .map((c) => ({
         developerName: c.developerName,
         projectName: c.projectName,
@@ -106,16 +105,32 @@ export function CompetitorAnalysisCard({ formData, viewMode, handleChange, leadI
           : [],
         uspPositioning: c.uspPositioning,
       }))
+      .filter((c) => Object.values(c).some((v) => {
+        if (Array.isArray(v)) return v.length > 0
+        return (v ?? "").toString().trim() !== ""
+      }))
 
-    // Only update if different from current formData
+    // Compare with current formData to avoid unnecessary updates
     const currentAnalysis = formData.competitorAnalysis || []
-    if (JSON.stringify(competitorAnalysis) !== JSON.stringify(currentAnalysis)) {
+    const hasChanged = JSON.stringify(competitorAnalysis) !== JSON.stringify(currentAnalysis)
+    
+    if (hasChanged) {
+      console.log('CompetitorAnalysis useEffect triggered - updating parent form:', {
+        competitorAnalysis,
+        currentAnalysis,
+        hasChanged
+      })
       handleChange("competitorAnalysis", competitorAnalysis)
     }
-  }, [competitors, viewMode, handleChange, isInitializing, formData.competitorAnalysis])
+  }, [competitors, viewMode, isInitializing])
 
   const addCompetitor = () => {
-    setCompetitors((prev) => [...prev, emptyCompetitor])
+    console.log('addCompetitor called - current competitors:', competitors)
+    setCompetitors((prev) => {
+      const newCompetitors = [...prev, emptyCompetitor]
+      console.log('addCompetitor - new competitors array:', newCompetitors)
+      return newCompetitors
+    })
   }
 
   const deleteCompetitorAnalysis = async (index) => {
@@ -190,9 +205,11 @@ export function CompetitorAnalysisCard({ formData, viewMode, handleChange, leadI
   }
 
   const updateCompetitor = (index, key, value) => {
+    console.log('updateCompetitor called:', { index, key, value })
     setCompetitors((prev) => {
       const next = [...prev]
       next[index] = { ...next[index], [key]: value }
+      console.log('updateCompetitor - updated competitors:', next)
       return next
     })
   }
