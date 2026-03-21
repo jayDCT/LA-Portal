@@ -14,6 +14,7 @@ router.put("/update/:leadId",verifyToken, upload.fields([
   { name: "patta_chitta", maxCount: 1 }
 ]), leadController.updateLead);
 router.delete("/delete/:leadId", verifyToken, leadController.deleteLead);
+router.delete("/competitor-analysis/:leadId/:analysisId", verifyToken, leadController.deleteCompetitorAnalysis);
 router.get("/pending", verifyToken, leadController.getPendingLeads);
 router.get("/all", verifyToken, leadController.getAllLeads);
 router.get("/history", verifyToken, leadController.getLeadHistory);

@@ -437,6 +437,14 @@ export const leadsAPI = {
     });
     return response;
   },
+
+  // Delete competitor analysis from a lead
+  deleteCompetitorAnalysis: async (leadId, analysisId) => {
+    const response = await apiRequest(`/leads/competitor-analysis/${leadId}/${analysisId}`, {
+      method: 'DELETE',
+    });
+    return response;
+  },
 };
 
 // Users API

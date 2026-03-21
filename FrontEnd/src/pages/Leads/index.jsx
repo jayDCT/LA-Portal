@@ -532,6 +532,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                 formData={formData}
                 viewMode={viewMode}
                 handleChange={handleChange}
+                leadId={data?._id}
               />
             )}
 
