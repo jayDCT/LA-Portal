@@ -1,7 +1,7 @@
 import { getToken, clearAllAuthData } from '../utils/authStorage';
 
-const API_BASE_URL = 'http://13.201.132.94:5000/api';
-// const API_BASE_URL = 'http://13.201.132.94:5000/api';
+const API_BASE_URL = 'http://localhost:5000/api';
+// const API_BASE_URL = 'http://localhost:5000/api';
 const REQUEST_TIMEOUT = 30000; // 30 seconds
 const MAX_RETRIES = 2;
 
@@ -434,6 +434,14 @@ export const leadsAPI = {
     const response = await apiRequest('/leads/updateSetOfLeads', {
       method: 'PUT',
       body: JSON.stringify({ leadIds, currentRole, assignedTo }),
+    });
+    return response;
+  },
+
+  // Delete competitor analysis from a lead
+  deleteCompetitorAnalysis: async (leadId, analysisId) => {
+    const response = await apiRequest(`/leads/competitor-analysis/${leadId}/${analysisId}`, {
+      method: 'DELETE',
     });
     return response;
   },

@@ -120,12 +120,12 @@ function DonutChart({ title, dateRange, total, segments, tone }) {
 
 /* -------------------- STATUS CARD -------------------- */
 
-function StatusCard({ icon: Icon, label, value, tone }) {
+function StatusCard({ icon: Icon, label, value, tone, stageName, navigate }) {
   const cardStyles = {
-    success: "bg-gradient-to-br from-emerald-50 to-green-50 border-emerald-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200",
-    warning: "bg-gradient-to-br from-amber-50 to-orange-50 border-amber-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200",
-    destructive: "bg-gradient-to-br from-red-50 to-rose-50 border-red-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200",
-    info: "bg-gradient-to-br from-blue-50 to-sky-50 border-blue-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200",
+    success: "bg-gradient-to-br from-emerald-50 to-green-50 border-emerald-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer hover:scale-105",
+    warning: "bg-gradient-to-br from-amber-50 to-orange-50 border-amber-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer hover:scale-105",
+    destructive: "bg-gradient-to-br from-red-50 to-rose-50 border-red-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer hover:scale-105",
+    info: "bg-gradient-to-br from-blue-50 to-sky-50 border-blue-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer hover:scale-105",
   };
 
   const iconStyles = {
@@ -135,8 +135,19 @@ function StatusCard({ icon: Icon, label, value, tone }) {
     info: "text-blue-600 bg-blue-100",
   };
 
+  const handleClick = () => {
+    if (stageName) {
+      // Navigate to leads page with stage filter
+      navigate(`/pages/leads?stage=${encodeURIComponent(stageName)}`);
+    }
+  };
+
   return (
-    <div className={cardStyles[tone] || cardStyles.info}>
+    <div 
+      className={cardStyles[tone] || cardStyles.info}
+      onClick={handleClick}
+      title={`Click to view all ${label} leads`}
+    >
       <div className="p-4">
         <div className="flex items-center space-x-3">
           <div className={`p-2 rounded-lg ${iconStyles[tone] || iconStyles.info}`}>
@@ -578,18 +589,24 @@ const navigate = useNavigate()
                 label="Enquired" 
                 value={leadStageCounts.Enquired || 0}
                 tone="success" 
+                stageName="Enquired"
+                navigate={navigate}
               />
                 <StatusCard 
                 icon={Users} 
                 label="Lead Allocated" 
                 value={leadStageCounts["Lead allocated"] || 0} 
                 tone="info" 
+                stageName="Lead allocated"
+                navigate={navigate}
               />
               <StatusCard 
                 icon={FileText} 
                 label="Site Visit" 
                 value={leadStageCounts["Site visit"] || 0} 
                 tone="info" 
+                stageName="Site visit"
+                navigate={navigate}
               />
             
             
@@ -598,12 +615,16 @@ const navigate = useNavigate()
                 label="First Called" 
                 value={leadStageCounts["First called"] || 0} 
                 tone="warning" 
+                stageName="First called"
+                navigate={navigate}
               />
                 <StatusCard 
                 icon={AlertTriangle} 
                 label="Lost" 
                 value={leadStageCounts.Lost || 0} 
                 tone="destructive" 
+                stageName="Lost"
+                navigate={navigate}
               />
             </div>
           </div>

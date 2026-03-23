@@ -207,6 +207,10 @@ const leadSchema = new mongoose.Schema({
   
 
   competitorAnalysis: [{
+    _id: {
+      type: mongoose.Schema.Types.ObjectId,
+      default: () => new mongoose.Types.ObjectId()
+    },
     developerName: {
       type: String
     },

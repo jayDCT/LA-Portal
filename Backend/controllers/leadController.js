@@ -1193,6 +1193,85 @@ exports.getLeadHistory = async (req, res) => {
 
 };
 
+exports.deleteCompetitorAnalysis = async (req, res) => {
+  try {
+    if (!req.user || !req.user.user_id) {
+      return res.status(401).json({
+        message: "Please sign in to continue"
+      });
+    }
+
+    const { leadId, analysisId } = req.params;
+
+    // Validate leadId
+    if (!leadId) {
+      return res.status(400).json({
+        message: "Lead ID is required"
+      });
+    }
+
+    // Find the lead
+    const lead = await Lead.findById(leadId);
+    if (!lead) {
+      return res.status(404).json({
+        message: "Lead not found"
+      });
+    }
+
+    // Check if competitorAnalysis array exists and has items
+    if (!lead.competitorAnalysis || lead.competitorAnalysis.length === 0) {
+      return res.status(404).json({
+        message: "No competitor analysis found for this lead"
+      });
+    }
+
+    let analysisIndex = -1;
+    let deletedAnalysis = null;
+
+    // Try to find by _id first (for new records)
+    if (analysisId) {
+      analysisIndex = lead.competitorAnalysis.findIndex(
+        analysis => analysis._id && analysis._id.toString() === analysisId
+      );
+    }
+
+    // If not found by _id, try to use analysisId as index (for existing records)
+    if (analysisIndex === -1 && !isNaN(parseInt(analysisId))) {
+      const index = parseInt(analysisId);
+      if (index >= 0 && index < lead.competitorAnalysis.length) {
+        analysisIndex = index;
+      }
+    }
+
+    if (analysisIndex === -1) {
+      return res.status(404).json({
+        message: "Competitor analysis not found"
+      });
+    }
+
+    // Remove the competitor analysis from the array
+    deletedAnalysis = lead.competitorAnalysis[analysisIndex];
+    lead.competitorAnalysis.splice(analysisIndex, 1);
+
+    // Save the updated lead
+    await lead.save();
+
+    return res.status(200).json({
+      message: "Competitor analysis deleted successfully",
+      data: {
+        deletedAnalysis,
+        remainingAnalyses: lead.competitorAnalysis
+      }
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      message: "Could not delete competitor analysis. Please try again.",
+      error: error.message
+    });
+  }
+};
+
 exports.getAllLeads = async (req, res) => {
 
   try {

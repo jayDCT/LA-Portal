@@ -73,10 +73,10 @@ function AppRoutes() {
           {/* Public Routes */}
           <Route path="/" element={<Login />} />
           <Route path="/login" element={<Login />} />
-          <Route path="/forgot-password" element={<Navigate to="/login" />} />
-          <Route path="/verify-otp" element={<Navigate to="/login" />} />
-          <Route path="/reset-password" element={<Navigate to="/login" />} />
-          <Route path="/first-time-password-change" element={<Navigate to="/login" />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/verify-otp" element={<VerifyOtp />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/first-time-password-change" element={<FirstTimePasswordChange />} />
           <Route path="/unauthorized" element={<Unauthorized />} />
           {/* Protected Routes */}
           <Route path="/pages" element={
