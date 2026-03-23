@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { useNavigate, useLocation } from "react-router-dom"
+import { useNavigate, useLocation, Link } from "react-router-dom"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -145,9 +145,9 @@ function Login() {
               />
               <span className="ml-2 text-xs text-gray-600">Remember me</span>
             </label>
-            <a href="/forgot-password" className="text-xs text-blue-600 hover:underline font-medium">
+            <Link to="/forgot-password" className="text-xs text-blue-600 hover:underline font-medium">
               Forgot password?
-            </a>
+            </Link>
           </div>
  
           {error && (
