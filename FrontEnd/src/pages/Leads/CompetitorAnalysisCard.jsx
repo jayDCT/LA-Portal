@@ -260,19 +260,6 @@ export function CompetitorAnalysisCard({ formData, viewMode, handleChange, leadI
               key={index}
               className="border border-gray-200 rounded-lg p-4 bg-gray-50/50 grid grid-cols-1 md:grid-cols-3 gap-4"
             >
-              <div className="md:col-span-3 flex justify-end items-start">
-                {c._id && leadId && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => deleteCompetitorAnalysis(index)}
-                    className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                  >
-                    Delete
-                  </Button>
-                )}
-              </div>
               <div className="space-y-2">
                 <Label>Developer Name</Label>
                 <div className="p-2 bg-white border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
