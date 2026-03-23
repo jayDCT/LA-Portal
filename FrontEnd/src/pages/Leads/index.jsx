@@ -317,6 +317,13 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       const leadPayload = transformLeadPayload(updatedFormData, data, users);
       
       // Debug: Log form data to see file states
+      console.log('🚀 Form submission debug:', {
+        formData: updatedFormData,
+        competitorAnalysis: updatedFormData.competitorAnalysis,
+        payloadCompetitorAnalysis: leadPayload.competitorAnalysis,
+        leadPayload
+      });
+      
       console.log('Form data for files:', {
         checkFMBSketch: updatedFormData.checkFMBSketch,
         fileFMBSketch: updatedFormData.fileFMBSketch,

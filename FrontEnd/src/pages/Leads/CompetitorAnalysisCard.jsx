@@ -24,6 +24,15 @@ const emptyCompetitor = {
 }
 
 export function CompetitorAnalysisCard({ formData, viewMode, handleChange, leadId }) {
+  console.log('🎯 CompetitorAnalysisCard render:', {
+    formData,
+    competitorAnalysis: formData.competitorAnalysis,
+    competitorAnalysisType: typeof formData.competitorAnalysis,
+    competitorAnalysisLength: formData.competitorAnalysis?.length,
+    viewMode,
+    leadId
+  })
+  
   const [competitors, setCompetitors] = useState([emptyCompetitor])
   const [isInitializing, setIsInitializing] = useState(true)
   const isUpdatingParent = useRef(false)
@@ -73,37 +82,83 @@ export function CompetitorAnalysisCard({ formData, viewMode, handleChange, leadI
 
   // Initialize from formData - sync when formData.competitorAnalysis arrives (fixes edit mode race)
   useEffect(() => {
-    const leadIdChanged = leadId !== prevLeadIdRef.current
-    if (leadIdChanged) prevLeadIdRef.current = leadId
-
-    const parentHasData = Array.isArray(formData.competitorAnalysis) && formData.competitorAnalysis.length > 0
-    const parentHasLegacy = formData.competitorDeveloperName || formData.competitorProjectName || formData.competitorProductType || formData.competitorLocation
-    const weHaveEmptyOnly = competitors.length === 1 && !competitors[0]?.developerName && !competitors[0]?.projectName
-
-    // Run when: initial mount, lead switched, or parent got data after we showed empty (edit mode late hydration)
-    if (isInitializing || leadIdChanged || (parentHasData && weHaveEmptyOnly) || (parentHasLegacy && weHaveEmptyOnly)) {
-      const newCompetitors = buildCompetitorsFromFormData()
-      setCompetitors(newCompetitors)
-      setIsInitializing(false)
+    console.log('🔄 Initialization useEffect triggered:', {
+      isInitializing,
+      competitorAnalysis: formData.competitorAnalysis,
+      isArray: Array.isArray(formData.competitorAnalysis),
+      length: formData.competitorAnalysis?.length,
+      hasData: !!(formData.competitorAnalysis && formData.competitorAnalysis.length > 0)
+    })
+    
+    let newCompetitors = [emptyCompetitor]
+    
+    if (Array.isArray(formData.competitorAnalysis) && formData.competitorAnalysis.length > 0) {
+      // In edit mode, show existing API data but allow editing
+      // Map ALL competitors from the array, not just the first one
+      newCompetitors = formData.competitorAnalysis.map((c, index) => {
+        const mapped = {
+          developerName: c.developerName || "",
+          projectName: c.projectName || "",
+          productType: c.productType || "",
+          location: c.location || "",
+          plotUnitSize: c.plotUnitSize || "",
+          landExtent: c.landExtent || "",
+          priceRange: c.priceRange || "",
+          approxPrice: c.approxPrice || "",
+          approxPriceCent: c.approxPriceCent || "",
+          totalPlotsUnits: c.totalPlotsUnits || "",
+          keyAmenities: Array.isArray(c.keyAmenities) ? c.keyAmenities.join(", ") : (c.keyAmenities || ""),
+          uspPositioning: c.uspPositioning || "",
+        }
+        console.log(`🔄 Mapping competitor ${index}:`, {
+          original: c,
+          mapped
+        })
+        return mapped
+      })
+      console.log('🔄 Initialized competitors from API data:', {
+        apiData: formData.competitorAnalysis,
+        mappedCompetitors: newCompetitors,
+        count: newCompetitors.length
+      })
+    } else if (
+      formData.competitorDeveloperName ||
+      formData.competitorProjectName ||
+      formData.competitorProductType ||
+      formData.competitorLocation
+    ) {
+      // Handle legacy single field format
+      newCompetitors = [{
+        developerName: formData.competitorDeveloperName || "",
+        projectName: formData.competitorProjectName || "",
+        productType: formData.competitorProductType || "",
+        location: formData.competitorLocation || "",
+        plotUnitSize: formData.competitorPlotSize || "",
+        landExtent: formData.competitorLandExtent || "",
+        priceRange: formData.competitorPriceRange || "",
+        approxPrice: formData.competitorApproxPrice || "",
+        approxPriceCent: formData.competitorApproxPriceCent || "",
+        totalPlotsUnits: formData.competitorTotalUnits || "",
+        keyAmenities: formData.competitorKeyAmenities || "",
+        uspPositioning: formData.competitorUSP || "",
+      }]
+      console.log('🔄 Initialized competitors from legacy fields:', {
+        legacyFields: {
+          competitorDeveloperName: formData.competitorDeveloperName,
+          competitorProjectName: formData.competitorProjectName,
+          competitorProductType: formData.competitorProductType,
+          competitorLocation: formData.competitorLocation
+        },
+        mappedCompetitors: newCompetitors
+      })
+    } else {
+      console.log('🔄 Initializing with empty competitor')
     }
-  }, [
-    leadId,
-    isInitializing,
-    competitors,
-    formData.competitorAnalysis,
-    formData.competitorDeveloperName,
-    formData.competitorProjectName,
-    formData.competitorProductType,
-    formData.competitorLocation,
-    formData.competitorPlotSize,
-    formData.competitorLandExtent,
-    formData.competitorPriceRange,
-    formData.competitorApproxPrice,
-    formData.competitorApproxPriceCent,
-    formData.competitorTotalUnits,
-    formData.competitorKeyAmenities,
-    formData.competitorUSP,
-  ])
+    
+    console.log('🔄 Setting competitors state:', newCompetitors)
+    setCompetitors(newCompetitors)
+    setIsInitializing(false)
+  }, [formData.competitorAnalysis, formData.competitorDeveloperName, formData.competitorProjectName, formData.competitorProductType, formData.competitorLocation]) // Remove isInitializing dependency to allow re-initialization when data changes
 
   // Push competitors back into parent form (as competitorAnalysis array) - only when not in viewMode and not initializing
   useEffect(() => {
@@ -135,8 +190,17 @@ export function CompetitorAnalysisCard({ formData, viewMode, handleChange, leadI
     const currentAnalysis = formData.competitorAnalysis || []
     const hasChanged = JSON.stringify(competitorAnalysis) !== JSON.stringify(currentAnalysis)
     
+    console.log('🔍 CompetitorAnalysis Debug:', {
+      competitors,
+      competitorAnalysis,
+      currentAnalysis,
+      hasChanged,
+      formDataKeys: Object.keys(formData),
+      competitorAnalysisInFormData: formData.competitorAnalysis
+    })
+    
     if (hasChanged) {
-      console.log('CompetitorAnalysis useEffect triggered - updating parent form:', {
+      console.log('📤 CompetitorAnalysis useEffect triggered - updating parent form:', {
         competitorAnalysis,
         currentAnalysis,
         hasChanged
@@ -147,7 +211,7 @@ export function CompetitorAnalysisCard({ formData, viewMode, handleChange, leadI
         isUpdatingParent.current = false
       }, 0)
     }
-  }, [competitors, viewMode, isInitializing])
+  }, [competitors, viewMode, isInitializing, handleChange])
 
   const addCompetitor = () => {
     console.log('addCompetitor called - current competitors:', competitors)
@@ -230,11 +294,11 @@ export function CompetitorAnalysisCard({ formData, viewMode, handleChange, leadI
   }
 
   const updateCompetitor = (index, key, value) => {
-    console.log('updateCompetitor called:', { index, key, value })
+    console.log('📝 updateCompetitor called:', { index, key, value })
     setCompetitors((prev) => {
       const next = [...prev]
       next[index] = { ...next[index], [key]: value }
-      console.log('updateCompetitor - updated competitors:', next)
+      console.log('📝 updateCompetitor - updated competitors:', next)
       return next
     })
   }
@@ -245,6 +309,13 @@ export function CompetitorAnalysisCard({ formData, viewMode, handleChange, leadI
       Array.isArray(formData.competitorAnalysis) && formData.competitorAnalysis.length > 0
         ? formData.competitorAnalysis
         : competitors
+
+    console.log('👁️ View mode rendering:', {
+      competitorAnalysis: formData.competitorAnalysis,
+      competitors,
+      list,
+      listLength: list.length
+    })
 
     return (
       <Card className="border-0 mt-4 shadow-md bg-white">
@@ -342,13 +413,22 @@ export function CompetitorAnalysisCard({ formData, viewMode, handleChange, leadI
   }
 
   // Editable mode with Add / Cancel
+  console.log('✏️ Edit mode rendering:', {
+    competitors,
+    competitorsLength: competitors.length,
+    viewMode,
+    leadId
+  })
+
   return (
     <Card className="border-0 mt-4 shadow-md bg-white">
       <CardHeader className="flex flex-row items-center justify-between gap-4">
         <CardTitle className="text-xl text-gray-800">Competitor Analysis</CardTitle>
-        <Button type="button" variant="outline" size="sm" onClick={addCompetitor}>
-          + Add Competitor
-        </Button>
+        {!leadId && (
+          <Button type="button" variant="outline" size="sm" onClick={addCompetitor}>
+            + Add Competitor
+          </Button>
+        )}
       </CardHeader>
       <CardContent className="space-y-6">
         {competitors.map((comp, index) => (
