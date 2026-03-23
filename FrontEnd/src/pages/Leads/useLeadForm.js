@@ -22,7 +22,7 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
     fsi: "",
     asp: "",
     revenue: "",
-    transactionType: " ",
+    transactionType: "",
     rate: "",
     builderShare: "",
     refundable: "",
@@ -159,7 +159,7 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
         fsi: "",
         asp: "",
         revenue: "",
-        transactionType: " ",
+        transactionType: "",
         rate: "",
         builderShare: "",
         refundable: "",
@@ -342,20 +342,30 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
   const handleChange = useCallback((key, value) => {
     setFormData(prev => ({ ...prev, [key]: value }))
 
-    if (errors[key]) {
-      setErrors(prev => {
+    // Clear error for this field if it exists
+    setErrors(prev => {
+      if (prev[key]) {
         const newErrors = { ...prev }
         delete newErrors[key]
         return newErrors
-      })
-    }
+      }
+      return prev
+    })
 
+    // Handle area-related fields to populate site areas
     if (key === 'areaValue' || key === 'areaUnit') {
-      setTimeout(() => {
-        populateSiteAreas();
-      }, 0);
+      const areaInCents = calculateAreaInCents();
+      if (areaInCents > 0) {
+        const siteAreaUpdates = {
+          roadSiteArea: areaInCents.toString(),
+          osrSiteArea: areaInCents.toString(),
+          tnebSiteArea: areaInCents.toString(),
+          localBodySiteArea: areaInCents.toString()
+        };
+        setFormData(prev => ({ ...prev, ...siteAreaUpdates }));
+      }
     }
-  }, [errors, populateSiteAreas])
+  }, [calculateAreaInCents])
 
   const handleMultipleChanges = (changes) => {
     const newFormData = { ...formData, ...changes };
@@ -415,28 +425,25 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
         updatedCalls.push({ [field]: value });
       }
 
-      return {
+      const updatedFormData = {
         ...prev,
         calls: updatedCalls,
         callNotes: field === 'note' ? value : prev.callNotes,
         callDate: field === 'callDate' ? value : prev.callDate,
         callTime: field === 'callTime' ? value : prev.callTime
       };
+
+      // Validate call-related fields
+      if (field === 'note' || field === 'callDate' || field === 'callTime') {
+        const validationErrors = validateLeadForm(updatedFormData);
+        setErrors(validationErrors);
+      }
+
+      return updatedFormData;
     });
+    
     if (!isHydrating) {
       setHasUnsavedChanges(true);
-    }
-
-    if (field === 'note' || field === 'callDate' || field === 'callTime') {
-      const updatedFormData = {
-        ...formData,
-        callNotes: field === 'note' ? value : formData.callNotes,
-        callDate: field === 'callDate' ? value : formData.callDate,
-        callTime: field === 'callTime' ? value : formData.callTime
-      };
-      
-      const validationErrors = validateLeadForm(updatedFormData);
-      setErrors(validationErrors);
     }
   };
 
@@ -780,7 +787,7 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
     if (locked && formData.lead_stage !== "Purchased") {
       setFormData((prev) => ({ ...prev, lead_stage: "Purchased", isApprovedLead: true }))
     }
-  }, [data, isHydrating, originalLeadStage, formData.lead_stage, formData.isApprovedLead])
+  }, [data, isHydrating, originalLeadStage])
 
   return {
     formData,

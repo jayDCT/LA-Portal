@@ -26,67 +26,60 @@ const emptyCompetitor = {
 export function CompetitorAnalysisCard({ formData, viewMode, handleChange, leadId }) {
   const [competitors, setCompetitors] = useState([emptyCompetitor])
   const [isInitializing, setIsInitializing] = useState(true)
+  const isUpdatingParent = useRef(false)
 
   // Initialize from existing formData (single fields or competitorAnalysis array)
   useEffect(() => {
-    if (Array.isArray(formData.competitorAnalysis) && formData.competitorAnalysis.length > 0) {
-      // In edit mode, show existing API data but allow editing
-      const mappedCompetitors = formData.competitorAnalysis.map((c) => ({
-        developerName: c.developerName || "",
-        projectName: c.projectName || "",
-        productType: c.productType || "",
-        location: c.location || "",
-        plotUnitSize: c.plotUnitSize || "",
-        landExtent: c.landExtent || "",
-        priceRange: c.priceRange || "",
-        approxPrice: c.approxPrice || "",
-        approxPriceCent: c.approxPriceCent || "",
-        totalPlotsUnits: c.totalPlotsUnits || "",
-        keyAmenities: Array.isArray(c.keyAmenities) ? c.keyAmenities.join(", ") : (c.keyAmenities || ""),
-        uspPositioning: c.uspPositioning || "",
-      }))
+    if (isInitializing) {
+      let newCompetitors = [emptyCompetitor]
       
-      // Always update when we have valid API data to ensure it renders correctly
-      setCompetitors(mappedCompetitors)
-      
-    } else if (
-      formData.competitorDeveloperName ||
-      formData.competitorProjectName ||
-      formData.competitorProductType ||
-      formData.competitorLocation
-    ) {
-      // Handle legacy single field format
-      const legacyCompetitor = {
-        developerName: formData.competitorDeveloperName || "",
-        projectName: formData.competitorProjectName || "",
-        productType: formData.competitorProductType || "",
-        location: formData.competitorLocation || "",
-        plotUnitSize: formData.competitorPlotSize || "",
-        landExtent: formData.competitorLandExtent || "",
-        priceRange: formData.competitorPriceRange || "",
-        approxPrice: formData.competitorApproxPrice || "",
-        approxPriceCent: formData.competitorApproxPriceCent || "",
-        totalPlotsUnits: formData.competitorTotalUnits || "",
-        keyAmenities: formData.competitorKeyAmenities || "",
-        uspPositioning: formData.competitorUSP || "",
+      if (Array.isArray(formData.competitorAnalysis) && formData.competitorAnalysis.length > 0) {
+        // In edit mode, show existing API data but allow editing
+        newCompetitors = formData.competitorAnalysis.map((c) => ({
+          developerName: c.developerName || "",
+          projectName: c.projectName || "",
+          productType: c.productType || "",
+          location: c.location || "",
+          plotUnitSize: c.plotUnitSize || "",
+          landExtent: c.landExtent || "",
+          priceRange: c.priceRange || "",
+          approxPrice: c.approxPrice || "",
+          approxPriceCent: c.approxPriceCent || "",
+          totalPlotsUnits: c.totalPlotsUnits || "",
+          keyAmenities: Array.isArray(c.keyAmenities) ? c.keyAmenities.join(", ") : (c.keyAmenities || ""),
+          uspPositioning: c.uspPositioning || "",
+        }))
+      } else if (
+        formData.competitorDeveloperName ||
+        formData.competitorProjectName ||
+        formData.competitorProductType ||
+        formData.competitorLocation
+      ) {
+        // Handle legacy single field format
+        newCompetitors = [{
+          developerName: formData.competitorDeveloperName || "",
+          projectName: formData.competitorProjectName || "",
+          productType: formData.competitorProductType || "",
+          location: formData.competitorLocation || "",
+          plotUnitSize: formData.competitorPlotSize || "",
+          landExtent: formData.competitorLandExtent || "",
+          priceRange: formData.competitorPriceRange || "",
+          approxPrice: formData.competitorApproxPrice || "",
+          approxPriceCent: formData.competitorApproxPriceCent || "",
+          totalPlotsUnits: formData.competitorTotalUnits || "",
+          keyAmenities: formData.competitorKeyAmenities || "",
+          uspPositioning: formData.competitorUSP || "",
+        }]
       }
       
-      // Only update if different to avoid unnecessary re-renders
-      if (JSON.stringify([legacyCompetitor]) !== JSON.stringify(competitors)) {
-        setCompetitors([legacyCompetitor])
-      }
-    } else {
-      // Always set empty competitor as default
-      setCompetitors([emptyCompetitor])
+      setCompetitors(newCompetitors)
+      setIsInitializing(false)
     }
-    
-    // Mark initialization as complete
-    setTimeout(() => setIsInitializing(false), 100)
-  }, [formData.competitorAnalysis, formData.competitorDeveloperName, formData.competitorProjectName, formData.competitorProductType, formData.competitorLocation])
+  }, []) // Remove dependencies to prevent re-triggering after initialization
 
   // Push competitors back into parent form (as competitorAnalysis array) - only when not in viewMode and not initializing
   useEffect(() => {
-    if (viewMode || isInitializing) return
+    if (viewMode || isInitializing || isUpdatingParent.current) return
 
     const competitorAnalysis = competitors
       .map((c) => ({
@@ -120,7 +113,11 @@ export function CompetitorAnalysisCard({ formData, viewMode, handleChange, leadI
         currentAnalysis,
         hasChanged
       })
+      isUpdatingParent.current = true
       handleChange("competitorAnalysis", competitorAnalysis)
+      setTimeout(() => {
+        isUpdatingParent.current = false
+      }, 0)
     }
   }, [competitors, viewMode, isInitializing])
 

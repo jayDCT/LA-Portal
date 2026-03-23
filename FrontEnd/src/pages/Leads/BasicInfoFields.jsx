@@ -100,7 +100,7 @@ export function BasicInfoFields({
               placeholder="Enter owner name"
             />
           ) : (
-            <Select value={formData.mediatorName} onValueChange={(v) => handleChange("mediatorName", v)}>
+            <Select value={formData.mediatorName || ""} onValueChange={(v) => handleChange("mediatorName", v)}>
               <SelectTrigger className={errors.mediatorName ? "border-red-500 focus:border-red-500" : ""}>
                 {mediatorsLoading ? (
                   <div className="flex items-center gap-2">
@@ -138,7 +138,7 @@ export function BasicInfoFields({
               {formData.location || "-"}
             </div>
           ) : (
-            <Select value={formData.location} onValueChange={handleLocationChange} disabled={formLoading.locations}>
+            <Select value={formData.location || ""} onValueChange={handleLocationChange} disabled={formLoading.locations}>
               <SelectTrigger className={`bg-gray-50/50 ${errors.location ? "border-red-500 focus:border-red-500" : ""}`}>
                 {formLoading.locations ? (
                   <div className="flex items-center gap-2">
@@ -181,7 +181,7 @@ export function BasicInfoFields({
             {formData.zone || "-"}
           </div>
         ) : (
-          <Select value={formData.zone} onValueChange={handleZoneChange} disabled={!formData.location || formLoading.regions}>
+          <Select value={formData.zone || ""} onValueChange={handleZoneChange} disabled={!formData.location || formLoading.regions}>
             <SelectTrigger className={`bg-gray-50/50 ${errors.zone ? "border-red-500 focus:border-red-500" : ""}`}>
               {formLoading.regions ? (
                 <div className="flex items-center gap-2">
@@ -220,7 +220,7 @@ export function BasicInfoFields({
             }
           </div>
         ) : (
-          <Select value={formData.area} onValueChange={(val) => handleChange("area", val)} disabled={!formData.zone || formLoading.zones}>
+          <Select value={formData.area || ""} onValueChange={(val) => handleChange("area", val)} disabled={!formData.zone || formLoading.zones}>
             <SelectTrigger className={`bg-gray-50/50 ${errors.area ? "border-red-500 focus:border-red-500" : ""}`}>
               {formLoading.zones ? (
                 <div className="flex items-center gap-2">
@@ -275,7 +275,7 @@ export function BasicInfoFields({
               {formData.sourceCategory || "-"}
             </div>
           ) : (
-            <Select value={formData.sourceCategory} onValueChange={(v) => handleChange("sourceCategory", v)}>
+            <Select value={formData.sourceCategory || ""} onValueChange={(v) => handleChange("sourceCategory", v)}>
               <SelectTrigger className={errors.sourceCategory ? "border-red-500 focus:border-red-500" : ""}>
                 <SelectValue placeholder="Select Category" />
               </SelectTrigger>
@@ -297,7 +297,7 @@ export function BasicInfoFields({
       {/* Lead Status */}
       <div className="space-y-2">
         <Label>Lead Status</Label>
-        <Select value={formData.leadStatus} onValueChange={(v) => handleChange("leadStatus", v)}>
+        <Select value={formData.leadStatus || ""} onValueChange={(v) => handleChange("leadStatus", v)}>
           <SelectTrigger>
             <SelectValue placeholder="Select status" />
           </SelectTrigger>
@@ -319,7 +319,7 @@ export function BasicInfoFields({
               {formData.source || "-"}
             </div>
           ) : (
-            <Select value={formData.source} onValueChange={(v) => handleChange("source", v)}>
+            <Select value={formData.source || ""} onValueChange={(v) => handleChange("source", v)}>
               <SelectTrigger className={errors.source ? "border-red-500 focus:border-red-500" : ""}>
                 <SelectValue placeholder="Select Source" />
               </SelectTrigger>
@@ -359,7 +359,7 @@ export function BasicInfoFields({
             {formData.unit || "-"}
           </div>
         ) : (
-          <Select value={formData.unit} onValueChange={(v) => handleChange("unit", v)}>
+          <Select value={formData.unit || ""} onValueChange={(v) => handleChange("unit", v)}>
             <SelectTrigger className="bg-gray-50/50">
               <SelectValue placeholder="Unit" />
             </SelectTrigger>
@@ -380,7 +380,7 @@ export function BasicInfoFields({
             {formData.propertyType || "-"}
           </div>
         ) : (
-          <Select value={formData.propertyType} onValueChange={(v) => handleChange("propertyType", v)}>
+          <Select value={formData.propertyType || ""} onValueChange={(v) => handleChange("propertyType", v)}>
             <SelectTrigger className="bg-gray-50/50">
               <SelectValue placeholder="Select Type" />
             </SelectTrigger>
@@ -416,7 +416,7 @@ export function BasicInfoFields({
               {formData.transactionType || "-"}
             </div>
           ) : (
-            <Select value={formData.transactionType} onValueChange={(v) => handleChange("transactionType", v)}>
+            <Select value={formData.transactionType || ""} onValueChange={(v) => handleChange("transactionType", v)}>
               <SelectTrigger className="bg-gray-50/50">
                 <SelectValue placeholder="Select" />
               </SelectTrigger>
@@ -521,7 +521,7 @@ export function BasicInfoFields({
             {formData.sspde || "-"}
           </div>
         ) : (
-          <Select value={formData.sspde} onValueChange={(v) => handleChange("sspde", v)}>
+          <Select value={formData.sspde || ""} onValueChange={(v) => handleChange("sspde", v)}>
             <SelectTrigger className="bg-gray-50/50">
               <SelectValue />
             </SelectTrigger>
@@ -619,7 +619,7 @@ export function BasicInfoFields({
               {formData.inquiredBy || "-"}
             </div>
           ) : (
-            <Select value={formData.inquiredBy} onValueChange={(v) => handleChange("inquiredBy", v)}>
+            <Select value={formData.inquiredBy || ""} onValueChange={(v) => handleChange("inquiredBy", v)}>
               <SelectTrigger className="bg-white border-gray-300" data-editable="true">
                 <SelectValue placeholder="Select inquiry status" />
               </SelectTrigger>
@@ -641,7 +641,7 @@ export function BasicInfoFields({
               {formData.L1_Qualification || "-"}
             </div>
           ) : (
-            <Select value={formData.L1_Qualification} onValueChange={(v) => handleChange("L1_Qualification", v)}>
+            <Select value={formData.L1_Qualification || ""} onValueChange={(v) => handleChange("L1_Qualification", v)}>
               <SelectTrigger className="bg-white border-gray-300" data-editable="true">
                 <SelectValue placeholder="Select L1_Qualification status" />
               </SelectTrigger>
@@ -663,7 +663,7 @@ export function BasicInfoFields({
               {formData.directorSVStatus || "-"}
             </div>
           ) : (
-            <Select value={formData.directorSVStatus} onValueChange={(v) => handleChange("directorSVStatus", v)}>
+            <Select value={formData.directorSVStatus || ""} onValueChange={(v) => handleChange("directorSVStatus", v)}>
               <SelectTrigger className="bg-white border-gray-300" data-editable="true">
                 <SelectValue placeholder="Select Director SV status" />
               </SelectTrigger>
