@@ -551,7 +551,7 @@ const CalculationPage = () => {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between max-w-400 mx-auto gap-3 sm:gap-0">
           <div className="w-full sm:w-auto">
             <h1 className="text-xl sm:text-2xl font-semibold "  style={{ color: theme }} >Calculation</h1>
-            <p className="text-xs sm:text-sm text-gray-500 mt-1">Final reports list · Last updated today</p>
+            <p className="text-xs sm:text-sm text-gray-500 mt-1">Final Calculation list · Last updated today</p>
           </div>
           <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
             <Button 

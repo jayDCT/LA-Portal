@@ -404,7 +404,7 @@ const theme = getTheme();
         console.log('API Response:', result);
         
         toast.success('Final report created successfully!');
-        navigate('/pages/reports');
+        navigate('/pages/calculation');
       }
     } catch (error) {
       console.error('Error saving final report:', error);
@@ -415,7 +415,7 @@ const theme = getTheme();
   };
 
   const handleBack = () => {
-    navigate('/pages/reports');
+    navigate('/pages/calculation');
   };
 
   // const handleDownloadPDF = () => {

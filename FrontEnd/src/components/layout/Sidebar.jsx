@@ -149,9 +149,9 @@ function Sidebar() {
 
 
         </div>
-        <div className="px-3 py-6 text-[11px] font-semibold tracking-wider text-white/80">
+        {/* <div className="px-3 py-6 text-[11px] font-semibold tracking-wider text-white/80">
             RECENT ACTIVE LEADS
-          </div>
+          </div> */}
       </div>) : null}
        <div className="px-3 py-4">
         
