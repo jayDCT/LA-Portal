@@ -65,7 +65,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
 
   const [currentStage, setCurrentStage] = useState("tele_caller");
   const [stepperStageName, setStepperStageName] = useState(() => getCurrentUserRole() || 'tele_caller');
-  const [forceUpdate, setForceUpdate] = useState(0);
  const theme = getTheme();
   const stepperStageNameRef = useRef(stepperStageName);
 
@@ -178,8 +177,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       if (stepNumber) {
         setCurrentStage(formData.assignedTo);
         setStepperStageName(formData.assignedTo);
-        
-        setForceUpdate(prev => prev + 1);
         
         setTimeout(() => {
           onStepChange(stepNumber);
@@ -376,19 +373,19 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
 
   const getOptions = useCallback(
     (type) => {
-      if (type === "location") return masters.locations.map((l) => ({ value: l.name, label: l.name }))
+      if (type === "location") return masters.locations?.map((l) => ({ value: l.name, label: l.name })) || []
       if (type === "region") {
         if (!formData.location) return []
-        return masters.regions.filter((r) => r.location === formData.location).map((r) => ({ value: r.region, label: r.region }))
+        return masters.regions?.filter((r) => r.location === formData.location).map((r) => ({ value: r.region, label: r.region })) || []
       }
       if (type === "zone") {
         if (!formData.location || !formData.zone) return []
         return masters.zones
-          .filter((z) => z.location === formData.location && z.region === formData.zone)
-          .map((z) => ({ value: z.zone, label: z.zone }))
+          ?.filter((z) => z.location === formData.location && z.region === formData.zone)
+          .map((z) => ({ value: z.zone, label: z.zone })) || []
       }
     },
-    [masters, formData.location, formData.zone],
+    [masters.locations, masters.regions, masters.zones, formData.location, formData.zone],
   )
 
   const getFormWrapperClass = () => {
