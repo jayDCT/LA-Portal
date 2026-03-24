@@ -385,13 +385,10 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
   };
 
   const handleCheckboxChange = (key, checked) => {
-    console.log('Checkbox change:', { key, checked, current: formData[key] });
-    
     // Special handling for document checkboxes - don't clear files when unchecking
     if (key === 'checkFMBSketch' && !checked) {
       // When unchecking FMB Sketch, also clear the file
       const newFormData = { ...formData, [key]: checked, fileFMBSketch: null };
-      console.log('Updating FMB Sketch unchecked:', newFormData.checkFMBSketch, newFormData.fileFMBSketch);
       setFormData(newFormData);
       if (!isHydrating) {
         setHasUnsavedChanges(true);
@@ -399,7 +396,6 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
     } else if (key === 'checkPattaChitta' && !checked) {
       // When unchecking Patta/Chitta, also clear the file
       const newFormData = { ...formData, [key]: checked, filePattaChitta: null };
-      console.log('Updating Patta/Chitta unchecked:', newFormData.checkPattaChitta, newFormData.filePattaChitta);
       setFormData(newFormData);
       if (!isHydrating) {
         setHasUnsavedChanges(true);
@@ -407,7 +403,6 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
     } else {
       // Normal checkbox handling
       const newFormData = { ...formData, [key]: checked };
-      console.log('Updating normal checkbox:', { key, checked, new: newFormData[key] });
       setFormData(newFormData);
       if (!isHydrating) {
         setHasUnsavedChanges(true);

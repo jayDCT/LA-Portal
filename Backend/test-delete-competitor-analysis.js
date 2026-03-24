@@ -36,7 +36,6 @@ async function deleteCompetitorAnalysis(leadId, analysisId) {
       }
     );
 
-    console.log('✅ Success:', response.data);
     return response.data;
   } catch (error) {
     console.error('❌ Error:', error.response?.data || error.message);
@@ -59,7 +58,6 @@ async function getLeadDetails(leadId) {
       }
     );
 
-    console.log('📋 Lead Details:', JSON.stringify(response.data, null, 2));
     return response.data;
   } catch (error) {
     console.error('❌ Error fetching lead:', error.response?.data || error.message);
@@ -72,29 +70,13 @@ async function getLeadDetails(leadId) {
  */
 async function example() {
   try {
-    console.log('🔍 Fetching lead details...');
     const lead = await getLeadDetails(TEST_LEAD_ID);
     
     if (lead.competitorAnalysis && lead.competitorAnalysis.length > 0) {
-      console.log(`\n📊 Found ${lead.competitorAnalysis.length} competitor analyses:`);
-      lead.competitorAnalysis.forEach((analysis, index) => {
-        console.log(`  ${index + 1}. ID: ${analysis._id}, Developer: ${analysis.developerName}, Project: ${analysis.projectName}`);
-      });
-      
       // Delete the first analysis as an example
       const analysisToDelete = lead.competitorAnalysis[0];
-      console.log(`\n🗑️  Deleting analysis: ${analysisToDelete.developerName} - ${analysisToDelete.projectName}`);
-      
       await deleteCompetitorAnalysis(TEST_LEAD_ID, analysisToDelete._id);
-      
-      console.log('\n✅ Competitor analysis deleted successfully!');
-      
-      // Verify deletion
-      console.log('\n🔍 Verifying deletion...');
       await getLeadDetails(TEST_LEAD_ID);
-      
-    } else {
-      console.log('❌ No competitor analyses found for this lead');
     }
     
   } catch (error) {
@@ -111,7 +93,5 @@ module.exports = {
 
 // Run example if this file is executed directly
 if (require.main === module) {
-  console.log('🚀 Testing deleteCompetitorAnalysis endpoint');
-  console.log('⚠️  Make sure to update TEST_LEAD_ID, TEST_ANALYSIS_ID, and AUTH_TOKEN before running\n');
   example();
 }

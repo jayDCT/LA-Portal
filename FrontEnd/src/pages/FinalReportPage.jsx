@@ -76,22 +76,6 @@ const theme = getTheme();
     U_efficiency: ''   // Net Saleable Area Efficiency
   });
 
-  // Track formData changes for debugging
-  useEffect(() => {
-    console.log('FormData state changed:', formData);
-    console.log('Form field A:', formData.A);
-    console.log('Form field unit:', formData.unit);
-    console.log('Form field A_amount:', formData.A_amount);
-  }, [formData]);
-
-  // Track viewData changes for debugging
-  useEffect(() => {
-    console.log('ViewData state changed:', viewData);
-    console.log('ViewData A_amount:', viewData.A_amount);
-    console.log('ViewData B_amount:', viewData.B_amount);
-    console.log('ViewData C_amount:', viewData.C_amount);
-  }, [viewData]);
-
   // Load existing report data when ID is provided
   useEffect(() => {
     if (id) {
@@ -132,16 +116,13 @@ const theme = getTheme();
       }
       const isAdminUser = resolvedRole === 'admin' || resolvedRole === 'super_admin';
       const adminId = isAdminUser ? adminIdFromStorage : null;
-      console.log('loadAvailableLeads - role', resolvedRole, 'adminId', adminId);
 
       const pendingLeads = await leadsAPI.getAll(null, resolvedRole, adminId);
-      console.log('API Response for leads via leadsAPI.getAll:', pendingLeads);
 
       setAvailableLeads(pendingLeads || []);
       const uniqueMediators = [...new Set((pendingLeads || []).map(lead => {
         return lead.mediatorName || lead.mediator_name || lead.mediator || '';
       }).filter(Boolean))];
-      console.log('Unique mediators:', uniqueMediators);
       setAvailableMediators(uniqueMediators);
     } catch (error) {
       console.error('Error loading leads:', error);
@@ -159,31 +140,14 @@ const theme = getTheme();
       
       if (response.ok) {
         const apiResponse = await response.json();
-        console.log('API Response received:', apiResponse);
         
         // Access the actual data from the nested response structure
         const report = apiResponse.data || apiResponse;
-        console.log('Report data extracted:', report);
-        console.log('Has finalReportInput:', !!report.finalReportInput);
-        console.log('Has finalReport:', !!report.finalReport);
-        console.log('finalReportInput type:', typeof report.finalReportInput);
-        console.log('finalReportInput value:', report.finalReportInput);
-        console.log('finalReport type:', typeof report.finalReport);
-        console.log('finalReport value:', report.finalReport);
-        
-        // Check for finalReport.inputs specifically
-        if (report.finalReport) {
-          console.log('Has finalReport.inputs:', !!report.finalReport.inputs);
-          console.log('finalReport.inputs type:', typeof report.finalReport.inputs);
-          console.log('finalReport.inputs value:', report.finalReport.inputs);
-        }
         
         if (report.finalReportInput) {
           // finalReportInput is already an object in the response, no need to parse
           let finalReportInputData = report.finalReportInput;
           
-          console.log('FinalReportInput data:', finalReportInputData);
-          
           setFormData({
             leadId: report.lead_id || report.leadId || report.id || '',
             mediatorName: report.mediatorName || report.mediator_name || report.mediator || '',
@@ -204,16 +168,10 @@ const theme = getTheme();
             R: finalReportInputData.R?.toString() || '',
             S: finalReportInputData.S?.toString() || ''
           });
-          
-          console.log('FormData after setting:', finalReportInputData);
-          console.log('Form state A:', finalReportInputData.A);
-          console.log('Form state unit:', finalReportInputData.unit);
         } else if (report.finalReport && report.finalReport.inputs) {
           // Fallback: use finalReport.inputs if finalReportInput is missing
           let finalReportInputData = report.finalReport.inputs;
           
-          console.log('Using finalReport.inputs as fallback:', finalReportInputData);
-          
           setFormData({
             leadId: report.lead_id || report.leadId || report.id || '',
             mediatorName: report.mediatorName || report.mediator_name || report.mediator || '',
@@ -234,10 +192,7 @@ const theme = getTheme();
             R: finalReportInputData.R?.toString() || '',
             S: finalReportInputData.S?.toString() || ''
           });
-          
-          console.log('FormData after fallback setting:', finalReportInputData);
         } else {
-          console.log('No input data found in finalReportInput or finalReport.inputs');
           // Clear form data if no input data exists
           setFormData({
             leadId: report.lead_id || report.leadId || report.id || '',
@@ -249,10 +204,6 @@ const theme = getTheme();
         
         // Populate calculated values for view mode
         if (report.finalReport && report.finalReport.areas) {
-          console.log('Final Report areas:', report.finalReport.areas);
-          console.log('Final Report amounts:', report.finalReport.amounts);
-          console.log('Final Report efficiency:', report.finalReport.efficiency);
-          
           const viewDataToSet = {
             C: report.finalReport.areas.C?.toString() || '',
             I: report.finalReport.areas.I?.toString() || '',
@@ -281,10 +232,8 @@ const theme = getTheme();
             U_efficiency: report.finalReport.efficiency?.U?.toFixed(2) || ''
           };
           
-          console.log('ViewData to set:', viewDataToSet);
           setViewData(viewDataToSet);
         } else {
-          console.log('No finalReport data found for view mode');
           // Clear viewData if no finalReport exists
           setViewData({
             C: '', I: '', J: '', N: '', O: '', T: '', U: '',
@@ -352,10 +301,6 @@ const theme = getTheme();
         S: parseFloat(formData.S) || 0
       };
 
-      console.log('Saving final report with data:', finalReportInput);
-      console.log('Is edit mode:', !!id);
-      console.log('Lead ID:', id || formData.leadId);
-
       if (id) {
         // Update existing lead
         const response = await fetch(`http://13.201.132.94:5000/api/leads/update/${id}`, {
@@ -374,7 +319,6 @@ const theme = getTheme();
         }
         
         const result = await response.json();
-        console.log('Update API Response:', result);
         
         toast.success('Final report updated successfully!');
         navigate('/pages/calculation');
@@ -401,7 +345,6 @@ const theme = getTheme();
         }
         
         const result = await response.json();
-        console.log('API Response:', result);
         
         toast.success('Final report created successfully!');
         navigate('/pages/calculation');

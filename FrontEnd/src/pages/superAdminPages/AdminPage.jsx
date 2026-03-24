@@ -340,8 +340,6 @@ function AdminPage() {
       // Call the API with the admin's user_id as admin_id parameter
       const createdUsers = await usersAPI.getAll('super_admin', adminId);
       
-      console.log('Users fetched for admin', adminId, ':', createdUsers);
-      
       // Filter out admin users to show only non-admin users created by this admin
       const nonAdminUsers = createdUsers.filter(user => user.role !== 'admin');
       

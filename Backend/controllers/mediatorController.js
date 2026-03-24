@@ -116,10 +116,6 @@ exports.updateMediator = async (req, res) => {
 
     // Parse JSON data from form-data field 'data' or fallback to req.body for backward compatibility
     const jsonData = req.body.data ? JSON.parse(req.body.data) : req.body;
-    
-    console.log('Parsed jsonData:', jsonData);
-    console.log('Address field type:', typeof jsonData.address);
-    console.log('Address field value:', jsonData.address);
 
     const mediator = await Mediator.findById(mediatorId);
     if (!mediator) {

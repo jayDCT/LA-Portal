@@ -1,4 +1,4 @@
-﻿const mongoose = require('mongoose');
+const mongoose = require('mongoose');
 const { ObjectId } = mongoose.Types;
 const Lead = require("../models/Lead").default;
 const LeadHistory = require("../models/LeadHistory");
@@ -216,22 +216,15 @@ exports.createLead = async (req, res) => {
     let uploadedFmbSketchPath = "";
     let uploadedPattaChittaPath = "";
     
-    console.log('=== FILE UPLOAD DEBUG ===');
-    console.log('req.files:', JSON.stringify(req.files, null, 2));
-    
     try {
       if (req.files?.fmb_sketch?.[0]) {
-        console.log('Found FMB sketch file, attempting S3 upload...');
         const fmbFolderPath = await getAdminFolderPath(adminId, adminCompany, 'leads/fmb');
         uploadedFmbSketchPath = await uploadFileToS3(req.files.fmb_sketch[0], fmbFolderPath);
-        console.log('FMB sketch uploaded to:', uploadedFmbSketchPath);
       }
       
       if (req.files?.patta_chitta?.[0]) {
-        console.log('Found Patta Chitta file, attempting S3 upload...');
         const pattaChittaFolderPath = await getAdminFolderPath(adminId, adminCompany, 'leads/patta-chitta');
         uploadedPattaChittaPath = await uploadFileToS3(req.files.patta_chitta[0], pattaChittaFolderPath);
-        console.log('Patta Chitta uploaded to:', uploadedPattaChittaPath);
       }
     } catch (error) {
       console.error('Error uploading files to S3:', error);
@@ -279,16 +272,9 @@ exports.createLead = async (req, res) => {
     // Handle competitorAnalysis objects (competitorAnalysis1, competitorAnalysis2, etc.) or array
     let formattedCompetitorAnalysis = [];
     
-    console.log('=== COMPETITOR ANALYSIS DEBUG ===');
-    console.log('leadData keys:', Object.keys(leadData));
-    console.log('competitorAnalysis from leadData:', leadData.competitorAnalysis);
-    console.log('competitorAnalysis type:', typeof leadData.competitorAnalysis);
-    console.log('Is array:', Array.isArray(leadData.competitorAnalysis));
-    
     // First check for multiple competitor analysis objects (competitorAnalysis1, competitorAnalysis2, etc.)
     Object.keys(leadData).forEach(key => {
       if (key.startsWith('competitorAnalysis') && key !== 'competitorAnalysis') {
-        console.log(`Found ${key}:`, leadData[key]);
         const analysis = parseField(leadData[key]);
         if (analysis && typeof analysis === 'object') {
           formattedCompetitorAnalysis.push({
@@ -302,14 +288,12 @@ exports.createLead = async (req, res) => {
     // If no numbered objects found, check for competitorAnalysis array
     if (formattedCompetitorAnalysis.length === 0) {
       if (Array.isArray(competitorAnalysis)) {
-        console.log('Processing competitorAnalysis array:', competitorAnalysis);
         formattedCompetitorAnalysis = competitorAnalysis.map(comp => ({
           ...comp,
           timestamp: new Date()
         }));
       } else if (competitorAnalysis && typeof competitorAnalysis === 'object') {
         // Handle single competitorAnalysis object
-        console.log('Processing single competitorAnalysis object:', competitorAnalysis);
         formattedCompetitorAnalysis = [{
           ...competitorAnalysis,
           timestamp: new Date()
@@ -317,8 +301,6 @@ exports.createLead = async (req, res) => {
       }
     }
     
-    console.log('Final formattedCompetitorAnalysis:', formattedCompetitorAnalysis);
-    console.log('=== END COMPETITOR ANALYSIS DEBUG ===');
     const parsedSiteArea = parseField(leadData.siteArea);
     const yieldInput = {
       area: parseField(leadData.area) || parsedSiteArea || {
@@ -664,14 +646,12 @@ exports.updateLead = async (req, res) => {
       if (typeof req.body.finalReportInput === "string") {
         try {
           updateData.finalReportInput = JSON.parse(req.body.finalReportInput);
-          console.log('Parsed finalReportInput from string:', updateData.finalReportInput);
         } catch (error) {
           console.error('Error parsing finalReportInput:', error);
           return res.status(400).json({ message: 'Invalid finalReportInput format' });
         }
       } else if (typeof req.body.finalReportInput === "object") {
         updateData.finalReportInput = req.body.finalReportInput;
-        console.log('Using finalReportInput as object:', updateData.finalReportInput);
       }
     }
 
@@ -744,15 +724,9 @@ exports.updateLead = async (req, res) => {
     let finalReportResult = null;
     let finalReportToStore = null;
     
-    console.log('Complete updateData object:', JSON.stringify(updateData, null, 2));
-    console.log('Checking for finalReportInput in updateData:', updateData.finalReportInput);
-    console.log('Type of finalReportInput:', typeof updateData.finalReportInput);
-    
     if (updateData.finalReportInput) {
       try {
-        console.log('Calling calculateFinalReport with:', updateData.finalReportInput);
         finalReportResult = calculateFinalReport(updateData.finalReportInput);
-        console.log('Final report calculation result:', finalReportResult);
         
         finalReportToStore = {
           ...finalReportResult,
@@ -762,13 +736,10 @@ exports.updateLead = async (req, res) => {
         };
         const finalReportPlain = JSON.parse(JSON.stringify(finalReportToStore));
         finalReportToStore = finalReportPlain;
-        console.log('Final report to store:', finalReportToStore);
       } catch (error) {
         console.error('Error calculating final report:', error);
         finalReportToStore = null;
       }
-    } else {
-      console.log('No finalReportInput found in updateData');
     }
 
     // Enhanced yield calculation to store all input fields

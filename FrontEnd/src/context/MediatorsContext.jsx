@@ -60,7 +60,6 @@ export const MediatorsProvider = ({ children }) => {
 
     const isAdmin = () => {
       const role = getCurrentUserRole();
-      console.log('roleeeeeeeeeeee:',role);
       return role === 'admin' || role === 'super_admin';
     };
 
@@ -68,27 +67,14 @@ export const MediatorsProvider = ({ children }) => {
     const adminId = isAdmin() ? getCurrentUserInfo().user_id : sessionStorage.getItem('admin_id');
     const currentUserKey = `${userRole}-${adminId}`;
     
-    // Debug logging - check what values we're getting
-    console.log('MediatorsContext Debug:');
-    console.log('- localStorage user:', localStorage.getItem('user'));
-    console.log('- sessionStorage user:', sessionStorage.getItem('user'));
-    console.log('- final userRole:', userRole);
-    console.log('- parsed userInfo:', getCurrentUserInfo());
-    console.log('- final adminId:', adminId);
-    console.log('- currentUserKey:', currentUserKey);
-    
     // Prevent multiple simultaneous calls unless forced or user changed
     if (!force && (loading || (fetched && lastUserKey === currentUserKey))) {
-      console.log('Skipping fetch - already fetched for this user');
       return;
     }
     
     try {
       setLoading(true);
       setError(null);
-      
-      // Debug logging
-      console.log('MediatorsContext: Fetching mediators with userRole:', userRole, 'adminId:', adminId);
       
       const response = await mediatorsAPI.getAll(userRole, adminId);
       setMediators(response);
