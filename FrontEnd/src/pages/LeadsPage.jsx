@@ -70,6 +70,7 @@ export default function LeadsPage() {
   const [dateTo, setDateTo] = useState("");
   const [selectedLocation, setSelectedLocation] = useState("all");
   // const [selectedLeadStage, setSelectedLeadStage] = useState("all");
+  const [selectedAssignedTo, setSelectedAssignedTo] = useState("all");
   const [locations, setLocations] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;//working correctly
@@ -777,6 +778,20 @@ export default function LeadsPage() {
       .map(lead => lead.lead_stage)
       .filter(lead_stage => lead_stage && lead_stage.trim() !== "")
   )].sort();
+
+  // Get unique assignedTo roles from leads data
+  const uniqueAssignedToRoles = [...new Set(
+    normalizedLeads
+      .map(lead => {
+        if (Array.isArray(lead.assignedTo) && lead.assignedTo.length > 0) {
+          return lead.assignedTo[0].role;
+        } else if (typeof lead.assignedTo === 'string') {
+          return lead.assignedTo;
+        }
+        return null;
+      })
+      .filter(role => role && role.trim() !== "")
+  )].sort();
  
   // Filter and paginate leads
   const filteredLeads = normalizedLeads.filter((lead) => {
@@ -793,6 +808,11 @@ export default function LeadsPage() {
     
     // Stage filtering from URL parameter
     const matchesStage = !stageFilter || lead.lead_stage === stageFilter;
+    
+    // Assigned To filtering
+    const matchesAssignedTo = selectedAssignedTo === "all" || 
+      (Array.isArray(lead.assignedTo) && lead.assignedTo.length > 0 && lead.assignedTo[0].role === selectedAssignedTo) ||
+      (typeof lead.assignedTo === 'string' && lead.assignedTo === selectedAssignedTo);
     
     // Enhanced date filtering with better error handling
     let matchesDateFrom = true;
@@ -836,7 +856,7 @@ export default function LeadsPage() {
       }
     }
 
-    return matchesSearch && matchesLocation && matchesStage && matchesDateFrom && matchesDateTo;
+    return matchesSearch && matchesLocation && matchesStage && matchesAssignedTo && matchesDateFrom && matchesDateTo;
   });
  
   const totalPages = Math.ceil(filteredLeads.length / itemsPerPage);
@@ -1005,6 +1025,28 @@ export default function LeadsPage() {
                   </Select>
                 </div>
 
+                {/* Assigned To Filter */}
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <Select
+                    value={selectedAssignedTo}
+                    onValueChange={(value) => {
+                      setSelectedAssignedTo(value);
+                      setCurrentPage(1); // Reset to first page when filter changes
+                    }}
+                  >
+                    <SelectTrigger className="w-full sm:w-[150px] border-gray-300 text-sm sm:text-base">
+                      <SelectValue placeholder="Assigned To" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-white border border-gray-200 shadow-lg">
+                      <SelectItem value="all">All Role</SelectItem>
+                      {uniqueAssignedToRoles.map((role, index) => (
+                        <SelectItem key={index} value={role}>
+                          {role.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
 
                 <div className="flex items-center gap-2 w-full sm:w-auto">
                   <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap">From:</Label>

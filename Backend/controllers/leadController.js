@@ -1276,11 +1276,9 @@ exports.getAllLeads = async (req, res) => {
 
   try {
 
-    const { location, userId, admin_id } = req.query;
+    const { location, userId, admin_id, assignedRole } = req.query;
 
     let query = {};
-
-
 
     if (location) {
 
@@ -1298,8 +1296,6 @@ exports.getAllLeads = async (req, res) => {
       }
     }
 
-
-
     if (userId) {
 
       // Query for leads assigned to user directly from leads table
@@ -1308,7 +1304,10 @@ exports.getAllLeads = async (req, res) => {
 
     }
 
-
+    // Filter by assigned role if provided
+    if (assignedRole) {
+      query.assignedTo = { $elemMatch: { role: assignedRole } };
+    }
 
     const leads = await Lead.find(query)
 
