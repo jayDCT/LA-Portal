@@ -347,6 +347,15 @@ const leadSchema = new mongoose.Schema({
   
   note: {
     type: String
+  },
+  
+  // Lision stage fields
+  lision_stage: {
+    type: String
+  },
+  
+  lision_message: {
+    type: String
   }
 });
 

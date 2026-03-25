@@ -13,10 +13,33 @@ export function RoleAssignmentFields({
   users,
   usersLoading,
   getFilteredStaticRoles,
-  canSelectRole
+  canSelectRole,
+  canEditLiaison
 }) {
   const currentRole = getCurrentUserRole()
   const isManagement = currentRole === 'management'
+  const isLiaison = currentRole === 'liaison'
+
+  // Helper function to determine if field should be editable for liaison users
+  const isFieldEditableForLiaison = (fieldName) => {
+    if (!isLiaison) return false;
+    
+    // Liaison users can edit lead stage and assignment fields
+    const editableFieldsForLiaison = ['lead_stage', 'assignedTo', 'assignToUser'];
+    return editableFieldsForLiaison.includes(fieldName);
+  };
+
+  // Unified function to check if field should be displayed as editable
+  const shouldShowAsEditable = (fieldName) => {
+    return !viewMode && 
+           (canSelectRole || (isLiaison && isFieldEditableForLiaison(fieldName)));
+  };
+
+  // Unified function to check if field should be disabled
+  const shouldDisableField = (fieldName) => {
+    return viewMode || 
+           (!canSelectRole && (!isLiaison || !isFieldEditableForLiaison(fieldName)));
+  };
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -45,7 +68,7 @@ export function RoleAssignmentFields({
       {!isManagement && (
         <div className="space-y-2">
           <Label className="text-gray-700 font-medium">Assigned To(Role)</Label>
-          {viewMode ? (
+          {!shouldShowAsEditable('assignedTo') ? (
             <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
               {(() => {
                 const roleValue = Array.isArray(formData.assignedTo) ? formData.assignedTo[0]?.role : formData.assignedTo;
@@ -85,7 +108,7 @@ export function RoleAssignmentFields({
       {!isManagement && formData.assignedTo && (
         <div className="space-y-2">
           <Label className="text-gray-700 font-medium">Assign To(User) </Label>
-          {viewMode ? (
+          {!shouldShowAsEditable('assignToUser') ? (
             <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
               {(() => {
                 const assignToUserId = formData.assignToUser;

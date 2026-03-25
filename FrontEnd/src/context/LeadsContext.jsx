@@ -788,7 +788,8 @@ export const LeadsProvider = ({ children }) => {
         'mediatorId', 'zone', 'unit', 'propertyType', 'fsi', 'asp', 'revenue',
         'transactionType', 'rate', 'builderShare', 'refundable', 'nonRefundable',
         'landmark', 'frontage', 'roadWidth', 'sspde', 'remark', 'lead_stage',
-        'inquiredBy', 'L1_Qualification', 'directorSVStatus', 'callDate', 'callTime', 'note'
+        'inquiredBy', 'L1_Qualification', 'directorSVStatus', 'callDate', 'callTime', 'note',
+        'lision_stage', 'lision_message'
       ]
 
       if (optionalFields && Array.isArray(optionalFields)) {
@@ -1002,7 +1003,8 @@ export const LeadsProvider = ({ children }) => {
       'mediatorId', 'zone', 'extent', 'unit', 'propertyType', 'fsi', 'asp', 'revenue',
       'transactionType', 'rate', 'builderShare', 'refundable', 'nonRefundable',
       'landmark', 'frontage', 'roadWidth', 'sspde', 'remark', 'lead_stage',
-      'inquiredBy', 'L1_Qualification', 'directorSVStatus', 'callDate', 'callTime'
+      'inquiredBy', 'L1_Qualification', 'directorSVStatus', 'callDate', 'callTime',
+      'lision_stage', 'lision_message'
     ]
 
     if (fieldsToCheck && Array.isArray(fieldsToCheck)) {

@@ -2,6 +2,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { CheckCircle2, FileText, Upload, AlertCircle } from "lucide-react"
 import { SectionHeader } from "./SectionHeader"
 import { CheckboxTile } from "./CheckboxTile"
@@ -15,8 +16,33 @@ export function SiteVisitChecklistCard({
   handleCheckboxChange,
   handleFileChange,
   getCurrentUserRole,
-  isFieldEditable
+  isFieldEditable,
+  canEditLiaison
 }) {
+  // Helper function to determine if field is editable for liaison users
+  const isFieldEditableForLiaison = (fieldName) => {
+    if (!canEditLiaison) return false;
+    
+    // Liaison users can edit specific fields in SiteVisitChecklist
+    // Note: Checkbox fields are visible but non-editable for liaison users
+    const editableFieldsForLiaison = ['lision_stage', 'lision_message'];
+    return editableFieldsForLiaison.includes(fieldName);
+  };
+
+  // Unified function to check if field should be displayed as editable
+  const shouldShowAsEditable = (fieldName) => {
+    return !viewMode && 
+           isFieldEditable(fieldName) && 
+           (!canEditLiaison || isFieldEditableForLiaison(fieldName));
+  };
+
+  // Unified function to check if field should be disabled
+  const shouldDisableField = (fieldName) => {
+    return viewMode || 
+           !isFieldEditable(fieldName) || 
+           (canEditLiaison && !isFieldEditableForLiaison(fieldName));
+  };
+
   return (
     <Card className="border-0 shadow-md bg-white mt-8">
       <CardHeader className="pb-4 border-b">
@@ -33,7 +59,7 @@ export function SiteVisitChecklistCard({
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               <div className="space-y-2">
                 <Label>Land Location</Label>
-                {viewMode ? (
+                {!shouldShowAsEditable('checkLandLocation') ? (
                   <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                     {formData.checkLandLocation || "-"}
                   </div>
@@ -43,7 +69,7 @@ export function SiteVisitChecklistCard({
               </div>
               <div className="space-y-2">
                 <Label>Land Extent</Label>
-                {viewMode ? (
+                {!shouldShowAsEditable('checkLandExtent') ? (
                   <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                     {formData.checkLandExtent || "-"}
                   </div>
@@ -53,7 +79,7 @@ export function SiteVisitChecklistCard({
               </div>
               <div className="space-y-2">
                 <Label>Land Zone</Label>
-                {viewMode ? (
+                {!shouldShowAsEditable('checkLandZone') ? (
                   <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                     {formData.checkLandZone || "-"}
                   </div>
@@ -63,7 +89,7 @@ export function SiteVisitChecklistCard({
               </div>
               <div className="space-y-2">
                 <Label>Classification of Land</Label>
-                {viewMode ? (
+                {!shouldShowAsEditable('checkLandClassification') ? (
                   <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                     {formData.checkLandClassification || "-"}
                   </div>
@@ -73,7 +99,7 @@ export function SiteVisitChecklistCard({
               </div>
               <div className="space-y-2">
                 <Label>Google Pin</Label>
-                {viewMode ? (
+                {!shouldShowAsEditable('checkGooglePin') ? (
                   <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                     {formData.checkGooglePin || "-"}
                   </div>
@@ -83,7 +109,7 @@ export function SiteVisitChecklistCard({
               </div>
               <div className="space-y-2">
                 <Label>Approach Road Width</Label>
-                {viewMode ? (
+                {!shouldShowAsEditable('checkApproachRoadWidth') ? (
                   <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                     {formData.checkApproachRoadWidth || "-"}
                   </div>
@@ -93,7 +119,7 @@ export function SiteVisitChecklistCard({
               </div>
               <div className="space-y-2">
                 <Label>Road Width</Label>
-                {viewMode ? (
+                {!shouldShowAsEditable('checkRoadWidth') ? (
                   <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                     {formData.checkRoadWidth || "-"}
                   </div>
@@ -103,7 +129,7 @@ export function SiteVisitChecklistCard({
               </div>
               <div className="space-y-2">
                 <Label>Soil Type</Label>
-                {viewMode ? (
+                {!shouldShowAsEditable('checkSoilType') ? (
                   <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                     {formData.checkSoilType || "-"}
                   </div>
@@ -122,7 +148,7 @@ export function SiteVisitChecklistCard({
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               <div className="space-y-2">
                 <Label>Selling Price</Label>
-                {viewMode ? (
+                {!shouldShowAsEditable('checkSellingPrice') ? (
                   <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                     {formData.checkSellingPrice || "-"}
                   </div>
@@ -132,7 +158,7 @@ export function SiteVisitChecklistCard({
               </div>
               <div className="space-y-2">
                 <Label>Guideline Value</Label>
-                {viewMode ? (
+                {!shouldShowAsEditable('checkGuidelineValue') ? (
                   <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                     {formData.checkGuidelineValue || "-"}
                   </div>
@@ -142,7 +168,7 @@ export function SiteVisitChecklistCard({
               </div>
               <div className="space-y-2">
                 <Label>Location Selling Price</Label>
-                {viewMode ? (
+                {!shouldShowAsEditable('checkLocationSellingPrice') ? (
                   <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                     {formData.checkLocationSellingPrice || "-"}
                   </div>
@@ -152,7 +178,7 @@ export function SiteVisitChecklistCard({
               </div>
               <div className="space-y-2">
                 <Label>Marketing Price</Label>
-                {viewMode ? (
+                {!shouldShowAsEditable('checkMarketingPrice') ? (
                   <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                     {formData.checkMarketingPrice || "-"}
                   </div>
@@ -162,7 +188,7 @@ export function SiteVisitChecklistCard({
               </div>
               <div className="space-y-2">
                 <Label>Total Saleable Area</Label>
-                {viewMode ? (
+                {!shouldShowAsEditable('checkTotalSaleableArea') ? (
                   <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                     {formData.checkTotalSaleableArea || "-"}
                   </div>
@@ -179,21 +205,21 @@ export function SiteVisitChecklistCard({
           <div>
             <SectionHeader title="Features & Constraints" icon={CheckCircle2} />
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              <CheckboxTile label="EB Line" checked={formData.checkEBLine} onChange={(c) => handleCheckboxChange("checkEBLine", c)} disabled={viewMode || !isFieldEditable('checkEBLine')} dataEditable={isFieldEditable('checkEBLine')} />
-              <CheckboxTile label="Quarry / Crusher" checked={formData.checkQuarryCrusher} onChange={(c) => handleCheckboxChange("checkQuarryCrusher", c)} disabled={viewMode || !isFieldEditable('checkQuarryCrusher')} dataEditable={isFieldEditable('checkQuarryCrusher')} />
-              <CheckboxTile label="Govt. Land Acquisition" checked={formData.checkGovtLandAcquisition} onChange={(c) => handleCheckboxChange("checkGovtLandAcquisition", c)} disabled={viewMode || !isFieldEditable('checkGovtLandAcquisition')} dataEditable={isFieldEditable('checkGovtLandAcquisition')} />
-              <CheckboxTile label="Railway Track NOC" checked={formData.checkRailwayTrackNOC} onChange={(c) => handleCheckboxChange("checkRailwayTrackNOC", c)} disabled={viewMode || !isFieldEditable('checkRailwayTrackNOC')} dataEditable={isFieldEditable('checkRailwayTrackNOC')} />
-              <CheckboxTile label="Bank Issues" checked={formData.checkBankIssues} onChange={(c) => handleCheckboxChange("checkBankIssues", c)} disabled={viewMode || !isFieldEditable('checkBankIssues')} dataEditable={isFieldEditable('checkBankIssues')} />
-              <CheckboxTile label="Dumpyard / Quarry" checked={formData.checkDumpyardQuarry} onChange={(c) => handleCheckboxChange("checkDumpyardQuarry", c)} disabled={viewMode || !isFieldEditable('checkDumpyardQuarry')} dataEditable={isFieldEditable('checkDumpyardQuarry')} />
-              <CheckboxTile label="Waterbody Nearby" checked={formData.checkWaterbodyNearby} onChange={(c) => handleCheckboxChange("checkWaterbodyNearby", c)} disabled={viewMode || !isFieldEditable('checkWaterbodyNearby')} dataEditable={isFieldEditable('checkWaterbodyNearby')} />
-              <CheckboxTile label="Nearby HT Line" checked={formData.checkNearbyHTLine} onChange={(c) => handleCheckboxChange("checkNearbyHTLine", c)} disabled={viewMode || !isFieldEditable('checkNearbyHTLine')} dataEditable={isFieldEditable('checkNearbyHTLine')} />
-              <CheckboxTile label="Temple Land" checked={formData.checkTempleLand} onChange={(c) => handleCheckboxChange("checkTempleLand", c)} disabled={viewMode || !isFieldEditable('checkTempleLand')} dataEditable={isFieldEditable('checkTempleLand')} />
-              <CheckboxTile label="Future Govt Projects" checked={formData.checkFutureGovtProjects} onChange={(c) => handleCheckboxChange("checkFutureGovtProjects", c)} disabled={viewMode || !isFieldEditable('checkFutureGovtProjects')} dataEditable={isFieldEditable('checkFutureGovtProjects')} />
-              <CheckboxTile label="Farm Land" checked={formData.checkFarmLand} onChange={(c) => handleCheckboxChange("checkFarmLand", c)} disabled={viewMode || !isFieldEditable('checkFarmLand')} dataEditable={isFieldEditable('checkFarmLand')} />
-              <CheckboxTile label="Land Cleaning" checked={formData.checkLandCleaning} onChange={(c) => handleCheckboxChange("checkLandCleaning", c)} disabled={viewMode || !isFieldEditable('checkLandCleaning')} dataEditable={isFieldEditable('checkLandCleaning')} />
-              <CheckboxTile label="Sub Division" checked={formData.checkSubDivision} onChange={(c) => handleCheckboxChange("checkSubDivision", c)} disabled={viewMode || !isFieldEditable('checkSubDivision')} dataEditable={isFieldEditable('checkSubDivision')} />
-              <CheckboxTile label="Soil Test" checked={formData.checkSoilTest} onChange={(c) => handleCheckboxChange("checkSoilTest", c)} disabled={viewMode || !isFieldEditable('checkSoilTest')} dataEditable={isFieldEditable('checkSoilTest')} />
-              <CheckboxTile label="Water List" checked={formData.checkWaterList} onChange={(c) => handleCheckboxChange("checkWaterList", c)} disabled={viewMode || !isFieldEditable('checkWaterList')} dataEditable={isFieldEditable('checkWaterList')} />
+              <CheckboxTile label="EB Line" checked={formData.checkEBLine} onChange={(c) => handleCheckboxChange("checkEBLine", c)} disabled={shouldDisableField('checkEBLine')} dataEditable={shouldShowAsEditable('checkEBLine')} />
+              <CheckboxTile label="Quarry / Crusher" checked={formData.checkQuarryCrusher} onChange={(c) => handleCheckboxChange("checkQuarryCrusher", c)} disabled={shouldDisableField('checkQuarryCrusher')} dataEditable={shouldShowAsEditable('checkQuarryCrusher')} />
+              <CheckboxTile label="Govt. Land Acquisition" checked={formData.checkGovtLandAcquisition} onChange={(c) => handleCheckboxChange("checkGovtLandAcquisition", c)} disabled={shouldDisableField('checkGovtLandAcquisition')} dataEditable={shouldShowAsEditable('checkGovtLandAcquisition')} />
+              <CheckboxTile label="Railway Track NOC" checked={formData.checkRailwayTrackNOC} onChange={(c) => handleCheckboxChange("checkRailwayTrackNOC", c)} disabled={shouldDisableField('checkRailwayTrackNOC')} dataEditable={shouldShowAsEditable('checkRailwayTrackNOC')} />
+              <CheckboxTile label="Bank Issues" checked={formData.checkBankIssues} onChange={(c) => handleCheckboxChange("checkBankIssues", c)} disabled={shouldDisableField('checkBankIssues')} dataEditable={shouldShowAsEditable('checkBankIssues')} />
+              <CheckboxTile label="Dumpyard / Quarry" checked={formData.checkDumpyardQuarry} onChange={(c) => handleCheckboxChange("checkDumpyardQuarry", c)} disabled={shouldDisableField('checkDumpyardQuarry')} dataEditable={shouldShowAsEditable('checkDumpyardQuarry')} />
+              <CheckboxTile label="Waterbody Nearby" checked={formData.checkWaterbodyNearby} onChange={(c) => handleCheckboxChange("checkWaterbodyNearby", c)} disabled={shouldDisableField('checkWaterbodyNearby')} dataEditable={shouldShowAsEditable('checkWaterbodyNearby')} />
+              <CheckboxTile label="Nearby HT Line" checked={formData.checkNearbyHTLine} onChange={(c) => handleCheckboxChange("checkNearbyHTLine", c)} disabled={shouldDisableField('checkNearbyHTLine')} dataEditable={shouldShowAsEditable('checkNearbyHTLine')} />
+              <CheckboxTile label="Temple Land" checked={formData.checkTempleLand} onChange={(c) => handleCheckboxChange("checkTempleLand", c)} disabled={shouldDisableField('checkTempleLand')} dataEditable={shouldShowAsEditable('checkTempleLand')} />
+              <CheckboxTile label="Future Govt Projects" checked={formData.checkFutureGovtProjects} onChange={(c) => handleCheckboxChange("checkFutureGovtProjects", c)} disabled={shouldDisableField('checkFutureGovtProjects')} dataEditable={shouldShowAsEditable('checkFutureGovtProjects')} />
+              <CheckboxTile label="Farm Land" checked={formData.checkFarmLand} onChange={(c) => handleCheckboxChange("checkFarmLand", c)} disabled={shouldDisableField('checkFarmLand')} dataEditable={shouldShowAsEditable('checkFarmLand')} />
+              <CheckboxTile label="Land Cleaning" checked={formData.checkLandCleaning} onChange={(c) => handleCheckboxChange("checkLandCleaning", c)} disabled={shouldDisableField('checkLandCleaning')} dataEditable={shouldShowAsEditable('checkLandCleaning')} />
+              <CheckboxTile label="Sub Division" checked={formData.checkSubDivision} onChange={(c) => handleCheckboxChange("checkSubDivision", c)} disabled={shouldDisableField('checkSubDivision')} dataEditable={shouldShowAsEditable('checkSubDivision')} />
+              <CheckboxTile label="Soil Test" checked={formData.checkSoilTest} onChange={(c) => handleCheckboxChange("checkSoilTest", c)} disabled={shouldDisableField('checkSoilTest')} dataEditable={shouldShowAsEditable('checkSoilTest')} />
+              <CheckboxTile label="Water List" checked={formData.checkWaterList} onChange={(c) => handleCheckboxChange("checkWaterList", c)} disabled={shouldDisableField('checkWaterList')} dataEditable={shouldShowAsEditable('checkWaterList')} />
             </div>
           </div>
         )}
@@ -209,8 +235,8 @@ export function SiteVisitChecklistCard({
                   checked={formData.checkFMBSketch}
                   onChange={(e) => handleCheckboxChange("checkFMBSketch", e.target.checked)}
                   className="w-5 h-5 text-indigo-600 rounded"
-                  disabled={viewMode || !isFieldEditable('checkFMBSketch')}
-                  data-editable={isFieldEditable('checkFMBSketch') ? "true" : undefined}
+                  disabled={shouldDisableField('checkFMBSketch')}
+                  data-editable={shouldShowAsEditable('checkFMBSketch') ? "true" : undefined}
                 />
                 <span className="font-semibold text-gray-700">FMB Sketch Available</span>
               </div>
@@ -258,8 +284,8 @@ export function SiteVisitChecklistCard({
                   checked={formData.checkPattaChitta}
                   onChange={(e) => handleCheckboxChange("checkPattaChitta", e.target.checked)}
                   className="w-5 h-5 text-indigo-600 rounded"
-                  disabled={viewMode || !isFieldEditable('checkPattaChitta')}
-                  data-editable={isFieldEditable('checkPattaChitta') ? "true" : undefined}
+                  disabled={shouldDisableField('checkPattaChitta')}
+                  data-editable={shouldShowAsEditable('checkPattaChitta') ? "true" : undefined}
                 />
                 <span className="font-semibold text-gray-700">Patta / Chitta Available</span>
               </div>
@@ -302,6 +328,70 @@ export function SiteVisitChecklistCard({
           </div>
         </div>
 
+        {/* Lision Stage Section */}
+        <div>
+          <SectionHeader title="Lision Stage" icon={FileText} />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <Label>Lision Stage</Label>
+              {!shouldShowAsEditable('lision_stage') ? (
+                <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
+                  {formData.lision_stage || "-"}
+                </div>
+              ) : (
+                <Select value={formData.lision_stage || ""} onValueChange={(v) => handleChange("lision_stage", v)} disabled={shouldDisableField('lision_stage')}>
+                  <SelectTrigger className="bg-gray-50/50">
+                    <SelectValue placeholder="Select lision stage" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-white z-50 shadow-lg max-h-60 overflow-y-auto">
+                    <SelectItem value="SALE_DEED">SALE DEED</SelectItem>
+                    <SelectItem value="DIGITAL_SURVEY">DIGITAL SURVEY / GOVT. SURVEY</SelectItem>
+                    <SelectItem value="LAYOUT_SKETCH">LAYOUT SKETCH</SelectItem>
+                    <SelectItem value="EB">EB</SelectItem>
+                    <SelectItem value="SUB_DIVISION">SUB DIVISION</SelectItem>
+                    <SelectItem value="PATTA">PATTA</SelectItem>
+                    <SelectItem value="REVENUE_DOCUMENTS">REVENUE DOCUMENTS</SelectItem>
+                    <SelectItem value="DTCP_APPLICATION">DTCP APPLICATION</SelectItem>
+                    <SelectItem value="CONVERSION">CONVERSION</SelectItem>
+                    <SelectItem value="GAZZETTE">GAZZETTE</SelectItem>
+                    <SelectItem value="LAYOUT_APPLICATION">LAYOUT APPLICATION</SelectItem>
+                    <SelectItem value="INSPECTION">INSPECTION</SelectItem>
+                    <SelectItem value="DTCP_HEAD_OFFICE">DTCP HEAD OFFICE</SelectItem>
+                    <SelectItem value="ROAD_PATTERN">ROAD PATTERN</SelectItem>
+                    <SelectItem value="ROAD_HANDOVER">ROAD HANDOVER</SelectItem>
+                    <SelectItem value="ROAD_PATTA">ROAD PATTA / SUB DIVISION</SelectItem>
+                    <SelectItem value="FEES">FEES</SelectItem>
+                    <SelectItem value="DTCP_FEES">DTCP FEES</SelectItem>
+                    <SelectItem value="LAYOUT_FINAL_APPROVAL">LAYOUT FINAL APPROVAL</SelectItem>
+                    <SelectItem value="LOCAL_BODY_INSPECTION">LOCAL BODY INSPECTION</SelectItem>
+                    <SelectItem value="LOCAL_BODY_FEES">LOCAL BODY FEES</SelectItem>
+                    <SelectItem value="LOCAL_BODY_APPROVAL">LOCAL BODY APPROVAL</SelectItem>
+                    <SelectItem value="RERA_APPLICATION">RERA APPLICATION</SelectItem>
+                    <SelectItem value="RERA_QUERY">RERA QUERY</SelectItem>
+                    <SelectItem value="RERA_APPROVAL">RERA APPROVAL</SelectItem>
+                    <SelectItem value="FIXATION">FIXATION</SelectItem>
+                  </SelectContent>
+                </Select>
+              )}
+            </div>
+            <div className="space-y-2">
+              <Label>Lision Message</Label>
+              {!shouldShowAsEditable('lision_message') ? (
+                <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                  {formData.lision_message || "-"}
+                </div>
+              ) : (
+                <Input 
+                  value={formData.lision_message} 
+                  onChange={(e) => handleChange("lision_message", e.target.value)} 
+                  placeholder="Enter lision message"
+                  disabled={shouldDisableField('lision_message')}
+                />
+              )}
+            </div>
+          </div>
+        </div>
+
         {/* Additional Details Section */}
         {!["tele_caller", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
           <div>
@@ -309,7 +399,7 @@ export function SiteVisitChecklistCard({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Owner Name</Label>
-                {viewMode ? (
+                {!shouldShowAsEditable('checkOwnerName') ? (
                   <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                     {formData.checkOwnerName || "-"}
                   </div>
@@ -319,7 +409,7 @@ export function SiteVisitChecklistCard({
               </div>
               <div className="space-y-2">
                 <Label>Consultant Name</Label>
-                {viewMode ? (
+                {!shouldShowAsEditable('checkConsultantName') ? (
                   <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                     {formData.checkConsultantName || "-"}
                   </div>
@@ -329,7 +419,7 @@ export function SiteVisitChecklistCard({
               </div>
               <div className="space-y-2">
                 <Label>Projects</Label>
-                {viewMode ? (
+                {!shouldShowAsEditable('checkProjects') ? (
                   <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                     {formData.checkProjects || "-"}
                   </div>
@@ -339,7 +429,7 @@ export function SiteVisitChecklistCard({
               </div>
               <div className="space-y-2">
                 <Label>Google Location</Label>
-                {viewMode ? (
+                {!shouldShowAsEditable('checkGoogleLocation') ? (
                   <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                     {formData.checkGoogleLocation || "-"}
                   </div>

@@ -22,7 +22,9 @@ export function BasicInformationCard({
   formLoading,
   getOptions,
   getFilteredStaticRoles,
-  canSelectRole
+  canSelectRole,
+  canEditBasicInfo,
+  canEditLiaison
 }) {
   const theme = getTheme();
   return (
@@ -49,6 +51,8 @@ export function BasicInformationCard({
           masters={masters}
           formLoading={formLoading}
           getOptions={getOptions}
+          canEditBasicInfo={canEditBasicInfo}
+          canEditLiaison={canEditLiaison}
         />
 
         <RoleAssignmentFields
@@ -61,6 +65,7 @@ export function BasicInformationCard({
           usersLoading={usersLoading}
           getFilteredStaticRoles={getFilteredStaticRoles}
           canSelectRole={canSelectRole}
+          canEditLiaison={canEditLiaison}
         />
       </CardContent>
     </Card>
