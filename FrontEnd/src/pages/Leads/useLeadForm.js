@@ -127,6 +127,9 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
     burialGroundNearBoundary: "",
     highwayLength: "",
     highwayNearBoundary: "",
+    // Add lision stage fields
+    lision_stage: "",
+    lision_message: ""
   })
 
   const [originalData, setOriginalData] = useState(null)
@@ -264,6 +267,9 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
         burialGroundNearBoundary: "",
         highwayLength: "",
         highwayNearBoundary: "",
+        // Add lision stage fields
+        lision_stage: "",
+        lision_message: ""
       })
       setOriginalData(null)
       setOriginalLeadStage("")
@@ -721,6 +727,9 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
       burialGroundNearBoundary: (data.yieldCalculation?.inputs?.burialGround?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.burialGround?.nearBoundary ?? 0).toString(),
       highwayLength: (data.yieldCalculation?.inputs?.highway?.length ?? 0).toString(),
       highwayNearBoundary: (data.yieldCalculation?.inputs?.highway?.nearBySiteBoundary ?? data.yieldCalculation?.inputs?.highway?.nearBoundary ?? 0).toString(),
+      // Add lision stage fields
+      lision_stage: data.lision_stage || "",
+      lision_message: data.lision_message || "",
       roadSiteArea: (data.yieldCalculation?.inputs?.roadArea?.siteArea ?? 0).toString(),
       manualRoadArea: (data.yieldCalculation?.inputs?.roadArea?.manualRoadArea ?? 0).toString(),
       osrSiteArea: (data.yieldCalculation?.inputs?.osr?.siteArea ?? 0).toString(),

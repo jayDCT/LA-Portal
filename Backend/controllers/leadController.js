@@ -472,7 +472,10 @@ exports.createLead = async (req, res) => {
       pattaChittaPath: uploadedPattaChittaPath,
       // yields: yieldsToStore,
       yieldCalculation: yieldCalculationPlain,
-      finalReport: finalReportToStore
+      finalReport: finalReportToStore,
+      // Add lision stage fields
+      lision_stage: leadData.lision_stage,
+      lision_message: leadData.lision_message
     };
     // Create lead history record for assignment changes
     const createLeadHistory = async (leadId, currentRole, assignedTo, createdBy) => {
@@ -855,7 +858,10 @@ exports.updateLead = async (req, res) => {
         finalReport: finalReportToStore,
         finalReportInput: updateData.finalReportInput, // Store input data for editing
         updated_by: req.user.user_id,
-        updated_at: new Date()
+        updated_at: new Date(),
+        // Explicitly include lision stage fields
+        lision_stage: updateData.lision_stage,
+        lision_message: updateData.lision_message
       },
       { new: true, runValidators: true }
     );
@@ -1247,11 +1253,9 @@ exports.getAllLeads = async (req, res) => {
 
   try {
 
-    const { location, userId, admin_id } = req.query;
+    const { location, userId, admin_id, assignedRole } = req.query;
 
     let query = {};
-
-
 
     if (location) {
 
@@ -1269,8 +1273,6 @@ exports.getAllLeads = async (req, res) => {
       }
     }
 
-
-
     if (userId) {
 
       // Query for leads assigned to user directly from leads table
@@ -1279,7 +1281,10 @@ exports.getAllLeads = async (req, res) => {
 
     }
 
-
+    // Filter by assigned role if provided
+    if (assignedRole) {
+      query.assignedTo = { $elemMatch: { role: assignedRole } };
+    }
 
     const leads = await Lead.find(query)
 

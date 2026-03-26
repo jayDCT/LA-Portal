@@ -509,6 +509,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
               getOptions={getOptions}
               getFilteredStaticRoles={getFilteredStaticRoles}
               canSelectRole={canSelectRole}
+              canEditBasicInfo={['admin', 'tele_caller'].includes(getCurrentUserRole())}
+              canEditLiaison={getCurrentUserRole() === 'liaison'}
             />
 
             {!["tele_caller", "land_executive", "feasibility_team", "l1_md", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
@@ -530,6 +532,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
               handleFileChange={handleFileChange}
               getCurrentUserRole={getCurrentUserRole}
               isFieldEditable={isFieldEditable}
+              canEditLiaison={getCurrentUserRole() === 'liaison'}
             />
 
             {canViewSection("notes_calls") && (
