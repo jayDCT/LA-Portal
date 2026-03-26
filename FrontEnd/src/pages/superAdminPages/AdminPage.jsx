@@ -15,7 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Search, Plus, Edit, Trash2, Eye, MoreVertical, RefreshCw, ChevronLeft, X, ChevronDown } from "lucide-react";
+import { Search, Plus, Edit, Trash2, Eye, MoreVertical, RefreshCw, ChevronLeft, X, ChevronDown, Calculator } from "lucide-react";
 import { useUsers } from "@/context/UsersContext";
 import { useMaster } from "@/context/Mastercontext";
 import ConfirmModal from "@/components/ui/ConfirmModal";
@@ -66,6 +66,9 @@ function AdminPage() {
   // State for managing dropdown visibility and created users
   const [expandedAdmins, setExpandedAdmins] = useState(new Set());
   const [adminCreatedUsers, setAdminCreatedUsers] = useState({});
+  
+  // State for managing calculation visibility
+  const [calculations, setCalculations] = useState({});
 
   // Entity action hook for status-aware delete
   const { handleDelete, canPerformAction, confirmModal } = useEntityAction('user');
@@ -224,6 +227,15 @@ function AdminPage() {
     });
 
     setFilteredUsers(filtered);
+  };
+
+  // Toggle calculation visibility for admin
+  const toggleCalculation = (userId, checked) => {
+    setCalculations(prev => ({
+      ...prev,
+      [userId]: checked
+    }));
+    toast.success(`Calculation ${checked ? 'enabled' : 'disabled'} for admin`);
   };
 
   const handleAddUser = async () => {
@@ -583,6 +595,9 @@ function AdminPage() {
                       <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Registered Date
                       </TableHead>
+                      <TableHead className="px-3 sm:px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Calculation
+                      </TableHead>
                       <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Action
                       </TableHead>
@@ -759,6 +774,15 @@ function AdminPage() {
                             day: '2-digit', 
                             year: 'numeric' 
                           }) : '-'}
+                        </TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-center">
+                          <Switch
+                            checked={calculations[user.user_id] || false}
+                            onCheckedChange={(checked) => toggleCalculation(user.user_id, checked)}
+                            disabled={updatingStatus.has(user.user_id)}
+                            id={`calculation-toggle-${user.user_id}`}
+                            className="data-[state=checked]:bg-green-600 data-[state=unchecked]:bg-gray-300 h-4 w-8.5 [&>span]:h-3 [&>span]:w-3"
+                          />
                         </TableCell>
                         <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm">
                           <DropdownMenu>
