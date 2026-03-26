@@ -170,7 +170,7 @@ exports.createUser = async (req, res) => {
 exports.updateUser = async (req, res) => {
   try {
     const { user_id } = req.params;
-    const { name, phone_number, location, status, company, theme, email } = req.body;
+    const { name, phone_number, location, status, company, theme, email, calculation } = req.body;
 
     // logged-in user (from JWT middleware)
     const updatedBy = req.user._id;
@@ -238,12 +238,17 @@ exports.updateUser = async (req, res) => {
     if (location !== undefined) user.location = location;
     if (company !== undefined) user.company = company;
     if (status !== undefined) user.status = status;
+    if (calculation !== undefined) {
+      console.log('Updating calculation field:', calculation);
+      user.calculation = calculation;
+    }
 
     // 3️⃣ Update audit fields
     user.updated_by = updatedBy;
     user.updated_at = new Date();
 
     await user.save();
+    console.log('User saved successfully. Calculation field:', user.calculation);
 
     // 4️⃣ Update or create Theme record
     let themeRecord = await Theme.findOne({ user_id });
@@ -275,6 +280,7 @@ exports.updateUser = async (req, res) => {
         location: user.location,
         company: user.company,
         status: user.status,
+        calculation: user.calculation || 'yes', // Add calculation field to response
         updated_by: user.updated_by,
         updated_at: user.updated_at,
         theme: {
@@ -333,6 +339,7 @@ exports.getAllUsers = async (req, res) => {
           created_by: user.created_by,
           created_at: user.created_at,
           updated_at: user.updated_at,
+          calculation: user.calculation || 'yes', // Add calculation field with default
           theme: userTheme ? {
             theme: userTheme.theme,
             company: userTheme.company

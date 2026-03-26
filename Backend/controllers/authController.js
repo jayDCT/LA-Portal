@@ -59,10 +59,25 @@ exports.login = async (req, res) => {
     // 7️⃣ Check if it's first login
     const isFirstLogin = user.firstLogin;
 
-    // 8️⃣ Generate JWT
+    // 8️⃣ Get calculation status
+    let calculationStatus;
+    if (user.role === 'admin') {
+      // For admin, use their own calculation status
+      calculationStatus = user.calculation || 'yes';
+    } else {
+      // For other users, get calculation status from their admin (created_by)
+      if (user.created_by) {
+        const adminUser = await User.findById(user.created_by);
+        calculationStatus = adminUser ? (adminUser.calculation || 'yes') : 'yes';
+      } else {
+        calculationStatus = 'yes'; // default if no admin found
+      }
+    }
+
+    // 9️⃣ Generate JWT
     const token = generateToken(user);
 
-    // 9️⃣ Send response
+    // 10️⃣ Send response
     res.status(200).json({
       message: "Login successful",
       token,
@@ -77,7 +92,8 @@ exports.login = async (req, res) => {
         theme: themeData ? themeData.theme : null,
         status: user.status,
         firstLogin: isFirstLogin,
-        created_by: user.created_by
+        created_by: user.created_by,
+        calculation: calculationStatus
       },
       access: accessDetails ? accessDetails.page_names : []
     });

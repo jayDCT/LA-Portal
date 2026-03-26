@@ -79,9 +79,18 @@ function AdminPage() {
   }, []);
 
   useEffect(() => {
-    // Filter only admin users
+    // Filter only admin users and initialize calculations state
     const adminUsers = users.filter(user => user.role === 'admin');
     setFilteredUsers(adminUsers);
+    
+    // Initialize calculations state from users data
+    const initialCalculations = {};
+    adminUsers.forEach(user => {
+      initialCalculations[user.user_id] = user.calculation === 'yes';
+      console.log(`User ${user.user_id} (${user.name}): calculation = ${user.calculation}, boolean = ${user.calculation === 'yes'}`);
+    });
+    console.log('Initial calculations object:', initialCalculations);
+    setCalculations(initialCalculations);
   }, [users]);
 
   // Extract unique locations from admin users for dropdown
@@ -230,12 +239,35 @@ function AdminPage() {
   };
 
   // Toggle calculation visibility for admin
-  const toggleCalculation = (userId, checked) => {
-    setCalculations(prev => ({
-      ...prev,
-      [userId]: checked
-    }));
-    toast.success(`Calculation ${checked ? 'enabled' : 'disabled'} for admin`);
+  const toggleCalculation = async (userId, checked) => {
+    console.log('Toggle calculation called:', { userId, checked, currentCalculations: calculations });
+    try {
+      // Update backend
+      await updateUser(userId, { calculation: checked ? 'yes' : 'no' });
+      
+      // Update local state
+      setCalculations(prev => {
+        const newCalculations = {
+          ...prev,
+          [userId]: checked
+        };
+        console.log('New calculations state:', newCalculations);
+        return newCalculations;
+      });
+      
+      // Update session storage if this is the current logged-in admin
+      const currentUser = JSON.parse(sessionStorage.getItem('user') || '{}');
+      if (currentUser.id === userId) {
+        currentUser.calculation = checked ? 'yes' : 'no';
+        sessionStorage.setItem('user', JSON.stringify(currentUser));
+        console.log('Updated session storage for current user:', currentUser);
+      }
+      
+      toast.success(`Calculation ${checked ? 'enabled' : 'disabled'} for admin`);
+    } catch (error) {
+      toast.error('Failed to update calculation status');
+      console.error('Error updating calculation:', error);
+    }
   };
 
   const handleAddUser = async () => {
@@ -777,7 +809,7 @@ function AdminPage() {
                         </TableCell>
                         <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-center">
                           <Switch
-                            checked={calculations[user.user_id] || false}
+                            checked={calculations[user.user_id] === true}
                             onCheckedChange={(checked) => toggleCalculation(user.user_id, checked)}
                             disabled={updatingStatus.has(user.user_id)}
                             id={`calculation-toggle-${user.user_id}`}

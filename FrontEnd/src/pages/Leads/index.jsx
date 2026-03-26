@@ -18,6 +18,7 @@ import { YieldCalculationCard } from "./YieldCalculationCard"
 import { CallHistoryCard } from "./CallHistoryCard"
 import { useLeadForm } from "./useLeadForm"
 import { useLeadRoles } from "./useLeadRoles"
+import { useCalculationPermission } from "@/hooks/useCalculationPermission"
 import { getTheme } from "@/utils/authStorage";
 export default function Leads({ data = null, onSubmit, onClose, viewMode = false, currentStep, onStepChange, editableFields = null, stepperOnly = false, hideStepper = false, calls = [] }) {
   console.log('Leads component - data received:', data);
@@ -28,6 +29,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   const { masters, loading: stagesLoading, fetchStages } = useMaster()
   const { formError, formLoading, clearFormError, getCurrentUserRole, getCurrentUserInfo, setFormError, transformLeadPayload, submitLeadForm, validateLeadForm } = useLeads()
   const { yieldResult, calculateYieldPercentage, updateYieldData, updateNestedYieldData } = useYield()
+  const hasCalculationPermission = useCalculationPermission()
 
   const {
     formData,
@@ -404,7 +406,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
 
   const isYieldVisible = () => {
     const role = getCurrentUserRole()
-    return !["tele_caller", "land_executive", "feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(role)
+    const hasRolePermission = !["tele_caller", "land_executive", "feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(role)
+    return hasRolePermission && hasCalculationPermission
   }
 
   const showRightColumn = isYieldVisible() || canViewSection("call_history")

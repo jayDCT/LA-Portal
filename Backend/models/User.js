@@ -88,6 +88,13 @@ const userSchema = new mongoose.Schema({
   firstLogin: {
     type: Boolean,
     default: true
+  },
+
+  // calculation field for admin users (default: "yes")
+  calculation: {
+    type: String,
+    enum: ["yes", "no"],
+    default: "yes"
   }
 
 });
