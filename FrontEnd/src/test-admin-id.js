@@ -5,31 +5,14 @@ import { getAdminId } from './utils/authStorage';
 
 // Function to test admin_id storage
 export const testAdminIdStorage = () => {
-  console.log('Testing admin_id storage...');
-  
-  // Get the stored admin_id
   const adminId = getAdminId();
-  
-  if (adminId) {
-    console.log('✅ admin_id found in storage:', adminId);
-    console.log('✅ admin_id type:', typeof adminId);
-    return adminId;
-  } else {
-    console.log('❌ No admin_id found in storage');
-    return null;
-  }
+  return adminId || null;
 };
 
 // Function to check both localStorage and sessionStorage
 export const checkBothStorages = () => {
-  console.log('Checking both storage types...');
-  
   const localStorageAdminId = localStorage.getItem('admin_id');
   const sessionStorageAdminId = sessionStorage.getItem('admin_id');
-  
-  console.log('localStorage admin_id:', localStorageAdminId);
-  console.log('sessionStorage admin_id:', sessionStorageAdminId);
-  
   return {
     localStorage: localStorageAdminId,
     sessionStorage: sessionStorageAdminId
@@ -45,7 +28,6 @@ function MyComponent() {
   const { adminId } = useAuth();
   
   const handleTest = () => {
-    console.log('adminId from AuthContext:', adminId);
     testAdminIdStorage();
     checkBothStorages();
   };

@@ -107,7 +107,6 @@ export const AuthProvider = ({ children }) => {
           // Parse stored user data
           try {
             const parsedUser = JSON.parse(userData);
-            console.log('AuthContext - Parsed user data:', parsedUser);
             setUser({ ...parsedUser, token });
             // restore company/theme/admin_id state
             if (parsedUser.company) setCompany(parsedUser.company);
@@ -125,7 +124,6 @@ export const AuthProvider = ({ children }) => {
               try {
                 const response = await usersAPI.getById(userId);
                 const userData = { ...response, token };
-                console.log('AuthContext - Fetched user data:', userData);
                 setUser(userData);
                 if (response.company) setCompany(response.company);
                 if (response.theme) setTheme(response.theme);
@@ -144,7 +142,6 @@ export const AuthProvider = ({ children }) => {
           try {
             const response = await usersAPI.getById(userId);
             const userData = { ...response, token };
-            console.log('AuthContext - Fetched user data (legacy):', userData);
             setUser(userData);
             // Store user data for future use
             storeAuthSession({ user: response, rememberMe: isRememberMeEnabled() });
@@ -159,7 +156,6 @@ export const AuthProvider = ({ children }) => {
             }
           }
         } else {
-          console.log('AuthContext - No user data found, using token only');
           setUser({ token });
         }
       } catch (error) {
@@ -212,7 +208,6 @@ export const AuthProvider = ({ children }) => {
       setLoading(true);
       setError(null);
       const response = await authAPI.login(credentials);
-console.log('responseii :>> ', response);
       if (response?.token) {
         // Validate the new token
         if (isTokenExpired(response.token)) {

@@ -358,13 +358,6 @@ export default function LeadsPage() {
   };
  
   const handleBulkAssign = async () => {
-    console.log('handleBulkAssign called with:', {
-      selectedLeads,
-      assignRole,
-      assignUser,
-      users: users?.length || 0
-    });
-    
     try {
       // Get current user information
       const userData = localStorage.getItem('user') || sessionStorage.getItem('user');
@@ -406,8 +399,6 @@ export default function LeadsPage() {
           role: assignRole
         }]
       };
-      
-      console.log('Sending payload:', payload);
   
       await leadsAPI.updateSetOfLeads(selectedLeads, payload.currentRole, payload.assignedTo);
   
@@ -880,8 +871,6 @@ export default function LeadsPage() {
         </div>
         <div className="w-full">
           <div className="bg-white rounded-lg shadow-md p-3 sm:p-6 rounded-t-none">
-            {console.log('LeadsPage - rendering Leads with data:', open ? selectedLead : viewLead)}
-            {console.log('LeadsPage - viewMode:', !open)}
             <Leads
               data={open ? selectedLead : viewLead}
               viewMode={!open}

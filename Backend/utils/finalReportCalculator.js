@@ -19,20 +19,14 @@ function calculateFinalReport(input) {
     P, Q, R, S
   } = input;
 
-  // Debug logging
-  console.log('Final Report Calculator Input:', { A, unit, A_amount, B, D, E, F, G, H, K, L, M, P, Q, R, S });
-
   // 1. Normalize A
   A = num(A);
   const normalizedUnit = unit ? unit.toLowerCase().trim() : '';
-  console.log('Normalized unit:', normalizedUnit);
   
   if (normalizedUnit === "sqft") {
     A = A * 43600;
-    console.log('Converted A for sqft:', A);
   } else if (normalizedUnit === "cents") {
     A = A * 100;
-    console.log('Converted A for cents:', A);
   } else {
     console.error('Invalid area unit:', unit, 'Normalized:', normalizedUnit);
     throw new Error(`Invalid area unit: ${unit}`);

@@ -21,9 +21,6 @@ import { useLeadRoles } from "./useLeadRoles"
 import { useCalculationPermission } from "@/hooks/useCalculationPermission"
 import { getTheme } from "@/utils/authStorage";
 export default function Leads({ data = null, onSubmit, onClose, viewMode = false, currentStep, onStepChange, editableFields = null, stepperOnly = false, hideStepper = false, calls = [] }) {
-  console.log('Leads component - data received:', data);
-  console.log('Leads component - viewMode:', viewMode);
-  console.log('Leads component - data.competitorAnalysis:', data?.competitorAnalysis);
   const { mediators, loading: mediatorsLoading, fetched: mediatorsFetched, fetchMediators } = useMediators()
   const { users, loading: usersLoading, fetchUsers } = useUsers()
   const { masters, loading: stagesLoading, fetchStages } = useMaster()
@@ -318,21 +315,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
 
       const leadPayload = transformLeadPayload(updatedFormData, data, users);
       
-      // Debug: Log form data to see file states
-      console.log('🚀 Form submission debug:', {
-        formData: updatedFormData,
-        competitorAnalysis: updatedFormData.competitorAnalysis,
-        payloadCompetitorAnalysis: leadPayload.competitorAnalysis,
-        leadPayload
-      });
-      
-      console.log('Form data for files:', {
-        checkFMBSketch: updatedFormData.checkFMBSketch,
-        fileFMBSketch: updatedFormData.fileFMBSketch,
-        checkPattaChitta: updatedFormData.checkPattaChitta,
-        filePattaChitta: updatedFormData.filePattaChitta
-      });
-      
       const files = {};
       
       // Handle file uploads for edit mode
@@ -355,8 +337,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
           files.patta_chitta = updatedFormData.filePattaChitta;
         }
       }
-      
-      console.log('Files to upload:', files);
 
       const result = await submitLeadForm(formData, data, files, users);
 

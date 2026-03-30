@@ -24,15 +24,6 @@ const emptyCompetitor = {
 }
 
 export function CompetitorAnalysisCard({ formData, viewMode, handleChange, leadId }) {
-  console.log('🎯 CompetitorAnalysisCard render:', {
-    formData,
-    competitorAnalysis: formData.competitorAnalysis,
-    competitorAnalysisType: typeof formData.competitorAnalysis,
-    competitorAnalysisLength: formData.competitorAnalysis?.length,
-    viewMode,
-    leadId
-  })
-  
   const [competitors, setCompetitors] = useState([emptyCompetitor])
   const [isInitializing, setIsInitializing] = useState(true)
   const isUpdatingParent = useRef(false)
@@ -82,14 +73,6 @@ export function CompetitorAnalysisCard({ formData, viewMode, handleChange, leadI
 
   // Initialize from formData - sync when formData.competitorAnalysis arrives (fixes edit mode race)
   useEffect(() => {
-    console.log('🔄 Initialization useEffect triggered:', {
-      isInitializing,
-      competitorAnalysis: formData.competitorAnalysis,
-      isArray: Array.isArray(formData.competitorAnalysis),
-      length: formData.competitorAnalysis?.length,
-      hasData: !!(formData.competitorAnalysis && formData.competitorAnalysis.length > 0)
-    })
-    
     let newCompetitors = [emptyCompetitor]
     
     if (Array.isArray(formData.competitorAnalysis) && formData.competitorAnalysis.length > 0) {
@@ -110,16 +93,7 @@ export function CompetitorAnalysisCard({ formData, viewMode, handleChange, leadI
           keyAmenities: Array.isArray(c.keyAmenities) ? c.keyAmenities.join(", ") : (c.keyAmenities || ""),
           uspPositioning: c.uspPositioning || "",
         }
-        console.log(`🔄 Mapping competitor ${index}:`, {
-          original: c,
-          mapped
-        })
         return mapped
-      })
-      console.log('🔄 Initialized competitors from API data:', {
-        apiData: formData.competitorAnalysis,
-        mappedCompetitors: newCompetitors,
-        count: newCompetitors.length
       })
     } else if (
       formData.competitorDeveloperName ||
@@ -142,20 +116,8 @@ export function CompetitorAnalysisCard({ formData, viewMode, handleChange, leadI
         keyAmenities: formData.competitorKeyAmenities || "",
         uspPositioning: formData.competitorUSP || "",
       }]
-      console.log('🔄 Initialized competitors from legacy fields:', {
-        legacyFields: {
-          competitorDeveloperName: formData.competitorDeveloperName,
-          competitorProjectName: formData.competitorProjectName,
-          competitorProductType: formData.competitorProductType,
-          competitorLocation: formData.competitorLocation
-        },
-        mappedCompetitors: newCompetitors
-      })
-    } else {
-      console.log('🔄 Initializing with empty competitor')
     }
     
-    console.log('🔄 Setting competitors state:', newCompetitors)
     setCompetitors(newCompetitors)
     setIsInitializing(false)
   }, [formData.competitorAnalysis, formData.competitorDeveloperName, formData.competitorProjectName, formData.competitorProductType, formData.competitorLocation]) // Remove isInitializing dependency to allow re-initialization when data changes
@@ -190,21 +152,7 @@ export function CompetitorAnalysisCard({ formData, viewMode, handleChange, leadI
     const currentAnalysis = formData.competitorAnalysis || []
     const hasChanged = JSON.stringify(competitorAnalysis) !== JSON.stringify(currentAnalysis)
     
-    console.log('🔍 CompetitorAnalysis Debug:', {
-      competitors,
-      competitorAnalysis,
-      currentAnalysis,
-      hasChanged,
-      formDataKeys: Object.keys(formData),
-      competitorAnalysisInFormData: formData.competitorAnalysis
-    })
-    
     if (hasChanged) {
-      console.log('📤 CompetitorAnalysis useEffect triggered - updating parent form:', {
-        competitorAnalysis,
-        currentAnalysis,
-        hasChanged
-      })
       isUpdatingParent.current = true
       handleChange("competitorAnalysis", competitorAnalysis)
       setTimeout(() => {
@@ -214,35 +162,16 @@ export function CompetitorAnalysisCard({ formData, viewMode, handleChange, leadI
   }, [competitors, viewMode, isInitializing, handleChange])
 
   const addCompetitor = () => {
-    console.log('addCompetitor called - current competitors:', competitors)
-    setCompetitors((prev) => {
-      const newCompetitors = [...prev, emptyCompetitor]
-      console.log('addCompetitor - new competitors array:', newCompetitors)
-      return newCompetitors
-    })
+    setCompetitors((prev) => [...prev, emptyCompetitor])
   }
 
   const deleteCompetitorAnalysis = async (index) => {
     try {
-      console.log('deleteCompetitorAnalysis called with index:', index)
-      
       const existingCompetitor = formData.competitorAnalysis && formData.competitorAnalysis[index]
-      
-      console.log('deleteCompetitorAnalysis data:', {
-        existingCompetitor,
-        leadId,
-        index
-      })
       
       if (leadId && existingCompetitor) {
         // Use index as analysisId for existing records, or _id if available
         let analysisId = existingCompetitor._id ? existingCompetitor._id.toString() : index.toString()
-        
-        console.log('Making API call to delete competitor analysis:', {
-          leadId,
-          analysisId,
-          method: existingCompetitor._id ? 'by _id' : 'by index'
-        })
         
         // Call API to delete from database
         await leadsAPI.deleteCompetitorAnalysis(leadId, analysisId)
@@ -251,7 +180,6 @@ export function CompetitorAnalysisCard({ formData, viewMode, handleChange, leadI
         // Update parent form data to reflect the deletion
         const updatedAnalysis = formData.competitorAnalysis.filter((_, i) => i !== index)
         handleChange("competitorAnalysis", updatedAnalysis)
-        console.log('Successfully deleted and updated parent form')
       }
       
       // Always remove from local state
@@ -266,26 +194,13 @@ export function CompetitorAnalysisCard({ formData, viewMode, handleChange, leadI
   }
 
   const removeCompetitor = (index) => {
-    const competitorToDelete = competitors[index]
     const existingCompetitor = formData.competitorAnalysis && formData.competitorAnalysis[index]
-    
-    console.log('removeCompetitor called:', {
-      index,
-      competitorToDelete,
-      existingCompetitor,
-      leadId,
-      competitorAnalysisKeys: existingCompetitor ? Object.keys(existingCompetitor) : 'none',
-      hasIdField: existingCompetitor ? '_id' in existingCompetitor : false,
-      idValue: existingCompetitor ? existingCompetitor._id : 'not found'
-    })
     
     // Always call deleteCompetitorAnalysis - it will handle both existing and new records
     if (leadId && existingCompetitor) {
-      console.log('Calling deleteCompetitorAnalysis for record at index:', index)
       deleteCompetitorAnalysis(index)
     } else {
       // For completely new records (not in formData), just remove from local state
-      console.log('Removing new record from local state only')
       setCompetitors((prev) => {
         const next = prev.filter((_, i) => i !== index)
         return next.length > 0 ? next : [emptyCompetitor]
@@ -294,11 +209,9 @@ export function CompetitorAnalysisCard({ formData, viewMode, handleChange, leadI
   }
 
   const updateCompetitor = (index, key, value) => {
-    console.log('📝 updateCompetitor called:', { index, key, value })
     setCompetitors((prev) => {
       const next = [...prev]
       next[index] = { ...next[index], [key]: value }
-      console.log('📝 updateCompetitor - updated competitors:', next)
       return next
     })
   }
@@ -309,13 +222,6 @@ export function CompetitorAnalysisCard({ formData, viewMode, handleChange, leadI
       Array.isArray(formData.competitorAnalysis) && formData.competitorAnalysis.length > 0
         ? formData.competitorAnalysis
         : competitors
-
-    console.log('👁️ View mode rendering:', {
-      competitorAnalysis: formData.competitorAnalysis,
-      competitors,
-      list,
-      listLength: list.length
-    })
 
     return (
       <Card className="border-0 mt-4 shadow-md bg-white">
@@ -413,13 +319,6 @@ export function CompetitorAnalysisCard({ formData, viewMode, handleChange, leadI
   }
 
   // Editable mode with Add / Cancel
-  console.log('✏️ Edit mode rendering:', {
-    competitors,
-    competitorsLength: competitors.length,
-    viewMode,
-    leadId
-  })
-
   return (
     <Card className="border-0 mt-4 shadow-md bg-white">
       <CardHeader className="flex flex-row items-center justify-between gap-4">

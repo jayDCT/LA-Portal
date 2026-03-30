@@ -158,8 +158,6 @@ const apiRequest = async (endpoint, options = {}, retryCount = 0) => {
 export const mediatorsAPI = {
   // Get all mediators (with optional admin_id filtering for admin role)
   getAll: async ( userRole = null, adminId = null,userId = null,) => {
-    console.log("mediatorsAPI.getAll:", userRole, adminId,userId);
-
     const params = new URLSearchParams();
 
     if (userId) params.append('user_id', userId);
@@ -313,15 +311,6 @@ export const leadsAPI = {
       formData.append('patta_chitta', files.patta_chitta);
     }
 
-    // Debug: Log FormData contents
-    for (let [key, value] of formData.entries()) {
-      if (value instanceof File) {
-        console.log(`${key}:`, value.name, value.size, value.type);
-      } else {
-        console.log(`${key}:`, value);
-      }
-    }
-
     return await apiRequest('/leads/create', {
       method: 'POST',
       body: formData,
@@ -343,15 +332,6 @@ export const leadsAPI = {
       }
       if (files.patta_chitta) {
         formData.append('patta_chitta', files.patta_chitta);
-      }
-
-      // Debug: Log FormData contents for update
-      for (let [key, value] of formData.entries()) {
-        if (value instanceof File) {
-          console.log(`${key}:`, value.name, value.size, value.type);
-        } else {
-          console.log(`${key}:`, value);
-        }
       }
 
       const response = await apiRequest(`/leads/update/${id}`, {
@@ -452,7 +432,6 @@ export const usersAPI = {
   // ... (rest of the code remains the same)
   // Get all users (with optional admin_id filtering for admin role)
   // getAll: async (userRole = null, adminId = null) => {
-  //   console.log('usersAPI.getAll - userRoleeeeeeee:', userRole, 'adminId:', adminId);
   //   const params = new URLSearchParams();
   //   // Always pass admin_id if provided, regardless of userRole
   //   if (adminId) params.append('admin_id', adminId);
@@ -466,8 +445,6 @@ export const usersAPI = {
   // },
 
   getAll: async (userRole = null, adminId = null) => {
-  console.log('usersAPI.getAll - userRole:', userRole, 'adminId:', adminId);
-
   const params = new URLSearchParams();
 
   // Only pass admin_id if user is NOT superadmin

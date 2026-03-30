@@ -56,7 +56,6 @@ const uploadFileToS3 = async (file, folder = 'uploads') => {
     // Generate public URL (works for buckets with public access enabled)
     const publicUrl = `https://${process.env.AWS_S3_BUCKET_NAME}.s3.${process.env.AWS_REGION || 'ap-south-1'}.amazonaws.com/${fileName}`;
     
-    console.log('File uploaded to S3:', publicUrl);
     return publicUrl;
   } catch (error) {
     console.error('Error uploading file to S3:', error);
@@ -84,7 +83,6 @@ const deleteFileFromS3 = async (fileUrl) => {
     };
 
     await s3.deleteObject(params).promise();
-    console.log('File deleted from S3:', fileUrl);
     return true;
   } catch (error) {
     console.error('Error deleting file from S3:', error);

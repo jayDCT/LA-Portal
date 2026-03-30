@@ -47,7 +47,6 @@ export const LeadsProvider = ({ children }) => {
       // setLoading(true);
       setError(null);
       const currentUserInfo = getCurrentUserInfo();
-      console.log("currentUserInfo", currentUserInfo);
       const userRole = getCurrentUserRole();
       const userId = isAdmin() ? null : currentUserInfo.user_id;
       const adminId = isAdmin() ? currentUserInfo.user_id : null;

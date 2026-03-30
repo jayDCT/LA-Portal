@@ -272,9 +272,7 @@ const navigate = useNavigate()
             console.error('Error parsing user data:', e);
           }
         }
-        console.log("userDatalocation",parsedUserData, parsedUserData?.created_by)
         const { created_by } = parsedUserData || {};
-        console.log("sep", created_by)
         // Check if user is admin and set adminId
         if (userRole === 'admin' || userRole === 'super_admin') {
           if (userData) {
@@ -289,7 +287,6 @@ const navigate = useNavigate()
          adminId= parsedUserData?.created_by
         }
         
-        console.log("adminId",adminId,"userRole",userRole)
         const locationsData = await locationsAPI.getAll(userRole, adminId);
         const formattedLocations = [
           { label: "All Locations", value: "all" },

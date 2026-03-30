@@ -50,15 +50,9 @@ const DashboardRedirect = () => {
     const userObjectRole = user?.role;
     const effectiveRole = contextRole || userObjectRole;
 
-    console.log('DashboardRedirect - Context Role:', contextRole);
-    console.log('DashboardRedirect - User Object Role:', userObjectRole);
-    console.log('DashboardRedirect - Effective Role:', effectiveRole);
-
     if (effectiveRole === 'superAdmin') {
-      console.log('Redirecting superAdmin to /pages/admins');
       navigate('/pages/admins', { replace: true });
     } else {
-      console.log('Redirecting to /pages/dashboard');
       navigate('/pages/dashboard', { replace: true });
     }
   }, [userRole, user, navigate]);
