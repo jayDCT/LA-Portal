@@ -11,6 +11,7 @@ import accessRoutes from "./routes/access.js";
 import typeRoutes from "./routes/typeRoutes.js";
 import dashboardRoutes from "./routes/dashboard.js";
 import stageRoutes from "./routes/stage.js";
+import propertyTypeRoutes from "./routes/propertyTypeRoutes.js";
 dotenv.config();
 connectDB();
 
@@ -33,6 +34,7 @@ app.use("/api/access", accessRoutes);
 app.use("/api/types", typeRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/stage", stageRoutes);
+app.use("/api/property-types", propertyTypeRoutes);
 app.get("/", (req, res) => {
   res.send("Casagrand Backend Running");
 });

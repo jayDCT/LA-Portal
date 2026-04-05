@@ -1,7 +1,7 @@
 import { getToken, clearAllAuthData } from '../utils/authStorage';
 
 const API_BASE_URL = 'http://localhost:5000/api';
-// const API_BASE_URL = 'http://13.201.132.94:5000//api';
+// const API_BASE_URL = 'http://13.201.132.94:5000/api';
 const REQUEST_TIMEOUT = 30000; // 30 seconds
 const MAX_RETRIES = 2;
 
@@ -626,6 +626,40 @@ export const typesAPI = {
   },
 }
 
+// Property types master (for lead propertyType dropdown)
+export const propertyTypesAPI = {
+  getAll: async (userRole = null, adminId = null) => {
+    const params = new URLSearchParams();
+    if ((userRole === 'admin' || (userRole !== 'admin' && userRole !== 'super_admin')) && adminId) {
+      params.append('admin_id', adminId);
+    }
+    const queryString = params.toString();
+    const endpoint = `/property-types${queryString ? `?${queryString}` : ''}`;
+    const response = await apiRequest(endpoint);
+    return response.data || [];
+  },
+
+  create: async (body) => {
+    return await apiRequest('/property-types', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  },
+
+  update: async (id, body) => {
+    return await apiRequest(`/property-types/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    });
+  },
+
+  delete: async (id) => {
+    return await apiRequest(`/property-types/${id}`, {
+      method: 'DELETE',
+    });
+  },
+}
+
 // Stages API
 export const stagesAPI = {
   // Get all stages (with optional admin_id filtering for admin role)
@@ -800,6 +834,7 @@ export default {
   usersAPI,
   locationsAPI,
   typesAPI,
+  propertyTypesAPI,
   stagesAPI,
   callsAPI,
   authAPI,

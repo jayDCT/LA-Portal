@@ -49,6 +49,10 @@ export function BasicInfoFields({
            (canEditLiaison && !isFieldEditableForLiaison(fieldName));
   };
 
+  const propertyTypes = masters?.propertyTypes ?? [];
+  const propertyTypeValue = formData.propertyType || "";
+  const propertyTypeInMasterList = propertyTypes.some((p) => p.name === propertyTypeValue);
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
       {/* Lead Type */}
@@ -354,9 +358,12 @@ export function BasicInfoFields({
                 <SelectValue placeholder="Select Source" />
               </SelectTrigger>
               <SelectContent className="bg-white z-50 shadow-lg">
-                <SelectItem value="Facebook">Facebook</SelectItem>
-                <SelectItem value="Google">Google</SelectItem>
-                <SelectItem value="Referral">Referral</SelectItem>
+                <SelectItem value="Facebook">Website</SelectItem>
+                <SelectItem value="Google">Meta (Facebook/Instagram Ads)</SelectItem>
+                <SelectItem value="Referral">Management</SelectItem>
+                <SelectItem value="Facebook">Channel Partner</SelectItem>
+                <SelectItem value="Google">Newspaper</SelectItem>
+                <SelectItem value="Referral">Own Reference</SelectItem>
               </SelectContent>
             </Select>
           )}
@@ -410,14 +417,19 @@ export function BasicInfoFields({
             {formData.propertyType || "-"}
           </div>
         ) : (
-          <Select value={formData.propertyType || ""} onValueChange={(v) => handleChange("propertyType", v)} disabled={!canEditBasicInfo}>
+          <Select value={propertyTypeValue} onValueChange={(v) => handleChange("propertyType", v)} disabled={!canEditBasicInfo}>
             <SelectTrigger className="bg-gray-50/50">
-              <SelectValue placeholder="Select Type" />
+              <SelectValue placeholder={propertyTypes.length ? "Select type" : "Add types in Masters"} />
             </SelectTrigger>
             <SelectContent className="bg-white z-50 shadow-lg">
-              <SelectItem value="Residential">Residential</SelectItem>
-              <SelectItem value="Commercial">Commercial</SelectItem>
-              <SelectItem value="Mixed">Mixed Use</SelectItem>
+              {!propertyTypeInMasterList && propertyTypeValue ? (
+                <SelectItem value={propertyTypeValue}>{propertyTypeValue}</SelectItem>
+              ) : null}
+              {propertyTypes.map((pt) => (
+                <SelectItem key={pt.id} value={pt.name}>
+                  {pt.name}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         )}

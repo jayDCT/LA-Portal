@@ -22,7 +22,7 @@ import { getTheme } from "@/utils/authStorage";
 export default function Leads({ data = null, onSubmit, onClose, viewMode = false, currentStep, onStepChange, editableFields = null, stepperOnly = false, hideStepper = false, calls = [] }) {
   const { mediators, loading: mediatorsLoading, fetched: mediatorsFetched, fetchMediators } = useMediators()
   const { users, loading: usersLoading, fetchUsers } = useUsers()
-  const { masters, loading: stagesLoading, fetchStages } = useMaster()
+  const { masters, loading: stagesLoading, fetchStages, fetchPropertyTypes } = useMaster()
   const { formError, formLoading, clearFormError, getCurrentUserRole, getCurrentUserInfo, setFormError, transformLeadPayload, submitLeadForm, validateLeadForm } = useLeads()
   const { yieldResult, calculateYieldPercentage, updateYieldData, updateNestedYieldData } = useYield()
 
@@ -85,7 +85,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   useEffect(() => {
     const loadData = async () => {
       try {
-        await fetchStages()
+        await Promise.all([fetchStages(), fetchPropertyTypes()])
 
         if (!mediatorsFetched && !mediatorsLoading && !mediators.length) {
           try {

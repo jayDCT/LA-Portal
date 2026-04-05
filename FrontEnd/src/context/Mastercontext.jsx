@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
-import { locationsAPI, typesAPI, stagesAPI } from '@/services/api';
+import { locationsAPI, typesAPI, propertyTypesAPI, stagesAPI } from '@/services/api';
 import { useAuth } from './AuthContext';
 
 const MasterContext = createContext();
@@ -78,6 +78,7 @@ export const MasterProvider = ({ children }) => {
     regions: [],
     zones: [],
     types: [],
+    propertyTypes: [],
     stages: [],
   });
   
@@ -86,6 +87,7 @@ export const MasterProvider = ({ children }) => {
     regions: false, 
     zones: false,
     types: false,
+    propertytype: false,
     stages: false,
   });
   
@@ -94,6 +96,7 @@ export const MasterProvider = ({ children }) => {
     regions: null,
     zones: null,
     types: null,
+    propertytype: null,
     stages: null,
   });
 
@@ -206,6 +209,36 @@ export const MasterProvider = ({ children }) => {
     }
   }, [getCurrentUserRole, isAdmin, getCurrentUserInfo]);
 
+  const fetchPropertyTypes = useCallback(async () => {
+    setLoading(prev => ({ ...prev, propertytype: true }));
+    setError(prev => ({ ...prev, propertytype: null }));
+    try {
+      const userRole = getCurrentUserRole();
+      let adminId = null;
+      if (isAdmin()) {
+        adminId = getCurrentUserInfo().user_id;
+      } else {
+        adminId = sessionStorage.getItem('admin_id');
+      }
+      const list = await propertyTypesAPI.getAll(userRole, adminId);
+      const transformed = list.map((pt) => ({
+        id: pt._id,
+        name: pt.property_type,
+        status: pt.status,
+        created_by: pt.created_by,
+        created_at: pt.created_at,
+        updated_at: pt.updated_at,
+        updated_by: pt.updated_by,
+      }));
+      setMasters(prev => ({ ...prev, propertyTypes: transformed }));
+    } catch (err) {
+      setError(prev => ({ ...prev, propertytype: err.message }));
+      console.error('Failed to fetch property types:', err);
+    } finally {
+      setLoading(prev => ({ ...prev, propertytype: false }));
+    }
+  }, [getCurrentUserRole, isAdmin, getCurrentUserInfo]);
+
   // Fetch stages from API
   const fetchStages = useCallback(async () => {
     setLoading(prev => ({ ...prev, stages: true }));
@@ -252,12 +285,12 @@ export const MasterProvider = ({ children }) => {
     }
     
     try {
-      await Promise.all([fetchLocations(), fetchTypes(), fetchStages()]);
+      await Promise.all([fetchLocations(), fetchTypes(), fetchPropertyTypes(), fetchStages()]);
     } catch (error) {
       console.error('Error fetching master data:', error);
       // Don't throw error to prevent breaking the app
     }
-  }, [fetchLocations, fetchTypes, fetchStages, isAuthenticated]);
+  }, [fetchLocations, fetchTypes, fetchPropertyTypes, fetchStages, isAuthenticated]);
 
   // API-based CRUD operations for locations
   const addLocation = useCallback(async (data) => {
@@ -478,6 +511,42 @@ export const MasterProvider = ({ children }) => {
     }
   }, [fetchTypes]);
 
+  const addPropertyType = useCallback(async (data) => {
+    try {
+      await propertyTypesAPI.create({ property_type: data.name });
+      await fetchPropertyTypes();
+      return { success: true };
+    } catch (err) {
+      console.error('Failed to create property type:', err);
+      setError(prev => ({ ...prev, propertytype: err.message }));
+      return { success: false, error: err.message };
+    }
+  }, [fetchPropertyTypes]);
+
+  const updatePropertyType = useCallback(async (itemId, data) => {
+    try {
+      await propertyTypesAPI.update(itemId, { property_type: data.name });
+      await fetchPropertyTypes();
+      return { success: true };
+    } catch (err) {
+      console.error('Failed to update property type:', err);
+      setError(prev => ({ ...prev, propertytype: err.message }));
+      return { success: false, error: err.message };
+    }
+  }, [fetchPropertyTypes]);
+
+  const deletePropertyType = useCallback(async (itemId) => {
+    try {
+      await propertyTypesAPI.delete(itemId);
+      await fetchPropertyTypes();
+      return { success: true };
+    } catch (err) {
+      console.error('Failed to delete property type:', err);
+      setError(prev => ({ ...prev, propertytype: err.message }));
+      return { success: false, error: err.message };
+    }
+  }, [fetchPropertyTypes]);
+
   // API-based CRUD operations for stages
   const addStage = useCallback(async (data) => {
     try {
@@ -535,6 +604,7 @@ export const MasterProvider = ({ children }) => {
     fetchAllData,
     fetchLocations,
     fetchTypes,
+    fetchPropertyTypes,
     fetchStages,
     addLocation,
     updateLocation,
@@ -548,6 +618,9 @@ export const MasterProvider = ({ children }) => {
     addType,
     updateType,
     deleteType,
+    addPropertyType,
+    updatePropertyType,
+    deletePropertyType,
     addStage,
     updateStage,
     deleteStage,

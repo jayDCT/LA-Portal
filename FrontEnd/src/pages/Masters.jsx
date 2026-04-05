@@ -32,6 +32,9 @@ const Masters = () => {
     addType,
     updateType,
     deleteType,
+    addPropertyType,
+    updatePropertyType,
+    deletePropertyType,
     addStage,
     updateStage,
     deleteStage,
@@ -44,6 +47,7 @@ const Masters = () => {
     location: 1,
     region: 1,
     zone: 1,
+    propertytype: 1,
     type: 1,
     stage: 1,
   });
@@ -65,6 +69,7 @@ const Masters = () => {
       'region': 'regions', 
       'zone': 'zones',
       'type': 'types',
+      'propertytype': 'propertyTypes',
       'stage':'stages'
     };
     return masters[keyMap[type]] || [];
@@ -100,6 +105,8 @@ const Masters = () => {
       result = await deleteZone(itemId);
     } else if (type === 'type') {
       result = await deleteType(itemId);
+    } else if (type === 'propertytype') {
+      result = await deletePropertyType(itemId);
     } else if (type === 'stage') {
       result = await deleteStage(itemId);
     }
@@ -107,7 +114,7 @@ const Masters = () => {
     if (result?.success) {
       setDeleteDialog({ open: false, type: '', item: null });
     }
-  }, [deleteLocation, deleteRegion, deleteZone, deleteType, deleteStage]);
+  }, [deleteLocation, deleteRegion, deleteZone, deleteType, deletePropertyType, deleteStage]);
 
   const openForm = useCallback((type, editing = null) => {
     setForm({ open: true, type, editing, data: editing || getDefaultData(type) });
@@ -162,6 +169,12 @@ const Masters = () => {
       } else {
         result = await addType(formattedData);
       }
+    } else if (type === 'propertytype') {
+      if (editing) {
+        result = await updatePropertyType(editing.id, formattedData);
+      } else {
+        result = await addPropertyType(formattedData);
+      }
     } else if (type === 'stage') {
       if (editing) {
         result = await updateStage(editing.id, formattedData);
@@ -173,14 +186,15 @@ const Masters = () => {
     if (result?.success) {
       closeForm();
     }
-  }, [form, formatName, addLocation, updateLocation, addRegion, updateRegion, addZone, updateZone, addType, updateType, addStage, updateStage]);
+  }, [form, formatName, addLocation, updateLocation, addRegion, updateRegion, addZone, updateZone, addType, updateType, addPropertyType, updatePropertyType, addStage, updateStage]);
 
   const sidebarTabs = [
     { id: 'location', label: 'Location', columns: ['S.No', 'Location', 'Status', 'Action'] },
     { id: 'region', label: 'Zone', columns: ['S.No', 'Location', 'Zone', 'Action'] },
     { id: 'zone', label: 'Area', columns: ['S.No', 'Location', 'Zone', 'Area', 'Action'] },
-    { id: 'type', label: 'Type', columns: ['S.No', 'Type', 'Status', 'Action'] },
+    { id: 'propertytype', label: 'Property Type', columns: ['S.No', 'Property Type', 'Status', 'Action'] },
     { id: 'stage', label: 'Stage', columns: ['S.No', 'Stage', 'Status','Action'] },
+    { id: 'type', label: 'Mediator Type', columns: ['S.No', 'Type', 'Status', 'Action'] },
   ];
 
   const getOptions = useCallback((type, selectedLocation = null) => {
@@ -270,7 +284,7 @@ const Masters = () => {
             const key = type === 'region' ? 'region' : type === 'zone' ? 'zone' : 'name';
             setForm(prev => ({ ...prev, data: { ...prev.data, [key]: value } }));
           }}
-          placeholder={`Enter ${type === 'region' ? 'zone' : type === 'zone' ? 'area' : type === 'stage' ? 'stage' : type} name`}
+          placeholder={`Enter ${type === 'region' ? 'zone' : type === 'zone' ? 'area' : type === 'stage' ? 'stage' : type === 'propertytype' ? 'property type' : type === 'type' ? 'mediator type' : type} name`}
         />
       </>
     );
@@ -365,7 +379,21 @@ const Masters = () => {
                     </TableCell>
                   </>
                 )}
-                {type !== 'location' && type !== 'type' && type !== 'stage' && <TableCell className="text-center">{item.location}</TableCell>}
+                   {type === 'propertytype' && (
+                  <>
+                    <TableCell className="text-center">{item.name}</TableCell>
+                    <TableCell className="text-center">
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                        item.status === 'active' 
+                          ? 'bg-green-100 text-green-800' 
+                          : 'bg-gray-100 text-gray-800'
+                      }`}>
+                        {item.status || 'active'}
+                      </span>
+                    </TableCell>
+                  </>
+                )}
+                {type !== 'location' && type !== 'type' && type !== 'stage' && type !== 'propertytype' && <TableCell className="text-center">{item.location}</TableCell>}
                 {type === 'region' && <TableCell className="text-center">{item.region}</TableCell>}
                 {type === 'zone' && (
                   <>
@@ -476,7 +504,9 @@ const Masters = () => {
           }
         }}>
           <h2 className="text-xl font-bold text-indigo-700">
-            {form.editing ? `Edit ${form.type === 'region' ? 'Zone' : form.type === 'zone' ? 'Area' : form.type === 'stage' ? 'Stage' : form.type}` : `Add New ${form.type === 'region' ? 'Zone' : form.type === 'zone' ? 'Area' : form.type === 'stage' ? 'Stage' : form.type}`}
+            {form.editing
+              ? `Edit ${form.type === 'region' ? 'Zone' : form.type === 'zone' ? 'Area' : form.type === 'stage' ? 'Stage' : form.type === 'propertytype' ? 'Property Type' : form.type === 'type' ? 'Mediator Type' : form.type}`
+              : `Add New ${form.type === 'region' ? 'Zone' : form.type === 'zone' ? 'Area' : form.type === 'stage' ? 'Stage' : form.type === 'propertytype' ? 'Property Type' : form.type === 'type' ? 'Mediator Type' : form.type}`}
           </h2>
           {renderFormFields()}
           <div className="flex justify-end space-x-2">
@@ -496,7 +526,7 @@ const Masters = () => {
             deleteItem(deleteDialog.type, deleteDialog.item?.id);
           }
         }}>
-          <h2 className="text-xl font-bold text-red-600">Delete {activeTab === 'region' ? 'Zone' : activeTab === 'zone' ? 'Area' : activeTab === 'stage' ? 'Stage' : activeTab}</h2>
+          <h2 className="text-xl font-bold text-red-600">Delete {activeTab === 'region' ? 'Zone' : activeTab === 'zone' ? 'Area' : activeTab === 'stage' ? 'Stage' : activeTab === 'propertytype' ? 'Property Type' : activeTab === 'type' ? 'Mediator Type' : activeTab}</h2>
           <p className="text-gray-700">
             Are you sure you want to delete <strong>"{deleteDialog.item?.name || deleteDialog.item?.region || deleteDialog.item?.zone || ''}"</strong>?
           </p>
