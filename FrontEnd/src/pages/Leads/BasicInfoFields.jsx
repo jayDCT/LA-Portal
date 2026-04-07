@@ -12,6 +12,8 @@ export function BasicInfoFields({
   handleMultipleChanges,
   handleLocationChange,
   handleZoneChange,
+  handleContactNumberChange,
+  mediatorFetchLoading,
   isFieldEditable,
   getCurrentUserRole,
   canViewField,
@@ -89,7 +91,7 @@ export function BasicInfoFields({
       </div>
 
       {/* Contact Number */}
-      {canViewField("contactNumber") && (
+      {/* {canViewField("contactNumber") && (
         <div className="space-y-2">
           <Label>Contact Number <span className="text-red-500">*</span></Label>
           {viewMode || !canEditBasicInfo ? (
@@ -97,17 +99,25 @@ export function BasicInfoFields({
               {formData.contactNumber || "-"}
             </div>
           ) : (
-            <Input
-              type="number"
-              max ={10}
-              min ={10}
-              pattern="[0-9]{10}"
-              value={formData.contactNumber}
-              onChange={(e) => handleChange("contactNumber", e.target.value)}
-              className={errors.contactNumber ? "border-red-500 focus:border-red-500" : ""}
-              placeholder="+91 XXXXX XXXXX"
-              disabled={!canEditBasicInfo}
-            />
+            <>
+              <Input
+                type="number"
+                max ={10}
+                min ={10}
+                pattern="[0-9]{10}"
+                value={formData.contactNumber}
+                onChange={(e) => handleContactNumberChange ? handleContactNumberChange("contactNumber", e.target.value) : handleChange("contactNumber", e.target.value)}
+                className={errors.contactNumber ? "border-red-500 focus:border-red-500" : ""}
+                placeholder="+91 XXXXX XXXXX"
+                disabled={!canEditBasicInfo || mediatorFetchLoading}
+              />
+              {mediatorFetchLoading && (
+                <div className="flex items-center gap-2 text-sm text-gray-500 mt-1">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Fetching mediator details...
+                </div>
+              )}
+            </>
           )}
           {errors.contactNumber && !viewMode && canEditBasicInfo && errors.contactNumber.trim() && (
             <p className="text-red-500 text-sm flex items-center gap-1">
@@ -115,8 +125,74 @@ export function BasicInfoFields({
               {errors.contactNumber}
             </p>
           )}
+          {errors.mediatorNotFound && !viewMode && canEditBasicInfo && (
+            <p className="text-red-500 text-sm flex items-center gap-1">
+              <AlertCircle className="h-4 w-4" />
+              {errors.mediatorNotFound}
+            </p>
+          )}
         </div>
+      )} */}
+
+      {canViewField("contactNumber") && (
+  <div className="space-y-2">
+    <Label>
+      Contact Number <span className="text-red-500">*</span>
+    </Label>
+
+    {/* VIEW MODE */}
+    {viewMode || !canEditBasicInfo ? (
+      <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+        {formData.contactNumber || "-"}
+      </div>
+    ) : (
+      <>
+        {/* INPUT FIELD */}
+        <Input
+          type="text"
+          inputMode="numeric"
+          maxLength={10}
+          value={formData.contactNumber || ""}
+          onChange={(e) => {
+            const value = e.target.value.replace(/\D/g, ""); // only numbers
+            if (handleContactNumberChange) {
+              handleContactNumberChange("contactNumber", value);
+            } else {
+              handleChange("contactNumber", value);
+            }
+          }}
+          className={`${
+            errors.contactNumber
+              ? "border-red-500 focus:border-red-500"
+              : ""
+          }`}
+          placeholder="Enter 10-digit number"
+          disabled={!canEditBasicInfo || mediatorFetchLoading}
+        />
+
+        {/* LOADING */}
+        {mediatorFetchLoading && (
+          <div className="flex items-center gap-2 text-sm text-gray-500 mt-1">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            Fetching mediator details...
+          </div>
+        )}
+      </>
+    )}
+
+    {/* ERROR */}
+    {errors.contactNumber &&
+      !viewMode &&
+      canEditBasicInfo &&
+      errors.contactNumber.trim() && (
+        <p className="text-red-500 text-sm flex items-center gap-1">
+          <AlertCircle className="h-4 w-4" />
+          {errors.contactNumber}
+        </p>
       )}
+  </div>
+)}
+      
 
       {/* Mediator/Owner Name */}
       {canViewField("mediatorName") && (
@@ -128,13 +204,15 @@ export function BasicInfoFields({
             </div>
           ) : formData.leadType === "owner" ? (
             <Input
+             disabled= {true}
               value={formData.mediatorName}
               onChange={(e) => handleChange("mediatorName", e.target.value)}
               className={errors.mediatorName ? "border-red-500 focus:border-red-500" : ""}
               placeholder="Enter owner name"
             />
           ) : (
-            <Select value={formData.mediatorName || ""} onValueChange={(v) => handleChange("mediatorName", v)} disabled={!canEditBasicInfo}>
+            // Always show dropdown for mediators (manual selection)
+            <Select value={formData.mediatorName || ""} onValueChange={(v) => handleChange("mediatorName", v)} disabled={!canEditBasicInfo || errors.mediatorNotFound}>
               <SelectTrigger className={errors.mediatorName ? "border-red-500 focus:border-red-500" : ""}>
                 {mediatorsLoading ? (
                   <div className="flex items-center gap-2">
@@ -314,8 +392,11 @@ export function BasicInfoFields({
                 <SelectValue placeholder="Select Category" />
               </SelectTrigger>
               <SelectContent className="bg-white z-50 shadow-lg">
-                <SelectItem value="online">Online</SelectItem>
-                <SelectItem value="reference">Reference</SelectItem>
+                {masters?.sourceCategories?.map((category) => (
+                  <SelectItem key={category.id} value={category.name}>
+                    {category.name}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           )}
@@ -358,12 +439,11 @@ export function BasicInfoFields({
                 <SelectValue placeholder="Select Source" />
               </SelectTrigger>
               <SelectContent className="bg-white z-50 shadow-lg">
-                <SelectItem value="Facebook">Website</SelectItem>
-                <SelectItem value="Google">Meta (Facebook/Instagram Ads)</SelectItem>
-                <SelectItem value="Referral">Management</SelectItem>
-                <SelectItem value="Facebook">Channel Partner</SelectItem>
-                <SelectItem value="Google">Newspaper</SelectItem>
-                <SelectItem value="Referral">Own Reference</SelectItem>
+                {masters?.sources?.map((source) => (
+                  <SelectItem key={source.id} value={source.name}>
+                    {source.name}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           )}
@@ -435,19 +515,64 @@ export function BasicInfoFields({
         )}
       </div>
 
-      {/* Builder Share */}
-      {!["feasibility_team"].includes(getCurrentUserRole()) && (
+       {/* Landmark */}
+       {!["legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
         <div className="space-y-2">
-          <Label className="text-gray-700 font-medium">Builder Share (%)</Label>
+          <Label className="text-gray-700 font-medium">Landmark</Label>
           {viewMode || !canEditBasicInfo ? (
             <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-              {formData.builderShare || "-"}
+              {formData.landmark || "-"}
             </div>
           ) : (
-            <Input type="number" value={formData.builderShare} onChange={(e) => handleChange("builderShare", e.target.value)} className="bg-gray-50/50" disabled={!canEditBasicInfo} />
+            <Input value={formData.landmark} onChange={(e) => handleChange("landmark", e.target.value)} className="bg-gray-50/50" disabled={!canEditBasicInfo} />
           )}
         </div>
       )}
+
+       {/* Frontage */}
+       {!["finance"].includes(getCurrentUserRole()) && (
+        <div className="space-y-2">
+          <Label className="text-gray-700 font-medium">Frontage</Label>
+          {viewMode || !canEditBasicInfo ? (
+            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+              {formData.frontage || "-"}
+            </div>
+          ) : (
+            <Input type="number" value={formData.frontage} onChange={(e) => handleChange("frontage", e.target.value)} className="bg-gray-50/50" disabled={!canEditBasicInfo} />
+          )}
+        </div>
+      )}
+
+ {/* Road Width */}
+ {!["finance"].includes(getCurrentUserRole()) && (
+        <div className="space-y-2">
+          <Label className="text-gray-700 font-medium">Road Width</Label>
+          {viewMode || !canEditBasicInfo ? (
+            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+              {formData.roadWidth || "-"}
+            </div>
+          ) : (
+            <Input type="number" value={formData.roadWidth} onChange={(e) => handleChange("roadWidth", e.target.value)} className="bg-gray-50/50" disabled={!canEditBasicInfo} />
+          )}
+        </div>
+      )}
+
+
+{/* Rate */}
+{!["feasibility_team", "legal", "liaison"].includes(getCurrentUserRole()) && (
+        <div className="space-y-2">
+          <Label className="text-gray-700 font-medium">Rate</Label>
+          {viewMode || !canEditBasicInfo ? (
+            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+              {formData.rate || "-"}
+            </div>
+          ) : (
+            <Input type="number" value={formData.rate} onChange={(e) => handleChange("rate", e.target.value)} className="bg-gray-50/50" disabled={!canEditBasicInfo} />
+          )}
+        </div>
+      )}
+
+      
 
       {/* Transaction Type */}
       {!["feasibility_team", "legal", "liaison"].includes(getCurrentUserRole()) && (
@@ -463,27 +588,32 @@ export function BasicInfoFields({
                 <SelectValue placeholder="Select" />
               </SelectTrigger>
               <SelectContent className="bg-white z-50 shadow-lg">
-                <SelectItem value="JV">JV</SelectItem>
-                <SelectItem value="Sale">Sale</SelectItem>
+                {masters?.transactionTypes?.map((type) => (
+                  <SelectItem key={type.id} value={type.name}>
+                    {type.name}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           )}
         </div>
       )}
 
-      {/* Rate */}
-      {!["feasibility_team", "legal", "liaison"].includes(getCurrentUserRole()) && (
+
+{/* Builder Share */}
+{!["feasibility_team"].includes(getCurrentUserRole()) && (
         <div className="space-y-2">
-          <Label className="text-gray-700 font-medium">Rate</Label>
+          <Label className="text-gray-700 font-medium">Builder Share (%)</Label>
           {viewMode || !canEditBasicInfo ? (
             <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-              {formData.rate || "-"}
+              {formData.builderShare || "-"}
             </div>
           ) : (
-            <Input type="number" value={formData.rate} onChange={(e) => handleChange("rate", e.target.value)} className="bg-gray-50/50" disabled={!canEditBasicInfo} />
+            <Input type="number" value={formData.builderShare} onChange={(e) => handleChange("builderShare", e.target.value)} className="bg-gray-50/50" disabled={!canEditBasicInfo} />
           )}
         </div>
       )}
+      
 
       {/* Refundable Deposit */}
       {!["feasibility_team"].includes(getCurrentUserRole()) && (
@@ -513,50 +643,14 @@ export function BasicInfoFields({
         </div>
       )}
 
-      {/* Landmark */}
-      {!["legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
-        <div className="space-y-2">
-          <Label className="text-gray-700 font-medium">Landmark</Label>
-          {viewMode || !canEditBasicInfo ? (
-            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-              {formData.landmark || "-"}
-            </div>
-          ) : (
-            <Input value={formData.landmark} onChange={(e) => handleChange("landmark", e.target.value)} className="bg-gray-50/50" disabled={!canEditBasicInfo} />
-          )}
-        </div>
-      )}
+     
 
-      {/* Frontage */}
-      {!["finance"].includes(getCurrentUserRole()) && (
-        <div className="space-y-2">
-          <Label className="text-gray-700 font-medium">Frontage</Label>
-          {viewMode || !canEditBasicInfo ? (
-            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-              {formData.frontage || "-"}
-            </div>
-          ) : (
-            <Input type="number" value={formData.frontage} onChange={(e) => handleChange("frontage", e.target.value)} className="bg-gray-50/50" disabled={!canEditBasicInfo} />
-          )}
-        </div>
-      )}
+     
 
-      {/* Road Width */}
-      {!["finance"].includes(getCurrentUserRole()) && (
-        <div className="space-y-2">
-          <Label className="text-gray-700 font-medium">Road Width</Label>
-          {viewMode || !canEditBasicInfo ? (
-            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-              {formData.roadWidth || "-"}
-            </div>
-          ) : (
-            <Input type="number" value={formData.roadWidth} onChange={(e) => handleChange("roadWidth", e.target.value)} className="bg-gray-50/50" disabled={!canEditBasicInfo} />
-          )}
-        </div>
-      )}
+     
 
       {/* SSPDE */}
-      <div className="space-y-2">
+      {/* <div className="space-y-2">
         <Label className="text-gray-700 font-medium">SSPDE</Label>
         {viewMode ? (
           <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
@@ -573,7 +667,7 @@ export function BasicInfoFields({
             </SelectContent>
           </Select>
         )}
-      </div>
+      </div> */}
 
       {/* Lead Stage */}
       {/* <div className="space-y-2">
@@ -655,8 +749,8 @@ export function BasicInfoFields({
 
       {/* Inquired By - only show when Lead Stage is "Enquired" */}
       {formData.lead_stage === "Enquired" && (
-        <div className="space-y-2">
-          <Label className="text-gray-700 font-medium">Inquired By</Label>
+        <div className="space-y-4">
+          <Label className="text-gray-700 font-medium">sub Stage </Label>
           {!isFieldEditable('inquiredBy') ? (
             <div className="p-2 bg-white border border-gray-300 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
               {formData.inquiredBy || "-"}

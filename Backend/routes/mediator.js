@@ -26,5 +26,6 @@ router.put(
 );
 router.delete("/delete/:mediatorId", verifyToken, mediatorController.softDeleteMediator);
 router.get("/all", verifyToken, mediatorController.getAllMediators);
+router.get("/phone/:phoneNumber", verifyToken, mediatorController.getMediatorByPhone);
 
 module.exports = router;

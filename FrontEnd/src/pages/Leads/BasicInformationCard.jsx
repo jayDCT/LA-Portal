@@ -11,6 +11,8 @@ export function BasicInformationCard({
   handleMultipleChanges,
   handleLocationChange,
   handleZoneChange,
+  handleContactNumberChange,
+  mediatorFetchLoading,
   isFieldEditable,
   getCurrentUserRole,
   canViewField,
@@ -43,6 +45,8 @@ export function BasicInformationCard({
           handleMultipleChanges={handleMultipleChanges}
           handleLocationChange={handleLocationChange}
           handleZoneChange={handleZoneChange}
+          handleContactNumberChange={handleContactNumberChange}
+          mediatorFetchLoading={mediatorFetchLoading}
           isFieldEditable={isFieldEditable}
           getCurrentUserRole={getCurrentUserRole}
           canViewField={canViewField}

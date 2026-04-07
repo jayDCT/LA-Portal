@@ -100,6 +100,49 @@ export const MediatorsProvider = ({ children }) => {
     }
   };
 
+  const getMediatorByPhone = async (phoneNumber) => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      // Get current user info for admin_id filtering
+      const getCurrentUserInfo = () => {
+        const userData = localStorage.getItem('user') || sessionStorage.getItem('user');
+        if (userData) {
+          try {
+            const parsed = JSON.parse(userData);
+            return {
+              user_id: parsed._id || parsed.id || parsed.user_id || 'unknown_user',
+              name: parsed.name || parsed.fullName || 'Unknown User',
+              role: parsed.role || 'tele_caller'
+            };
+          } catch (e) {
+            console.error('❌ Error parsing user data from storage:', e);
+          }
+        }
+        return {
+          user_id: 'unknown_user',
+          name: 'Unknown User',
+          role: 'tele_caller'
+        };
+      };
+
+      const isAdmin = () => {
+        const role = getCurrentUserInfo().role;
+        return role === 'admin' || role === 'super_admin';
+      };
+
+      const adminId = isAdmin() ? getCurrentUserInfo().user_id : sessionStorage.getItem('admin_id');
+      
+      return await mediatorsAPI.getByPhone(phoneNumber, getCurrentUserInfo().role, adminId);
+    } catch (err) {
+      setError(err.message);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const createMediator = async (mediatorData, files = {}) => {
     try {
       setLoading(true);
@@ -177,6 +220,7 @@ export const MediatorsProvider = ({ children }) => {
         fetchMediators,
         refetchMediators,
         getMediatorById,
+        getMediatorByPhone,
         createMediator,
         updateMediator,
         deleteMediator,

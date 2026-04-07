@@ -14,12 +14,15 @@ import Modal from '@/components/ui/modal';
 import { Edit, Plus, Trash2 } from 'lucide-react';
 import { useMaster } from '@/context/Mastercontext';
 import { getTheme } from "@/utils/authStorage";
+
 const Masters = () => {
   const {
     masters,
     loading,
     error,
     fetchAllData,
+    fetchDocumentation,
+    createOrUpdateDocumentation,
     addLocation,
     updateLocation,
     deleteLocation,
@@ -38,11 +41,26 @@ const Masters = () => {
     addStage,
     updateStage,
     deleteStage,
+    addSourceCategory,
+    updateSourceCategory,
+    deleteSourceCategory,
+    addSource,
+    updateSource,
+    deleteSource,
+    addTransactionType,
+    updateTransactionType,
+    deleteTransactionType,
   } = useMaster();
 
   const [activeTab, setActiveTab] = useState('location');
   const [form, setForm] = useState({ open: false, type: '', data: {}, editing: null });
   const [deleteDialog, setDeleteDialog] = useState({ open: false, type: '', item: null });
+  const [documentationUrls, setDocumentationUrls] = useState({
+    policies: '',
+    cmdaMasterPlan: '',
+    wikipedia: '',
+    guidelineValue: ''
+  });
   const [currentPage, setCurrentPage] = useState({
     location: 1,
     region: 1,
@@ -50,13 +68,18 @@ const Masters = () => {
     propertytype: 1,
     type: 1,
     stage: 1,
+    sourceCategory: 1,
+    source: 1,
+    transactionType: 1,
+    documentation: 1,
   });
   const itemsPerPage = 10;
- const theme = getTheme();
-  // Fetch all data on component mount
+  const theme = getTheme();
+
+  // Fetch all data on component mount only once
   useEffect(() => {
     fetchAllData();
-  }, [fetchAllData]);
+  }, []); // Empty dependency array to run only on mount
 
   const formatName = useCallback((value) => 
     value.charAt(0).toUpperCase() + value.slice(1).toLowerCase()
@@ -64,21 +87,38 @@ const Masters = () => {
 
   // Generic CRUD handlers
   const getList = useCallback((type) => {
+    if (type === 'documentation') {
+      return [
+        { id: 'policies', name: 'Policies', url: documentationUrls.policies },
+        { id: 'cmdaMasterPlan', name: 'CMDA Master Plan', url: documentationUrls.cmdaMasterPlan },
+        { id: 'wikipedia', name: 'Wikipedia', url: documentationUrls.wikipedia },
+        { id: 'guidelineValue', name: 'Guideline Value', url: documentationUrls.guidelineValue }
+      ];
+    }
     const keyMap = {
       'location': 'locations',
       'region': 'regions', 
       'zone': 'zones',
       'type': 'types',
       'propertytype': 'propertyTypes',
-      'stage':'stages'
+      'stage':'stages',
+      'sourceCategory': 'sourceCategories',
+      'source': 'sources',
+      'transactionType': 'transactionTypes'
     };
     return masters[keyMap[type]] || [];
-  }, [masters]);
+  }, [masters, documentationUrls]);
   const setList = useCallback((type, newList) => {
     const keyMap = {
       'location': 'locations',
       'region': 'regions', 
-      'zone': 'zones'
+      'zone': 'zones',
+      'type': 'types',
+      'propertytype': 'propertyTypes',
+      'stage':'stages',
+      'sourceCategory': 'sourceCategories',
+      'source': 'sources',
+      'transactionType': 'transactionTypes'
     };
     setMasters(prev => ({ ...prev, [keyMap[type]]: newList }));
   }, []);
@@ -109,24 +149,36 @@ const Masters = () => {
       result = await deletePropertyType(itemId);
     } else if (type === 'stage') {
       result = await deleteStage(itemId);
+    } else if (type === 'sourceCategory') {
+      result = await deleteSourceCategory(itemId);
+    } else if (type === 'source') {
+      result = await deleteSource(itemId);
+    } else if (type === 'transactionType') {
+      result = await deleteTransactionType(itemId);
     }
     
     if (result?.success) {
       setDeleteDialog({ open: false, type: '', item: null });
     }
-  }, [deleteLocation, deleteRegion, deleteZone, deleteType, deletePropertyType, deleteStage]);
+  }, [deleteLocation, deleteRegion, deleteZone, deleteType, deletePropertyType, deleteStage, deleteSourceCategory, deleteSource, deleteTransactionType]);
 
   const openForm = useCallback((type, editing = null) => {
     setForm({ open: true, type, editing, data: editing || getDefaultData(type) });
-  }, [getList]);
+  }, [getList, documentationUrls]);
 
   const getDefaultData = useCallback((type) => {
     const data = {};
     if (type === 'region') data.location = '';
     if (['region', 'zone'].includes(type)) data.location = '';
     if (type === 'zone') data.region = '';
+    if (type === 'documentation') {
+      data.policies = documentationUrls.policies;
+      data.cmdaMasterPlan = documentationUrls.cmdaMasterPlan;
+      data.wikipedia = documentationUrls.wikipedia;
+      data.guidelineValue = documentationUrls.guidelineValue;
+    }
     return data;
-  }, []);
+  }, [documentationUrls]);
 
   const closeForm = useCallback(() => {
     setForm({ open: false, type: '', data: {}, editing: null });
@@ -181,20 +233,50 @@ const Masters = () => {
       } else {
         result = await addStage(formattedData);
       }
+    } else if (type === 'sourceCategory') {
+      if (editing) {
+        result = await updateSourceCategory(editing.id, formattedData);
+      } else {
+        result = await addSourceCategory(formattedData);
+      }
+    } else if (type === 'source') {
+      if (editing) {
+        result = await updateSource(editing.id, formattedData);
+      } else {
+        result = await addSource(formattedData);
+      }
+    } else if (type === 'transactionType') {
+      if (editing) {
+        result = await updateTransactionType(editing.id, formattedData);
+      } else {
+        result = await addTransactionType(formattedData);
+      }
+    } else if (type === 'documentation') {
+      // Handle documentation URLs update
+      setDocumentationUrls(prev => ({
+        policies: data.policies || '',
+        cmdaMasterPlan: data.cmdaMasterPlan || '',
+        wikipedia: data.wikipedia || '',
+        guidelineValue: data.guidelineValue || ''
+      }));
+      result = { success: true };
     }
-
     if (result?.success) {
       closeForm();
     }
-  }, [form, formatName, addLocation, updateLocation, addRegion, updateRegion, addZone, updateZone, addType, updateType, addPropertyType, updatePropertyType, addStage, updateStage]);
+  }, [form, formatName, addLocation, updateLocation, addRegion, updateRegion, addZone, updateZone, addType, updateType, addPropertyType, updatePropertyType, addStage, updateStage, addSourceCategory, updateSourceCategory, addSource, updateSource, addTransactionType, updateTransactionType]);
 
   const sidebarTabs = [
     { id: 'location', label: 'Location', columns: ['S.No', 'Location', 'Status', 'Action'] },
     { id: 'region', label: 'Zone', columns: ['S.No', 'Location', 'Zone', 'Action'] },
     { id: 'zone', label: 'Area', columns: ['S.No', 'Location', 'Zone', 'Area', 'Action'] },
     { id: 'propertytype', label: 'Property Type', columns: ['S.No', 'Property Type', 'Status', 'Action'] },
+    { id: 'sourceCategory', label: 'Source Category', columns: ['S.No', 'Source Category', 'Status', 'Action'] },
+    { id: 'source', label: 'Source', columns: ['S.No', 'Source', 'Status', 'Action'] },
+    { id: 'transactionType', label: 'Transaction Type', columns: ['S.No', 'Transaction Type', 'Status', 'Action'] },
     { id: 'stage', label: 'Stage', columns: ['S.No', 'Stage', 'Status','Action'] },
     { id: 'type', label: 'Mediator Type', columns: ['S.No', 'Type', 'Status', 'Action'] },
+    { id: 'documentation', label: 'Documentation', columns: ['S.No', 'Document Name', 'URL', 'Action'] },
   ];
 
   const getOptions = useCallback((type, selectedLocation = null) => {
@@ -272,20 +354,65 @@ const Masters = () => {
             </Select>
           </>
         )}
-        <Input
-          value={
-            type === 'region' ? (data.region || '') : 
-            type === 'zone' ? (data.zone || '') : 
-            type === 'stage' ? (data.name || '') :
-            (data.name || '')
-          }
-          onChange={(e) => {
-            const value = e.target.value;
-            const key = type === 'region' ? 'region' : type === 'zone' ? 'zone' : 'name';
-            setForm(prev => ({ ...prev, data: { ...prev.data, [key]: value } }));
-          }}
-          placeholder={`Enter ${type === 'region' ? 'zone' : type === 'zone' ? 'area' : type === 'stage' ? 'stage' : type === 'propertytype' ? 'property type' : type === 'type' ? 'mediator type' : type} name`}
-        />
+        {(type === 'sourceCategory' || type === 'transactionType') && (
+          <Input
+            value={data.name || ''}
+            onChange={(e) => setForm(prev => ({ ...prev, data: { ...prev.data, name: e.target.value } }))}
+            placeholder={`Enter ${type === 'sourceCategory' ? 'source category' : 'transaction type'} name`}
+          />
+        )}
+        {(type === 'source') && (
+          <Input
+            value={data.name || ''}
+            onChange={(e) => setForm(prev => ({ ...prev, data: { ...prev.data, name: e.target.value } }))}
+            placeholder={`Enter source name`}
+          />
+        )}
+        {type === 'documentation' && (
+          <>
+            <Input
+              value={data.policies || ''}
+              onChange={(e) => setForm(prev => ({ ...prev, data: { ...prev.data, policies: e.target.value } }))}
+              placeholder="Enter Policies URL"
+              className="mb-3"
+            />
+            <Input
+              value={data.cmdaMasterPlan || ''}
+              onChange={(e) => setForm(prev => ({ ...prev, data: { ...prev.data, cmdaMasterPlan: e.target.value } }))}
+              placeholder="Enter CMDA Master Plan URL"
+              className="mb-3"
+            />
+            <Input
+              value={data.wikipedia || ''}
+              onChange={(e) => setForm(prev => ({ ...prev, data: { ...prev.data, wikipedia: e.target.value } }))}
+              placeholder="Enter Wikipedia URL"
+              className="mb-3"
+            />
+            <Input
+              value={data.guidelineValue || ''}
+              onChange={(e) => setForm(prev => ({ ...prev, data: { ...prev.data, guidelineValue: e.target.value } }))}
+              placeholder="Enter Guideline Value URL"
+            />
+          </>
+        )}
+        {type !== 'sourceCategory' && type !== 'transactionType' && type !== 'source' && type !== 'documentation' && (
+          <Input
+            value={
+              type === 'region' ? (data.region || '') : 
+              type === 'zone' ? (data.zone || '') : 
+              type === 'stage' ? (data.name || '') :
+              type === 'propertytype' ? (data.name || '') :
+              type === 'type' ? (data.name || '') :
+              (data.name || '')
+            }
+            onChange={(e) => {
+              const value = e.target.value;
+              const key = type === 'region' ? 'region' : type === 'zone' ? 'zone' : 'name';
+              setForm(prev => ({ ...prev, data: { ...prev.data, [key]: value } }));
+            }}
+            placeholder={`Enter ${type === 'region' ? 'zone' : type === 'zone' ? 'area' : type === 'stage' ? 'stage' : type === 'propertytype' ? 'property type' : type === 'type' ? 'mediator type' : 'name'}`}
+          />
+        )}
       </>
     );
   };
@@ -379,7 +506,7 @@ const Masters = () => {
                     </TableCell>
                   </>
                 )}
-                   {type === 'propertytype' && (
+                {type === 'propertytype' && (
                   <>
                     <TableCell className="text-center">{item.name}</TableCell>
                     <TableCell className="text-center">
@@ -393,7 +520,68 @@ const Masters = () => {
                     </TableCell>
                   </>
                 )}
-                {type !== 'location' && type !== 'type' && type !== 'stage' && type !== 'propertytype' && <TableCell className="text-center">{item.location}</TableCell>}
+                {type === 'sourceCategory' && (
+                  <>
+                    <TableCell className="text-center">{item.name}</TableCell>
+                    <TableCell className="text-center">
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                        item.status === 'active' 
+                          ? 'bg-green-100 text-green-800' 
+                          : 'bg-gray-100 text-gray-800'
+                      }`}>
+                        {item.status || 'active'}
+                      </span>
+                    </TableCell>
+                  </>
+                )}
+                {type === 'source' && (
+                  <>
+                    <TableCell className="text-center">{item.name}</TableCell>
+                    <TableCell className="text-center">
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                        item.status === 'active' 
+                          ? 'bg-green-100 text-green-800' 
+                          : 'bg-gray-100 text-gray-800'
+                      }`}>
+                        {item.status || 'active'}
+                      </span>
+                    </TableCell>
+                  </>
+                )}
+                {type === 'transactionType' && (
+                  <>
+                    <TableCell className="text-center">{item.name}</TableCell>
+                    <TableCell className="text-center">
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                        item.status === 'active' 
+                          ? 'bg-green-100 text-green-800' 
+                          : 'bg-gray-100 text-gray-800'
+                      }`}>
+                        {item.status || 'active'}
+                      </span>
+                    </TableCell>
+                  </>
+                )}
+                {type === 'documentation' && (
+                  <>
+                    <TableCell className="text-center">{item.name}</TableCell>
+                    <TableCell className="text-center">
+                      {item.url ? (
+                        <a 
+                          href={item.url} 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className="text-blue-600 hover:text-blue-800 underline"
+                        >
+                          {item.url.length > 30 ? `${item.url.substring(0, 30)}...` : item.url}
+                        </a>
+                      ) : (
+                        <span className="text-gray-400">No URL</span>
+                      )}
+                    </TableCell>
+                  </>
+                )}
+                {type !== 'location' && type !== 'type' && type !== 'stage' && type !== 'propertytype' && type !== 'sourceCategory' && type !== 'source' && type !== 'transactionType' && type !== 'documentation' && <TableCell className="text-center">{item.location}</TableCell>}
                 {type === 'region' && <TableCell className="text-center">{item.region}</TableCell>}
                 {type === 'zone' && (
                   <>
@@ -444,7 +632,8 @@ const Masters = () => {
             </div>
           </div>
         )}
-      </div>);
+      </div>
+    );
   };
 
   return (
@@ -505,14 +694,14 @@ const Masters = () => {
         }}>
           <h2 className="text-xl font-bold text-indigo-700">
             {form.editing
-              ? `Edit ${form.type === 'region' ? 'Zone' : form.type === 'zone' ? 'Area' : form.type === 'stage' ? 'Stage' : form.type === 'propertytype' ? 'Property Type' : form.type === 'type' ? 'Mediator Type' : form.type}`
-              : `Add New ${form.type === 'region' ? 'Zone' : form.type === 'zone' ? 'Area' : form.type === 'stage' ? 'Stage' : form.type === 'propertytype' ? 'Property Type' : form.type === 'type' ? 'Mediator Type' : form.type}`}
-          </h2>
+              ? `Edit ${form.type === 'region' ? 'Zone' : form.type === 'zone' ? 'Area' : form.type === 'stage' ? 'Stage' : form.type === 'propertytype' ? 'Property Type' : form.type === 'type' ? 'Mediator Type' : form.type === 'sourceCategory' ? 'Source Category' : form.type === 'source' ? 'Source' : form.type === 'transactionType' ? 'Transaction Type' : form.type === 'documentation' ? 'Documentation URLs' : form.type}`
+              : `Update ${form.type === 'region' ? 'Zone' : form.type === 'zone' ? 'Area' : form.type === 'stage' ? 'Stage' : form.type === 'propertytype' ? 'Property Type' : form.type === 'type' ? 'Mediator Type' : form.type === 'sourceCategory' ? 'Source Category' : form.type === 'source' ? 'Source' : form.type === 'transactionType' ? 'Transaction Type' : form.type === 'documentation' ? 'Documentation URLs' : form.type}`
+            }</h2>
           {renderFormFields()}
           <div className="flex justify-end space-x-2">
             <Button variant="outline" onClick={closeForm}>Cancel</Button>
             <Button onClick={handleSubmit}>
-              {form.editing ? 'Update' : 'Add'}
+              {form.editing ? 'Update' : 'Update'}
             </Button>
           </div>
         </div>
@@ -526,7 +715,7 @@ const Masters = () => {
             deleteItem(deleteDialog.type, deleteDialog.item?.id);
           }
         }}>
-          <h2 className="text-xl font-bold text-red-600">Delete {activeTab === 'region' ? 'Zone' : activeTab === 'zone' ? 'Area' : activeTab === 'stage' ? 'Stage' : activeTab === 'propertytype' ? 'Property Type' : activeTab === 'type' ? 'Mediator Type' : activeTab}</h2>
+          <h2 className="text-xl font-bold text-red-600">Delete {activeTab === 'region' ? 'Zone' : activeTab === 'zone' ? 'Area' : activeTab === 'stage' ? 'Stage' : activeTab === 'propertytype' ? 'Property Type' : activeTab === 'type' ? 'Mediator Type' : activeTab === 'sourceCategory' ? 'Source Category' : activeTab === 'source' ? 'Source' : activeTab === 'transactionType' ? 'Transaction Type' : activeTab}</h2>
           <p className="text-gray-700">
             Are you sure you want to delete <strong>"{deleteDialog.item?.name || deleteDialog.item?.region || deleteDialog.item?.zone || ''}"</strong>?
           </p>

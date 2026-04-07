@@ -35,29 +35,36 @@ const mediatorSchema = new mongoose.Schema({
     type: String
   },
 
+  user_type: {
+    type: String,
+    enum: ["mediator", "owner"],
+    required: true,
+    default: "mediator"
+  },
+
   category: {
     type: String,
-    required: true
+    required: function() { return this.user_type === 'mediator'; }
   },
 
   pan_number: {
     type: String,
-    required: true
+    required: function() { return this.user_type === 'mediator'; }
   },
 
   aadhar_number: {
     type: String,
-    required: true
+    required: function() { return this.user_type === 'mediator'; }
   },
 
   pan_upload: {
     type: String,
-    required: true
+    required: function() { return this.user_type === 'mediator'; }
   },
 
   aadhar_upload: {
     type: String,
-    required: true
+    required: function() { return this.user_type === 'mediator'; }
   },
 
   location: {
@@ -71,7 +78,7 @@ const mediatorSchema = new mongoose.Schema({
   mediator_type: {
     type: String,
     // enum: ["office", "individual"],
-    required: true
+    required: function() { return this.user_type === 'mediator'; }
   },
 
   address: {

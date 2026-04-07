@@ -181,6 +181,18 @@ export const mediatorsAPI = {
     return await apiRequest(`/mediators/${id}`);
   },
  
+  // Get mediator by phone number
+  getByPhone: async (phoneNumber, userRole = null, adminId = null) => {
+    const params = new URLSearchParams();
+    
+    if (adminId) params.append('admin_id', adminId);
+    
+    const queryString = params.toString();
+    const endpoint = `/mediators/phone/${phoneNumber}${queryString ? `?${queryString}` : ''}`;
+    
+    return await apiRequest(endpoint);
+  },
+ 
   // Create new mediator with file uploads
   create: async (mediatorData, files = {}) => {
     const formData = new FormData();
@@ -660,6 +672,108 @@ export const propertyTypesAPI = {
   },
 }
 
+// Source categories master (for lead sourceCategory dropdown)
+export const sourceCategoriesAPI = {
+  getAll: async (userRole = null, adminId = null) => {
+    const params = new URLSearchParams();
+    if ((userRole === 'admin' || (userRole !== 'admin' && userRole !== 'super_admin')) && adminId) {
+      params.append('admin_id', adminId);
+    }
+    const queryString = params.toString();
+    const endpoint = `/source-categories${queryString ? `?${queryString}` : ''}`;
+    const response = await apiRequest(endpoint);
+    return response.data || [];
+  },
+
+  create: async (body) => {
+    return await apiRequest('/source-categories', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  },
+
+  update: async (id, body) => {
+    return await apiRequest(`/source-categories/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    });
+  },
+
+  delete: async (id) => {
+    return await apiRequest(`/source-categories/${id}`, {
+      method: 'DELETE',
+    });
+  },
+}
+
+// Sources master (for lead source dropdown)
+export const sourcesAPI = {
+  getAll: async (userRole = null, adminId = null) => {
+    const params = new URLSearchParams();
+    if ((userRole === 'admin' || (userRole !== 'admin' && userRole !== 'super_admin')) && adminId) {
+      params.append('admin_id', adminId);
+    }
+    const queryString = params.toString();
+    const endpoint = `/sources${queryString ? `?${queryString}` : ''}`;
+    const response = await apiRequest(endpoint);
+    return response.data || [];
+  },
+
+  create: async (body) => {
+    return await apiRequest('/sources', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  },
+
+  update: async (id, body) => {
+    return await apiRequest(`/sources/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    });
+  },
+
+  delete: async (id) => {
+    return await apiRequest(`/sources/${id}`, {
+      method: 'DELETE',
+    });
+  },
+}
+
+// Transaction types master (for lead transactionType dropdown)
+export const transactionTypesAPI = {
+  getAll: async (userRole = null, adminId = null) => {
+    const params = new URLSearchParams();
+    if ((userRole === 'admin' || (userRole !== 'admin' && userRole !== 'super_admin')) && adminId) {
+      params.append('admin_id', adminId);
+    }
+    const queryString = params.toString();
+    const endpoint = `/transaction-types${queryString ? `?${queryString}` : ''}`;
+    const response = await apiRequest(endpoint);
+    return response.data || [];
+  },
+
+  create: async (body) => {
+    return await apiRequest('/transaction-types', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    });
+  },
+
+  update: async (id, body) => {
+    return await apiRequest(`/transaction-types/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    });
+  },
+
+  delete: async (id) => {
+    return await apiRequest(`/transaction-types/${id}`, {
+      method: 'DELETE',
+    });
+  },
+}
+
 // Stages API
 export const stagesAPI = {
   // Get all stages (with optional admin_id filtering for admin role)
@@ -828,6 +942,36 @@ export const accessAPI = {
   }
 };
 
+// Documentation API
+export const documentationAPI = {
+  // Get documentation URLs
+  getAll: async (userRole = null, adminId = null) => {
+    const params = new URLSearchParams();
+    if (userRole) params.append('role', userRole);
+    if (adminId) params.append('admin_id', adminId);
+    
+    const queryString = params.toString();
+    const endpoint = `/documentation${queryString ? `?${queryString}` : ''}`;
+    const response = await apiRequest(endpoint);
+    return response.data || response;
+  },
+
+  // Create or update documentation URLs
+  createOrUpdate: async (documentationData) => {
+    return await apiRequest('/documentation', {
+      method: 'POST',
+      body: JSON.stringify(documentationData),
+    });
+  },
+
+  // Delete documentation URLs
+  delete: async (id) => {
+    return await apiRequest(`/documentation/${id}`, {
+      method: 'DELETE',
+    });
+  },
+};
+
 export default {
   mediatorsAPI,
   leadsAPI,
@@ -835,9 +979,13 @@ export default {
   locationsAPI,
   typesAPI,
   propertyTypesAPI,
+  sourceCategoriesAPI,
+  sourcesAPI,
+  transactionTypesAPI,
   stagesAPI,
   callsAPI,
   authAPI,
   dashboardAPI,
   accessAPI,
+  documentationAPI,
 }

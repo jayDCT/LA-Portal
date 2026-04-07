@@ -147,13 +147,24 @@ export function SiteVisitChecklistCard({
             <SectionHeader title="Valuation & Pricing" icon={FileText} />
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               <div className="space-y-2">
-                <Label>Selling Price</Label>
+                <Label>Total Land Area</Label>
                 {!shouldShowAsEditable('checkSellingPrice') ? (
                   <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                     {formData.checkSellingPrice || "-"}
                   </div>
                 ) : (
                   <Input value={formData.checkSellingPrice} onChange={(e) => handleChange("checkSellingPrice", e.target.value)} />
+                )}
+              </div>
+             
+              <div className="space-y-2">
+                <Label>Location Selling Price</Label>
+                {!shouldShowAsEditable('checkLocationSellingPrice') ? (
+                  <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                    {formData.checkLocationSellingPrice || "-"}
+                  </div>
+                ) : (
+                  <Input value={formData.checkLocationSellingPrice} onChange={(e) => handleChange("checkLocationSellingPrice", e.target.value)} />
                 )}
               </div>
               <div className="space-y-2">
@@ -166,14 +177,15 @@ export function SiteVisitChecklistCard({
                   <Input value={formData.checkGuidelineValue} onChange={(e) => handleChange("checkGuidelineValue", e.target.value)} />
                 )}
               </div>
+             
               <div className="space-y-2">
-                <Label>Location Selling Price</Label>
-                {!shouldShowAsEditable('checkLocationSellingPrice') ? (
+                <Label>Buying Price</Label>
+                {!shouldShowAsEditable('checkTotalSaleableArea') ? (
                   <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                    {formData.checkLocationSellingPrice || "-"}
+                    {formData.checkTotalSaleableArea || "-"}
                   </div>
                 ) : (
-                  <Input value={formData.checkLocationSellingPrice} onChange={(e) => handleChange("checkLocationSellingPrice", e.target.value)} />
+                  <Input value={formData.checkTotalSaleableArea} onChange={(e) => handleChange("checkTotalSaleableArea", e.target.value)} />
                 )}
               </div>
               <div className="space-y-2">
@@ -186,35 +198,39 @@ export function SiteVisitChecklistCard({
                   <Input value={formData.checkMarketingPrice} onChange={(e) => handleChange("checkMarketingPrice", e.target.value)} />
                 )}
               </div>
-              <div className="space-y-2">
-                <Label>Total Saleable Area</Label>
-                {!shouldShowAsEditable('checkTotalSaleableArea') ? (
-                  <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                    {formData.checkTotalSaleableArea || "-"}
-                  </div>
-                ) : (
-                  <Input value={formData.checkTotalSaleableArea} onChange={(e) => handleChange("checkTotalSaleableArea", e.target.value)} />
-                )}
-              </div>
             </div>
           </div>
         )}
 
-        {/* Features & Constraints Section */}
+{/* Features  Section */}
+{!["tele_caller", "legal", "finance"].includes(getCurrentUserRole()) && (
+          <div>
+            <SectionHeader title="Features" icon={CheckCircle2} />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <CheckboxTile label="Future Govt Projects" checked={formData.checkFutureGovtProjects} onChange={(c) => handleCheckboxChange("checkFutureGovtProjects", c)} disabled={shouldDisableField('checkFutureGovtProjects')} dataEditable={shouldShowAsEditable('checkFutureGovtProjects')} />
+              <CheckboxTile label="Airport Expansion" checked={formData.checkAirportExpansion} onChange={(c) => handleCheckboxChange("checkAirportExpansion", c)} disabled={shouldDisableField('checkAirportExpansion')} dataEditable={shouldShowAsEditable('checkAirportExpansion')} />
+              <CheckboxTile label="Road Expansion" checked={formData.checkRoadExpansion} onChange={(c) => handleCheckboxChange("checkRoadExpansion", c)} disabled={shouldDisableField('checkRoadExpansion')} dataEditable={shouldShowAsEditable('checkRoadExpansion')} />
+              <CheckboxTile label="School" checked={formData.checkSchool} onChange={(c) => handleCheckboxChange("checkSchool", c)} disabled={shouldDisableField('checkSchool')} dataEditable={shouldShowAsEditable('checkSchool')} />
+              <CheckboxTile label="Malls" checked={formData.checkMalls} onChange={(c) => handleCheckboxChange("checkMalls", c)} disabled={shouldDisableField('checkMalls')} dataEditable={shouldShowAsEditable('checkMalls')} />
+              <CheckboxTile label="IT Parks" checked={formData.checkITParks} onChange={(c) => handleCheckboxChange("checkITParks", c)} disabled={shouldDisableField('checkITParks')} dataEditable={shouldShowAsEditable('checkITParks')} />
+              <CheckboxTile label="Hospitals" checked={formData.checkHospitals} onChange={(c) => handleCheckboxChange("checkHospitals", c)} disabled={shouldDisableField('checkHospitals')} dataEditable={shouldShowAsEditable('checkHospitals')} />
+            </div>
+          </div>
+        )}
+        {/* Constraints Section */}
         {!["tele_caller", "legal", "finance"].includes(getCurrentUserRole()) && (
           <div>
-            <SectionHeader title="Features & Constraints" icon={CheckCircle2} />
+            <SectionHeader title="Constraints" icon={CheckCircle2} />
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               <CheckboxTile label="EB Line" checked={formData.checkEBLine} onChange={(c) => handleCheckboxChange("checkEBLine", c)} disabled={shouldDisableField('checkEBLine')} dataEditable={shouldShowAsEditable('checkEBLine')} />
               <CheckboxTile label="Quarry / Crusher" checked={formData.checkQuarryCrusher} onChange={(c) => handleCheckboxChange("checkQuarryCrusher", c)} disabled={shouldDisableField('checkQuarryCrusher')} dataEditable={shouldShowAsEditable('checkQuarryCrusher')} />
               <CheckboxTile label="Govt. Land Acquisition" checked={formData.checkGovtLandAcquisition} onChange={(c) => handleCheckboxChange("checkGovtLandAcquisition", c)} disabled={shouldDisableField('checkGovtLandAcquisition')} dataEditable={shouldShowAsEditable('checkGovtLandAcquisition')} />
               <CheckboxTile label="Railway Track NOC" checked={formData.checkRailwayTrackNOC} onChange={(c) => handleCheckboxChange("checkRailwayTrackNOC", c)} disabled={shouldDisableField('checkRailwayTrackNOC')} dataEditable={shouldShowAsEditable('checkRailwayTrackNOC')} />
               <CheckboxTile label="Bank Issues" checked={formData.checkBankIssues} onChange={(c) => handleCheckboxChange("checkBankIssues", c)} disabled={shouldDisableField('checkBankIssues')} dataEditable={shouldShowAsEditable('checkBankIssues')} />
-              <CheckboxTile label="Dumpyard / Quarry" checked={formData.checkDumpyardQuarry} onChange={(c) => handleCheckboxChange("checkDumpyardQuarry", c)} disabled={shouldDisableField('checkDumpyardQuarry')} dataEditable={shouldShowAsEditable('checkDumpyardQuarry')} />
+              <CheckboxTile label="Dumpyard" checked={formData.checkDumpyardQuarry} onChange={(c) => handleCheckboxChange("checkDumpyardQuarry", c)} disabled={shouldDisableField('checkDumpyardQuarry')} dataEditable={shouldShowAsEditable('checkDumpyardQuarry')} />
               <CheckboxTile label="Waterbody Nearby" checked={formData.checkWaterbodyNearby} onChange={(c) => handleCheckboxChange("checkWaterbodyNearby", c)} disabled={shouldDisableField('checkWaterbodyNearby')} dataEditable={shouldShowAsEditable('checkWaterbodyNearby')} />
               <CheckboxTile label="Nearby HT Line" checked={formData.checkNearbyHTLine} onChange={(c) => handleCheckboxChange("checkNearbyHTLine", c)} disabled={shouldDisableField('checkNearbyHTLine')} dataEditable={shouldShowAsEditable('checkNearbyHTLine')} />
               <CheckboxTile label="Temple Land" checked={formData.checkTempleLand} onChange={(c) => handleCheckboxChange("checkTempleLand", c)} disabled={shouldDisableField('checkTempleLand')} dataEditable={shouldShowAsEditable('checkTempleLand')} />
-              <CheckboxTile label="Future Govt Projects" checked={formData.checkFutureGovtProjects} onChange={(c) => handleCheckboxChange("checkFutureGovtProjects", c)} disabled={shouldDisableField('checkFutureGovtProjects')} dataEditable={shouldShowAsEditable('checkFutureGovtProjects')} />
               <CheckboxTile label="Farm Land" checked={formData.checkFarmLand} onChange={(c) => handleCheckboxChange("checkFarmLand", c)} disabled={shouldDisableField('checkFarmLand')} dataEditable={shouldShowAsEditable('checkFarmLand')} />
               <CheckboxTile label="Land Cleaning" checked={formData.checkLandCleaning} onChange={(c) => handleCheckboxChange("checkLandCleaning", c)} disabled={shouldDisableField('checkLandCleaning')} dataEditable={shouldShowAsEditable('checkLandCleaning')} />
               <CheckboxTile label="Sub Division" checked={formData.checkSubDivision} onChange={(c) => handleCheckboxChange("checkSubDivision", c)} disabled={shouldDisableField('checkSubDivision')} dataEditable={shouldShowAsEditable('checkSubDivision')} />

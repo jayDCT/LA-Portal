@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
-import { locationsAPI, typesAPI, propertyTypesAPI, stagesAPI } from '@/services/api';
+import { locationsAPI, typesAPI, propertyTypesAPI, stagesAPI, sourceCategoriesAPI, sourcesAPI, transactionTypesAPI, documentationAPI } from '@/services/api';
 import { useAuth } from './AuthContext';
 
 const MasterContext = createContext();
@@ -79,7 +79,11 @@ export const MasterProvider = ({ children }) => {
     zones: [],
     types: [],
     propertyTypes: [],
+    sourceCategories: [],
+    sources: [],
+    transactionTypes: [],
     stages: [],
+    documentation: null,
   });
   
   const [loading, setLoading] = useState({
@@ -88,7 +92,11 @@ export const MasterProvider = ({ children }) => {
     zones: false,
     types: false,
     propertytype: false,
+    sourceCategories: false,
+    sources: false,
+    transactionTypes: false,
     stages: false,
+    documentation: false,
   });
   
   const [error, setError] = useState({
@@ -97,7 +105,11 @@ export const MasterProvider = ({ children }) => {
     zones: null,
     types: null,
     propertytype: null,
+    sourceCategories: null,
+    sources: null,
+    transactionTypes: null,
     stages: null,
+    documentation: null,
   });
 
   // Fetch locations from API
@@ -239,6 +251,99 @@ export const MasterProvider = ({ children }) => {
     }
   }, [getCurrentUserRole, isAdmin, getCurrentUserInfo]);
 
+  // Fetch source categories from API
+  const fetchSourceCategories = useCallback(async () => {
+    setLoading(prev => ({ ...prev, sourceCategories: true }));
+    setError(prev => ({ ...prev, sourceCategories: null }));
+    try {
+      const userRole = getCurrentUserRole();
+      let adminId = null;
+      if (isAdmin()) {
+        adminId = getCurrentUserInfo().user_id;
+      } else {
+        adminId = sessionStorage.getItem('admin_id');
+      }
+      const list = await sourceCategoriesAPI.getAll(userRole, adminId);
+      const transformed = list.map((sc) => ({
+        id: sc._id,
+        name: sc.name,
+        status: sc.status,
+        created_by: sc.created_by,
+        created_at: sc.created_at,
+        updated_at: sc.updated_at,
+        updated_by: sc.updated_by,
+      }));
+      setMasters(prev => ({ ...prev, sourceCategories: transformed }));
+    } catch (err) {
+      setError(prev => ({ ...prev, sourceCategories: err.message }));
+      console.error('Failed to fetch source categories:', err);
+    } finally {
+      setLoading(prev => ({ ...prev, sourceCategories: false }));
+    }
+  }, [getCurrentUserRole, isAdmin, getCurrentUserInfo]);
+
+  // Fetch sources from API
+  const fetchSources = useCallback(async () => {
+    setLoading(prev => ({ ...prev, sources: true }));
+    setError(prev => ({ ...prev, sources: null }));
+    try {
+      const userRole = getCurrentUserRole();
+      let adminId = null;
+      if (isAdmin()) {
+        adminId = getCurrentUserInfo().user_id;
+      } else {
+        adminId = sessionStorage.getItem('admin_id');
+      }
+      const list = await sourcesAPI.getAll(userRole, adminId);
+      const transformed = list.map((s) => ({
+        id: s._id,
+        name: s.name,
+        status: s.status,
+        created_by: s.created_by,
+        created_at: s.created_at,
+        updated_at: s.updated_at,
+        updated_by: s.updated_by,
+      }));
+      setMasters(prev => ({ ...prev, sources: transformed }));
+    } catch (err) {
+      setError(prev => ({ ...prev, sources: err.message }));
+      console.error('Failed to fetch sources:', err);
+    } finally {
+      setLoading(prev => ({ ...prev, sources: false }));
+    }
+  }, [getCurrentUserRole, isAdmin, getCurrentUserInfo]);
+
+  // Fetch transaction types from API
+  const fetchTransactionTypes = useCallback(async () => {
+    setLoading(prev => ({ ...prev, transactionTypes: true }));
+    setError(prev => ({ ...prev, transactionTypes: null }));
+    try {
+      const userRole = getCurrentUserRole();
+      let adminId = null;
+      if (isAdmin()) {
+        adminId = getCurrentUserInfo().user_id;
+      } else {
+        adminId = sessionStorage.getItem('admin_id');
+      }
+      const list = await transactionTypesAPI.getAll(userRole, adminId);
+      const transformed = list.map((tt) => ({
+        id: tt._id,
+        name: tt.name,
+        status: tt.status,
+        created_by: tt.created_by,
+        created_at: tt.created_at,
+        updated_at: tt.updated_at,
+        updated_by: tt.updated_by,
+      }));
+      setMasters(prev => ({ ...prev, transactionTypes: transformed }));
+    } catch (err) {
+      setError(prev => ({ ...prev, transactionTypes: err.message }));
+      console.error('Failed to fetch transaction types:', err);
+    } finally {
+      setLoading(prev => ({ ...prev, transactionTypes: false }));
+    }
+  }, [getCurrentUserRole, isAdmin, getCurrentUserInfo]);
+
   // Fetch stages from API
   const fetchStages = useCallback(async () => {
     setLoading(prev => ({ ...prev, stages: true }));
@@ -272,25 +377,9 @@ export const MasterProvider = ({ children }) => {
     } catch (err) {
       setError(prev => ({ ...prev, stages: err.message }));
       console.error('Failed to fetch stages:', err);
-    } finally {
       setLoading(prev => ({ ...prev, stages: false }));
     }
   }, [getCurrentUserRole, isAdmin, getCurrentUserInfo]);
-
-  // Fetch all data
-  const fetchAllData = useCallback(async () => {
-    // Double-check authentication before making API calls
-    if (!isAuthenticated) {
-      return;
-    }
-    
-    try {
-      await Promise.all([fetchLocations(), fetchTypes(), fetchPropertyTypes(), fetchStages()]);
-    } catch (error) {
-      console.error('Error fetching master data:', error);
-      // Don't throw error to prevent breaking the app
-    }
-  }, [fetchLocations, fetchTypes, fetchPropertyTypes, fetchStages, isAuthenticated]);
 
   // API-based CRUD operations for locations
   const addLocation = useCallback(async (data) => {
@@ -547,12 +636,125 @@ export const MasterProvider = ({ children }) => {
     }
   }, [fetchPropertyTypes]);
 
+  // API-based CRUD operations for source categories
+  const addSourceCategory = useCallback(async (data) => {
+    try {
+      await sourceCategoriesAPI.create({ name: data.name });
+      await fetchSourceCategories();
+      // await fetchStages();
+      return { success: true };
+    } catch (err) {
+      console.error('Failed to create source category:', err);
+      setError(prev => ({ ...prev, sourceCategories: err.message }));
+      return { success: false, error: err.message };
+    }
+  }, [fetchSourceCategories, fetchStages]);
+
+  const updateSourceCategory = useCallback(async (itemId, data) => {
+    try {
+      await sourceCategoriesAPI.update(itemId, { name: data.name });
+      await fetchSourceCategories();
+      await fetchStages();
+      return { success: true };
+    } catch (err) {
+      console.error('Failed to update source category:', err);
+      setError(prev => ({ ...prev, sourceCategories: err.message }));
+      return { success: false, error: err.message };
+    }
+  }, [fetchSourceCategories, fetchStages]);
+
+  const deleteSourceCategory = useCallback(async (itemId) => {
+    try {
+      await sourceCategoriesAPI.delete(itemId);
+      await fetchSourceCategories();
+      await fetchStages();
+      return { success: true };
+    } catch (err) {
+      console.error('Failed to delete source category:', err);
+      setError(prev => ({ ...prev, sourceCategories: err.message }));
+      return { success: false, error: err.message };
+    }
+  }, [fetchSourceCategories, fetchStages]);
+
+  // API-based CRUD operations for sources
+  const addSource = useCallback(async (data) => {
+    try {
+      await sourcesAPI.create({ name: data.name });
+      await fetchSources();
+      return { success: true };
+    } catch (err) {
+      console.error('Failed to create source:', err);
+      setError(prev => ({ ...prev, sources: err.message }));
+      return { success: false, error: err.message };
+    }
+  }, [fetchSources]);
+
+  const updateSource = useCallback(async (itemId, data) => {
+    try {
+      await sourcesAPI.update(itemId, { name: data.name });
+      await fetchSources();
+      return { success: true };
+    } catch (err) {
+      console.error('Failed to update source:', err);
+      setError(prev => ({ ...prev, sources: err.message }));
+      return { success: false, error: err.message };
+    }
+  }, [fetchSources]);
+
+  const deleteSource = useCallback(async (itemId) => {
+    try {
+      await sourcesAPI.delete(itemId);
+      await fetchSources();
+      return { success: true };
+    } catch (err) {
+      console.error('Failed to delete source:', err);
+      setError(prev => ({ ...prev, sources: err.message }));
+      return { success: false, error: err.message };
+    }
+  }, [fetchSources]);
+
+  // API-based CRUD operations for transaction types
+  const addTransactionType = useCallback(async (data) => {
+    try {
+      await transactionTypesAPI.create({ name: data.name });
+      await fetchTransactionTypes();
+      return { success: true };
+    } catch (err) {
+      console.error('Failed to create transaction type:', err);
+      setError(prev => ({ ...prev, transactionTypes: err.message }));
+      return { success: false, error: err.message };
+    }
+  }, [fetchTransactionTypes]);
+
+  const updateTransactionType = useCallback(async (itemId, data) => {
+    try {
+      await transactionTypesAPI.update(itemId, { name: data.name });
+      await fetchTransactionTypes();
+      return { success: true };
+    } catch (err) {
+      console.error('Failed to update transaction type:', err);
+      setError(prev => ({ ...prev, transactionTypes: err.message }));
+      return { success: false, error: err.message };
+    }
+  }, [fetchTransactionTypes]);
+
+  const deleteTransactionType = useCallback(async (itemId) => {
+    try {
+      await transactionTypesAPI.delete(itemId);
+      await fetchTransactionTypes();
+      return { success: true };
+    } catch (err) {
+      console.error('Failed to delete transaction type:', err);
+      setError(prev => ({ ...prev, transactionTypes: err.message }));
+      return { success: false, error: err.message };
+    }
+  }, [fetchTransactionTypes]);
+
   // API-based CRUD operations for stages
   const addStage = useCallback(async (data) => {
     try {
       const stageData = { stage_name: data.name };
-      const response = await stagesAPI.create(stageData);
-      // Refresh stages after successful creation
+      await stagesAPI.create(stageData);
       await fetchStages();
       return { success: true };
     } catch (err) {
@@ -561,14 +763,6 @@ export const MasterProvider = ({ children }) => {
       return { success: false, error: err.message };
     }
   }, [fetchStages]);
-
-  // Fetch all data on component mount - only when authenticated
-  useEffect(() => {
-    // Wait for auth to be ready and user to be authenticated
-    if (!authLoading && isAuthenticated) {
-      fetchAllData();
-    }
-  }, [fetchAllData, authLoading, isAuthenticated]);
 
   const updateStage = useCallback(async (itemId, data) => {
     try {
@@ -597,6 +791,62 @@ export const MasterProvider = ({ children }) => {
     }
   }, [fetchStages]);
 
+  // Fetch documentation from API
+  const fetchDocumentation = useCallback(async () => {
+    setLoading(prev => ({ ...prev, documentation: true }));
+    setError(prev => ({ ...prev, documentation: null }));
+    try {
+      const userRole = getCurrentUserRole();
+      let adminId = null;
+      if (isAdmin()) {
+        adminId = getCurrentUserInfo().user_id;
+      } else {
+        adminId = sessionStorage.getItem('admin_id');
+      }
+      
+      const documentationData = await documentationAPI.getAll(userRole, adminId);
+      
+      setMasters(prev => ({ ...prev, documentation: documentationData }));
+    } catch (err) {
+      setError(prev => ({ ...prev, documentation: err.message }));
+      console.error('Failed to fetch documentation:', err);
+    } finally {
+      setLoading(prev => ({ ...prev, documentation: false }));
+    }
+  }, [getCurrentUserRole, isAdmin, getCurrentUserInfo]);
+
+  const fetchAllData = useCallback(async () => {
+    // Double-check authentication before making API calls
+    if (!isAuthenticated) {
+      return;
+    }
+    
+    try {
+      await Promise.all([fetchLocations(), fetchTypes(), fetchPropertyTypes(), fetchSourceCategories(), fetchSources(), fetchTransactionTypes(), fetchStages(), fetchDocumentation()]);
+    } catch (error) {
+      console.error('Error fetching master data:', error);
+      // Don't throw error to prevent breaking the app
+    }
+  }, [fetchLocations, fetchTypes, fetchPropertyTypes, fetchSourceCategories, fetchSources, fetchTransactionTypes, fetchStages, fetchDocumentation, isAuthenticated]);
+
+  // Create or update documentation URLs
+  const createOrUpdateDocumentation = useCallback(async (documentationData) => {
+    try {
+      const result = await documentationAPI.createOrUpdate(documentationData);
+      
+      if (result.success) {
+        await fetchDocumentation();
+        return { success: true };
+      } else {
+        return { success: false, error: result.message || 'Failed to save documentation' };
+      }
+    } catch (err) {
+      console.error('Failed to create/update documentation:', err);
+      setError(prev => ({ ...prev, documentation: err.message }));
+      return { success: false, error: err.message };
+    }
+  }, [fetchDocumentation]);
+
   const value = {
     masters,
     loading,
@@ -605,7 +855,12 @@ export const MasterProvider = ({ children }) => {
     fetchLocations,
     fetchTypes,
     fetchPropertyTypes,
+    fetchSourceCategories,
+    fetchSources,
+    fetchTransactionTypes,
     fetchStages,
+    fetchDocumentation,
+    createOrUpdateDocumentation,
     addLocation,
     updateLocation,
     deleteLocation,
@@ -621,6 +876,15 @@ export const MasterProvider = ({ children }) => {
     addPropertyType,
     updatePropertyType,
     deletePropertyType,
+    addSourceCategory,
+    updateSourceCategory,
+    deleteSourceCategory,
+    addSource,
+    updateSource,
+    deleteSource,
+    addTransactionType,
+    updateTransactionType,
+    deleteTransactionType,
     addStage,
     updateStage,
     deleteStage,

@@ -20,7 +20,8 @@ import { useLeadForm } from "./useLeadForm"
 import { useLeadRoles } from "./useLeadRoles"
 import { getTheme } from "@/utils/authStorage";
 export default function Leads({ data = null, onSubmit, onClose, viewMode = false, currentStep, onStepChange, editableFields = null, stepperOnly = false, hideStepper = false, calls = [] }) {
-  const { mediators, loading: mediatorsLoading, fetched: mediatorsFetched, fetchMediators } = useMediators()
+  const { mediators, loading: mediatorsLoading, fetched: mediatorsFetched, fetchMediators, getMediatorByPhone } = useMediators()
+  const [mediatorFetchLoading, setMediatorFetchLoading] = useState(false)
   const { users, loading: usersLoading, fetchUsers } = useUsers()
   const { masters, loading: stagesLoading, fetchStages, fetchPropertyTypes } = useMaster()
   const { formError, formLoading, clearFormError, getCurrentUserRole, getCurrentUserInfo, setFormError, transformLeadPayload, submitLeadForm, validateLeadForm } = useLeads()
@@ -203,6 +204,66 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         delete newErrors.zone
         return newErrors
       })
+    }
+  }
+
+  const handleContactNumberChange = async (key, value) => {
+    handleChange(key, value);
+    
+    const currentLeadType = formData.leadType;
+    
+    if (key === 'contactNumber' && value.length === 10 && currentLeadType === 'mediator') {
+      try {
+        setMediatorFetchLoading(true);
+        const mediator = await getMediatorByPhone(value);
+        
+        if (mediator && mediator.data) {
+          handleMultipleChanges({
+            mediatorName: mediator.data.name,
+            mediatorId: mediator.data._id || mediator.data.id
+          });
+          // Clear any previous error
+          setErrors(prev => {
+            const newErrors = { ...prev };
+            delete newErrors.mediatorNotFound;
+            return newErrors;
+          });
+        } else {
+          // Clear mediator fields and show error message
+          handleMultipleChanges({
+            mediatorName: '',
+            mediatorId: ''
+          });
+          setErrors(prev => ({
+            ...prev,
+            mediatorNotFound: 'Mediator not found with this phone number'
+          }));
+        }
+      } catch (error) {
+        if (error.message.includes('not found') || error.statusCode === 404) {
+          handleMultipleChanges({
+            mediatorName: '',
+            mediatorId: ''
+          });
+          setErrors(prev => ({
+            ...prev,
+            mediatorNotFound: 'Mediator not found with this phone number'
+          }));
+        }
+        // Don't show error toast for 404 as it's expected behavior
+        if (error.statusCode !== 404) {
+          console.error('Error fetching mediator:', error);
+        }
+      } finally {
+        setMediatorFetchLoading(false);
+      }
+    } else {
+      // Clear mediator not found error when phone number is not 10 digits or lead type is not mediator
+      setErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors.mediatorNotFound;
+        return newErrors;
+      });
     }
   }
 
@@ -497,6 +558,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
               handleMultipleChanges={handleMultipleChanges}
               handleLocationChange={handleLocationChange}
               handleZoneChange={handleZoneChange}
+              handleContactNumberChange={handleContactNumberChange}
+              mediatorFetchLoading={mediatorFetchLoading}
               isFieldEditable={isFieldEditable}
               getCurrentUserRole={getCurrentUserRole}
               canViewField={canViewField}

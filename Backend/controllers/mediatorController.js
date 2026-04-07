@@ -12,6 +12,7 @@ exports.createMediator = async (req, res) => {
       email,
       phone_primary,
       phone_secondary,
+      user_type,
       category,
       pan_number,
       aadhar_number,
@@ -60,39 +61,48 @@ exports.createMediator = async (req, res) => {
       }
     }
 
-    // Upload files to S3 with admin-specific folder structure
+    // Upload files to S3 with admin-specific folder structure (only for mediators)
     let panUploadUrl, aadharUploadUrl;
     
-    if (req.files?.pan_upload && req.files?.aadhar_upload) {
-      // Get admin-specific folder paths
-      const panFolderPath = await getAdminFolderPath(adminId, adminCompany, 'mediators/pan');
-      const aadharFolderPath = await getAdminFolderPath(adminId, adminCompany, 'mediators/aadhar');
-      
-      panUploadUrl = await uploadFileToS3(req.files.pan_upload[0], panFolderPath);
-      aadharUploadUrl = await uploadFileToS3(req.files.aadhar_upload[0], aadharFolderPath);
-    } else {
-      return res.status(400).json({
-        message: "PAN and Aadhar images are required"
-      });
+    if (user_type === 'mediator') {
+      if (req.files?.pan_upload && req.files?.aadhar_upload) {
+        // Get admin-specific folder paths
+        const panFolderPath = await getAdminFolderPath(adminId, adminCompany, 'mediators/pan');
+        const aadharFolderPath = await getAdminFolderPath(adminId, adminCompany, 'mediators/aadhar');
+        
+        panUploadUrl = await uploadFileToS3(req.files.pan_upload[0], panFolderPath);
+        aadharUploadUrl = await uploadFileToS3(req.files.aadhar_upload[0], aadharFolderPath);
+      } else {
+        return res.status(400).json({
+          message: "PAN and Aadhar images are required for mediators"
+        });
+      }
     }
 
-    const mediator = await Mediator.create({
+    const mediatorData = {
       name,
       email,
       phone_primary,
       phone_secondary,
-      category,
-      pan_number,
-      aadhar_number,
-      pan_upload: panUploadUrl,
-      aadhar_upload: aadharUploadUrl,
+      user_type,
       location,
-      linked_executive,
-      mediator_type,
-      address,
       created_by: req.user.user_id,
       admin_id: adminId || req.user.user_id
-    });
+    };
+
+    // Add mediator-specific fields only if user_type is mediator
+    if (user_type === 'mediator') {
+      mediatorData.category = category;
+      mediatorData.pan_number = pan_number;
+      mediatorData.aadhar_number = aadhar_number;
+      mediatorData.pan_upload = panUploadUrl;
+      mediatorData.aadhar_upload = aadharUploadUrl;
+      mediatorData.linked_executive = linked_executive;
+      mediatorData.mediator_type = mediator_type;
+      mediatorData.address = address;
+    }
+
+    const mediator = await Mediator.create(mediatorData);
 
     return res.status(201).json({
       message: "Mediator created successfully",
@@ -186,6 +196,7 @@ exports.updateMediator = async (req, res) => {
       "email",
       "phone_primary",
       "phone_secondary",
+      "user_type",
       "category",
       "pan_number",
       "aadhar_number",
@@ -306,6 +317,54 @@ exports.getAllMediators = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       message: "Server error",
+      error: error.message
+    });
+  }
+};
+
+exports.getMediatorByPhone = async (req, res) => {
+  try {
+    const { phoneNumber } = req.params;
+    
+    if (!phoneNumber) {
+      return res.status(400).json({
+        message: "Phone number is required"
+      });
+    }
+
+    // Check for admin_id in both query parameters and request body
+    const admin_id = req.query.admin_id || (req.body && req.body.admin_id);
+    let query = { 
+      phone_primary: phoneNumber,
+      isDeleted: { $ne: true } // Exclude deleted mediators
+    };
+    
+    // Filter by admin_id if provided in query parameters
+    if (admin_id) {
+      try {
+        query.admin_id = ObjectId(admin_id);
+      } catch {
+        query.admin_id = admin_id;
+      }
+    }
+
+    // Find mediator by primary phone number with admin filtering
+    const mediator = await Mediator.findOne(query).select('name email phone_primary phone_primary location _id');
+
+    if (!mediator) {
+      return res.status(404).json({
+        message: "Mediator not found with this phone number"
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      data: mediator
+    });
+  } catch (error) {
+    console.error('Error fetching mediator by phone:', error);
+    res.status(500).json({
+      message: "Internal server error",
       error: error.message
     });
   }

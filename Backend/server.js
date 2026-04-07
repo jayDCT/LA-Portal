@@ -12,6 +12,10 @@ import typeRoutes from "./routes/typeRoutes.js";
 import dashboardRoutes from "./routes/dashboard.js";
 import stageRoutes from "./routes/stage.js";
 import propertyTypeRoutes from "./routes/propertyTypeRoutes.js";
+import sourceCategoryRoutes from "./routes/sourceCategoryRoutes.js";
+import sourceRoutes from "./routes/sourceRoutes.js";
+import transactionTypeRoutes from "./routes/transactionTypeRoutes.js";
+import documentationRoutes from "./routes/documentationRoutes.js";
 dotenv.config();
 connectDB();
 
@@ -35,6 +39,10 @@ app.use("/api/types", typeRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/stage", stageRoutes);
 app.use("/api/property-types", propertyTypeRoutes);
+app.use("/api/source-categories", sourceCategoryRoutes);
+app.use("/api/sources", sourceRoutes);
+app.use("/api/transaction-types", transactionTypeRoutes);
+app.use("/api/documentation", documentationRoutes);
 app.get("/", (req, res) => {
   res.send("Casagrand Backend Running");
 });

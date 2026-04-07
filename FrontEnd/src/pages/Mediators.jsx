@@ -94,6 +94,7 @@ function Mediators() {
     linkedExecutive: "",
     officeIndividual: "",
     address: "",
+    userType: "mediator", // New field to track mediator or owner
   });
 
   const [files, setFiles] = useState({
@@ -193,7 +194,7 @@ function Mediators() {
     const newErrors = {};
     
     if (!formData.mediatorName.trim()) {
-      newErrors.mediatorName = "Mediator Name is required";
+      newErrors.mediatorName = "Name is required";
     }
     if (!formData.email.trim()) {
       newErrors.email = "Email is required";
@@ -201,31 +202,34 @@ function Mediators() {
     if (!formData.phonePrimary.trim()) {
       newErrors.phonePrimary = "Phone Primary is required";
     }
-    if (!formData.type.trim()) {
-      newErrors.type = "Type is required";
-    }
-    if (!formData.panNumber.trim()) {
-      newErrors.panNumber = "PAN Number is required";
-    }
-    if (!formData.aadhaarNumber.trim()) {
-      newErrors.aadhaarNumber = "Aadhaar Number is required";
-    }
     if (!formData.location.trim()) {
       newErrors.location = "Location is required";
     }
-    if (!formData.linkedExecutive.trim()) {
-      newErrors.linkedExecutive = "Executive is required";
-    }
-    if (!formData.officeIndividual.trim()) {
-      newErrors.officeIndividual = "Office Individual is required";
-    }
-    if (!files.pan_upload) {
-      newErrors.panUpload = "PAN Upload is required";
-    }
-    if (!files.aadhar_upload) {
-      newErrors.aadharUpload = "Aadhaar Upload is required";
-    }
     
+    // Additional validations for mediators only
+    if (formData.userType === "mediator") {
+      if (!formData.type.trim()) {
+        newErrors.type = "Type is required";
+      }
+      if (!formData.panNumber.trim()) {
+        newErrors.panNumber = "PAN Number is required";
+      }
+      if (!formData.aadhaarNumber.trim()) {
+        newErrors.aadhaarNumber = "Aadhaar Number is required";
+      }
+      if (!formData.linkedExecutive.trim()) {
+        newErrors.linkedExecutive = "Executive is required";
+      }
+      if (!formData.officeIndividual.trim()) {
+        newErrors.officeIndividual = "Office Individual is required";
+      }
+      if (!files.pan_upload) {
+        newErrors.panUpload = "PAN Upload is required";
+      }
+      if (!files.aadhar_upload) {
+        newErrors.aadharUpload = "Aadhaar Upload is required";
+      }
+    }
     
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -243,13 +247,17 @@ function Mediators() {
         email: formData.email,
         phone_primary: formData.phonePrimary,
         phone_secondary: formData.phoneSecondary,
-        category: formData.type,
-        pan_number: formData.panNumber,
-        aadhar_number: formData.aadhaarNumber,
         location: formData.location,
-        linked_executive: formData.linkedExecutive,
-        mediator_type: formData.officeIndividual,
-        address: formData.address,
+        user_type: formData.userType, // Send user type to backend
+        // Include mediator-specific fields only if mediator
+        ...(formData.userType === "mediator" && {
+          category: formData.type,
+          pan_number: formData.panNumber,
+          aadhar_number: formData.aadhaarNumber,
+          linked_executive: formData.linkedExecutive,
+          mediator_type: formData.officeIndividual,
+          address: formData.address,
+        }),
       };
 
       if (selectedMediator) {
@@ -297,6 +305,7 @@ function Mediators() {
       linkedExecutive: "",
       officeIndividual: "",
       address: "",
+      userType: "mediator",
     });
     setFiles({ pan_upload: null, aadhar_upload: null });
     setErrors({});
@@ -334,6 +343,7 @@ function Mediators() {
       linkedExecutive: mediator.linked_executive || "",
       officeIndividual: mediator.mediator_type || "",
       address: addressDisplay,
+      userType: mediator.user_type || "mediator",
     });
   };
 
@@ -402,7 +412,47 @@ function Mediators() {
                 </div>
               </CardHeader>
               
-              <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 p-4 sm:p-8">
+              <CardContent className="p-4 sm:p-8">
+                {/* User Type Selection Checkboxes */}
+                <div className="mb-6 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg">
+                  <Label className="text-slate-700 font-semibold text-sm mb-3 block flex items-center gap-2">
+                    <User className="h-4 w-4 text-blue-600" />
+                    Select User Type
+                  </Label>
+                  <div className="flex flex-wrap gap-4">
+                    <div className="flex items-center space-x-2">
+                      <input
+                        type="checkbox"
+                        id="mediatorCheckbox"
+                        checked={formData.userType === "mediator"}
+                        onChange={() => handleInputChange("userType", "mediator")}
+                        className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                      />
+                      <label htmlFor="mediatorCheckbox" className="text-sm font-medium text-slate-700 cursor-pointer">
+                        Mediator
+                      </label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <input
+                        type="checkbox"
+                        id="ownerCheckbox"
+                        checked={formData.userType === "owner"}
+                        onChange={() => handleInputChange("userType", "owner")}
+                        className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                      />
+                      <label htmlFor="ownerCheckbox" className="text-sm font-medium text-slate-700 cursor-pointer">
+                        Owner
+                      </label>
+                    </div>
+                  </div>
+                  <p className="text-xs text-slate-600 mt-2">
+                    {formData.userType === "mediator" 
+                      ? "All mediator fields will be displayed" 
+                      : "Only basic contact information will be displayed for owners"}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                 {/* Form Fields with Icons */}
                 <div className="space-y-2">
                   <Label htmlFor="mediatorName" className="text-slate-700 font-medium flex items-center gap-2">
@@ -483,128 +533,89 @@ function Mediators() {
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="type" className="text-slate-700 font-medium flex items-center gap-2">
-                    <Building2 className="h-4 w-4 text-slate-500" />
-                    Type <span className="text-red-500">*</span>
-                  </Label>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className={`w-full justify-between bg-white border-slate-200 hover:bg-slate-50 hover:border-indigo-300 transition-all h-10 ${
-                          errors.type ? "border-red-500" : ""
-                        }`}
-                      >
-                        <span className="text-slate-700 truncate">{formData.type || "Select type"}</span>
-                        <ChevronDown className="h-4 w-4 text-slate-400 ml-2 shrink-0" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent 
-                      align="end"
-                      className="w-[--radix-dropdown-menu-trigger-width] bg-white border-slate-200 shadow-lg"
-                    >
-                      {masters.types && masters.types.length > 0 ? (
-                        masters.types.map((type) => (
-                          <DropdownMenuItem
-                            key={type.id}
-                            onClick={() => handleInputChange("type", type.name)}
-                            className="cursor-pointer hover:bg-indigo-50 focus:bg-indigo-50 transition-colors"
+                {/* Mediator-specific fields - only show when mediator is selected */}
+                {formData.userType === "mediator" && (
+                  <>
+                    <div className="space-y-2">
+                      <Label htmlFor="type" className="text-slate-700 font-medium flex items-center gap-2">
+                        <Building2 className="h-4 w-4 text-slate-500" />
+                        Type <span className="text-red-500">*</span>
+                      </Label>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            variant="outline"
+                            className={`w-full justify-between bg-white border-slate-200 hover:bg-slate-50 hover:border-indigo-300 transition-all h-10 ${
+                              errors.type ? "border-red-500" : ""
+                            }`}
                           >
-                            {type.name}
-                          </DropdownMenuItem>
-                        ))
-                      ) : (
-                        <DropdownMenuItem disabled>No types available</DropdownMenuItem>
+                            <span className="text-slate-700 truncate">{formData.type || "Select type"}</span>
+                            <ChevronDown className="h-4 w-4 text-slate-400 ml-2 shrink-0" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent 
+                          align="end"
+                          className="w-[--radix-dropdown-menu-trigger-width] bg-white border-slate-200 shadow-lg"
+                        >
+                          {masters.types && masters.types.length > 0 ? (
+                            masters.types.map((type) => (
+                              <DropdownMenuItem
+                                key={type.id}
+                                onClick={() => handleInputChange("type", type.name)}
+                                className="cursor-pointer hover:bg-indigo-50 focus:bg-indigo-50 transition-colors"
+                              >
+                                {type.name}
+                              </DropdownMenuItem>
+                            ))
+                          ) : (
+                            <DropdownMenuItem disabled>No types available</DropdownMenuItem>
+                          )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                      {errors.type && (
+                        <p className="text-red-500 text-sm">{errors.type}</p>
                       )}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                  {errors.type && (
-                    <p className="text-red-500 text-sm">{errors.type}</p>
-                  )}
-                </div>
+                    </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="panNumber" className="text-slate-700 font-medium flex items-center gap-2">
-                    <FileText className="h-4 w-4 text-slate-500" />
-                    PAN Number <span className="text-red-500">*</span>
-                  </Label>
-                  <Input
-                    id="panNumber"
-                    value={formData.panNumber}
-                    onChange={(e) => handleInputChange("panNumber", e.target.value)}
-                    placeholder="Enter PAN number"
-                    className={`bg-white border-slate-200 focus:border-indigo-400 focus:ring-indigo-400/20 transition-all ${
-                      errors.panNumber ? "border-red-500" : ""
-                    }`}
-                  />
-                  {errors.panNumber && (
-                    <p className="text-red-500 text-sm">{errors.panNumber}</p>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="aadhaarNumber" className="text-slate-700 font-medium flex items-center gap-2">
-                    <FileText className="h-4 w-4 text-slate-500" />
-                    Aadhaar Number <span className="text-red-500">*</span>
-                  </Label>
-                  <Input
-                    id="aadhaarNumber"
-                    type="number"
-                    value={formData.aadhaarNumber}
-                    onChange={(e) => handleInputChange("aadhaarNumber", e.target.value)}
-                    placeholder="Enter Aadhaar number"
-                    className={`bg-white border-slate-200 focus:border-indigo-400 focus:ring-indigo-400/20 transition-all ${
-                      errors.aadhaarNumber ? "border-red-500" : ""
-                    }`}
-                  />
-                  {errors.aadhaarNumber && (
-                    <p className="text-red-500 text-sm">{errors.aadhaarNumber}</p>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="location" className="text-slate-700 font-medium flex items-center gap-2">
-                    <MapPin className="h-4 w-4 text-slate-500" />
-                    Location <span className="text-red-500">*</span>
-                  </Label>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className={`w-full justify-between bg-white border-slate-200 hover:bg-slate-50 hover:border-indigo-300 transition-all h-10 ${
-                          errors.location ? "border-red-500" : ""
+                    <div className="space-y-2">
+                      <Label htmlFor="panNumber" className="text-slate-700 font-medium flex items-center gap-2">
+                        <FileText className="h-4 w-4 text-slate-500" />
+                        PAN Number <span className="text-red-500">*</span>
+                      </Label>
+                      <Input
+                        id="panNumber"
+                        value={formData.panNumber}
+                        onChange={(e) => handleInputChange("panNumber", e.target.value)}
+                        placeholder="Enter PAN number"
+                        className={`bg-white border-slate-200 focus:border-indigo-400 focus:ring-indigo-400/20 transition-all ${
+                          errors.panNumber ? "border-red-500" : ""
                         }`}
-                      >
-                        <span className="text-slate-700 truncate">{formData.location || "Select location"}</span>
-                        <ChevronDown className="h-4 w-4 text-slate-400 ml-2 shrink-0" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent 
-                      align="end"
-                      className="w-[--radix-dropdown-menu-trigger-width] bg-white border-slate-200 shadow-lg"
-                    >
-                      {masters.locations && masters.locations.length > 0 ? (
-                        masters.locations.map((loc) => (
-                          <DropdownMenuItem
-                            key={loc.id}
-                            onSelect={() => handleInputChange("location", loc.name)}
-                            className="cursor-pointer hover:bg-indigo-50 focus:bg-indigo-50 transition-colors"
-                          >
-                            {loc.name}
-                          </DropdownMenuItem>
-                        ))
-                      ) : (
-                        <DropdownMenuItem disabled>No locations available</DropdownMenuItem>
+                      />
+                      {errors.panNumber && (
+                        <p className="text-red-500 text-sm">{errors.panNumber}</p>
                       )}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                  {errors.location && (
-                    <p className="text-red-500 text-sm">{errors.location}</p>
-                  )}
-                </div>
+                    </div>
 
-                <div className="space-y-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="aadhaarNumber" className="text-slate-700 font-medium flex items-center gap-2">
+                        <FileText className="h-4 w-4 text-slate-500" />
+                        Aadhaar Number <span className="text-red-500">*</span>
+                      </Label>
+                      <Input
+                        id="aadhaarNumber"
+                        type="number"
+                        value={formData.aadhaarNumber}
+                        onChange={(e) => handleInputChange("aadhaarNumber", e.target.value)}
+                        placeholder="Enter Aadhaar number"
+                        className={`bg-white border-slate-200 focus:border-indigo-400 focus:ring-indigo-400/20 transition-all ${
+                          errors.aadhaarNumber ? "border-red-500" : ""
+                        }`}
+                      />
+                      {errors.aadhaarNumber && (
+                        <p className="text-red-500 text-sm">{errors.aadhaarNumber}</p>
+                      )}
+                    </div>
+                      <div className="space-y-2">
                   <Label htmlFor="linkedExecutive" className="text-slate-700 font-medium flex items-center gap-2">
                     <User className="h-4 w-4 text-slate-500" />
                     Link an Executive <span className="text-red-500">*</span>
@@ -653,7 +664,6 @@ function Mediators() {
                         className={`w-full justify-between bg-white border-slate-200 hover:bg-slate-50 hover:border-indigo-300 transition-all h-10 ${
                           errors.officeIndividual ? "border-red-500" : ""
                         }`}
-                        // className="w-full justify-between bg-white border-slate-200 hover:bg-slate-50 hover:border-indigo-300 transition-all h-10"
                       >
                         <span className="text-slate-700 truncate">{formData.officeIndividual || "Select type"}</span>
                         <ChevronDown className="h-4 w-4 text-slate-400 ml-2 shrink-0" />
@@ -671,7 +681,6 @@ function Mediators() {
                         >
                           {type}
                         </DropdownMenuItem>
-                        
                       ))}
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -679,7 +688,6 @@ function Mediators() {
                     <p className="text-red-500 text-sm">{errors.officeIndividual}</p>
                   )}
                 </div>
-        
 
                 <div className="space-y-2">
                   <Label htmlFor="panUpload" className="text-slate-700 font-medium flex items-center gap-2">
@@ -782,6 +790,51 @@ function Mediators() {
                     </div>
                   )}
                 </div>
+                  </>
+                )}
+
+                <div className="space-y-2">
+                  <Label htmlFor="location" className="text-slate-700 font-medium flex items-center gap-2">
+                    <MapPin className="h-4 w-4 text-slate-500" />
+                    Location <span className="text-red-500">*</span>
+                  </Label>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className={`w-full justify-between bg-white border-slate-200 hover:bg-slate-50 hover:border-indigo-300 transition-all h-10 ${
+                          errors.location ? "border-red-500" : ""
+                        }`}
+                      >
+                        <span className="text-slate-700 truncate">{formData.location || "Select location"}</span>
+                        <ChevronDown className="h-4 w-4 text-slate-400 ml-2 shrink-0" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent 
+                      align="end"
+                      className="w-[--radix-dropdown-menu-trigger-width] bg-white border-slate-200 shadow-lg"
+                    >
+                      {masters.locations && masters.locations.length > 0 ? (
+                        masters.locations.map((loc) => (
+                          <DropdownMenuItem
+                            key={loc.id}
+                            onSelect={() => handleInputChange("location", loc.name)}
+                            className="cursor-pointer hover:bg-indigo-50 focus:bg-indigo-50 transition-colors"
+                          >
+                            {loc.name}
+                          </DropdownMenuItem>
+                        ))
+                      ) : (
+                        <DropdownMenuItem disabled>No locations available</DropdownMenuItem>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                  {errors.location && (
+                    <p className="text-red-500 text-sm">{errors.location}</p>
+                  )}
+                </div>
+
+              
 
                 <div className="md:col-span-2 space-y-2">
                   <Label htmlFor="address" className="text-slate-700 font-medium flex items-center gap-2">
@@ -796,6 +849,7 @@ function Mediators() {
                     rows={3}
                     className="bg-white border-slate-200 focus:border-indigo-400 focus:ring-indigo-400/20 transition-all resize-none"
                   />
+                </div>
                 </div>
               </CardContent>
               
