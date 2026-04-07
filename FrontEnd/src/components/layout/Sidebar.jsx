@@ -1,11 +1,12 @@
 
 import { Link, useLocation } from "react-router-dom";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useUsers } from "@/context/UsersContext";
 import { useAuth } from "@/context/AuthContext";
 import { hasAccess } from "@/config/rbac";
 import { getTheme } from "@/utils/authStorage";
+import { documentationAPI } from "@/services/api";
 import {
   BarChart3,
   FileText,
@@ -37,22 +38,54 @@ export const navItems = [
 ]
 
 const documentsItems = [
-  { hash: "#policies", label: "Policies", icon: ShieldCheck },
-  { hash: "#cmda-master-plan", label: "CMDA Master Plan", icon: Map },
-  { hash: "#wikimapia", label: "Wikimapia", icon: Globe },
-  { hash: "#guideline-value", label: "Guideline Value", icon: Scale },
+  { hash: "#policies", label: "Policies", icon: ShieldCheck, getUrl: (doc) => doc?.policies },
+  { hash: "#cmda-master-plan", label: "CMDA Master Plan", icon: Map, getUrl: (doc) => doc?.cmdaMasterPlan },
+  { hash: "#wikimapia", label: "Wikipedia", icon: Globe, getUrl: (doc) => doc?.wikipedia },
+  { hash: "#guideline-value", label: "Guideline Value", icon: Scale, getUrl: (doc) => doc?.guidelineValue },
 ];
 function Sidebar() {
   const location = useLocation();
   const { users, fetchUsers, loading } = useUsers();
   const { userRole, user } = useAuth();
+  const [documentation, setDocumentation] = useState(null);
   const activeDocHash =
     location.pathname === "/pages/documents" ? location.hash || "#policies" : "";
   const isSuperAdmin = user?.role === 'superAdmin';
-  // Fetch users on component mount
+  
+  // Fetch documentation URLs on component mount
   useEffect(() => {
-    fetchUsers();
-  }, []);
+    const fetchDocumentation = async () => {
+      try {
+        const userRole = user?.role || 'tele_caller';
+        const adminId = user?.role === 'admin' || user?.role === 'super_admin' ? user.id : sessionStorage.getItem('admin_id');
+        
+        const response = await documentationAPI.getAll(userRole, adminId);
+        
+        if (response && response.data) {
+          setDocumentation(response.data);
+        } else if (response) {
+          setDocumentation(response);
+        }
+      } catch (error) {
+        console.error('Error fetching documentation for sidebar:', error);
+      }
+    };
+
+    fetchDocumentation();
+    // fetchUsers();
+  }, [user]);
+
+  // Handle direct URL navigation
+  const handleDocumentClick = (item) => {
+    const url = item.getUrl(documentation);
+    if (url && url.trim() !== '') {
+      // Open URL directly in new tab
+      window.open(url, '_blank', 'noopener,noreferrer');
+    } else {
+      // If no URL is set, navigate to documents page
+      window.location.href = `/pages/documents${item.hash}`;
+    }
+  };
   // Filter navigation items based on user role
   const filteredNavItems = navItems.filter(item => {
     if (!item.page) return true; // Show items without page requirement
@@ -124,23 +157,27 @@ function Sidebar() {
             <div className="mt-2 space-y-1">
               {documentsItems.map((item) => {
                 const Icon = item.icon;
-                const to = `/pages/documents${item.hash}`;
                 const isActive = activeDocHash === item.hash;
+                const url = item.getUrl(documentation);
+                const hasUrl = url && url.trim() !== '';
 
                 return (
-                  <Link
+                  <button
                     key={item.hash}
-                    to={to}
+                    onClick={() => handleDocumentClick(item)}
                     className={cn(
-                      "group flex items-center gap-3 rounded-full px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                      "w-full group flex items-center gap-3 rounded-full px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                       isActive
                         ? "bg-indigo-500/25 text-white"
                         : "text-white/90 hover:bg-indigo-500/15 hover:text-white"
                     )}
                   >
                     <Icon className="h-4 w-4" />
-                    <span className="truncate">{item.label}</span>
-                  </Link>
+                    <span className="truncate flex-1 text-left">{item.label}</span>
+                    {hasUrl && (
+                      <span className="w-2 h-2 bg-green-400 rounded-full" title="URL configured" />
+                    )}
+                  </button>
                 );
               })}
             </div>

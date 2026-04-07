@@ -31,9 +31,16 @@ const getDocumentation = async (req, res) => {
 // Create or update documentation URLs
 const createOrUpdateDocumentation = async (req, res) => {
   try {
+    console.log('Documentation update request:', {
+      body: req.body,
+      user: req.user
+    });
+    
     const { policies, cmdaMasterPlan, wikipedia, guidelineValue } = req.body;
-    const userId = req.user.id;
+    const userId = req.user.user_id;
     const userRole = req.user.role;
+    
+    console.log('Extracted data:', { userId, userRole, policies, cmdaMasterPlan, wikipedia, guidelineValue });
     
     let query = {};
     
@@ -93,7 +100,7 @@ const createOrUpdateDocumentation = async (req, res) => {
 const deleteDocumentation = async (req, res) => {
   try {
     const { id } = req.params;
-    const userId = req.user.id;
+    const userId = req.user.user_id;
     const userRole = req.user.role;
     
     let query = { _id: id };

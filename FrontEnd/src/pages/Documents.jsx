@@ -36,6 +36,8 @@ const Documents = () => {
         
         const response = await documentationAPI.getAll(userRole, adminId);
         
+        console.log('Fetch documentation response:', response);
+        
         if (response && response.data) {
           setDocumentation(response.data);
           setFormData({
@@ -138,7 +140,9 @@ const Documents = () => {
         guidelineValue: formData.guidelineValue
       });
 
-      if (result.success) {
+      console.log('Documentation API response:', result);
+
+      if (result && result.success) {
         // Update local state
         setDocumentation({
           ...documentation,
@@ -148,8 +152,10 @@ const Documents = () => {
           guidelineValue: formData.guidelineValue
         });
         setEditModalOpen(false);
+        alert('Documentation URLs saved successfully!');
       } else {
-        alert('Failed to save documentation URLs');
+        console.error('Save failed:', result);
+        alert('Failed to save documentation URLs: ' + (result?.message || 'Unknown error'));
       }
     } catch (error) {
       console.error('Error saving documentation:', error);
@@ -316,3 +322,4 @@ const Documents = () => {
 };
 
 export default Documents;
+

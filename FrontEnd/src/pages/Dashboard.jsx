@@ -417,6 +417,70 @@ const navigate = useNavigate()
     },
   ];
 
+    const donutCards1 = [
+    {
+      title: "Leads Status",
+      // dateRange: "2025-08-30 – 2025-11-30",
+      total: Object.values(leadStatusCounts).reduce(
+        (sum, count) => sum + (Number(count) || 0),
+        0
+      ),
+      tone: "blue",
+      segments: Object.entries(leadStatusCounts).map(([status, count]) => ({
+        label: status,
+        value: count,
+        color: [
+          "#22c55e",
+          "#f59e0b",
+          "#ef4444",
+          "#3b82f6",
+          "#8b5cf6",
+        ][Object.keys(leadStatusCounts).indexOf(status) % 5] || "#94a3b8",
+      })),
+    },
+    {
+      title: "Leads Stage",
+      // dateRange: "2025-08-30 – 2025-11-30",
+      total: Object.values(leadStageCounts).reduce(
+        (sum, count) => sum + (Number(count) || 0),
+        0
+      ),
+      tone: "red",
+      segments: Object.entries(leadStageCounts).map(([stage, count]) => ({
+        label: stage.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()),
+        value: count,
+        color: [
+          "#ef4444",
+          "#f59e0b",
+          "#3b82f6",
+          "#22c55e",
+          "#8b5cf6",
+        ][Object.keys(leadStageCounts).indexOf(stage) % 5] || "#94a3b8",
+      })),
+    },
+    {
+      title: "Work Stages with Profile",
+      // dateRange: "2025-08-30 – 2025-11-30",
+      total: Object.values(workStages).reduce((sum, count) => sum + count, 0),
+      tone: "purple",
+      segments: Object.entries(workStages).map(([label, value], index) => ({
+        label: label.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()),
+        value: value,
+        color: [
+          "#0f172a",
+          "#22c55e",
+          "#3b82f6",
+          "#f59e0b",
+          "#8b5cf6",
+          "#ec4899",
+          "#14b8a6",
+          "#f97316",
+          "#6366f1",
+        ][index % 9],
+      })),
+    },
+  ];
+
   return (
     <div className="min-h-full bg-white">
       <div className="mx-auto max-w-[1400px] px-4 py-3 sm:px-6">
@@ -551,6 +615,16 @@ const navigate = useNavigate()
             ))}
           </div>
         </section>
+          {/* <section className="mb-3 mt-2">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            {donutCards1.map((d, index) => (
+              <div key={d.title}>
+                <DonutChart {...d} />
+              </div>
+            ))}
+          </div>
+        </section> */}
+        
         
 
         {/* WIDE CARDS */}

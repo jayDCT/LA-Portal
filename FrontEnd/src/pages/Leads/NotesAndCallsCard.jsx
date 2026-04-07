@@ -107,7 +107,7 @@ export function NotesAndCallsCard({
       <CardContent className="space-y-6">
         {/* Calls Section */}
         <div className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-2">
               <Label className="text-gray-600">Call Date</Label>
               {viewMode ? (
@@ -265,7 +265,29 @@ export function NotesAndCallsCard({
                 <p className="text-gray-400 text-xs mt-1">Please select a date first</p>
               )}
             </div>
+            <div className="space-y-2 ">
+          <Label className="text-gray-600">Lead Category</Label>
+          {viewMode ? (
+            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+              {formData.leadCategory || "-"}
+            </div>
+          ) : (
+            <Select
+              value={formData.leadCategory || ""}
+              onValueChange={(value) => handleChange("leadCategory", value)}
+            >
+              <SelectTrigger className="w-full bg-gray-50/50">
+                <SelectValue placeholder="Select lead category" />
+              </SelectTrigger>
+              <SelectContent className="bg-white">
+                <SelectItem value="General">General</SelectItem>
+                <SelectItem value="Call Notes">Call Notes</SelectItem>
+              </SelectContent>
+            </Select>
+          )}
+        </div>
           </div>
+     
           <div className="space-y-2 mt-4">
             <Label className="text-gray-600">Call Notes</Label>
             {viewMode ? (

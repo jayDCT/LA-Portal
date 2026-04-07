@@ -7,9 +7,11 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useLeads } from "../context/LeadsContext.jsx";
 import { Textarea } from "@/components/ui/textarea";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { useEntityAction } from "@/hooks/useEntityAction";
+   
 import {
   Table,
   TableBody,
@@ -51,6 +53,7 @@ import { getTheme } from "@/utils/authStorage";
 function Mediators() {
   const { mediators, loading, error, fetchMediators, refetchMediators, createMediator, updateMediator, deleteMediator } = useMediators();
   const { masters, fetchTypes, fetchLocations } = useMaster();
+  const { leads, fetchLeads } = useLeads();
   const [open, setOpen] = useState(false);
   const [selectedMediator, setSelectedMediator] = useState(null);
   const [viewMediator, setViewMediator] = useState(null);
@@ -64,11 +67,15 @@ function Mediators() {
   const itemsPerPage = 10;//checked
 
   const { handleDelete, canPerformAction, confirmModal } = useEntityAction('mediator');
+  const [loadingLeads, setLoadingLeads] = useState(false); // Added state for loading leads
+  const [showLeadsModal, setShowLeadsModal] = useState(false); // Added state for popup modal
+  const [selectedMediatorLeads, setSelectedMediatorLeads] = useState([]); // Added state for selected mediator leads
 
-  useEffect(() => {
+   useEffect(() => {
     fetchMediators();
     fetchTypes();
     fetchLocations();
+    fetchLeads(); // Fetch leads data
   }, []);
 
   // Reset to page 1 when filters change
@@ -361,6 +368,43 @@ function Mediators() {
     handleDelete(mediator, async () => {
       await deleteMediator(mediator._id);
     }, mediator.name);
+  };
+
+    const getLeadCountForMediator = (mediatorPhone) => {
+    if (!mediatorPhone || !leads) return 0;
+    
+    const matchingLeads = leads.filter(lead => {
+      const leadContactNumber = lead.contactNumber || lead.contact_number;
+      return leadContactNumber === mediatorPhone;
+    });
+    
+    return matchingLeads.length;
+  };
+
+
+    // Function to handle showing leads popup for a mediator
+  const handleShowLeads = async (mediator) => {
+    setLoadingLeads(true);
+    setShowLeadsModal(true);
+    
+    try {
+      // Filter leads that match the mediator's primary phone number
+      const matchingLeads = leads.filter(lead => {
+        const leadContactNumber = lead.contactNumber || lead.contact_number;
+        return leadContactNumber === mediator.phone_primary;
+      });
+      
+      setSelectedMediatorLeads(matchingLeads);
+    } catch (error) {
+      console.error('Error fetching leads:', error);
+    } finally {
+      setLoadingLeads(false);
+    }
+  };
+
+  const handleCloseLeadsModal = () => {
+    setShowLeadsModal(false);
+    setSelectedMediatorLeads([]);
   };
 
   return (
@@ -1233,8 +1277,9 @@ function Mediators() {
                         Name
                       </TableHead>
                       <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Type
+                        Category
                       </TableHead>
+                     
                       <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Phone
                       </TableHead>
@@ -1246,6 +1291,9 @@ function Mediators() {
                       </TableHead>
                       <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Registered Date
+                      </TableHead>
+                       <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Lead Count
                       </TableHead>
                       <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Action
@@ -1286,11 +1334,16 @@ function Mediators() {
                           <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                             {mediator.name || 'N/A'}
                           </TableCell>
-                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap">
+                          {/* <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap">
                             <span className="px-2 sm:px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
                               {mediator.category || 'N/A'}
                             </span>
-                          </TableCell>
+                          </TableCell> */}
+                           <TableCell>
+                                    <span className={`px-2 py-1 rounded-full text-xs ${mediator.user_type === 'owner' ? 'bg-orange-100 text-orange-700' : 'bg-blue-100 text-blue-700'}`}>
+                                        {mediator.user_type || 'Mediator'}
+                                    </span>
+                                </TableCell>
                           <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                             {mediator.phone_primary || 'N/A'}
                           </TableCell>
@@ -1306,6 +1359,15 @@ function Mediators() {
                               day: '2-digit',
                               year: 'numeric'
                             }) : 'N/A'}
+                          </TableCell>
+                          <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm">
+                            <button
+                              onClick={() => handleShowLeads(mediator)}
+                              className="text-blue-600 hover:text-blue-800 font-medium hover:underline cursor-pointer"
+                              disabled={!mediator.phone_primary}
+                            >
+                              {getLeadCountForMediator(mediator.phone_primary)}
+                            </button>
                           </TableCell>
                           <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm font-medium">
                             <DropdownMenu>
@@ -1380,6 +1442,90 @@ function Mediators() {
  
         </div>
       )}
+
+        {/* Leads Popup Modal */}
+            {showLeadsModal && (
+<div className="fixed inset-0 bg-indigo-600/20 backdrop-blur-sm flex items-center justify-center z-50">                <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[80vh] overflow-hidden">
+                  <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                    <h2 className="text-xl font-semibold text-gray-800">
+                      Leads Details ({selectedMediatorLeads.length} leads found)
+                    </h2>
+                    <button
+                      onClick={handleCloseLeadsModal}
+                      className="text-gray-400 hover:text-gray-600 transition-colors"
+                    >
+                      <X className="h-6 w-6" />
+                    </button>
+                  </div>
+                  
+                  <div className="p-6 overflow-y-auto max-h-[60vh]">
+                    {loadingLeads ? (
+                      <div className="flex items-center justify-center py-8">
+                        <RefreshCw className="h-6 w-6 animate-spin mr-2" />
+                        <span>Loading leads...</span>
+                      </div>
+                    ) : selectedMediatorLeads.length === 0 ? (
+                      <div className="text-center py-8 text-gray-500">
+                        No leads found for this mediator
+                      </div>
+                    ) : (
+                      <Table className="w-full">
+                        <TableHeader>
+                          <TableRow className="border-b bg-gray-50">
+                            <TableHead className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Lead ID</TableHead>
+                            <TableHead className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Name</TableHead>
+                            <TableHead className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Contact Number</TableHead>
+                            <TableHead className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</TableHead>
+                            <TableHead className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Stage</TableHead>
+                            <TableHead className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Created Date</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody className="bg-white divide-y divide-gray-200">
+                          {selectedMediatorLeads.map((lead) => (
+                            <TableRow key={lead._id} className="hover:bg-gray-50">
+                              <TableCell className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                                {lead._id?.slice(-8) || 'N/A'}
+                              </TableCell>
+                              <TableCell className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
+                                {lead.mediatorName || lead.name || 'N/A'}
+                              </TableCell>
+                              <TableCell className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
+                                {lead.contactNumber || lead.contact_number || 'N/A'}
+                              </TableCell>
+                              <TableCell className="px-3 py-2 whitespace-nowrap">
+                                <span className="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                  {lead.leadStatus || lead.lead_status || 'Active'}
+                                </span>
+                              </TableCell>
+                              <TableCell className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
+                                {lead.lead_stage || lead.stage || 'N/A'}
+                              </TableCell>
+                              <TableCell className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">
+                                {lead.created_at ? new Date(lead.created_at).toLocaleDateString('en-US', {
+                                  month: 'short',
+                                  day: '2-digit',
+                                  year: 'numeric'
+                                }) : 'N/A'}
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    )}
+                  </div>
+                  
+                  <div className="px-6 py-4 border-t border-gray-200 flex justify-end">
+                    <Button
+                      onClick={handleCloseLeadsModal}
+                      className="bg-gray-600 hover:bg-gray-700 text-white"
+                    >
+                      Close
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
+      
 
       {/* Delete Confirmation Modal */}
       <ConfirmModal
