@@ -104,9 +104,9 @@ const PhoneInput = React.forwardRef(({
               onFocus={handleFocus}
               placeholder={placeholder}
               disabled={disabled}
-              minLength={10}
-              maxLength={10}
-              pattern="[0-9]{10}"
+              minLength={13}
+              maxLength={13}
+              pattern="[0-9]{13}"
               className={cn(
                 "w-full",
                 className,

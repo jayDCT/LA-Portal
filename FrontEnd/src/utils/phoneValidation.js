@@ -31,14 +31,26 @@ export const validatePhoneNumber = (phoneNumber) => {
 
   const cleaned = phoneNumber.replace(/[^\d]/g, '');
   
-  // Check minimum length (10 digits for most countries)
-  if (cleaned.length < 10) {
-    return { isValid: false, error: 'Phone number must be at least 10 digits' };
-  }
-  
-  // Check maximum length (15 digits as per international standard)
-  if (cleaned.length > 15) {
-    return { isValid: false, error: 'Phone number cannot exceed 15 digits' };
+  // Handle Indian phone numbers with +91 prefix specifically
+  if (phoneNumber.startsWith('+91')) {
+    if (cleaned.length !== 12) {
+      return { isValid: false, error: 'Indian phone number must be +91 followed by 10 digits' };
+    }
+    // Check if it starts with valid Indian mobile number pattern (6-9)
+    const mobileNumber = cleaned.slice(2); // Remove 91
+    if (!/^[6-9]\d{9}$/.test(mobileNumber)) {
+      return { isValid: false, error: 'Indian mobile number must start with 6, 7, 8, or 9' };
+    }
+  } else {
+    // For other international numbers
+    if (cleaned.length < 10) {
+      return { isValid: false, error: 'Phone number must be at least 10 digits' };
+    }
+    
+    // Check maximum length (15 digits as per international standard)
+    if (cleaned.length > 15) {
+      return { isValid: false, error: 'Phone number cannot exceed 15 digits' };
+    }
   }
   
   // Check for valid patterns

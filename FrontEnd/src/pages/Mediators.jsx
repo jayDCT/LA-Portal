@@ -92,7 +92,7 @@ function Mediators() {
   const [formData, setFormData] = useState({
     mediatorName: "",
     email: "",
-    phonePrimary: "",
+    phonePrimary: "+91",
     phoneSecondary: "",
     type: "",
     panNumber: "",
