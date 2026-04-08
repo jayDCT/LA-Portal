@@ -409,22 +409,6 @@ export function BasicInfoFields({
         </div>
       )}
 
-      {/* Lead Status */}
-      <div className="space-y-2">
-        <Label>Lead Status</Label>
-        <Select value={formData.leadStatus || ""} onValueChange={(v) => handleChange("leadStatus", v)} disabled={!canEditBasicInfo}>
-          <SelectTrigger>
-            <SelectValue placeholder="Select status" />
-          </SelectTrigger>
-          <SelectContent className="bg-white z-50 shadow-lg">
-            <SelectItem value="Warm">Warm</SelectItem>
-            <SelectItem value="Hot">Hot</SelectItem>
-            <SelectItem value="Cold">Cold</SelectItem>
-            <SelectItem value="ManagementHot">Management Hot</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-
       {/* Source */}
       {!["feasibility_team", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
         <div className="space-y-2">

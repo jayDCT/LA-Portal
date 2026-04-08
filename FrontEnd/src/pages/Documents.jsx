@@ -133,25 +133,50 @@ const Documents = () => {
       const userRole = user?.role || 'tele_caller';
       const adminId = user?.role === 'admin' || user?.role === 'super_admin' ? user.id : sessionStorage.getItem('admin_id');
       
-      const result = await documentationAPI.createOrUpdate({
-        policies: formData.policies,
-        cmdaMasterPlan: formData.cmdaMasterPlan,
-        wikipedia: formData.wikipedia,
-        guidelineValue: formData.guidelineValue
-      });
+      // Add URL validation and formatting
+      const formatUrl = (url) => {
+        if (!url || url.trim() === '') return '';
+        let formattedUrl = url.trim();
+        if (!formattedUrl.startsWith('http://') && !formattedUrl.startsWith('https://')) {
+          formattedUrl = 'https://' + formattedUrl;
+        }
+        return formattedUrl;
+      };
+
+      const payload = {
+        policies: formatUrl(formData.policies),
+        cmdaMasterPlan: formatUrl(formData.cmdaMasterPlan),
+        wikipedia: formatUrl(formData.wikipedia),
+        guidelineValue: formatUrl(formData.guidelineValue)
+      };
+
+      console.log('Sending documentation payload:', payload);
+
+      const result = await documentationAPI.createOrUpdate(payload);
 
       console.log('Documentation API response:', result);
 
-      if (result && result.success) {
-        // Update local state
-        setDocumentation({
+      // Handle different response formats
+      if (result && (result.success || result.data)) {
+        // Update local state with formatted URLs
+        const updatedDocumentation = {
           ...documentation,
-          policies: formData.policies,
-          cmdaMasterPlan: formData.cmdaMasterPlan,
-          wikipedia: formData.wikipedia,
-          guidelineValue: formData.guidelineValue
+          ...payload
+        };
+        setDocumentation(updatedDocumentation);
+        setFormData({
+          policies: payload.policies,
+          cmdaMasterPlan: payload.cmdaMasterPlan,
+          wikipedia: payload.wikipedia,
+          guidelineValue: payload.guidelineValue
         });
         setEditModalOpen(false);
+        
+        // Dispatch custom event to notify sidebar
+        window.dispatchEvent(new CustomEvent('documentation:updated', {
+          detail: { documentation: updatedDocumentation }
+        }));
+        
         alert('Documentation URLs saved successfully!');
       } else {
         console.error('Save failed:', result);
@@ -159,7 +184,7 @@ const Documents = () => {
       }
     } catch (error) {
       console.error('Error saving documentation:', error);
-      alert('Error saving documentation URLs');
+      alert('Error saving documentation URLs: ' + (error.message || 'Network error'));
     } finally {
       setLoading(false);
     }

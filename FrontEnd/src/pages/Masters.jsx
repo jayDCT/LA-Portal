@@ -81,7 +81,19 @@ const Masters = () => {
     fetchAllData();
   }, []); // Empty dependency array to run only on mount
 
-  const formatName = useCallback((value) => 
+  // Sync documentationUrls with masters.documentation when data is fetched
+  useEffect(() => {
+    if (masters.documentation) {
+      setDocumentationUrls({
+        policies: masters.documentation.policies || '',
+        cmdaMasterPlan: masters.documentation.cmdaMasterPlan || '',
+        wikipedia: masters.documentation.wikipedia || '',
+        guidelineValue: masters.documentation.guidelineValue || ''
+      });
+    }
+  }, [masters.documentation]);
+
+  const formatName = useCallback((value) =>
     value.charAt(0).toUpperCase() + value.slice(1).toLowerCase()
   , []);
 
@@ -253,18 +265,37 @@ const Masters = () => {
       }
     } else if (type === 'documentation') {
       // Handle documentation URLs update
-      setDocumentationUrls(prev => ({
-        policies: data.policies || '',
-        cmdaMasterPlan: data.cmdaMasterPlan || '',
-        wikipedia: data.wikipedia || '',
-        guidelineValue: data.guidelineValue || ''
-      }));
-      result = { success: true };
+      const formatUrl = (url) => {
+        if (!url || url.trim() === '') return '';
+        let formattedUrl = url.trim();
+        if (!formattedUrl.startsWith('http://') && !formattedUrl.startsWith('https://')) {
+          formattedUrl = 'https://' + formattedUrl;
+        }
+        return formattedUrl;
+      };
+
+      const payload = {
+        policies: formatUrl(data.policies),
+        cmdaMasterPlan: formatUrl(data.cmdaMasterPlan),
+        wikipedia: formatUrl(data.wikipedia),
+        guidelineValue: formatUrl(data.guidelineValue)
+      };
+
+      result = await createOrUpdateDocumentation(payload);
+
+      if (result?.success) {
+        setDocumentationUrls(prev => ({
+          policies: payload.policies,
+          cmdaMasterPlan: payload.cmdaMasterPlan,
+          wikipedia: payload.wikipedia,
+          guidelineValue: payload.guidelineValue
+        }));
+      }
     }
     if (result?.success) {
       closeForm();
     }
-  }, [form, formatName, addLocation, updateLocation, addRegion, updateRegion, addZone, updateZone, addType, updateType, addPropertyType, updatePropertyType, addStage, updateStage, addSourceCategory, updateSourceCategory, addSource, updateSource, addTransactionType, updateTransactionType]);
+  }, [form, formatName, addLocation, updateLocation, addRegion, updateRegion, addZone, updateZone, addType, updateType, addPropertyType, updatePropertyType, addStage, updateStage, addSourceCategory, updateSourceCategory, addSource, updateSource, addTransactionType, updateTransactionType, createOrUpdateDocumentation]);
 
   const sidebarTabs = [
     { id: 'location', label: 'Location', columns: ['S.No', 'Location', 'Status', 'Action'] },
@@ -669,14 +700,16 @@ const Masters = () => {
             <div key={tab.id}>
               <div className="flex justify-between items-center mb-6">
                 <h2 className="text-l font-bold " style={{ color: theme }}>{tab.label} Management</h2>
-                <Button 
-                  className="flex items-center gap-2"
-                  style={{ backgroundColor: theme }}
-                  onClick={() => openForm(tab.id)}
-                >
-                  <Plus className="h-4 w-4" />
-                  Add {tab.label}
-                </Button>
+                {tab.id !== 'documentation' && (
+                  <Button 
+                    className="flex items-center gap-2"
+                    style={{ backgroundColor: theme }}
+                    onClick={() => openForm(tab.id)}
+                  >
+                    <Plus className="h-4 w-4" />
+                    Add {tab.label}
+                  </Button>
+                )}
               </div>
               {renderTable(tab.id)}
             </div>

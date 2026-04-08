@@ -1,43 +1,22 @@
+
 const mongoose = require('mongoose');
 
-const documentationSchema = new mongoose.Schema({
-  policies: {
-    type: String,
-    default: ''
-  },
-  cmdaMasterPlan: {
-    type: String,
-    default: ''
-  },
-  wikipedia: {
-    type: String,
-    default: ''
-  },
-  guidelineValue: {
-    type: String,
-    default: ''
-  },
-  created_by: {
-    type: String,
-    required: true
-  },
-  updated_by: {
-    type: String
-  },
-  created_at: {
-    type: Date,
-    default: Date.now
-  },
-  updated_at: {
-    type: Date,
-    default: Date.now
-  }
+const DocumentationSchema = new mongoose.Schema({
+  policies: { type: String, default: '' },
+  cmdaMasterPlan: { type: String, default: '' },
+  wikipedia: { type: String, default: '' },
+  guidelineValue: { type: String, default: '' },
+
+  created_by: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  updated_by: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+
+  created_at: { type: Date, default: Date.now },
+  updated_at: { type: Date }
 });
 
-// Pre-save middleware to update the updated_at field
-documentationSchema.pre('save', function(next) {
+// ✅ FIXED PRE HOOK
+DocumentationSchema.pre('save', function () {
   this.updated_at = new Date();
-  next();
 });
 
-module.exports = mongoose.model('Documentation', documentationSchema);
+module.exports = mongoose.model('Documentation', DocumentationSchema);

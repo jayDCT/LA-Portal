@@ -31,31 +31,36 @@ const getDocumentation = async (req, res) => {
 // Create or update documentation URLs
 const createOrUpdateDocumentation = async (req, res) => {
   try {
-    console.log('Documentation update request:', {
-      body: req.body,
-      user: req.user
-    });
-    
     const { policies, cmdaMasterPlan, wikipedia, guidelineValue } = req.body;
-    const userId = req.user.user_id;
+
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: 'User authentication required'
+      });
+    }
+
+    const userId = req.user.user_id || req.user.id;
     const userRole = req.user.role;
-    
-    console.log('Extracted data:', { userId, userRole, policies, cmdaMasterPlan, wikipedia, guidelineValue });
-    
+
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: 'User ID missing from authentication token'
+      });
+    }
+
     let query = {};
-    
-    // If user is not admin, filter by admin_id
+
     if (userRole !== 'admin' && userRole !== 'super_admin') {
       query.created_by = userId;
     }
-    
-    // Check if documentation already exists
+
     const existingDoc = await Documentation.findOne(query);
-    
+
     let documentation;
-    
+
     if (existingDoc) {
-      // Update existing documentation
       documentation = await Documentation.findByIdAndUpdate(
         existingDoc._id,
         {
@@ -69,7 +74,6 @@ const createOrUpdateDocumentation = async (req, res) => {
         { new: true, runValidators: true }
       );
     } else {
-      // Create new documentation
       documentation = new Documentation({
         policies: policies || '',
         cmdaMasterPlan: cmdaMasterPlan || '',
@@ -77,17 +81,20 @@ const createOrUpdateDocumentation = async (req, res) => {
         guidelineValue: guidelineValue || '',
         created_by: userId
       });
-      
-      await documentation.save();
+
+      await documentation.save(); // ✅ will work now
     }
-    
+
     res.status(200).json({
       success: true,
-      message: existingDoc ? 'Documentation URLs updated successfully' : 'Documentation URLs created successfully',
+      message: existingDoc
+        ? 'Documentation URLs updated successfully'
+        : 'Documentation URLs created successfully',
       data: documentation
     });
+
   } catch (error) {
-    console.error('Error creating/updating documentation:', error);
+    console.error('Error:', error);
     res.status(500).json({
       success: false,
       message: 'Error saving documentation URLs',

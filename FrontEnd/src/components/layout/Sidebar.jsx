@@ -52,37 +52,72 @@ function Sidebar() {
     location.pathname === "/pages/documents" ? location.hash || "#policies" : "";
   const isSuperAdmin = user?.role === 'superAdmin';
   
-  // Fetch documentation URLs on component mount
-  useEffect(() => {
-    const fetchDocumentation = async () => {
-      try {
-        const userRole = user?.role || 'tele_caller';
-        const adminId = user?.role === 'admin' || user?.role === 'super_admin' ? user.id : sessionStorage.getItem('admin_id');
-        
-        const response = await documentationAPI.getAll(userRole, adminId);
-        
-        if (response && response.data) {
-          setDocumentation(response.data);
-        } else if (response) {
-          setDocumentation(response);
-        }
-      } catch (error) {
-        console.error('Error fetching documentation for sidebar:', error);
+  // Fetch documentation URLs on component mount and add refresh mechanism
+  const fetchDocumentation = async () => {
+    try {
+      const userRole = user?.role || 'tele_caller';
+      const adminId = user?.role === 'admin' || user?.role === 'super_admin' ? user.id : sessionStorage.getItem('admin_id');
+      
+      const response = await documentationAPI.getAll(userRole, adminId);
+      
+      console.log('Sidebar documentation response:', response);
+      
+      if (response && response.data) {
+        setDocumentation(response.data);
+      } else if (response) {
+        setDocumentation(response);
       }
-    };
+    } catch (error) {
+      console.error('Error fetching documentation for sidebar:', error);
+    }
+  };
 
+  useEffect(() => {
     fetchDocumentation();
     // fetchUsers();
   }, [user]);
 
+  // Add event listener for documentation updates
+  useEffect(() => {
+    const handleDocumentationUpdate = () => {
+      console.log('Documentation updated, refreshing sidebar...');
+      fetchDocumentation();
+    };
+
+    // Listen for custom event from Documents page
+    window.addEventListener('documentation:updated', handleDocumentationUpdate);
+    
+    return () => {
+      window.removeEventListener('documentation:updated', handleDocumentationUpdate);
+    };
+  }, [user]);
+
   // Handle direct URL navigation
   const handleDocumentClick = (item) => {
-    const url = item.getUrl(documentation);
-    if (url && url.trim() !== '') {
-      // Open URL directly in new tab
-      window.open(url, '_blank', 'noopener,noreferrer');
-    } else {
-      // If no URL is set, navigate to documents page
+    try {
+      const url = item.getUrl(documentation);
+      
+      if (url && url.trim() !== '') {
+        // Validate and format URL
+        let finalUrl = url.trim();
+        
+        // Ensure URL has proper protocol
+        if (!finalUrl.startsWith('http://') && !finalUrl.startsWith('https://')) {
+          finalUrl = 'https://' + finalUrl;
+        }
+        
+        console.log(`Opening URL for ${item.label}:`, finalUrl);
+        
+        // Always try to open in new tab
+        window.open(finalUrl, '_blank', 'noopener,noreferrer');
+      } else {
+        // If no URL is set, navigate to documents page
+        console.log(`No URL configured for ${item.label}, navigating to documents page`);
+        // window.location.href = `/pages/documents${item.hash}`;
+      }
+    } catch (error) {
+      console.error('Error handling document click:', error);
+      // Fallback to documents page
       window.location.href = `/pages/documents${item.hash}`;
     }
   };
