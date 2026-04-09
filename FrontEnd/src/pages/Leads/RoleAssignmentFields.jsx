@@ -43,26 +43,28 @@ export function RoleAssignmentFields({
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-      {/* Current Role */}
-      <div className="space-y-2">
-        <Label className="text-gray-700 font-medium">Current Role</Label>
-        {viewMode ? (
-          <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
-            {(() => {
-              const roleValue = Array.isArray(formData.currentRole) ? formData.currentRole[0]?.role : formData.currentRole;
-              return roleValue && typeof roleValue === 'string' ? roleValue.replace(/_/g, ' ') : roleValue || "-";
-            })()}
-          </div>
-        ) : (
-          <Input
-            value={formData.currentRole && typeof formData.currentRole === 'string' ? formData.currentRole.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : ""}
-            onChange={(e) => handleChange("currentRole", e.target.value)}
-            disabled
-            className="bg-gray-50/50"
-            placeholder="Current role (auto-fetched)"
-          />
-        )}
-      </div>
+      {/* Current Role - Only visible to admin */}
+      {currentRole === 'admin' && (
+        <div className="space-y-2">
+          <Label className="text-gray-700 font-medium">Current Role</Label>
+          {viewMode ? (
+            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
+              {(() => {
+                const roleValue = Array.isArray(formData.currentRole) ? formData.currentRole[0]?.role : formData.currentRole;
+                return roleValue && typeof roleValue === 'string' ? roleValue.replace(/_/g, ' ') : roleValue || "-";
+              })()}
+            </div>
+          ) : (
+            <Input
+              value={formData.currentRole && typeof formData.currentRole === 'string' ? formData.currentRole.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : ""}
+              onChange={(e) => handleChange("currentRole", e.target.value)}
+              disabled
+              className="bg-gray-50/50"
+              placeholder="Current role (auto-fetched)"
+            />
+          )}
+        </div>
+      )}
 
       {/* Assigned To - Role Dropdown - Hidden for management */}
       {!isManagement && (

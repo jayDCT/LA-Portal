@@ -370,76 +370,104 @@ function Mediators() {
     }, mediator.name);
   };
 
-    const getLeadCountForMediator = (mediatorPhone) => {
+  const getLeadCountForMediator = (mediatorPhone) => {
     if (!mediatorPhone || !leads) return 0;
+  let phoneVariations = [mediatorPhone];
+  
+  // If mediatorPhone starts with +91, add variation without +91
+  if (mediatorPhone.startsWith('+91')) {
+    const withoutPrefix = mediatorPhone.substring(3);
+    phoneVariations.push(withoutPrefix);
+  }
+  
+  // If mediatorPhone doesn't start with +91, add variation with +91
+  if (!mediatorPhone.startsWith('+91')) {
+    phoneVariations.push(`+91${mediatorPhone}`);
+  }
+  
+  const matchingLeads = leads.filter(lead => {
+    const leadContactNumber = lead.contactNumber || lead.contact_number;
     
+    // Check if lead contact number matches any variation
+    return phoneVariations.some(variation => leadContactNumber === variation);
+  });
+  
+  return matchingLeads.length;
+};
+
+const handleShowLeads = async (mediator) => {
+  setLoadingLeads(true);
+  setShowLeadsModal(true);
+  
+  try {
+    // Prepare phone number variations for matching (same logic as getLeadCountForMediator)
+    let phoneVariations = [mediator.phone_primary];
+    
+    // If mediatorPhone starts with +91, add variation without +91
+    if (mediator.phone_primary && mediator.phone_primary.startsWith('+91')) {
+      const withoutPrefix = mediator.phone_primary.substring(3);
+      phoneVariations.push(withoutPrefix);
+    }
+    
+    // If mediatorPhone doesn't start with +91, add variation with +91
+    if (mediator.phone_primary && !mediator.phone_primary.startsWith('+91')) {
+      phoneVariations.push(`+91${mediator.phone_primary}`);
+    }
+    
+    // Filter leads that match the mediator's primary phone number
     const matchingLeads = leads.filter(lead => {
       const leadContactNumber = lead.contactNumber || lead.contact_number;
-      return leadContactNumber === mediatorPhone;
+      
+      // Check if lead contact number matches any variation
+      return phoneVariations.some(variation => leadContactNumber === variation);
     });
     
-    return matchingLeads.length;
-  };
+    setSelectedMediatorLeads(matchingLeads);
+  } catch (error) {
+    console.error('Error fetching leads:', error);
+  } finally {
+    setLoadingLeads(false);
+  }
+};
 
+const handleCloseLeadsModal = () => {
+  setShowLeadsModal(false);
+  setSelectedMediatorLeads([]);
+};
 
-    // Function to handle showing leads popup for a mediator
-  const handleShowLeads = async (mediator) => {
-    setLoadingLeads(true);
-    setShowLeadsModal(true);
-    
-    try {
-      // Filter leads that match the mediator's primary phone number
-      const matchingLeads = leads.filter(lead => {
-        const leadContactNumber = lead.contactNumber || lead.contact_number;
-        return leadContactNumber === mediator.phone_primary;
-      });
-      
-      setSelectedMediatorLeads(matchingLeads);
-    } catch (error) {
-      console.error('Error fetching leads:', error);
-    } finally {
-      setLoadingLeads(false);
-    }
-  };
-
-  const handleCloseLeadsModal = () => {
-    setShowLeadsModal(false);
-    setSelectedMediatorLeads([]);
-  };
-
-  return (
-    <div className="min-h-screen bg-gray-50">
-      {/* FORM VIEW */}
-      {open && (
-        <div className="p-2 sm:p-4 md:p-8">
-          <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
-            {/* Enhanced Header */}
-            <div className="flex flex-col sm:flex-row items-start justify-between gap-3 sm:gap-0">
-              <div className="flex items-start gap-3 sm:gap-4 w-full sm:w-auto">
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={() => {
-                    setOpen(false);
-                    resetForm();
-                  }}
-                  className="bg-white/80 backdrop-blur-sm shadow-sm hover:bg-white hover:shadow-md transition-all duration-200 border-slate-200 shrink-0"
-                >
-                  <ChevronLeft className="h-5 w-5 text-slate-700" />
-                </Button>
-                <div className="flex-1 sm:flex-initial">
-                  <div className="flex items-center gap-2 sm:gap-3">
-                    <h1   style={{ color: theme }} className="text-lg sm:text-xl font-bold bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent">
-                      {selectedMediator ? "Edit Mediator" : "Add New Mediator"}
-                    </h1>
-                  </div>
-                  <p className="text-slate-600 text-xs sm:text-sm mt-2 flex items-center gap-2">
-                    <User className="h-3 w-3 sm:h-4 sm:w-4" />
-                    {selectedMediator ? "Update the mediator details below" : "Fill in the details to create a new mediator"}
-                  </p>
+return (
+  <div className="min-h-screen bg-gray-50">
+    {/* FORM VIEW */}
+    {open && (
+      <div className="p-2 sm:p-4 md:p-8">
+        <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
+          {/* Enhanced Header */}
+          <div className="flex flex-col sm:flex-row items-start justify-between gap-3 sm:gap-0">
+            <div className="flex items-start gap-3 sm:gap-4 w-full sm:w-auto">
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => {
+                  setOpen(false);
+                  resetForm();
+                }}
+                className="bg-white/80 backdrop-blur-sm shadow-sm hover:bg-white hover:shadow-md transition-all duration-200 border-slate-200 shrink-0"
+              >
+                <ChevronLeft className="h-5 w-5 text-slate-700" />
+              </Button>
+              <div className="flex-1 sm:flex-initial">
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <h1   style={{ color: theme }} className="text-lg sm:text-xl font-bold bg-gradient-to-r from-indigo-600 to-blue-600 bg-clip-text text-transparent">
+                    {selectedMediator ? "Edit Mediator" : "Add New Mediator"}
+                  </h1>
                 </div>
+                <p className="text-slate-600 text-xs sm:text-sm mt-2 flex items-center gap-2">
+                  <User className="h-3 w-3 sm:h-4 sm:w-4" />
+                  {selectedMediator ? "Update the mediator details below" : "Fill in the details to create a new mediator"}
+                </p>
               </div>
             </div>
+          </div>
 
             {/* Enhanced Form Card */}
             <Card className="border-0 shadow-xl bg-white/80 backdrop-blur-sm overflow-hidden">
@@ -1310,16 +1338,18 @@ function Mediators() {
                           </div>
                         </TableCell>
                       </TableRow>
-                    ) : error ? (
-                      <TableRow>
-                        <TableCell colSpan="8" className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-red-500 text-center">
-                          <div className="flex items-center justify-center space-x-2">
-                            <X className="h-4 w-4" />
-                            <span>Error: {error}</span>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ) : filteredMediators.length === 0 ? (
+                    )
+                    //  : error ? (
+                    //   <TableRow>
+                    //     <TableCell colSpan="8" className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-red-500 text-center">
+                    //       <div className="flex items-center justify-center space-x-2">
+                    //         <X className="h-4 w-4" />
+                    //         <span>Error: {error}</span>
+                    //       </div>
+                    //     </TableCell>
+                    //   </TableRow>
+                    // )
+                     : filteredMediators.length === 0 ? (
                       <TableRow>
                         <TableCell colSpan="8" className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-center">
                           No mediators found
@@ -1484,7 +1514,7 @@ function Mediators() {
                           {selectedMediatorLeads.map((lead) => (
                             <TableRow key={lead._id} className="hover:bg-gray-50">
                               <TableCell className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-                                {lead._id?.slice(-8) || 'N/A'}
+                                #{lead.lead_id|| 'N/A'}
                               </TableCell>
                               <TableCell className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
                                 {lead.mediatorName || lead.name || 'N/A'}

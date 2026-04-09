@@ -212,60 +212,73 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     
     const currentLeadType = formData.leadType;
     
-    if (key === 'contactNumber' && value.length === 10 && currentLeadType === 'mediator') {
-      try {
-        setMediatorFetchLoading(true);
-        const mediator = await getMediatorByPhone(value);
-        
-        if (mediator && mediator.data) {
-          handleMultipleChanges({
-            mediatorName: mediator.data.name,
-            mediatorId: mediator.data._id || mediator.data.id
-          });
-          // Clear any previous error
-          setErrors(prev => {
-            const newErrors = { ...prev };
-            delete newErrors.mediatorNotFound;
-            return newErrors;
-          });
-        } else {
-          // Clear mediator fields and show error message
-          handleMultipleChanges({
-            mediatorName: '',
-            mediatorId: ''
-          });
-          setErrors(prev => ({
-            ...prev,
-            mediatorNotFound: 'Mediator not found with this phone number'
-          }));
+    // Clear mediator not found error whenever user changes the contact number
+    setErrors(prev => {
+      const newErrors = { ...prev };
+      delete newErrors.mediatorNotFound;
+      return newErrors;
+    });
+    
+    if (key === 'contactNumber' && currentLeadType === 'mediator') {
+      // Use the value directly since we're now working with 10-digit numbers only
+      let phoneNumberForSearch = value;
+      
+      // Only search if we have exactly 10 digits
+      if (phoneNumberForSearch.length === 10) {
+        try {
+          setMediatorFetchLoading(true);
+          const mediator = await getMediatorByPhone(phoneNumberForSearch);
+          
+          if (mediator && mediator.data) {
+            // Preserve contact number while updating mediator info
+            handleMultipleChanges({
+              mediatorName: mediator.data.name,
+              mediatorId: mediator.data._id || mediator.data.id,
+              contactNumber: value // Ensure contact number is preserved
+            });
+          } else {
+            // Clear mediator fields and show error message
+            handleMultipleChanges({
+              mediatorName: '',
+              mediatorId: ''
+            });
+            setErrors(prev => ({
+              ...prev,
+              mediatorNotFound: 'Mediator not found with this phone number'
+            }));
+          }
+        } catch (error) {
+          if (error.message.includes('not found') || error.statusCode === 404) {
+            handleMultipleChanges({
+              mediatorName: '',
+              mediatorId: ''
+            });
+            setErrors(prev => ({
+              ...prev,
+              mediatorNotFound: 'Mediator not found with this phone number'
+            }));
+          }
+          // Don't show error toast for 404 as it's expected behavior
+          if (error.statusCode !== 404) {
+            console.error('Error fetching mediator:', error);
+          }
+        } finally {
+          setMediatorFetchLoading(false);
         }
-      } catch (error) {
-        if (error.message.includes('not found') || error.statusCode === 404) {
-          handleMultipleChanges({
-            mediatorName: '',
-            mediatorId: ''
-          });
-          setErrors(prev => ({
-            ...prev,
-            mediatorNotFound: 'Mediator not found with this phone number'
-          }));
-        }
-        // Don't show error toast for 404 as it's expected behavior
-        if (error.statusCode !== 404) {
-          console.error('Error fetching mediator:', error);
-        }
-      } finally {
-        setMediatorFetchLoading(false);
       }
-    } else {
-      // Clear mediator not found error when phone number is not 10 digits or lead type is not mediator
+    }
+  }
+
+  // Clear mediator not found error when lead type changes
+  useEffect(() => {
+    if (formData.leadType) {
       setErrors(prev => {
         const newErrors = { ...prev };
         delete newErrors.mediatorNotFound;
         return newErrors;
       });
     }
-  }
+  }, [formData.leadType]);
 
   const handleCalculateYield = useCallback(() => {
     const yieldData = {
@@ -646,7 +659,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         </div>
 
           {!viewMode && (
-            <div className="flex flex-col sm:flex-row justify-start gap-3 sm:gap-4 pb-2 mt-6">
+            <div className="flex flex-col sm:flex-row justify-center gap-3 sm:gap-4 pb-2 mt-0">
               <Button
                 variant="outline"
                 size="lg"

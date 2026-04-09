@@ -357,7 +357,7 @@ export function NotesAndCallsCard({
                 value={formData.callNotes || ""}
                 onChange={(e) => handleCallChange("note", e.target.value)}
                 placeholder="Enter call notes..."
-                className="bg-gray-50/50"
+                className="bg-gray-50/50 resize-y"
               />
             )}
           </div>

@@ -334,22 +334,45 @@ exports.getMediatorByPhone = async (req, res) => {
 
     // Check for admin_id in both query parameters and request body
     const admin_id = req.query.admin_id || (req.body && req.body.admin_id);
-    let query = { 
-      phone_primary: phoneNumber,
-      isDeleted: { $ne: true } // Exclude deleted mediators
-    };
     
+    // Prepare phone number variations to search
+    let phoneVariations = [phoneNumber];
+    
+    // If phoneNumber doesn't start with +91, add +91 prefix variation
+    if (!phoneNumber.startsWith('+91')) {
+      phoneVariations.push(`+91${phoneNumber}`);
+    }
+    
+    // If phoneNumber starts with +91, add variation without +91
+    if (phoneNumber.startsWith('+91')) {
+      const withoutPrefix = phoneNumber.substring(3);
+      phoneVariations.push(withoutPrefix);
+    }
+
     // Filter by admin_id if provided in query parameters
+    let adminFilter = {};
     if (admin_id) {
       try {
-        query.admin_id = ObjectId(admin_id);
+        adminFilter.admin_id = ObjectId(admin_id);
       } catch {
-        query.admin_id = admin_id;
+        adminFilter.admin_id = admin_id;
       }
     }
 
-    // Find mediator by primary phone number with admin filtering
-    const mediator = await Mediator.findOne(query).select('name email phone_primary phone_primary location _id');
+    // Try to find mediator with any phone variation
+    let mediator = null;
+    for (const phone of phoneVariations) {
+      const query = { 
+        phone_primary: phone,
+        isDeleted: { $ne: true }, // Exclude deleted mediators
+        ...adminFilter
+      };
+      
+      mediator = await Mediator.findOne(query).select('name email phone_primary phone_primary location _id');
+      if (mediator) {
+        break; // Found mediator, stop searching
+      }
+    }
 
     if (!mediator) {
       return res.status(404).json({

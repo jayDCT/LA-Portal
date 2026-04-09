@@ -375,7 +375,7 @@ const PurchasedLeads = () => {
                       paginatedLeads.map((lead) => (
                         <TableRow key={lead._id} className="hover:bg-gray-50">
                           <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                            {lead.lead_id || "—"}
+                            #{lead.lead_id || "—"}
                           </TableCell>
                           <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                             {lead.mediatorName || "—"}

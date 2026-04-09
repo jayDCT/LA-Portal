@@ -18,6 +18,10 @@ const callSchema = new mongoose.Schema({
     type: String,
     required: true
   },
+  category: {
+    type: String,
+    required: false
+  },
   note: {
     type: String,
     required: true

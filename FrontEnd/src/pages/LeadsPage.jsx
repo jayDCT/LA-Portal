@@ -46,6 +46,7 @@ import { getUserRole } from "../utils/authStorage"
 import toast from "react-hot-toast"
 import { formatDateWithFallback, formatCallDate } from "@/utils/dateUtils";
  import { getTheme } from "@/utils/authStorage";
+import { getLeadStageBadge } from "@/utils/leadStageUtils";
 export default function LeadsPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -1139,87 +1140,6 @@ export default function LeadsPage() {
   </Button>
 )}
               </div>
- 
-              {/* <div className="overflow-x-auto">
-                <Table className="w-full">
-                  <TableHeader>
-                    <TableRow className="border-b bg-gray-50">
-                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</TableHead>
-                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</TableHead>
-                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</TableHead>
-                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</TableHead>
-                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Zone</TableHead>
-                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Date
-                      </TableHead>
-                      <TableHead className="px-3 sm:px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Lead Stage</TableHead>
-                      <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody className="bg-white divide-y divide-gray-200">
-                    {paginatedLeads.map((lead) => (
-                      <TableRow key={lead._id || lead.id || `lead-${Math.random()}`} className="hover:bg-gray-50 transition-colors">
-                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-900">{lead.lead_id || lead.id || "—"}</TableCell>
-                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-900">{lead.name}</TableCell>
-                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.phone}</TableCell>
-                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.location || "—"}</TableCell>
-                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">{lead.zone || "—"}</TableCell>
-                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                            {lead.date ? format(new Date(lead.date), 'MMM dd, yyyy') : "—"}
-                          </TableCell>
-                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-center">
-                          <span className={`inline-flex px-2 sm:px-3 py-1 rounded-full text-xs font-medium ${
-                            String(lead.lead_stage) == "Enquired" ? "bg-blue-100 text-blue-700" :
-                            String(lead.lead_stage) == "Lead allocated" ? "bg-purple-100 text-purple-700" :
-                            String(lead.lead_stage) == "First called" ? "bg-green-100 text-green-700" :
-                            String(lead.lead_stage) == "Site visit" ? "bg-emerald-100 text-emerald-700" :
-                            String(lead.lead_stage) == "Lost" ? "bg-red-100 text-red-700" :
-                            String(lead.lead_stage) == "Hold" ? "bg-amber-100 text-amber-700" :
-                            String(lead.lead_stage) == "Pending" ? "bg-orange-100 text-orange-700" :
-                            "bg-gray-100 text-gray-700"
-                          }`}>
-                            {lead.lead_stage || "—"}
-                          </span>
-                        </TableCell>
-                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm">
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                                <MoreVertical className="h-4 w-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="bg-white border shadow-lg">
-                              <DropdownMenuItem
-                                onClick={() => handleView(lead)}
-                                className="cursor-pointer"
-                                disabled={isFetchingLead}
-                              >
-                                <Eye className="h-4 w-4 mr-2" />
-                                View
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                onClick={() => handleEdit(lead)}
-                                className="cursor-pointer"
-                                disabled={isFetchingLead}
-                              >
-                                <Edit className="h-4 w-4 mr-2" />
-                                Edit
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                onClick={() => handleDeleteLead(lead)}
-                                className="cursor-pointer text-red-600 hover:bg-red-50"
-                              >
-                                <Trash2 className="h-4 w-4 mr-2" />
-                                Delete
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div> */}
 
 <div className="overflow-x-auto">
   <Table className="w-full">
@@ -1238,7 +1158,7 @@ export default function LeadsPage() {
           />
         </TableHead>
 
-        <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</TableHead>
+        <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Lead Id</TableHead>
         <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</TableHead>
         <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Phone</TableHead>
         <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Location</TableHead>
@@ -1272,7 +1192,7 @@ export default function LeadsPage() {
             </TableCell>
 
             <TableCell className="px-3 sm:px-6 py-4 text-sm text-gray-900">
-              {lead.lead_id || lead.id || "—"}
+              #{lead.lead_id || lead.id || "—"}
             </TableCell>
 
             <TableCell className="px-3 sm:px-6 py-4 text-sm text-gray-900">
@@ -1299,23 +1219,7 @@ export default function LeadsPage() {
 
             <TableCell className="px-3 sm:px-6 py-4 text-center text-sm">
               <span
-                className={`inline-flex px-2 sm:px-3 py-1 rounded-full text-xs font-medium ${
-                  String(lead.lead_stage) == "Enquired"
-                    ? "bg-blue-100 text-blue-700"
-                    : String(lead.lead_stage) == "Lead allocated"
-                    ? "bg-purple-100 text-purple-700"
-                    : String(lead.lead_stage) == "First called"
-                    ? "bg-green-100 text-green-700"
-                    : String(lead.lead_stage) == "Site visit"
-                    ? "bg-emerald-100 text-emerald-700"
-                    : String(lead.lead_stage) == "Lost"
-                    ? "bg-red-100 text-red-700"
-                    : String(lead.lead_stage) == "Hold"
-                    ? "bg-amber-100 text-amber-700"
-                    : String(lead.lead_stage) == "Pending"
-                    ? "bg-orange-100 text-orange-700"
-                    : "bg-gray-100 text-gray-700"
-                }`}
+                className={`inline-flex px-2 sm:px-3 py-1 rounded-full text-xs font-medium ${getLeadStageBadge(lead.lead_stage)}`}
               >
                 {lead.lead_stage || "—"}
               </span>

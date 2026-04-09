@@ -154,7 +154,8 @@ export function BasicInfoFields({
           maxLength={10}
           value={formData.contactNumber || ""}
           onChange={(e) => {
-            const value = e.target.value.replace(/\D/g, ""); // only numbers
+            let value = e.target.value.replace(/\D/g, "").slice(0, 10);
+            
             if (handleContactNumberChange) {
               handleContactNumberChange("contactNumber", value);
             } else {
@@ -190,6 +191,14 @@ export function BasicInfoFields({
           {errors.contactNumber}
         </p>
       )}
+      
+    {/* MEDIATOR NOT FOUND ERROR */}
+    {errors.mediatorNotFound && !viewMode && canEditBasicInfo && (
+      <p className="text-red-500 text-sm flex items-center gap-1">
+        <AlertCircle className="h-4 w-4" />
+        {errors.mediatorNotFound}
+      </p>
+    )}
   </div>
 )}
       
@@ -210,27 +219,43 @@ export function BasicInfoFields({
               className={errors.mediatorName ? "border-red-500 focus:border-red-500" : ""}
               placeholder="Enter owner name"
             />
+          ) : formData.mediatorId ? (
+            // Show disabled input when mediator is auto-fetched
+            <Input
+              disabled={true}
+              value={formData.mediatorName}
+              className={errors.mediatorName ? "border-red-500 focus:border-red-500" : ""}
+              placeholder="Mediator name will appear here"
+            />
           ) : (
-            // Always show dropdown for mediators (manual selection)
-            <Select value={formData.mediatorName || ""} onValueChange={(v) => handleChange("mediatorName", v)} disabled={!canEditBasicInfo || errors.mediatorNotFound}>
-              <SelectTrigger className={errors.mediatorName ? "border-red-500 focus:border-red-500" : ""}>
-                {mediatorsLoading ? (
-                  <div className="flex items-center gap-2">
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    <SelectValue placeholder="Loading..." />
-                  </div>
-                ) : (
-                  <SelectValue placeholder="Select Mediator" />
-                )}
-              </SelectTrigger>
-              <SelectContent className="bg-white z-50 shadow-lg">
-                {mediators.map((m) => (
-                  <SelectItem key={m._id || m.id} value={m.name}>
-                    {m.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            // Show readonly disabled input instead of dropdown
+            <Input
+              disabled={true}
+              value={formData.mediatorName || ""}
+              onChange={(e) => handleChange("mediatorName", e.target.value)}
+              className={errors.mediatorName ? "border-red-500 focus:border-red-500" : ""}
+              placeholder="Mediator name "
+            />
+
+            //  <Select value={formData.mediatorName || ""} onValueChange={(v) => handleChange("mediatorName", v)} disabled={!canEditBasicInfo}>
+            //   <SelectTrigger className={errors.mediatorName ? "border-red-500 focus:border-red-500" : ""}>
+            //     {mediatorsLoading ? (
+            //       <div className="flex items-center gap-2">
+            //         <Loader2 className="h-4 w-4 animate-spin" />
+            //         <SelectValue placeholder="Loading..." />
+            //       </div>
+            //     ) : (
+            //       <SelectValue placeholder="Select Mediator" />
+            //     )}
+            //   </SelectTrigger>
+            //   <SelectContent className="bg-white z-50 shadow-lg">
+            //     {mediators.map((m) => (
+            //       <SelectItem key={m._id || m.id} value={m.name}>
+            //         {m.name}
+            //       </SelectItem>
+            //     ))}
+            //   </SelectContent>
+            // </Select>
           )}
           {errors.mediatorName && !viewMode && canEditBasicInfo && (
             <p className="text-red-500 text-sm flex items-center gap-1">
