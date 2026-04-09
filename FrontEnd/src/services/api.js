@@ -469,10 +469,10 @@ export const usersAPI = {
 
   const response = await apiRequest(endpoint);
 
-  // API returns { message, count, users }
-  return response.users || [];
-},
- 
+    // API returns { message, count, users }
+    return response.users || [];
+  },
+
   // Get user by ID
   getById: async (id) => {
     const response = await apiRequest(`/users/${id}`);
@@ -480,26 +480,71 @@ export const usersAPI = {
     // We want to return the data object
     return response.data || response;
   },
- 
+
   // Create new user (requires authentication)
-  create: async (userData) => {
-    return await apiRequest('/users/create', {
-      method: 'POST',
-      body: JSON.stringify(userData),
-    });
+  create: async (userData, logoFile = null) => {
+    // If logo file is provided, use FormData
+    if (logoFile) {
+      const formData = new FormData();
+
+      // Add all text fields
+      Object.keys(userData).forEach(key => {
+        if (userData[key] !== null && userData[key] !== undefined) {
+          formData.append(key, userData[key]);
+        }
+      });
+
+      // Add logo file
+      formData.append('logoImg', logoFile);
+
+      return await apiRequest('/users/create', {
+        method: 'POST',
+        body: formData,
+      });
+    } else {
+      // Regular JSON request
+      return await apiRequest('/users/create', {
+        method: 'POST',
+        body: JSON.stringify(userData),
+      });
+    }
   },
- 
+
   // Update user (requires authentication)
-  update: async (id, userData) => {
-    const response = await apiRequest(`/users/update/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(userData),
-    });
-    // The API returns { message: string, user: {...} }
-    // We want to return the user object
-    return response.user || response;
+  update: async (id, userData, logoFile = null) => {
+    // If logo file is provided, use FormData
+    if (logoFile) {
+      const formData = new FormData();
+
+      // Add all text fields
+      Object.keys(userData).forEach(key => {
+        if (userData[key] !== null && userData[key] !== undefined) {
+          formData.append(key, userData[key]);
+        }
+      });
+
+      // Add logo file
+      formData.append('logoImg', logoFile);
+
+      const response = await apiRequest(`/users/update/${id}`, {
+        method: 'PUT',
+        body: formData,
+      });
+      // The API returns { message: string, user: {...} }
+      // We want to return the user object
+      return response.user || response;
+    } else {
+      // Regular JSON update
+      const response = await apiRequest(`/users/update/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(userData),
+      });
+      // The API returns { message: string, user: {...} }
+      // We want to return the user object
+      return response.user || response;
+    }
   },
- 
+
   // Delete user (requires authentication)
   delete: async (id) => {
     return await apiRequest(`/users/delete/${id}`, {

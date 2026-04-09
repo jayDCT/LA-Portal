@@ -40,6 +40,13 @@ const userSchema = new mongoose.Schema({
     default: ""
   },
 
+  // logo image for admin users
+  logoImg: {
+    type: String,
+    trim: true,
+    default: ""
+  },
+
   status: {
     type: String,
     enum: ["active", "inactive"],

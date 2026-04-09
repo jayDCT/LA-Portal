@@ -60,7 +60,6 @@ function Sidebar() {
       
       const response = await documentationAPI.getAll(userRole, adminId);
       
-      console.log('Sidebar documentation response:', response);
       
       if (response && response.data) {
         setDocumentation(response.data);
@@ -80,7 +79,7 @@ function Sidebar() {
   // Add event listener for documentation updates
   useEffect(() => {
     const handleDocumentationUpdate = () => {
-      console.log('Documentation updated, refreshing sidebar...');
+
       fetchDocumentation();
     };
 
@@ -146,37 +145,22 @@ function Sidebar() {
       <div className="flex h-16 items-center border-b px-4"  style={{
     borderColor: `${theme}99`, 
   }}>
-        <div className="text-sm font-semibold tracking-tight text-white">
-          Land Lead Aggregation
-        </div>
+        {user?.logoImg ? (
+          <img 
+            src={user.logoImg} 
+            alt="Company Logo" 
+            className="h-11 w-auto max-w-[190px] object-contain"
+          />
+        ) : (
+          <div className="text-sm font-semibold tracking-tight text-white">
+            Land Lead Aggregation
+          </div>
+        )}
       </div>
       {isSuperAdmin == false ?  (
       <div className="flex-1 overflow-y-auto">
           
-        {/* <div className="px-3 py-4">
-          <div className="px-3 text-[11px] font-semibold tracking-wider text-white/80">
-            EMPLOYEE
-          </div>
-          <div className="border-t pt-0.5 mt-2"  style={{
-    borderColor: `${theme}99`, // 60% opacity
-  }}>
-            <div className="mt-2 space-y-1 max-h-82 overflow-y-auto custom-scrollbar">
-              {loading ? (
-                <div className="px-3 text-xs text-white/60">Loading users...</div>
-              ) : users.length > 0 ? (
-                users.map((user) => (
-                  <div key={user.user_id || user.id} className="px-3 py-1">
-                    <div className="text-sm font-medium text-white/90">
-                      {user.username || user.name || 'Unknown User'} - {user.role || 'No role'}
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <div className="px-3 text-xs text-white/60">No users found</div>
-              )}
-            </div>
-          </div>
-        </div> */}
+       
       
         <div className="border-t pt-2" style={{
     borderColor: `${theme}99`, // 60% opacity

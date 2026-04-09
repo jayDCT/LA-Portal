@@ -105,7 +105,7 @@ export const UsersProvider = ({ children }) => {
     }
   };
  
-  const createUser = async (userData) => {
+  const createUser = async (userData, logoFile = null) => {
     try {
       setLoading(true);
       setError(null);
@@ -114,7 +114,7 @@ export const UsersProvider = ({ children }) => {
       const createdBy = getUserId() || userData.created_by;
       const userDataWithCreator = { ...userData, created_by: createdBy };
      
-      const response = await usersAPI.create(userDataWithCreator);
+      const response = await usersAPI.create(userDataWithCreator, logoFile);
      
       // Handle different response formats
       if (response.user) {
@@ -135,11 +135,11 @@ export const UsersProvider = ({ children }) => {
     }
   };
  
-  const updateUser = async (id, userData) => {
+  const updateUser = async (id, userData, logoFile = null) => {
     try {
       setLoading(true);
       setError(null);
-      const response = await usersAPI.update(id, userData);
+      const response = await usersAPI.update(id, userData, logoFile);
       
       // Handle different response formats
       let updated;

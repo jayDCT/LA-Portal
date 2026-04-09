@@ -4,6 +4,7 @@ const Theme = require("../models/Theme");
 const { ObjectId } = require('mongoose').Types;
 const { sendUserCredentials } = require("../utils/mail");
 const { generateTempPassword } = require("../utils/password");
+const { uploadFileToS3 } = require("../config/s3");
 
 // Helper function to extract domain from email
 const getEmailDomain = (email) => {
@@ -42,6 +43,29 @@ exports.createUser = async (req, res) => {
       status,
       created_by
     } = req.body;
+
+    // Handle logo image upload
+    let logoImgUrl = "";
+    if (req.file) {
+      // Validate file type
+      const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+      if (!allowedTypes.includes(req.file.mimetype)) {
+        return res.status(400).json({
+          message: "Logo image must be in JPEG, JPG, or PNG format"
+        });
+      }
+
+      try {
+        // Upload to S3 with admin-specific folder
+        const folder = company ? `admin-logos/${company.toLowerCase().replace(/\s+/g, '-')}` : 'admin-logos';
+        logoImgUrl = await uploadFileToS3(req.file, folder);
+      } catch (uploadError) {
+        console.error('Logo upload error:', uploadError);
+        return res.status(500).json({
+          message: "Failed to upload logo image"
+        });
+      }
+    }
 
     // Basic validation
     if (!name || !email || !role) {
@@ -129,6 +153,7 @@ exports.createUser = async (req, res) => {
       phone_number,
       location,
       company: upperCaseCompany,
+      logoImg: logoImgUrl,
       status: status || "active",
       created_by
     });
@@ -152,6 +177,7 @@ exports.createUser = async (req, res) => {
         phone_number: user.phone_number,
         location: user.location,
         company: user.company,
+        logoImg: user.logoImg,
         status: user.status,
         theme: {
           theme: themeRecord.theme,
@@ -171,6 +197,29 @@ exports.updateUser = async (req, res) => {
   try {
     const { user_id } = req.params;
     const { name, phone_number, location, status, company, theme, email } = req.body;
+
+    // Handle logo image upload
+    let logoImgUrl = null;
+    if (req.file) {
+      // Validate file type
+      const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+      if (!allowedTypes.includes(req.file.mimetype)) {
+        return res.status(400).json({
+          message: "Logo image must be in JPEG, JPG, or PNG format"
+        });
+      }
+
+      try {
+        // Upload to S3 with admin-specific folder
+        const folder = company ? `admin-logos/${company.toLowerCase().replace(/\s+/g, '-')}` : 'admin-logos';
+        logoImgUrl = await uploadFileToS3(req.file, folder);
+      } catch (uploadError) {
+        console.error('Logo upload error:', uploadError);
+        return res.status(500).json({
+          message: "Failed to upload logo image"
+        });
+      }
+    }
 
     // logged-in user (from JWT middleware)
     const updatedBy = req.user._id;
@@ -238,6 +287,7 @@ exports.updateUser = async (req, res) => {
     if (location !== undefined) user.location = location;
     if (company !== undefined) user.company = company;
     if (status !== undefined) user.status = status;
+    if (logoImgUrl !== null) user.logoImg = logoImgUrl;
 
     // 3️⃣ Update audit fields
     user.updated_by = updatedBy;
@@ -274,6 +324,7 @@ exports.updateUser = async (req, res) => {
         phone_number: user.phone_number,
         location: user.location,
         company: user.company,
+        logoImg: user.logoImg,
         status: user.status,
         updated_by: user.updated_by,
         updated_at: user.updated_at,
@@ -329,6 +380,7 @@ exports.getAllUsers = async (req, res) => {
           phone_number: user.phone_number,
           location: user.location,
           company: user.company,
+          logoImg: user.logoImg,
           status: user.status,
           created_by: user.created_by,
           created_at: user.created_at,
@@ -413,6 +465,7 @@ exports.getUserById = async (req, res) => {
         phone_number: user.phone_number,
         location: user.location,
         company: user.company,
+        logoImg: user.logoImg,
         status: user.status,
         created_at: user.created_at,
         updated_at: user.updated_at,

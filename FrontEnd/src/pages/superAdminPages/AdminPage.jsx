@@ -47,7 +47,8 @@ function AdminPage() {
     // location: "",
     company: "",
     theme: "",
-    status: "active"
+    status: "active",
+    logoImg: ""
   });
 
   // Form validation state
@@ -55,6 +56,8 @@ function AdminPage() {
   const [isFormValid, setIsFormValid] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [updatingStatus, setUpdatingStatus] = useState(new Set());
+  const [logoFile, setLogoFile] = useState(null);
+  const [logoPreview, setLogoPreview] = useState("");
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
@@ -135,8 +138,6 @@ function AdminPage() {
       errors.phone_number = '';
     }
     
-  
-    
     // company is optional; theme always has a value so no validation needed
     
     setFormErrors(errors);
@@ -163,6 +164,42 @@ function AdminPage() {
     if (formErrors[field]) {
       setFormErrors(prev => ({ ...prev, [field]: '' }));
     }
+  };
+
+  // Handle logo file selection
+  const handleLogoChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      // Validate file type
+      const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+      if (!allowedTypes.includes(file.type)) {
+        setFormErrors(prev => ({ ...prev, logoImg: 'Logo must be in JPEG, JPG, or PNG format' }));
+        return;
+      }
+
+      // Validate file size (2MB)
+      if (file.size > 2 * 1024 * 1024) {
+        setFormErrors(prev => ({ ...prev, logoImg: 'Logo size must be less than 2MB' }));
+        return;
+      }
+
+      setLogoFile(file);
+      setFormErrors(prev => ({ ...prev, logoImg: '' }));
+      
+      // Create preview
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setLogoPreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  // Clear logo
+  const clearLogo = () => {
+    setLogoFile(null);
+    setLogoPreview("");
+    setFormData(prev => ({ ...prev, logoImg: "" }));
   };
 
   const filterUsers = () => {
@@ -234,7 +271,7 @@ function AdminPage() {
 
     setIsSubmitting(true);
     try {
-      await createUser(formData);
+      await createUser(formData, logoFile);
       toast.success('Admin added successfully');
       await fetchUsers(); // Refresh list to show new user at top
       setMode("list");
@@ -243,11 +280,12 @@ function AdminPage() {
         email: "",
         role: "admin",
         phone_number: "",
-        location: "",
-        company: "",
-        theme: "#000000",
+        // location: "",
         status: "active",
+        logoImg: ""
       });
+      setLogoFile(null);
+      setLogoPreview("");
       setFormErrors({});
     } catch (err) {
       // Show error message from backend if available
@@ -270,7 +308,7 @@ function AdminPage() {
 
     setIsSubmitting(true);
     try {
-      await updateUser(selectedUser.user_id, formData);
+      await updateUser(selectedUser.user_id, formData, logoFile);
       toast.success('Admin updated successfully');
       await fetchUsers(); // Refresh list to maintain sorting
       setMode("list");
@@ -280,11 +318,12 @@ function AdminPage() {
         email: "",
         role: "admin",
         phone_number: "",
-        location: "",
-        company: "",
-        theme: "#000000",
+        // location: "",
         status: "active",
+        logoImg: ""
       });
+      setLogoFile(null);
+      setLogoPreview("");
       setFormErrors({});
     } catch (err) {
       console.error(err);
@@ -319,7 +358,10 @@ function AdminPage() {
       company: user.company || "",
       theme: (user.theme && user.theme.theme) || "#000000",
       status: user.status,
+      logoImg: user.logoImg || ""
     });
+    setLogoPreview(user.logoImg || "");
+    setLogoFile(null);
     setMode("edit");
   };
 
@@ -453,7 +495,10 @@ function AdminPage() {
                           phone_number: "",
                           // location: "",
                           status: "active",
+                          logoImg: ""
                         });
+                        setLogoFile(null);
+                        setLogoPreview("");
                         setMode("add");
                       }}
                     >
@@ -983,18 +1028,41 @@ function AdminPage() {
                     onChange={(e) => handleInputChange('theme', e.target.value)}
                   />
                 </div>
-                {/* <div className="space-y-2">
-                  <Label className="text-gray-700 font-medium">Role</Label>
-                  <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                    <span
-                      className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${getCategoryColor(
-                        formData.role
-                      )} capitalize`}
-                    >
-                      {formData.role}
-                    </span>
+                <div className="space-y-2">
+                  <Label className="text-gray-700 font-medium">Logo Image</Label>
+                  <div className="flex items-center gap-4">
+                    <div className="flex-1">
+                      <Input
+                        type="file"
+                        accept="image/jpeg,image/jpg,image/png"
+                        onChange={handleLogoChange}
+                        className="bg-gray-50/50"
+                      />
+                      {formErrors.logoImg && (
+                        <p className="text-sm text-red-600 mt-1">{formErrors.logoImg}</p>
+                      )}
+                    </div>
+                    {(logoPreview || formData.logoImg) && (
+                      <div className="relative">
+                        <img
+                          src={logoPreview || formData.logoImg}
+                          alt="Logo preview"
+                          className="w-16 h-16 object-cover rounded border border-gray-300"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={clearLogo}
+                          className="absolute -top-2 -right-2 h-6 w-6 p-0 bg-red-500 text-white rounded-full hover:bg-red-600"
+                        >
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    )}
                   </div>
-                </div> */}
+                  <p className="text-xs text-gray-500">Accepted formats: JPEG, JPG, PNG (Max size: 2MB) - Optional</p>
+                </div>
               </CardContent>
               <div className="border-t px-6 py-4 bg-gray-50/50 flex justify-end gap-3">
                 <Tooltip>
@@ -1151,6 +1219,41 @@ function AdminPage() {
                   />
                 </div>
                 <div className="space-y-2">
+                  <Label className="text-gray-700 font-medium">Logo Image</Label>
+                  <div className="flex items-center gap-4">
+                    <div className="flex-1">
+                      <Input
+                        type="file"
+                        accept="image/jpeg,image/jpg,image/png"
+                        onChange={handleLogoChange}
+                        className="bg-gray-50/50"
+                      />
+                      {formErrors.logoImg && (
+                        <p className="text-sm text-red-600 mt-1">{formErrors.logoImg}</p>
+                      )}
+                    </div>
+                    {(logoPreview || formData.logoImg) && (
+                      <div className="relative">
+                        <img
+                          src={logoPreview || formData.logoImg}
+                          alt="Logo preview"
+                          className="w-16 h-16 object-cover rounded border border-gray-300"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={clearLogo}
+                          className="absolute -top-2 -right-2 h-6 w-6 p-0 bg-red-500 text-white rounded-full hover:bg-red-600"
+                        >
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                  <p className="text-xs text-gray-500">Accepted formats: JPEG, JPG, PNG (Max size: 2MB) - Optional</p>
+                </div>
+                <div className="space-y-2">
                   <Label className="text-gray-700 font-medium">Role</Label>
                   <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                     <span
@@ -1204,7 +1307,6 @@ function AdminPage() {
           </div>
         </div>
       )}
-
       {mode === "view" && selectedUser && (
         <div className="min-h-screen bg-slate-50/50 p-4 md:p-8">
           <div className="max-w-7xl mx-auto space-y-6">
@@ -1273,6 +1375,21 @@ function AdminPage() {
                       className="inline-block h-5 w-5 rounded"
                       style={{ backgroundColor: (selectedUser.theme && selectedUser.theme.theme) || '#000' }}
                     />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-gray-700 font-medium">Logo</Label>
+                  <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                    {selectedUser.logoImg ? (
+                      <img
+                        src={selectedUser.logoImg}
+                        alt="Company Logo"
+                        className="h-8 w-8 object-cover rounded border border-gray-300"
+                      />
+                    ) : (
+                      "-"
+                    )}
                   </div>
                 </div>
 
