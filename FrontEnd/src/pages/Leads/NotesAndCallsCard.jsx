@@ -5,6 +5,9 @@ import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { useState, useEffect, useMemo } from "react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Button } from "@/components/ui/button"
+import { Plus } from "lucide-react"
+import { leadsAPI } from "../../services/api.js"
 
 // Helper to check if a date is today
 const isToday = (dateString) => {
@@ -45,11 +48,50 @@ export function NotesAndCallsCard({
   errors,
   calls,
   handleChange,
-  handleCallChange
+  handleCallChange,
+  leadId,
+  onNoteInsert
 }) {
   // State to track current time for validation
   const [currentTime, setCurrentTime] = useState(getCurrentTimeValues());
   const [timeError, setTimeError] = useState("");
+  const [isInsertingNote, setIsInsertingNote] = useState(false);
+
+  // Function to handle individual note insertion
+  const handleInsertIndividualNote = async () => {
+    if (!formData.callNotes?.trim()) {
+      alert("Please enter a note before inserting");
+      return;
+    }
+
+    setIsInsertingNote(true);
+    try {
+      const result = await leadsAPI.insertIndividualNote({
+        leadId: leadId,
+        note: formData.callNotes,
+        callDate: formData.callDate || new Date().toISOString().split('T')[0],
+        callTime: formData.callTime || '',
+        leadCategory: formData.leadCategory || 'Call Notes'
+      });
+      
+      if (result.success) {
+        // Clear the notes input after successful insertion
+        handleCallChange("note", "");
+        // Notify parent component to refresh calls
+        if (onNoteInsert) {
+          onNoteInsert(result.data);
+        }
+        alert("Note inserted successfully!");
+      } else {
+        alert(result.message || "Failed to insert note");
+      }
+    } catch (error) {
+      console.error('Error inserting individual note:', error);
+      alert("Error inserting note. Please try again.");
+    } finally {
+      setIsInsertingNote(false);
+    }
+  };
   
   // Parse formData.callTime into components
   const parseTime = (timeString) => {
@@ -103,10 +145,23 @@ export function NotesAndCallsCard({
       <CardHeader>
         <CardTitle className="text-xl text-gray-800">Notes & Calls</CardTitle>
         <CardDescription>Additional notes and call history</CardDescription>
+         <div className="space-y-4 flex justify-end">
+            {!viewMode && leadId && (
+                <Button
+                  onClick={handleInsertIndividualNote}
+                  disabled={isInsertingNote || !formData.callNotes?.trim()}
+                  size="sm"
+                  className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 h-8"
+                >
+                  <Plus className="w-4 h-4 mr-1" />
+                  {isInsertingNote ? "Inserting..." : "Insert Note"}
+                </Button>
+              )}
+            </div>
       </CardHeader>
       <CardContent className="space-y-6">
         {/* Calls Section */}
-        <div className="space-y-4">
+       
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-2">
               <Label className="text-gray-600">Call Date</Label>
@@ -289,7 +344,9 @@ export function NotesAndCallsCard({
           </div>
      
           <div className="space-y-2 mt-4">
-            <Label className="text-gray-600">Call Notes</Label>
+            <div className="flex justify-between items-center">
+              <Label className="text-gray-600">Call Notes</Label>
+            
             {viewMode ? (
               <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                 {calls?.length > 0 ? (calls[0].note || "-") : (formData.callNotes || "-")}

@@ -19,7 +19,7 @@ import { CallHistoryCard } from "./CallHistoryCard"
 import { useLeadForm } from "./useLeadForm"
 import { useLeadRoles } from "./useLeadRoles"
 import { getTheme } from "@/utils/authStorage";
-export default function Leads({ data = null, onSubmit, onClose, viewMode = false, currentStep, onStepChange, editableFields = null, stepperOnly = false, hideStepper = false, calls = [] }) {
+export default function Leads({ data = null, onSubmit, onClose, viewMode = false, currentStep, onStepChange, editableFields = null, stepperOnly = false, hideStepper = false, calls = [], refreshCalls }) {
   const { mediators, loading: mediatorsLoading, fetched: mediatorsFetched, fetchMediators, getMediatorByPhone } = useMediators()
   const [mediatorFetchLoading, setMediatorFetchLoading] = useState(false)
   const { users, loading: usersLoading, fetchUsers } = useUsers()
@@ -606,6 +606,14 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                 calls={calls}
                 handleChange={handleChange}
                 handleCallChange={handleCallChange}
+                leadId={data?._id}
+                onNoteInsert={(newNote) => {
+                  // Refresh calls when note is inserted
+                  if (refreshCalls) {
+                    refreshCalls();
+                  }
+                  console.log('New note inserted:', newNote);
+                }}
               />
             )}
           </div>

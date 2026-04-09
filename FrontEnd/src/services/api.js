@@ -437,6 +437,15 @@ export const leadsAPI = {
     });
     return response;
   },
+
+  // Insert individual note for a lead
+  insertIndividualNote: async (noteData) => {
+    const response = await apiRequest('/leads/calls/insert-note', {
+      method: 'POST',
+      body: JSON.stringify(noteData),
+    });
+    return response;
+  },
 };
 
 // Users API

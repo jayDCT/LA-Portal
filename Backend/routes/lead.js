@@ -25,6 +25,7 @@ router.get("/:leadId", verifyToken, leadController.getLeadById);
  
 // Get all calls (optionally filtered by leadId)
 router.get("/calls/all", verifyToken, leadController.getAllCalls);
+router.post("/calls/insert-note", verifyToken, leadController.insertIndividualNote);
 router.put("/updateSetOfLeads", verifyToken, leadController.updateSetOfLeads);
  
 module.exports = router;

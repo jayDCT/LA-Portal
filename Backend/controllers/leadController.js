@@ -3,6 +3,7 @@ const { ObjectId } = mongoose.Types;
 const Lead = require("../models/Lead").default;
 const LeadHistory = require("../models/LeadHistory");
 const Call = require("../models/Call");
+const User = require("../models/User");
 const { calculateLeadYield } = require("../utils/leadYieldCalculator");
 const { calculateFinalReport } = require("../utils/finalReportCalculator");
 const { uploadFileToS3, deleteFileFromS3, getAdminFolderPath } = require("../config/s3");
@@ -1754,6 +1755,83 @@ exports.getAllCalls = async (req, res) => {
 
   }
 
+};
+
+// Insert individual note for a lead
+exports.insertIndividualNote = async (req, res) => {
+  try {
+    const { leadId, note, callDate, callTime, leadCategory } = req.body;
+
+    // Validate required fields
+    if (!leadId || !note) {
+      return res.status(400).json({
+        success: false,
+        message: 'Lead ID and note are required'
+      });
+    }
+
+    // Validate lead ID
+    if (!mongoose.Types.ObjectId.isValid(leadId)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid lead ID'
+      });
+    }
+
+    // Check if lead exists
+    const lead = await Lead.findById(leadId);
+    if (!lead) {
+      return res.status(404).json({
+        success: false,
+        message: 'Lead not found'
+      });
+    }
+
+    // Get user info from token
+    const userId = req.user.user_id;
+    const userRole = req.user.role || 'user';
+    
+    // Get admin_id for the call
+    let adminId = userId;
+    try {
+      const creator = await User.findById(userId);
+      if (creator && creator.created_by) {
+        adminId = creator.created_by;
+      }
+    } catch (e) {
+      console.error('Could not lookup creator for call admin_id:', e);
+    }
+
+    // Create individual call note record
+    const callNote = await Call.create({
+      leadId: leadId,
+      userId: lead.name || 'Unknown',
+      name: lead.name || 'Unknown',
+      role: userRole,
+      note: note,
+      location: lead.location || '',
+      created_by: userId,
+      admin_id: adminId,
+      callDate: callDate || new Date(),
+      callTime: callTime || '',
+      leadCategory: leadCategory || 'Call Notes'
+    });
+
+    // Return success response
+    return res.status(201).json({
+      success: true,
+      message: 'Individual note inserted successfully',
+      data: callNote
+    });
+
+  } catch (error) {
+    console.error('Error inserting individual note:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Could not insert individual note. Please try again.',
+      error: error.message
+    });
+  }
 };
 
 // Bulk update leads - update currentRole and assignedTo for multiple leads and create history records

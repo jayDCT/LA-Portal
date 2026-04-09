@@ -223,7 +223,43 @@ export default function LeadsPage() {
     setCalls([]); // Clear call history for new lead
     setOpen(true);
   };
- 
+
+  // Function to refresh calls for the current lead
+  const refreshCalls = async () => {
+    if (!selectedLead && !viewLead) return;
+    
+    const lead = open ? selectedLead : viewLead;
+    if (!lead) return;
+
+    try {
+      const userRole = getUserRole();
+      const userData = sessionStorage.getItem('userData');
+      let adminId = null;
+      
+      // Check if user is admin and set adminId
+      if (userRole === 'admin' || userRole === 'super_admin') {
+        if (userData) {
+          try {
+            const parsed = JSON.parse(userData);
+            adminId = parsed._id || parsed.id || parsed.user_id;
+          } catch (e) {
+            console.error('Error parsing user data for adminId:', e);
+          }
+        }
+      }
+      
+      const allCalls = await callsAPI.getAll(userRole, adminId);
+      const filteredCalls = allCalls.filter(c => {
+        if (!c.leadId) return false;
+        if (typeof c.leadId === 'object') return c.leadId._id === (lead._id || lead.id);
+        return c.leadId === (lead._id || lead.id);
+      });
+      setCalls(filteredCalls);
+    } catch (error) {
+      console.error('Failed to refresh calls:', error);
+    }
+  };
+
   const handleEdit = async (lead) => {
     setIsFetchingLead(true);
     try {
@@ -881,6 +917,7 @@ export default function LeadsPage() {
               onStepChange={setCurrentStep}
               hideStepper={true}
               calls={calls}
+              refreshCalls={refreshCalls}
             />
           </div>
         </div>
