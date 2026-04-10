@@ -14,7 +14,7 @@
 const axios = require('axios');
 
 // Configuration
-const BASE_URL = 'http://13.201.132.94:5000/api/leads';
+const BASE_URL = 'http://13.234.248.54:5000/api/leads';
 const AUTH_TOKEN = 'YOUR_JWT_TOKEN_HERE'; // Replace with actual token
 
 // Test data
