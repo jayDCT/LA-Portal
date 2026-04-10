@@ -36,7 +36,8 @@ import {
   AlertCircle,
   AlertTriangle,
   Download,
-  Loader2
+  Loader2,
+  Filter
 } from "lucide-react";
 // import LeadStepper from "@/components/ui/LeadStepper"
 import Leads from "./Leads/index"
@@ -70,7 +71,8 @@ export default function LeadsPage() {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [selectedLocation, setSelectedLocation] = useState("all");
-  // const [selectedLeadStage, setSelectedLeadStage] = useState("all");
+  const [selectedLeadStatus, setSelectedLeadStatus] = useState("all");
+  const [selectedLeadStage, setSelectedLeadStage] = useState("all");
   const [selectedAssignedTo, setSelectedAssignedTo] = useState("all");
   const [locations, setLocations] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
@@ -807,6 +809,13 @@ export default function LeadsPage() {
       .filter(lead_stage => lead_stage && lead_stage.trim() !== "")
   )].sort();
 
+  // Get unique lead statuses from leads data
+  const uniqueLeadStatuses = [...new Set(
+    normalizedLeads
+      .map(lead => lead.lead_status)
+      .filter(lead_status => lead_status && lead_status.trim() !== "")
+  )].sort();
+
   // Get unique assignedTo roles from leads data
   const uniqueAssignedToRoles = [...new Set(
     normalizedLeads
@@ -833,6 +842,12 @@ export default function LeadsPage() {
 
     // Location filtering
     const matchesLocation = selectedLocation === "all" || lead.location === selectedLocation;
+    
+    // Lead Status filtering
+    const matchesLeadStatus = selectedLeadStatus === "all" || lead.lead_status === selectedLeadStatus;
+    
+    // Lead Stage filtering
+    const matchesLeadStage = selectedLeadStage === "all" || lead.lead_stage === selectedLeadStage;
     
     // Stage filtering from URL parameter
     const matchesStage = !stageFilter || lead.lead_stage === stageFilter;
@@ -884,7 +899,7 @@ export default function LeadsPage() {
       }
     }
 
-    return matchesSearch && matchesLocation && matchesStage && matchesAssignedTo && matchesDateFrom && matchesDateTo;
+    return matchesSearch && matchesLocation && matchesLeadStatus && matchesLeadStage && matchesStage && matchesAssignedTo && matchesDateFrom && matchesDateTo;
   });
  
   const totalPages = Math.ceil(filteredLeads.length / itemsPerPage);
@@ -966,16 +981,11 @@ export default function LeadsPage() {
                     } catch (err) {
                       const errorMessage = err.response?.data?.message || 'Could not refresh leads. Please try again.';
                      
-                      // toast.error(errorMessage, {
-                      //   id: loadingToast,
-                      //   icon: <AlertCircle className="w-5 h-5 text-red-500" />,
-                      //   duration: 5000
-                      // });
+          
                     }
                   }}
                   disabled={loading}
                 >
-                  {/* <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} /> */}
                   Refresh
                 </Button>
                 {canCreateLead && (
@@ -1014,7 +1024,7 @@ export default function LeadsPage() {
                       setCurrentPage(1); // Reset to first page when filter changes
                     }}
                   >
-                    <SelectTrigger className="w-full sm:w-[150px] border-gray-300 text-sm sm:text-base">
+                    <SelectTrigger className="w-full sm:w-[100px] border-gray-300 text-sm sm:text-base">
                       <SelectValue placeholder="Select location" />
                     </SelectTrigger>
                     <SelectContent className="bg-white border border-gray-200 shadow-lg">
@@ -1061,11 +1071,11 @@ export default function LeadsPage() {
                       setCurrentPage(1); // Reset to first page when filter changes
                     }}
                   >
-                    <SelectTrigger className="w-full sm:w-[150px] border-gray-300 text-sm sm:text-base">
+                    <SelectTrigger className="w-full sm:w-[100px] border-gray-300 text-sm sm:text-base">
                       <SelectValue placeholder="Assigned To" />
                     </SelectTrigger>
                     <SelectContent className="bg-white border border-gray-200 shadow-lg">
-                      <SelectItem value="all">All Role</SelectItem>
+                      <SelectItem value="all">AllRole</SelectItem>
                       {uniqueAssignedToRoles.map((role, index) => (
                         <SelectItem key={index} value={role}>
                           {role.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
@@ -1161,10 +1171,55 @@ export default function LeadsPage() {
         <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Lead Id</TableHead>
         <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</TableHead>
         <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Phone</TableHead>
+        
+        <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+          <div className="flex items-center gap-1">
+            Lead Status
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="sm" className="h-5 w-5 p-0 hover:bg-gray-100">
+                  <Filter className="h-3 w-3 text-gray-500" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="bg-white border shadow-lg w-40">
+                <DropdownMenuItem onClick={() => setSelectedLeadStatus("all")}>
+                  All Status
+                </DropdownMenuItem>
+                {uniqueLeadStatuses.map((status, index) => (
+                  <DropdownMenuItem key={index} onClick={() => setSelectedLeadStatus(status)}>
+                    {status}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </TableHead>
+
         <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Location</TableHead>
-        <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Zone</TableHead>
-        <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</TableHead>
-        <TableHead className="px-3 sm:px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Lead Stage</TableHead>
+                <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</TableHead>
+
+        <TableHead className="px-3 sm:px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">
+          <div className="flex items-center justify-center gap-1">
+            Lead Stage
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="sm" className="h-5 w-5 p-0 hover:bg-gray-100">
+                  <Filter className="h-3 w-3 text-gray-500" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="bg-white border shadow-lg w-40">
+                <DropdownMenuItem onClick={() => setSelectedLeadStage("all")}>
+                  All Stages
+                </DropdownMenuItem>
+                {uniqueLeadStages.map((stage, index) => (
+                  <DropdownMenuItem key={index} onClick={() => setSelectedLeadStage(stage)}>
+                    {stage}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </TableHead>
         <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Action</TableHead>
 
       </TableRow>
@@ -1202,22 +1257,28 @@ export default function LeadsPage() {
             <TableCell className="px-3 sm:px-6 py-4 text-sm text-gray-600">
               {lead.phone}
             </TableCell>
+             <TableCell className="px-3 xs:px-6 py-4 text-center text-sm text-gray-600">
+              <span
+                className={`inline-flex px-2 sm:px-3 py-1 rounded-full text-xs font-medium ${getLeadStageBadge(lead.lead_status)}`}
+              >
+              {lead.lead_status || "—"}
+              </span>
+            </TableCell>
 
             <TableCell className="px-3 sm:px-6 py-4 text-sm text-gray-600">
               {lead.location || "—"}
             </TableCell>
 
-            <TableCell className="px-3 sm:px-6 py-4 text-sm text-gray-600">
-              {lead.zone || "—"}
-            </TableCell>
+           
 
             <TableCell className="px-3 sm:px-6 py-4 text-sm text-gray-600">
               {lead.date
                 ? format(new Date(lead.date), "MMM dd, yyyy")
                 : "—"}
             </TableCell>
+            
 
-            <TableCell className="px-3 sm:px-6 py-4 text-center text-sm">
+            <TableCell className="px-3 sm:px-6 py-4 text-center text-sm ">
               <span
                 className={`inline-flex px-2 sm:px-3 py-1 rounded-full text-xs font-medium ${getLeadStageBadge(lead.lead_stage)}`}
               >

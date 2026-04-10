@@ -128,7 +128,6 @@ const getUserAccess = () => {
     try {
       return JSON.parse(persistentAccess);
     } catch (error) {
-      console.error('Failed to parse user access from localStorage:', error);
       return null;
     }
   }
@@ -138,7 +137,6 @@ const getUserAccess = () => {
     try {
       return JSON.parse(sessionAccess);
     } catch (error) {
-      console.error('Failed to parse user access from sessionStorage:', error);
       return null;
     }
   }

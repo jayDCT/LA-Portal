@@ -49,7 +49,6 @@ const isTokenExpired = (token) => {
     // Add 30 second buffer to handle clock skew and timing issues
     return payload.exp < (currentTime + 30);
   } catch (error) {
-    console.error('Invalid token format:', error);
     return true;
   }
 };
