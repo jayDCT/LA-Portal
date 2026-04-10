@@ -66,12 +66,32 @@ export function NotesAndCallsCard({
 
     setIsInsertingNote(true);
     try {
+      // Get current user information
+      const userData = localStorage.getItem('user') || sessionStorage.getItem('user');
+      let currentUser = { user_id: '', name: '', role: '' };
+      
+      if (userData) {
+        try {
+          const parsed = JSON.parse(userData);
+          currentUser = {
+            user_id: parsed._id || parsed.user_id || parsed.id,
+            name: parsed.name || 'Unknown User',
+            role: parsed.role || ''
+          };
+        } catch (e) {
+          console.error('Error parsing user data:', e);
+        }
+      }
+
       const result = await leadsAPI.insertIndividualNote({
         leadId: leadId,
         note: formData.callNotes,
         callDate: formData.callDate || new Date().toISOString().split('T')[0],
         callTime: formData.callTime || '',
-        leadCategory: formData.leadCategory || 'Call Notes'
+        leadCategory: formData.leadCategory || 'Call Notes',
+        name: currentUser.name,
+        userId: currentUser.user_id,
+        userRole: currentUser.role
       });
       
       if (result.success) {

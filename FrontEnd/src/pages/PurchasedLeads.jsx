@@ -14,7 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { format } from "date-fns";
-import { Search, MoreVertical, RefreshCw, Eye, ChevronDown, AlertCircle, X } from "lucide-react";
+import { Search, MoreVertical, RefreshCw, Eye, ChevronDown, AlertCircle, X, Filter } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { formatCallDate } from "@/utils/dateUtils";
 import { useLeads } from "../context/LeadsContext";
@@ -38,6 +38,7 @@ const PurchasedLeads = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [locationFilter, setLocationFilter] = useState("all");
+  const [selectedLeadStage, setSelectedLeadStage] = useState("all");
   const [selectedLead, setSelectedLead] = useState(null);
   const [open, setOpen] = useState(false);
   const [viewLead, setViewLead] = useState(null);
@@ -62,12 +63,18 @@ const PurchasedLeads = () => {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm, dateFrom, dateTo, statusFilter, locationFilter]);
+  }, [searchTerm, dateFrom, dateTo, statusFilter, locationFilter, selectedLeadStage]);
 
   // Extract unique locations from purchased leads for dropdown
   const uniqueLocations = [...new Set(purchasedLeads
     .filter(lead => lead.location && lead.location.trim() !== '')
     .map(lead => lead.location.trim())
+  )].sort();
+
+  // Extract unique lead stages from purchased leads for dropdown
+  const uniqueLeadStages = [...new Set(purchasedLeads
+    .filter(lead => lead.lead_stage && lead.lead_stage.trim() !== '')
+    .map(lead => lead.lead_stage.trim())
   )].sort();
 
   const handleView = (lead) => {
@@ -177,8 +184,11 @@ const PurchasedLeads = () => {
 
     const matchesLocation = locationFilter === "all" ||
       (lead.location && lead.location.toLowerCase() === locationFilter.toLowerCase());
- 
-    return matchesSearch && matchesDateFrom && matchesDateTo && matchesStatus && matchesLocation;
+
+    const matchesStage = selectedLeadStage === "all" ||
+      (lead.lead_stage && lead.lead_stage.toLowerCase() === selectedLeadStage.toLowerCase());
+
+    return matchesSearch && matchesDateFrom && matchesDateTo && matchesStatus && matchesLocation && matchesStage;
   });
 
   // Calculate pagination
@@ -266,6 +276,21 @@ const PurchasedLeads = () => {
                     {uniqueLocations.map((location) => (
                       <option key={location} value={location}>
                         {location}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap">Stage:</Label>
+                  <select
+                    value={selectedLeadStage}
+                    onChange={(e) => setSelectedLeadStage(e.target.value)}
+                    className="w-full sm:w-auto px-3 py-2 border border-gray-300 rounded-md text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                  >
+                    <option value="all">All Stages</option>
+                    {uniqueLeadStages.map((stage) => (
+                      <option key={stage} value={stage}>
+                        {stage}
                       </option>
                     ))}
                   </select>

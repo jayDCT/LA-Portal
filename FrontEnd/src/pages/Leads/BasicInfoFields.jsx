@@ -136,9 +136,8 @@ export function BasicInfoFields({
 
       {canViewField("contactNumber") && (
   <div className="space-y-2">
-    <Label>
-      Contact Number <span className="text-red-500">*</span>
-    </Label>
+   
+    <Label>{formData.leadType === "owner" ? "Owner Contact Number" : "Mediator Contact Number"}<span className="text-red-500">*</span></Label>
 
     {/* VIEW MODE */}
     {viewMode || !canEditBasicInfo ? (
@@ -213,8 +212,8 @@ export function BasicInfoFields({
             </div>
           ) : formData.leadType === "owner" ? (
             <Input
-             disabled= {true}
-              value={formData.mediatorName}
+              disabled={false}
+              value={formData.mediatorName || ""}
               onChange={(e) => handleChange("mediatorName", e.target.value)}
               className={errors.mediatorName ? "border-red-500 focus:border-red-500" : ""}
               placeholder="Enter owner name"
@@ -228,13 +227,13 @@ export function BasicInfoFields({
               placeholder="Mediator name will appear here"
             />
           ) : (
-            // Show readonly disabled input instead of dropdown
+            // Show enabled input for manual mediator entry
             <Input
-              disabled={true}
+              disabled={false}
               value={formData.mediatorName || ""}
               onChange={(e) => handleChange("mediatorName", e.target.value)}
               className={errors.mediatorName ? "border-red-500 focus:border-red-500" : ""}
-              placeholder="Mediator name "
+              placeholder="Enter mediator name"
             />
 
             //  <Select value={formData.mediatorName || ""} onValueChange={(v) => handleChange("mediatorName", v)} disabled={!canEditBasicInfo}>

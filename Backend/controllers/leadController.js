@@ -1760,7 +1760,7 @@ exports.getAllCalls = async (req, res) => {
 // Insert individual note for a lead
 exports.insertIndividualNote = async (req, res) => {
   try {
-    const { leadId, note, callDate, callTime, leadCategory } = req.body;
+    const { leadId, note, callDate, callTime, leadCategory, name } = req.body;
 
     // Validate required fields
     if (!leadId || !note) {
@@ -1792,26 +1792,26 @@ exports.insertIndividualNote = async (req, res) => {
     const userRole = req.user.role || 'user';
     
     // Get admin_id for the call
-    let adminId = userId;
-    try {
-      const creator = await User.findById(userId);
-      if (creator && creator.created_by) {
-        adminId = creator.created_by;
-      }
-    } catch (e) {
-      console.error('Could not lookup creator for call admin_id:', e);
-    }
+    // let adminId = userId;
+    // try {
+    //   const creator = await User.findById(userId);
+    //   if (creator && creator.created_by) {
+    //     adminId = creator.created_by;
+    //   }
+    // } catch (e) {
+    //   console.error('Could not lookup creator for call admin_id:', e);
+    // }
 
     // Create individual call note record
     const callNote = await Call.create({
       leadId: leadId,
-      userId: lead.name || 'Unknown',
-      name: lead.name || 'Unknown',
+      userId: userId,
+      name: name || 'Unknown',
       role: userRole,
       note: note,
       location: lead.location || '',
       created_by: userId,
-      admin_id: adminId,
+      admin_id: userId,
       callDate: callDate || new Date(),
       callTime: callTime || '',
       leadCategory: leadCategory || 'Call Notes'
