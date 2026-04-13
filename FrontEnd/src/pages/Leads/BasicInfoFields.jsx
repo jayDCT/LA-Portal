@@ -758,7 +758,7 @@ export function BasicInfoFields({
       {/* Inquired By - only show when Lead Stage is "Enquired" */}
       {formData.lead_stage === "Enquired" && (
         <div className="space-y-4">
-          <Label className="text-gray-700 font-medium">sub Stage </Label>
+          <Label className="text-gray-700 font-medium">Sub Stage </Label>
           {!isFieldEditable('inquiredBy') ? (
             <div className="p-2 bg-white border border-gray-300 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
               {formData.inquiredBy || "-"}

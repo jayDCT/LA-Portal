@@ -166,17 +166,17 @@ exports.createLead = async (req, res) => {
 
 
 
-    if (existingLead) {
+    // if (existingLead) {
 
-      return res.status(400).json({
+    //   return res.status(400).json({
 
-        message: "A lead with this contact number already exists",
+    //     message: "A lead with this contact number already exists",
 
-        existingLeadId: existingLead._id
+    //     existingLeadId: existingLead._id
 
-      });
+    //   });
 
-    }
+    // }
 
 
 

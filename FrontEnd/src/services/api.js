@@ -984,6 +984,72 @@ export const dashboardAPI = {
     const queryString = params.toString() ? `?${params}` : '';
     const response = await apiRequest(`/dashboard${queryString}`);
 
+    console.log("Dashboard API Response:", response);
+    return response.data || response;
+  },
+
+  // Get lead source distribution for pie chart
+  getLeadSourceDistribution: async (filters = {}) => {
+    const params = new URLSearchParams();
+    
+    // Add query parameters if provided
+    if (filters.fromDate) params.append('fromDate', filters.fromDate);
+    if (filters.toDate) params.append('toDate', filters.toDate);
+    if (filters.userId) params.append('userId', filters.userId);
+    if (filters.role) params.append('role', filters.role);
+    if (filters.admin_id) params.append('admin_id', filters.admin_id);
+    if (filters.adminId) params.append('adminId', filters.adminId);
+    if (filters.location && filters.location !== 'all' && filters.location.trim() !== '') {
+      params.append('location', filters.location);
+    }
+    
+    const queryString = params.toString() ? `?${params}` : '';
+    const response = await apiRequest(`/dashboard/lead-sources${queryString}`);
+
+    console.log("Lead Source API Response:", response);
+    return response.data || response;
+  },
+
+  // Get touch/untouch/new leads distribution for pie chart
+  getTouchStatusDistribution: async (filters = {}) => {
+    const params = new URLSearchParams();
+    
+    // Add query parameters if provided
+    if (filters.fromDate) params.append('fromDate', filters.fromDate);
+    if (filters.toDate) params.append('toDate', filters.toDate);
+    if (filters.userId) params.append('userId', filters.userId);
+    if (filters.role) params.append('role', filters.role);
+    if (filters.admin_id) params.append('admin_id', filters.admin_id);
+    if (filters.adminId) params.append('adminId', filters.adminId);
+    if (filters.location && filters.location !== 'all' && filters.location.trim() !== '') {
+      params.append('location', filters.location);
+    }
+    
+    const queryString = params.toString() ? `?${params}` : '';
+    const response = await apiRequest(`/dashboard/touch-status${queryString}`);
+
+    console.log("Touch Status API Response:", response);
+    return response.data || response;
+  },
+
+  // Get user-based lead distribution for pie chart
+  getUserLeadDistribution: async (filters = {}) => {
+    const params = new URLSearchParams();
+    
+    // Add query parameters if provided
+    if (filters.fromDate) params.append('fromDate', filters.fromDate);
+    if (filters.toDate) params.append('toDate', filters.toDate);
+    if (filters.userId) params.append('userId', filters.userId);
+    if (filters.role) params.append('role', filters.role);
+    if (filters.admin_id) params.append('admin_id', filters.admin_id);
+    if (filters.adminId) params.append('adminId', filters.adminId);
+    if (filters.location && filters.location !== 'all' && filters.location.trim() !== '') {
+      params.append('location', filters.location);
+    }
+    
+    const queryString = params.toString() ? `?${params}` : '';
+    const response = await apiRequest(`/dashboard/user-distribution${queryString}`);
+
     return response.data || response;
   },
 };

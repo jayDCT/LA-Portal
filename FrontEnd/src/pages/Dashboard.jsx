@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useDashboard } from "../context/DashboardContext";
-import { locationsAPI } from "../services/api";
+import { locationsAPI, dashboardAPI } from "../services/api";
 import { getTheme } from "@/utils/authStorage";
 import { useNavigate } from "react-router-dom";
 import {
@@ -232,6 +232,13 @@ const navigate = useNavigate()
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const theme = getTheme();
+
+  // State for new pie charts
+  const [leadSourceData, setLeadSourceData] = useState([]);
+  const [touchStatusData, setTouchStatusData] = useState({});
+  const [userDistributionData, setUserDistributionData] = useState([]);
+  const [newChartsLoading, setNewChartsLoading] = useState(false);
+
   // Update date range when fromDate, toDate, or location changes
   useEffect(() => {
     const filters = {};
@@ -320,6 +327,94 @@ const navigate = useNavigate()
  
     fetchLocations();
   }, []);
+
+  // Fetch new pie charts data when filters change
+  useEffect(() => {
+    const fetchNewPieChartsData = async () => {
+      try {
+        setNewChartsLoading(true);
+        
+        // Get user role and admin info for API calls
+        const directRole = localStorage.getItem('userRole') || sessionStorage.getItem('userRole');
+        const userData = localStorage.getItem('user') || sessionStorage.getItem('user');
+        let userRole = 'tele_caller';
+        let adminId = null;
+        let userId = null;
+        
+        if (directRole) {
+          userRole = directRole;
+        } else if (userData) {
+          try {
+            const parsed = JSON.parse(userData);
+            userRole = parsed.role || 'tele_caller';
+            userId = parsed._id || parsed.id || parsed.user_id;
+          } catch (e) {
+            console.error('Error parsing user data:', e);
+          }
+        }
+        
+        let parsedUserData = null;
+        if (userData) {
+          try {
+            parsedUserData = JSON.parse(userData);
+          } catch (e) {
+            console.error('Error parsing user data:', e);
+          }
+        }
+        
+        // Check if user is admin and set adminId
+        if (userRole === 'admin' || userRole === 'super_admin') {
+          if (userData) {
+            try {
+              const parsed = JSON.parse(userData);
+              adminId = parsed._id || parsed.id || parsed.user_id;
+            } catch (e) {
+              console.error('Error parsing user data for adminId:', e);
+            }
+          }
+        } else {
+          adminId = parsedUserData?.created_by;
+        }
+        
+        // Prepare filters for API calls
+        const filters = {
+          fromDate,
+          toDate,
+          location: selectedLocation.name !== "All Locations" ? selectedLocation.name : undefined,
+          userId,
+          role: userRole,
+          adminId
+        };
+        
+        // Fetch all three pie chart data sources in parallel
+        const [leadSourceResult, touchStatusResult, userDistributionResult] = await Promise.all([
+          dashboardAPI.getLeadSourceDistribution(filters),
+          dashboardAPI.getTouchStatusDistribution(filters),
+          dashboardAPI.getUserLeadDistribution(filters)
+        ]);
+        
+        setLeadSourceData(leadSourceResult);
+        setTouchStatusData(touchStatusResult);
+        setUserDistributionData(userDistributionResult);
+        
+        console.log("=== Dashboard Data Debug ===");
+        console.log("Lead Source Data:", leadSourceResult);
+        console.log("Touch Status Data:", touchStatusResult);
+        console.log("Touch Status Data type:", typeof touchStatusResult);
+        console.log("Touch Status Data keys:", touchStatusResult ? Object.keys(touchStatusResult) : 'null/undefined');
+        console.log("User Distribution Data:", userDistributionResult);
+        console.log("==========================");
+        
+      } catch (error) {
+        console.error("Failed to fetch new pie charts data:", error);
+        toast.error("Failed to load pie chart data");
+      } finally {
+        setNewChartsLoading(false);
+      }
+    };
+
+    fetchNewPieChartsData();
+  }, [fromDate, toDate, selectedLocation.name]);
 
   // Extract data from API response
   const {
@@ -481,6 +576,72 @@ const navigate = useNavigate()
     },
   ];
 
+  // New pie charts data structure
+  const newPieCharts = [
+    {
+      title: "Lead Sources",
+      total: leadSourceData.reduce((sum, item) => sum + (item.count || 0), 0),
+      tone: "green",
+      segments: leadSourceData.map((item, index) => ({
+        label: item.source || 'Unknown',
+        value: item.count || 0,
+        color: [
+          "#22c55e",
+          "#3b82f6", 
+          "#f59e0b",
+          "#ef4444",
+          "#8b5cf6",
+          "#ec4899",
+          "#14b8a6",
+          "#f97316"
+        ][index % 8]
+      }))
+    },
+    {
+  title: "Touch Status",
+
+  // ✅ FIXED TOTAL
+  total: (touchStatusData.touch || 0) + (touchStatusData.untouch || 0),
+
+  tone: "blue",
+  segments: [
+    {
+      label: "Touch",
+      value: touchStatusData.touch || 0,
+      color: "#22c55e"
+    },
+    {
+      label: "Untouch", 
+      value: touchStatusData.untouch || 0,
+      color: "#ef4444"
+    },
+
+    // ❌ REMOVE THIS FROM PIE
+    {
+      label: "New Leads",
+      value: touchStatusData.newLeads || 0,
+      color: "#3b82f6"
+    }
+  ]
+},
+    {
+      title: "User Distribution",
+      total: userDistributionData.reduce((sum, item) => sum + (item.count || 0), 0),
+      tone: "purple",
+      segments: userDistributionData.slice(0, 5).map((item, index) => ({
+        label: item.name || 'Unknown',
+        value: item.count || 0,
+        color: [
+          "#8b5cf6",
+          "#ec4899", 
+          "#14b8a6",
+          "#f97316",
+          "#6366f1"
+        ][index % 5]
+      }))
+    }
+  ];
+
   return (
     <div className="min-h-full bg-white">
       <div className="mx-auto max-w-[1400px] px-4 py-3 sm:px-6">
@@ -591,10 +752,47 @@ const navigate = useNavigate()
               onClick={async () => {
                 try {
                   await handleRefreshDashboard();
+                  
+                  // Also refresh pie charts data
+                  setNewChartsLoading(true);
+                  const { userId, role } = user || {};
+                  let adminId;
+                  if (role === 'admin') {
+                    adminId = userId;
+                  } else {
+                    try {
+                      const parsedUserData = JSON.parse(user);
+                      adminId = parsedUserData._id || parsedUserData.id || parsedUserData.user_id;
+                    } catch (e) {
+                      adminId = user?.created_by;
+                    }
+                  }
+                  
+                  const filters = {
+                    fromDate,
+                    toDate,
+                    location: selectedLocation.name !== "All Locations" ? selectedLocation.name : undefined,
+                    userId,
+                    role: userRole,
+                    adminId
+                  };
+                  
+                  const [leadSourceResult, touchStatusResult, userDistributionResult] = await Promise.all([
+                    dashboardAPI.getLeadSourceDistribution(filters),
+                    dashboardAPI.getTouchStatusDistribution(filters),
+                    dashboardAPI.getUserLeadDistribution(filters)
+                  ]);
+                  
+                  setLeadSourceData(leadSourceResult);
+                  setTouchStatusData(touchStatusResult);
+                  setUserDistributionData(userDistributionResult);
+                  
                   toast.success("Dashboard data refreshed");
                 } catch (error) {
                   console.error("Error refreshing data:", error);
                   toast.error("Failed to refresh data");
+                } finally {
+                  setNewChartsLoading(false);
                 }
               }}
               disabled={loading}
@@ -615,16 +813,17 @@ const navigate = useNavigate()
             ))}
           </div>
         </section>
-          {/* <section className="mb-3 mt-2">
+        
+        {/* NEW PIE CHARTS SECTION */}
+        <section className="mb-3 mt-2">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            {donutCards1.map((d, index) => (
+            {newPieCharts.map((d, index) => (
               <div key={d.title}>
                 <DonutChart {...d} />
               </div>
             ))}
           </div>
-        </section> */}
-        
+        </section>
         
 
         {/* WIDE CARDS */}
