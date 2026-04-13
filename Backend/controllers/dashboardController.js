@@ -557,7 +557,7 @@ export const getDashboardStats = async (req, res) => {
 };
  
  
-// 1. Lead Source Distribution API
+
 export const getLeadSourceDistribution = async (req, res) => {
   try {
     const { location, fromDate, toDate, userId, role } = req.query;
@@ -646,7 +646,7 @@ export const getLeadSourceDistribution = async (req, res) => {
   }
 };
 
-// 2. Touch/Untouch/New Leads API
+
 export const getTouchStatusDistribution = async (req, res) => {
   try {
     const { location, userId, role } = req.query;
@@ -774,7 +774,7 @@ export const getTouchStatusDistribution = async (req, res) => {
   }
 };
 
-// 3. User-based Lead Count API
+
 export const getUserLeadDistribution = async (req, res) => {
   try {
     const { location, fromDate, toDate, userId, role } = req.query;
