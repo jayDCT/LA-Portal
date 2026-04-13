@@ -984,7 +984,6 @@ export const dashboardAPI = {
     const queryString = params.toString() ? `?${params}` : '';
     const response = await apiRequest(`/dashboard${queryString}`);
 
-    console.log("Dashboard API Response:", response);
     return response.data || response;
   },
 
@@ -1006,7 +1005,6 @@ export const dashboardAPI = {
     const queryString = params.toString() ? `?${params}` : '';
     const response = await apiRequest(`/dashboard/lead-sources${queryString}`);
 
-    console.log("Lead Source API Response:", response);
     return response.data || response;
   },
 
@@ -1028,7 +1026,6 @@ export const dashboardAPI = {
     const queryString = params.toString() ? `?${params}` : '';
     const response = await apiRequest(`/dashboard/touch-status${queryString}`);
 
-    console.log("Touch Status API Response:", response);
     return response.data || response;
   },
 

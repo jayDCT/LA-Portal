@@ -36,8 +36,6 @@ const Documents = () => {
         
         const response = await documentationAPI.getAll(userRole, adminId);
         
-        console.log('Fetch documentation response:', response);
-        
         if (response && response.data) {
           setDocumentation(response.data);
           setFormData({
@@ -150,13 +148,8 @@ const Documents = () => {
         guidelineValue: formatUrl(formData.guidelineValue)
       };
 
-      console.log('Sending documentation payload:', payload);
-
       const result = await documentationAPI.createOrUpdate(payload);
 
-      console.log('Documentation API response:', result);
-
-      // Handle different response formats
       if (result && (result.success || result.data)) {
         // Update local state with formatted URLs
         const updatedDocumentation = {

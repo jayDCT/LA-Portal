@@ -105,17 +105,10 @@ function Sidebar() {
           finalUrl = 'https://' + finalUrl;
         }
         
-        console.log(`Opening URL for ${item.label}:`, finalUrl);
-        
-        // Always try to open in new tab
+       
         window.open(finalUrl, '_blank', 'noopener,noreferrer');
-      } else {
-        // If no URL is set, navigate to documents page
-        console.log(`No URL configured for ${item.label}, navigating to documents page`);
-        // window.location.href = `/pages/documents${item.hash}`;
       }
     } catch (error) {
-      console.error('Error handling document click:', error);
       // Fallback to documents page
       window.location.href = `/pages/documents${item.hash}`;
     }

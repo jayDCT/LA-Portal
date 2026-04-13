@@ -625,7 +625,6 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                   if (refreshCalls) {
                     refreshCalls();
                   }
-                  console.log('New note inserted:', newNote);
                 }}
               />
             )}

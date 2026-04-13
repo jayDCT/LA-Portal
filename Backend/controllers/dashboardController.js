@@ -487,16 +487,15 @@ export const getDashboardStats = async (req, res) => {
       };
 
     } catch (callError) {
-      console.error("Calls aggregation error:", callError);
       callsAggregation = {
         totalCalls: [],
         todayCalls: [],
         yesterdayCalls: []
       };
     }
- 
+
     const result = dashboardData[0];
- 
+
     // Convert arrays to key-value objects
     const formatCounts = (arr) =>
       arr.reduce((acc, item) => {
@@ -634,9 +633,6 @@ export const getLeadSourceDistribution = async (req, res) => {
       }
     ]);
     
-    console.log("Lead Source Distribution Result:", sourceDistribution);
-    console.log("Total leads count:", await Lead.countDocuments());
-    
     res.status(200).json({
       message: "Lead source distribution fetched successfully",
       data: sourceDistribution
@@ -651,123 +647,6 @@ export const getLeadSourceDistribution = async (req, res) => {
 };
 
 // 2. Touch/Untouch/New Leads API
-// export const getTouchStatusDistribution = async (req, res) => {
-//   try {
-//     const { location, fromDate, toDate, userId, role } = req.query;
-//     const adminIdQuery = req.query.adminId || req.query.admin_id;
-    
-//     // Create base match stage for leads
-//     let leadMatchStage = {};
-    
-//     // Add location filter if provided
-//     if (location) {
-//       leadMatchStage.location = location;
-//     }
-    
-//     // Add adminId filter if provided
-//     if (adminIdQuery) {
-//       try {
-//         leadMatchStage.admin_id = new mongoose.Types.ObjectId(adminIdQuery);
-//       } catch (e) {
-//         console.warn(`Invalid adminId provided: ${adminIdQuery}`);
-//       }
-//     }
-   
-//     // Add userId and role filter if provided
-//     if (userId) {
-//       if (role === 'tele_caller') {
-//         const assignedLeadIds = await LeadHistory.find({
-//           'assignedTo.user_id': userId
-//         }).distinct('leadId');
-        
-//         const assignedLeadObjectIds = assignedLeadIds.map(id => new mongoose.Types.ObjectId(id));
-        
-//         leadMatchStage.$or = [
-//           { created_by: new mongoose.Types.ObjectId(userId) },
-//           { _id: { $in: assignedLeadObjectIds } }
-//         ];
-//       } else {
-//         const assignedLeadIds = await LeadHistory.find({
-//           'assignedTo.user_id': userId
-//         }).distinct('leadId');
-        
-//         const assignedLeadObjectIds = assignedLeadIds.map(id => new mongoose.Types.ObjectId(id));
-        
-//         leadMatchStage._id = { $in: assignedLeadObjectIds };
-//       }
-//     }
-
-//     // Get today's date range for new leads
-//     const today = new Date();
-//     const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-//     const todayEnd = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
-    
-//     // Get ALL leads for touch/untouch calculation (ignore date range, but respect other filters like location, userId, adminId)
-//     let allLeadsForTouchUntouchMatch = { ...leadMatchStage };
-//     // Remove date filter for touch/untouch calculation
-//     delete allLeadsForTouchUntouchMatch.date;
-    
-//     const allLeadsForTouchUntouch = await Lead.find(allLeadsForTouchUntouchMatch).select('_id');
-//     const allLeadIds = allLeadsForTouchUntouch.map(lead => lead._id);
-    
-//     console.log("DEBUG - All lead IDs count:", allLeadIds.length);
-//     console.log("DEBUG - All lead IDs sample:", allLeadIds.slice(0, 5));
-    
-//     // Get today's new leads (with date filter)
-//     const newLeadsMatch = { ...leadMatchStage, date: { $gte: todayStart, $lt: todayEnd } };
-//     const newLeads = await Lead.find(newLeadsMatch).select('_id');
-//     const newLeadsCount = newLeads.length;
-    
-//     // Get leads with calls today (touched leads) - ONLY filter by leadId and callDate, NOT by location/admin_id
-//     const callsMatchStage = {
-//       callDate: { $gte: todayStart, $lt: todayEnd }
-//     };
-    
-//     // Only get calls for leads that are in our ALL leads scope
-//     if (allLeadIds.length > 0) {
-//       callsMatchStage.leadId = { $in: allLeadIds };
-//     }
-    
-//     console.log("DEBUG - Calls match stage:", callsMatchStage);
-    
-//     const todayCalls = await Call.find(callsMatchStage).select('leadId');
-//     console.log("DEBUG - Total calls found:", todayCalls.length);
-//     console.log("DEBUG - Calls sample:", todayCalls.slice(0, 5));
-    
-//     // Get unique lead IDs (if 3 calls for 1 lead, still count as 1 touched lead)
-//     const touchedLeadIds = [...new Set(todayCalls.map(call => call.leadId.toString()))];
-//     console.log("DEBUG - Unique touched lead IDs:", touchedLeadIds);
-    
-//     // Calculate counts
-//     const totalLeads = allLeadsForTouchUntouch.length;
-//     const touchedLeadsCount = touchedLeadIds.length;
-//     const untouchedLeadsCount = totalLeads - touchedLeadsCount; // All leads - touched leads
-    
-//     console.log("Touch Status Debug:");
-//     console.log("Total leads (ALL):", totalLeads);
-//     console.log("New leads today:", newLeadsCount);
-//     console.log("Touched leads today:", touchedLeadsCount);
-//     console.log("Untouched leads:", untouchedLeadsCount);
-//     console.log("Total calls today:", todayCalls.length);
-    
-//     res.status(200).json({
-//       message: "Touch status distribution fetched successfully",
-//       data: {
-//         touch: touchedLeadsCount,
-//         untouch: untouchedLeadsCount,
-//         newLeads: newLeadsCount,
-//         total: totalLeads
-//       }
-//     });
-//   } catch (error) {
-//     console.error("Touch Status Distribution Error:", error);
-//     res.status(500).json({
-//       message: "Failed to fetch touch status distribution",
-//       error: error.message
-//     });
-//   }
-// };
-
 export const getTouchStatusDistribution = async (req, res) => {
   try {
     const { location, userId, role } = req.query;
@@ -786,7 +665,6 @@ export const getTouchStatusDistribution = async (req, res) => {
       try {
         leadMatch.admin_id = new mongoose.Types.ObjectId(adminIdQuery);
       } catch (e) {
-        console.warn("Invalid adminId:", adminIdQuery);
       }
     }
 
@@ -870,27 +748,12 @@ export const getTouchStatusDistribution = async (req, res) => {
     // 8. HARD SAFETY (IMPORTANT)
     // -------------------------------
     if (touchedLeadsCount > totalLeads) {
-      console.error("⚠️ DATA ISSUE: touched > total, fixing...");
       touchedLeadsCount = totalLeads;
     }
 
     const untouchedLeadsCount = totalLeads - touchedLeadsCount;
 
-    // -------------------------------
-    // 9. DEBUG LOGS (CHECK ONCE)
-    // -------------------------------
-    console.log("------ DEBUG START ------");
-    console.log("Total Leads:", totalLeads);
-    console.log("All Lead IDs:", allLeadIds);
-    console.log("Call Lead IDs:", calls.map(c => String(c.leadId)));
-    console.log("Valid Touched:", [...validTouchedSet]);
-    console.log("Final Touch:", touchedLeadsCount);
-    console.log("Final Untouch:", untouchedLeadsCount);
-    console.log("------ DEBUG END ------");
 
-    // -------------------------------
-    // 10. RESPONSE
-    // -------------------------------
     return res.status(200).json({
       success: true,
       message: "Touch status distribution fetched successfullyyyy",
@@ -903,8 +766,6 @@ export const getTouchStatusDistribution = async (req, res) => {
     });
 
   } catch (error) {
-    console.error("Error:", error);
-
     return res.status(500).json({
       success: false,
       message: "Failed to fetch touch status distribution",
@@ -944,13 +805,10 @@ export const getUserLeadDistribution = async (req, res) => {
       try {
         leadMatchStage.admin_id = new mongoose.Types.ObjectId(adminIdQuery);
       } catch (e) {
-        console.warn(`Invalid adminId provided: ${adminIdQuery}`);
       }
     }
     
     // Get user lead distribution from Lead table (assignedTo field)
-    console.log("Starting user distribution query...");
-    console.log("Lead Match Stage:", leadMatchStage);
     
     // Query Lead table directly, group by assignedTo
     const userDistribution = await Lead.aggregate([
@@ -981,14 +839,11 @@ export const getUserLeadDistribution = async (req, res) => {
       { $sort: { count: -1 } }
     ]);
     
-    console.log("User Distribution Result:", JSON.stringify(userDistribution, null, 2));
-    
     res.status(200).json({
       message: "User lead distribution fetched successfully",
       data: userDistribution
     });
   } catch (error) {
-    console.error("User Lead Distribution Error:", error);
     res.status(500).json({
       message: "Failed to fetch user lead distribution",
       error: error.message

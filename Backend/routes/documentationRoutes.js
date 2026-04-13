@@ -13,9 +13,6 @@ router.get("/", verifyToken, getDocumentation);
 
 // Create or update documentation URLs
 router.post("/", verifyToken, (req, res, next) => {
-  console.log('POST /api/documentation - Request received');
-  console.log('Request body:', req.body);
-  console.log('Request headers:', req.headers);
   next();
 }, createOrUpdateDocumentation);
 
