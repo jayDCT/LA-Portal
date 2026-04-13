@@ -1,11 +1,11 @@
 // Shared Checkbox Tile Component
-export function CheckboxTile({ label, checked, onChange, disabled = false }) {
+export function CheckboxTile({ label, checked, onChange, disabled = false, dataEditable = false }) {
   return (
     <div className={`flex items-center space-x-3 p-3 border rounded-lg transition-all ${
       checked 
         ? 'bg-indigo-50 border-indigo-200' 
         : 'bg-gray-50 border-gray-200 hover:bg-gray-100'
-    } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}>
+    } ${disabled && !checked ? 'opacity-50 cursor-not-allowed' : dataEditable ? 'cursor-pointer' : 'cursor-default'}`}>
       <input
         type="checkbox"
         checked={checked}
@@ -15,7 +15,7 @@ export function CheckboxTile({ label, checked, onChange, disabled = false }) {
       />
       <label className={`text-sm font-medium ${
         checked ? 'text-indigo-900' : 'text-gray-700'
-      } ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
+      } ${disabled && !checked ? 'cursor-not-allowed' : dataEditable ? 'cursor-pointer' : 'cursor-default'}`}>
         {label}
       </label>
     </div>

@@ -948,57 +948,14 @@ export const getUserLeadDistribution = async (req, res) => {
       }
     }
     
-    // Get user lead distribution from LeadHistory
+    // Get user lead distribution from Lead table (assignedTo field)
     console.log("Starting user distribution query...");
     console.log("Lead Match Stage:", leadMatchStage);
     
-    // Get all LeadHistory records first to debug
-    const allLeadHistory = await LeadHistory.find().limit(5);
-    console.log("Sample LeadHistory records:", allLeadHistory);
-    
-    // Simplified query first - just get user assignments without lead filtering
-    const simpleUserDistribution = await LeadHistory.aggregate([
-      // Unwind the assignedTo array to get individual user assignments
-      { $unwind: '$assignedTo' },
-      
-      // Group by user and count their leads
-      {
-        $group: {
-          _id: '$assignedTo.user_id',
-          name: { $first: '$assignedTo.name' },
-          role: { $first: '$assignedTo.role' },
-          count: { $sum: 1 }
-        }
-      },
-      {
-        $project: {
-          user_id: "$_id",
-          name: "$name",
-          role: "$role",
-          count: 1,
-          _id: 0
-        }
-      },
-      { $sort: { count: -1 } }
-    ]);
-    
-    console.log("Simple User Distribution Result:", simpleUserDistribution);
-    
-    // Now try the full query with lead filtering
-    const userLeadDistribution = await LeadHistory.aggregate([
-      // Lookup lead information
-      {
-        $lookup: {
-          from: 'leads',
-          localField: 'leadId',
-          foreignField: '_id',
-          as: 'lead'
-        }
-      },
-      { $unwind: '$lead' },
-      
+    // Query Lead table directly, group by assignedTo
+    const userDistribution = await Lead.aggregate([
       // Apply lead filters if any
-      ...(Object.keys(leadMatchStage).length ? [{ $match: { 'lead': leadMatchStage } }] : []),
+      ...(Object.keys(leadMatchStage).length ? [{ $match: leadMatchStage }] : []),
       
       // Unwind the assignedTo array to get individual user assignments
       { $unwind: '$assignedTo' },
@@ -1024,13 +981,11 @@ export const getUserLeadDistribution = async (req, res) => {
       { $sort: { count: -1 } }
     ]);
     
-    console.log("User Lead Distribution Result:", userLeadDistribution);
-    console.log("Lead Match Stage:", leadMatchStage);
+    console.log("User Distribution Result:", JSON.stringify(userDistribution, null, 2));
     
-    // For now, return the simple result to test
     res.status(200).json({
       message: "User lead distribution fetched successfully",
-      data: simpleUserDistribution
+      data: userDistribution
     });
   } catch (error) {
     console.error("User Lead Distribution Error:", error);

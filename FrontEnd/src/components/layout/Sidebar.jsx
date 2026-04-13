@@ -149,6 +149,7 @@ function Sidebar() {
           <img 
             src={user.logoImg} 
             alt="Company Logo" 
+            
             className="h-11 w-auto max-w-[190px] object-contain"
           />
         ) : (
