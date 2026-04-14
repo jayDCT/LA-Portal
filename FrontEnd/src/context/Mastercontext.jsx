@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
-import { locationsAPI, typesAPI, propertyTypesAPI, stagesAPI, sourceCategoriesAPI, sourcesAPI, transactionTypesAPI, documentationAPI } from '@/services/api';
+import { locationsAPI, typesAPI, propertyTypesAPI, stagesAPI, sourceCategoriesAPI, sourcesAPI, transactionTypesAPI, documentationAPI, notesCategoryAPI } from '@/services/api';
 import { useAuth } from './AuthContext';
 
 const MasterContext = createContext();
@@ -84,6 +84,7 @@ export const MasterProvider = ({ children }) => {
     transactionTypes: [],
     stages: [],
     documentation: null,
+    notesCategories: [],
   });
   
   const [loading, setLoading] = useState({
@@ -97,6 +98,7 @@ export const MasterProvider = ({ children }) => {
     transactionTypes: false,
     stages: false,
     documentation: false,
+    notesCategories: false,
   });
   
   const [error, setError] = useState({
@@ -110,6 +112,7 @@ export const MasterProvider = ({ children }) => {
     transactionTypes: null,
     stages: null,
     documentation: null,
+    notesCategories: null,
   });
 
   // Fetch locations from API
@@ -808,12 +811,104 @@ export const MasterProvider = ({ children }) => {
       
       setMasters(prev => ({ ...prev, documentation: documentationData }));
     } catch (err) {
-      setError(prev => ({ ...prev, documentation: err.message }));
       console.error('Failed to fetch documentation:', err);
+      setError(prev => ({ ...prev, documentation: err.message }));
+      return { success: false, error: err.message };
     } finally {
       setLoading(prev => ({ ...prev, documentation: false }));
     }
   }, [getCurrentUserRole, isAdmin, getCurrentUserInfo]);
+
+  const createOrUpdateDocumentation = useCallback(async (data) => {
+    try {
+      const userRole = getCurrentUserRole();
+      let adminId = null;
+      if (isAdmin()) {
+        adminId = getCurrentUserInfo().user_id;
+      } else {
+        adminId = sessionStorage.getItem('admin_id');
+      }
+      
+      const response = await documentationAPI.createOrUpdate(data, userRole, adminId);
+      
+      setMasters(prev => ({ ...prev, documentation: response }));
+      return { success: true };
+    } catch (err) {
+      console.error('Failed to create/update documentation:', err);
+      setError(prev => ({ ...prev, documentation: err.message }));
+      return { success: false, error: err.message };
+    }
+  }, [getCurrentUserRole, isAdmin, getCurrentUserInfo]);
+
+  // Fetch notes categories from API
+  const fetchNotesCategories = useCallback(async () => {
+    setLoading(prev => ({ ...prev, notesCategories: true }));
+    setError(prev => ({ ...prev, notesCategories: null }));
+    try {
+      const userRole = getCurrentUserRole();
+      let adminId = null;
+      if (isAdmin()) {
+        adminId = getCurrentUserInfo().user_id;
+      } else {
+        adminId = sessionStorage.getItem('admin_id');
+      }
+      
+      const categoriesData = await notesCategoryAPI.getAll(userRole, adminId);
+      const transformed = categoriesData.map((nc) => ({
+        id: nc._id,
+        name: nc.name,
+        status: nc.status,
+        created_by: nc.created_by,
+        created_at: nc.created_at,
+        updated_at: nc.updated_at,
+        updated_by: nc.updated_by,
+      }));
+      
+      setMasters(prev => ({ ...prev, notesCategories: transformed }));
+    } catch (err) {
+      setError(prev => ({ ...prev, notesCategories: err.message }));
+      console.error('Failed to fetch notes categories:', err);
+    } finally {
+      setLoading(prev => ({ ...prev, notesCategories: false }));
+    }
+  }, [getCurrentUserRole, isAdmin, getCurrentUserInfo]);
+
+  // API-based CRUD operations for notes categories
+  const addNotesCategory = useCallback(async (data) => {
+    try {
+      await notesCategoryAPI.create({ name: data.name });
+      await fetchNotesCategories();
+      return { success: true };
+    } catch (err) {
+      console.error('Failed to create notes category:', err);
+      setError(prev => ({ ...prev, notesCategories: err.message }));
+      return { success: false, error: err.message };
+    }
+  }, [fetchNotesCategories]);
+
+  const updateNotesCategory = useCallback(async (itemId, data) => {
+    try {
+      await notesCategoryAPI.update(itemId, { name: data.name });
+      await fetchNotesCategories();
+      return { success: true };
+    } catch (err) {
+      console.error('Failed to update notes category:', err);
+      setError(prev => ({ ...prev, notesCategories: err.message }));
+      return { success: false, error: err.message };
+    }
+  }, [fetchNotesCategories]);
+
+  const deleteNotesCategory = useCallback(async (itemId) => {
+    try {
+      await notesCategoryAPI.delete(itemId);
+      await fetchNotesCategories();
+      return { success: true };
+    } catch (err) {
+      console.error('Failed to delete notes category:', err);
+      setError(prev => ({ ...prev, notesCategories: err.message }));
+      return { success: false, error: err.message };
+    }
+  }, [fetchNotesCategories]);
 
   const fetchAllData = useCallback(async () => {
     // Double-check authentication before making API calls
@@ -822,30 +917,33 @@ export const MasterProvider = ({ children }) => {
     }
     
     try {
-      await Promise.all([fetchLocations(), fetchTypes(), fetchPropertyTypes(), fetchSourceCategories(), fetchSources(), fetchTransactionTypes(), fetchStages(), fetchDocumentation()]);
+      await Promise.all([
+        fetchLocations(),
+        fetchTypes(),
+        fetchPropertyTypes(),
+        fetchSourceCategories(),
+        fetchSources(),
+        fetchTransactionTypes(),
+        fetchStages(),
+        fetchDocumentation(),
+        fetchNotesCategories()
+      ]);
     } catch (error) {
       console.error('Error fetching master data:', error);
       // Don't throw error to prevent breaking the app
     }
-  }, [fetchLocations, fetchTypes, fetchPropertyTypes, fetchSourceCategories, fetchSources, fetchTransactionTypes, fetchStages, fetchDocumentation, isAuthenticated]);
-
-  // Create or update documentation URLs
-  const createOrUpdateDocumentation = useCallback(async (documentationData) => {
-    try {
-      const result = await documentationAPI.createOrUpdate(documentationData);
-      
-      if (result.success) {
-        await fetchDocumentation();
-        return { success: true };
-      } else {
-        return { success: false, error: result.message || 'Failed to save documentation' };
-      }
-    } catch (err) {
-      console.error('Failed to create/update documentation:', err);
-      setError(prev => ({ ...prev, documentation: err.message }));
-      return { success: false, error: err.message };
-    }
-  }, [fetchDocumentation]);
+  }, [
+    fetchLocations,
+    fetchTypes,
+    fetchPropertyTypes,
+    fetchSourceCategories,
+    fetchSources,
+    fetchTransactionTypes,
+    fetchStages,
+    fetchDocumentation,
+    fetchNotesCategories,
+    isAuthenticated
+  ]);
 
   const value = {
     masters,
@@ -860,6 +958,7 @@ export const MasterProvider = ({ children }) => {
     fetchTransactionTypes,
     fetchStages,
     fetchDocumentation,
+    fetchNotesCategories,
     createOrUpdateDocumentation,
     addLocation,
     updateLocation,
@@ -876,6 +975,9 @@ export const MasterProvider = ({ children }) => {
     addPropertyType,
     updatePropertyType,
     deletePropertyType,
+    addStage,
+    updateStage,
+    deleteStage,
     addSourceCategory,
     updateSourceCategory,
     deleteSourceCategory,
@@ -885,9 +987,9 @@ export const MasterProvider = ({ children }) => {
     addTransactionType,
     updateTransactionType,
     deleteTransactionType,
-    addStage,
-    updateStage,
-    deleteStage,
+    addNotesCategory,
+    updateNotesCategory,
+    deleteNotesCategory,
   };
 
   return (

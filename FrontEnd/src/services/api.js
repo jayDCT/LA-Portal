@@ -1003,7 +1003,7 @@ export const dashboardAPI = {
     }
     
     const queryString = params.toString() ? `?${params}` : '';
-    const response = await apiRequest(`/dashboard/lead-sources${queryString}`);
+    const response = await apiRequest(`/dashboard/leadsources${queryString}`);
 
     return response.data || response;
   },
@@ -1024,7 +1024,7 @@ export const dashboardAPI = {
     }
     
     const queryString = params.toString() ? `?${params}` : '';
-    const response = await apiRequest(`/dashboard/touch-status${queryString}`);
+    const response = await apiRequest(`/dashboard/touchstatus${queryString}`);
 
     return response.data || response;
   },
@@ -1045,7 +1045,7 @@ export const dashboardAPI = {
     }
     
     const queryString = params.toString() ? `?${params}` : '';
-    const response = await apiRequest(`/dashboard/user-distribution${queryString}`);
+    const response = await apiRequest(`/dashboard/userdistribution${queryString}`);
 
     return response.data || response;
   },
@@ -1088,6 +1088,44 @@ export const documentationAPI = {
   },
 };
 
+// Notes Category API
+export const notesCategoryAPI = {
+  // Get all notes categories
+  getAll: async (userRole = null, adminId = null) => {
+    const params = new URLSearchParams();
+    if (userRole) params.append('role', userRole);
+    if (adminId) params.append('admin_id', adminId);
+    
+    const queryString = params.toString();
+    const endpoint = `/notes-category${queryString ? `?${queryString}` : ''}`;
+    const response = await apiRequest(endpoint);
+    return response.data || response;
+  },
+
+  // Create a notes category
+  create: async (categoryData) => {
+    return await apiRequest('/notes-category', {
+      method: 'POST',
+      body: JSON.stringify(categoryData),
+    });
+  },
+
+  // Update a notes category
+  update: async (categoryId, categoryData) => {
+    return await apiRequest(`/notes-category/${categoryId}`, {
+      method: 'PUT',
+      body: JSON.stringify(categoryData),
+    });
+  },
+
+  // Delete a notes category
+  delete: async (categoryId) => {
+    return await apiRequest(`/notes-category/${categoryId}`, {
+      method: 'DELETE',
+    });
+  },
+};
+
 export default {
   mediatorsAPI,
   leadsAPI,
@@ -1104,4 +1142,5 @@ export default {
   dashboardAPI,
   accessAPI,
   documentationAPI,
+  notesCategoryAPI,
 }

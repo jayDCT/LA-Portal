@@ -50,6 +50,9 @@ const Masters = () => {
     addTransactionType,
     updateTransactionType,
     deleteTransactionType,
+    addNotesCategory,
+    updateNotesCategory,
+    deleteNotesCategory,
   } = useMaster();
 
   const [activeTab, setActiveTab] = useState('location');
@@ -72,6 +75,7 @@ const Masters = () => {
     source: 1,
     transactionType: 1,
     documentation: 1,
+    notesCategory: 1,
   });
   const itemsPerPage = 10;
   const theme = getTheme();
@@ -83,7 +87,7 @@ const Masters = () => {
 
   // Sync documentationUrls with masters.documentation when data is fetched
   useEffect(() => {
-    if (masters.documentation) {
+    if (masters && masters.documentation) {
       setDocumentationUrls({
         policies: masters.documentation.policies || '',
         cmdaMasterPlan: masters.documentation.cmdaMasterPlan || '',
@@ -91,7 +95,7 @@ const Masters = () => {
         guidelineValue: masters.documentation.guidelineValue || ''
       });
     }
-  }, [masters.documentation]);
+  }, [masters?.documentation]);
 
   const formatName = useCallback((value) =>
     value.charAt(0).toUpperCase() + value.slice(1).toLowerCase()
@@ -116,9 +120,10 @@ const Masters = () => {
       'stage':'stages',
       'sourceCategory': 'sourceCategories',
       'source': 'sources',
-      'transactionType': 'transactionTypes'
+      'transactionType': 'transactionTypes',
+      'notesCategory': 'notesCategories'
     };
-    return masters[keyMap[type]] || [];
+    return masters ? (masters[keyMap[type]] || []) : [];
   }, [masters, documentationUrls]);
   const setList = useCallback((type, newList) => {
     const keyMap = {
@@ -130,7 +135,8 @@ const Masters = () => {
       'stage':'stages',
       'sourceCategory': 'sourceCategories',
       'source': 'sources',
-      'transactionType': 'transactionTypes'
+      'transactionType': 'transactionTypes',
+      'notesCategory': 'notesCategories'
     };
     setMasters(prev => ({ ...prev, [keyMap[type]]: newList }));
   }, []);
@@ -167,12 +173,14 @@ const Masters = () => {
       result = await deleteSource(itemId);
     } else if (type === 'transactionType') {
       result = await deleteTransactionType(itemId);
+    } else if (type === 'notesCategory') {
+      result = await deleteNotesCategory(itemId);
     }
     
     if (result?.success) {
       setDeleteDialog({ open: false, type: '', item: null });
     }
-  }, [deleteLocation, deleteRegion, deleteZone, deleteType, deletePropertyType, deleteStage, deleteSourceCategory, deleteSource, deleteTransactionType]);
+  }, [deleteLocation, deleteRegion, deleteZone, deleteType, deletePropertyType, deleteStage, deleteSourceCategory, deleteSource, deleteTransactionType, deleteNotesCategory]);
 
   const openForm = useCallback((type, editing = null) => {
     setForm({ open: true, type, editing, data: editing || getDefaultData(type) });
@@ -263,6 +271,12 @@ const Masters = () => {
       } else {
         result = await addTransactionType(formattedData);
       }
+    } else if (type === 'notesCategory') {
+      if (editing) {
+        result = await updateNotesCategory(editing.id, formattedData);
+      } else {
+        result = await addNotesCategory(formattedData);
+      }
     } else if (type === 'documentation') {
       // Handle documentation URLs update
       const formatUrl = (url) => {
@@ -295,38 +309,41 @@ const Masters = () => {
     if (result?.success) {
       closeForm();
     }
-  }, [form, formatName, addLocation, updateLocation, addRegion, updateRegion, addZone, updateZone, addType, updateType, addPropertyType, updatePropertyType, addStage, updateStage, addSourceCategory, updateSourceCategory, addSource, updateSource, addTransactionType, updateTransactionType, createOrUpdateDocumentation]);
+  }, [form, formatName, addLocation, updateLocation, addRegion, updateRegion, addZone, updateZone, addType, updateType, addPropertyType, updatePropertyType, addStage, updateStage, addSourceCategory, updateSourceCategory, addSource, updateSource, addTransactionType, updateTransactionType, addNotesCategory, updateNotesCategory, createOrUpdateDocumentation]);
 
   const sidebarTabs = [
-    { id: 'location', label: 'Location', columns: ['S.No', 'Location', 'Status', 'Action'] },
-    { id: 'region', label: 'Zone', columns: ['S.No', 'Location', 'Zone', 'Action'] },
-    { id: 'zone', label: 'Area', columns: ['S.No', 'Location', 'Zone', 'Area', 'Action'] },
-    { id: 'propertytype', label: 'Property Type', columns: ['S.No', 'Property Type', 'Status', 'Action'] },
-    { id: 'sourceCategory', label: 'Source Category', columns: ['S.No', 'Source Category', 'Status', 'Action'] },
-    { id: 'source', label: 'Source', columns: ['S.No', 'Source', 'Status', 'Action'] },
-    { id: 'transactionType', label: 'Transaction Type', columns: ['S.No', 'Transaction Type', 'Status', 'Action'] },
-    { id: 'stage', label: 'Stage', columns: ['S.No', 'Stage', 'Status','Action'] },
-    { id: 'type', label: 'Mediator Type', columns: ['S.No', 'Type', 'Status', 'Action'] },
-    { id: 'documentation', label: 'Documentation', columns: ['S.No', 'Document Name', 'URL', 'Action'] },
-  ];
+  { id: 'location', label: 'Location', columns: ['S.No', 'Location', 'Status', 'Action'] },
+  { id: 'region', label: 'Zone', columns: ['S.No', 'Location', 'Zone', 'Action'] },
+  { id: 'zone', label: 'Area', columns: ['S.No', 'Location', 'Zone', 'Area', 'Action'] },
+  { id: 'propertytype', label: 'Property Type', columns: ['S.No', 'Property Type', 'Status', 'Action'] },
+  { id: 'sourceCategory', label: 'Source Category', columns: ['S.No', 'Source Category', 'Status', 'Action'] },
+  { id: 'source', label: 'Source', columns: ['S.No', 'Source', 'Status', 'Action'] },
+  { id: 'transactionType', label: 'Transaction Type', columns: ['S.No', 'Transaction Type', 'Status', 'Action'] },
+  { id: 'stage', label: 'Stage', columns: ['S.No', 'Stage', 'Status','Action'] },
+  { id: 'type', label: 'Mediator Type', columns: ['S.No', 'Type', 'Status', 'Action'] },
+  { id: 'notesCategory', label: 'Notes Category', columns: ['S.No', 'Notes Category', 'Status', 'Action'] },
+  { id: 'documentation', label: 'Documentation', columns: ['S.No', 'Document Name', 'URL', 'Action'] },
+];
 
-  const getOptions = useCallback((type, selectedLocation = null) => {
-    if (type === 'location') return masters.locations.map(l => ({ value: l.name, label: l.name }));
-    if (type === 'region') {
-      if (selectedLocation) {
-        // Filter regions by selected location
-        return masters.regions
-          .filter(r => r.location === selectedLocation)
-          .map(r => ({ value: r.region, label: r.region }));
-      }
-      return masters.regions.map(r => ({ value: r.region, label: r.region }));
+const getOptions = useCallback((type, selectedLocation = null) => {
+  if (!masters) return [];
+  if (type === 'location') return masters.locations.map(l => ({ value: l.name, label: l.name }));
+  if (type === 'region') {
+    if (selectedLocation) {
+      // Filter regions by selected location
+      return masters.regions
+        .filter(r => r.location === selectedLocation)
+        .map(r => ({ value: r.region, label: r.region }));
     }
-    return [];
-  }, [masters]);
+    return masters.regions.map(r => ({ value: r.region, label: r.region }));
+  }
+  return [];
+}, [masters]);
 
-  const renderFormFields = () => {
-    const { type, data } = form;
-    return (
+const renderFormFields = () => {
+  const { type, data } = form;
+  return (
+    // ... rest of the code remains the same ...
       <>
         {type === 'region' && (
           <Select 
@@ -453,7 +470,7 @@ const Masters = () => {
     const tabConfig = sidebarTabs.find(t => t.id === type);
     
     // Show loading state
-    if (loading[type]) {
+    if (loading && loading[type]) {
       return (
         <div className="bg-white rounded-lg shadow p-8">
           <div className="text-center text-gray-500">Loading {type}s...</div>
@@ -462,7 +479,7 @@ const Masters = () => {
     }
 
     // Show error state
-    if (error[type]) {
+    if (error && error[type]) {
       return (
         <div className="bg-white rounded-lg shadow p-8">
           <div className="text-center text-red-500">Error: {error[type]}</div>
@@ -593,6 +610,20 @@ const Masters = () => {
                     </TableCell>
                   </>
                 )}
+                {type === 'notesCategory' && (
+                  <>
+                    <TableCell className="text-center">{item.name}</TableCell>
+                    <TableCell className="text-center">
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                        item.status === 'active' 
+                          ? 'bg-green-100 text-green-800' 
+                          : 'bg-gray-100 text-gray-800'
+                      }`}>
+                        {item.status || 'active'}
+                      </span>
+                    </TableCell>
+                  </>
+                )}
                 {type === 'documentation' && (
                   <>
                     <TableCell className="text-center">{item.name}</TableCell>
@@ -612,7 +643,7 @@ const Masters = () => {
                     </TableCell>
                   </>
                 )}
-                {type !== 'location' && type !== 'type' && type !== 'stage' && type !== 'propertytype' && type !== 'sourceCategory' && type !== 'source' && type !== 'transactionType' && type !== 'documentation' && <TableCell className="text-center">{item.location}</TableCell>}
+                {type !== 'location' && type !== 'type' && type !== 'stage' && type !== 'propertytype' && type !== 'sourceCategory' && type !== 'source' && type !== 'transactionType' && type !== 'documentation' && type !== 'notesCategory' && <TableCell className="text-center">{item.location}</TableCell>}
                 {type === 'region' && <TableCell className="text-center">{item.region}</TableCell>}
                 {type === 'zone' && (
                   <>

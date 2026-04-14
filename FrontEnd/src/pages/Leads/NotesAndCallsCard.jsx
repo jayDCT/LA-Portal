@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button"
 import { Plus } from "lucide-react"
 import { leadsAPI } from "../../services/api.js"
+import { useMaster } from "@/context/Mastercontext"
 
 // Helper to check if a date is today
 const isToday = (dateString) => {
@@ -56,6 +57,9 @@ export function NotesAndCallsCard({
   const [currentTime, setCurrentTime] = useState(getCurrentTimeValues());
   const [timeError, setTimeError] = useState("");
   const [isInsertingNote, setIsInsertingNote] = useState(false);
+  
+  // Get notes categories from MasterContext
+  const { masters, loading } = useMaster();
 
   // Function to handle individual note insertion
   const handleInsertIndividualNote = async () => {
@@ -341,7 +345,7 @@ export function NotesAndCallsCard({
               )}
             </div>
             <div className="space-y-2 ">
-          <Label className="text-gray-600">Lead Category</Label>
+          <Label className="text-gray-600">Notes Category</Label>
           {viewMode ? (
             <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
               {formData.leadCategory || "-"}
@@ -352,11 +356,23 @@ export function NotesAndCallsCard({
               onValueChange={(value) => handleChange("leadCategory", value)}
             >
               <SelectTrigger className="w-full bg-gray-50/50">
-                <SelectValue placeholder="Select lead category" />
+                <SelectValue placeholder="Select Notes category" />
               </SelectTrigger>
               <SelectContent className="bg-white">
-                <SelectItem value="General">General</SelectItem>
-                <SelectItem value="Call Notes">Call Notes</SelectItem>
+                {loading?.notesCategories ? (
+                  <SelectItem value="" disabled>Loading...</SelectItem>
+                ) : masters?.notesCategories && masters.notesCategories.length > 0 ? (
+                  masters.notesCategories.map((category) => (
+                    <SelectItem key={category.id} value={category.name}>
+                      {category.name}
+                    </SelectItem>
+                  ))
+                ) : (
+                  <>
+                    <SelectItem value="General">General</SelectItem>
+                    <SelectItem value="Call Notes">Call Notes</SelectItem>
+                  </>
+                )}
               </SelectContent>
             </Select>
           )}

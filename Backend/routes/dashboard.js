@@ -9,8 +9,8 @@ const {
 const { verifyToken } = require("../middleware/authMiddleware");
 
 router.get("/", verifyToken, getDashboardStats);
-router.get("/lead-sources", verifyToken, getLeadSourceDistribution);
-router.get("/touch-status", verifyToken, getTouchStatusDistribution);
-router.get("/user-distribution", getUserLeadDistribution);
+router.get("/leadsources", verifyToken, getLeadSourceDistribution);
+router.get("/touchstatus", verifyToken, getTouchStatusDistribution);
+router.get("/userdistribution", verifyToken, getUserLeadDistribution);
 
 module.exports = router;

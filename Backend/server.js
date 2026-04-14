@@ -16,6 +16,7 @@ const sourceCategoryRoutes = require('./routes/sourceCategoryRoutes.js');
 const sourceRoutes = require('./routes/sourceRoutes.js');
 const transactionTypeRoutes = require('./routes/transactionTypeRoutes.js');
 const documentationRoutes = require('./routes/documentationRoutes.js');
+const notesCategoryRoutes = require('./routes/notesCategoryRoutes.js');
 dotenv.config();
 connectDB();
 
@@ -43,6 +44,7 @@ app.use("/api/source-categories", sourceCategoryRoutes);
 app.use("/api/sources", sourceRoutes);
 app.use("/api/transaction-types", transactionTypeRoutes);
 app.use("/api/documentation", documentationRoutes);
+app.use("/api/notes-category", notesCategoryRoutes);
 app.get("/", (req, res) => {
   res.send("Casagrand Backend Running");
 });
