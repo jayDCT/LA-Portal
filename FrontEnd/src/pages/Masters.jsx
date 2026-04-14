@@ -11,9 +11,10 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import Modal from '@/components/ui/modal';
-import { Edit, Plus, Trash2 } from 'lucide-react';
+import { Edit, Plus, Trash2, FileText, ShieldCheck, Map, Globe, Scale, Eye, EyeOff } from 'lucide-react';
 import { useMaster } from '@/context/Mastercontext';
 import { getTheme } from "@/utils/authStorage";
+import { documentationAPI } from '@/services/api';
 
 const Masters = () => {
   const {
@@ -23,6 +24,9 @@ const Masters = () => {
     fetchAllData,
     fetchDocumentation,
     createOrUpdateDocumentation,
+    addDocumentationItem,
+    updateDocumentationItem,
+    deleteDocumentationItem,
     addLocation,
     updateLocation,
     deleteLocation,
@@ -54,6 +58,17 @@ const Masters = () => {
     updateNotesCategory,
     deleteNotesCategory,
   } = useMaster();
+
+  // Icon mapping for documentation
+  const iconMap = {
+    FileText,
+    ShieldCheck,
+    Map,
+    Globe,
+    Scale,
+    Eye,
+    EyeOff
+  };
 
   const [activeTab, setActiveTab] = useState('location');
   const [form, setForm] = useState({ open: false, type: '', data: {}, editing: null });
@@ -104,12 +119,17 @@ const Masters = () => {
   // Generic CRUD handlers
   const getList = useCallback((type) => {
     if (type === 'documentation') {
-      return [
-        { id: 'policies', name: 'Policies', url: documentationUrls.policies },
-        { id: 'cmdaMasterPlan', name: 'CMDA Master Plan', url: documentationUrls.cmdaMasterPlan },
-        { id: 'wikipedia', name: 'Wikipedia', url: documentationUrls.wikipedia },
-        { id: 'guidelineValue', name: 'Guideline Value', url: documentationUrls.guidelineValue }
-      ];
+      // Use dynamic items array
+      const items = masters.documentation?.items || [];
+      return items.map(item => ({
+        id: item.id,
+        name: item.label,
+        url: item.url,
+        visible: item.visible !== false,
+        icon: item.icon || 'FileText',
+        order: item.order || 0,
+        _id: item._id
+      })).sort((a, b) => a.order - b.order);
     }
     const keyMap = {
       'location': 'locations',
@@ -175,12 +195,18 @@ const Masters = () => {
       result = await deleteTransactionType(itemId);
     } else if (type === 'notesCategory') {
       result = await deleteNotesCategory(itemId);
+    } else if (type === 'documentation') {
+      // Handle documentation item deletion
+      const currentDoc = masters.documentation;
+      if (currentDoc && currentDoc._id) {
+        result = await deleteDocumentationItem(currentDoc._id, itemId);
+      }
     }
     
     if (result?.success) {
       setDeleteDialog({ open: false, type: '', item: null });
     }
-  }, [deleteLocation, deleteRegion, deleteZone, deleteType, deletePropertyType, deleteStage, deleteSourceCategory, deleteSource, deleteTransactionType, deleteNotesCategory]);
+  }, [deleteLocation, deleteRegion, deleteZone, deleteType, deletePropertyType, deleteStage, deleteSourceCategory, deleteSource, deleteTransactionType, deleteNotesCategory, deleteDocumentationItem, masters.documentation]);
 
   const openForm = useCallback((type, editing = null) => {
     setForm({ open: true, type, editing, data: editing || getDefaultData(type) });
@@ -207,6 +233,38 @@ const Masters = () => {
   const openDelete = useCallback((type, item) => {
     setDeleteDialog({ open: true, type, item });
   }, []);
+
+  const handleToggleVisibility = useCallback(async (docId) => {
+    try {
+      const currentDoc = masters.documentation;
+      if (!currentDoc || !currentDoc._id) return;
+
+      const item = currentDoc.items?.find(i => i.id === docId);
+      if (item) {
+        await updateDocumentationItem(currentDoc._id, docId, { 
+          visible: !item.visible 
+        });
+      }
+    } catch (error) {
+      console.error('Error toggling visibility:', error);
+    }
+  }, [masters.documentation, updateDocumentationItem]);
+
+  const handleToggleAllVisibility = useCallback(async (makeVisible) => {
+    try {
+      const currentDoc = masters.documentation;
+      if (!currentDoc || !currentDoc._id || !currentDoc.items) return;
+
+      const updatedItems = currentDoc.items.map(item => ({
+        ...item,
+        visible: makeVisible
+      }));
+      
+      await createOrUpdateDocumentation({ items: updatedItems });
+    } catch (error) {
+      console.error('Error toggling all visibility:', error);
+    }
+  }, [masters.documentation, createOrUpdateDocumentation]);
 
   const handleSubmit = useCallback(async () => {
     const { type, data, editing } = form;
@@ -278,7 +336,7 @@ const Masters = () => {
         result = await addNotesCategory(formattedData);
       }
     } else if (type === 'documentation') {
-      // Handle documentation URLs update
+      // Handle documentation item add/edit
       const formatUrl = (url) => {
         if (!url || url.trim() === '') return '';
         let formattedUrl = url.trim();
@@ -288,28 +346,28 @@ const Masters = () => {
         return formattedUrl;
       };
 
-      const payload = {
-        policies: formatUrl(data.policies),
-        cmdaMasterPlan: formatUrl(data.cmdaMasterPlan),
-        wikipedia: formatUrl(data.wikipedia),
-        guidelineValue: formatUrl(data.guidelineValue)
+      const currentDoc = masters.documentation;
+      const docId = currentDoc?._id || 'new';
+
+      const itemData = {
+        label: data.label,
+        url: formatUrl(data.url),
+        icon: data.icon || 'FileText',
+        visible: true
       };
 
-      result = await createOrUpdateDocumentation(payload);
-
-      if (result?.success) {
-        setDocumentationUrls(prev => ({
-          policies: payload.policies,
-          cmdaMasterPlan: payload.cmdaMasterPlan,
-          wikipedia: payload.wikipedia,
-          guidelineValue: payload.guidelineValue
-        }));
+      if (editing) {
+        // Update existing item
+        result = await updateDocumentationItem(docId, editing.id, itemData);
+      } else {
+        // Add new item
+        result = await addDocumentationItem(docId, itemData);
       }
     }
     if (result?.success) {
       closeForm();
     }
-  }, [form, formatName, addLocation, updateLocation, addRegion, updateRegion, addZone, updateZone, addType, updateType, addPropertyType, updatePropertyType, addStage, updateStage, addSourceCategory, updateSourceCategory, addSource, updateSource, addTransactionType, updateTransactionType, addNotesCategory, updateNotesCategory, createOrUpdateDocumentation]);
+  }, [form, formatName, addLocation, updateLocation, addRegion, updateRegion, addZone, updateZone, addType, updateType, addPropertyType, updatePropertyType, addStage, updateStage, addSourceCategory, updateSourceCategory, addSource, updateSource, addTransactionType, updateTransactionType, addNotesCategory, updateNotesCategory, createOrUpdateDocumentation, addDocumentationItem, updateDocumentationItem, masters.documentation]);
 
   const sidebarTabs = [
   { id: 'location', label: 'Location', columns: ['S.No', 'Location', 'Status', 'Action'] },
@@ -322,7 +380,7 @@ const Masters = () => {
   { id: 'stage', label: 'Stage', columns: ['S.No', 'Stage', 'Status','Action'] },
   { id: 'type', label: 'Mediator Type', columns: ['S.No', 'Type', 'Status', 'Action'] },
   { id: 'notesCategory', label: 'Notes Category', columns: ['S.No', 'Notes Category', 'Status', 'Action'] },
-  { id: 'documentation', label: 'Documentation', columns: ['S.No', 'Document Name', 'URL', 'Action'] },
+  { id: 'documentation', label: 'Documentation', columns: ['S.No', 'Document Name', 'URL', 'Visible', 'Action'] },
 ];
 
 const getOptions = useCallback((type, selectedLocation = null) => {
@@ -419,28 +477,35 @@ const renderFormFields = () => {
         {type === 'documentation' && (
           <>
             <Input
-              value={data.policies || ''}
-              onChange={(e) => setForm(prev => ({ ...prev, data: { ...prev.data, policies: e.target.value } }))}
-              placeholder="Enter Policies URL"
+              value={data.label || ''}
+              onChange={(e) => setForm(prev => ({ ...prev, data: { ...prev.data, label: e.target.value } }))}
+              placeholder="Enter Document Name (e.g., Company Policies)"
               className="mb-3"
             />
             <Input
-              value={data.cmdaMasterPlan || ''}
-              onChange={(e) => setForm(prev => ({ ...prev, data: { ...prev.data, cmdaMasterPlan: e.target.value } }))}
-              placeholder="Enter CMDA Master Plan URL"
+              value={data.url || ''}
+              onChange={(e) => setForm(prev => ({ ...prev, data: { ...prev.data, url: e.target.value } }))}
+              placeholder="Enter URL (e.g., https://example.com)"
               className="mb-3"
             />
-            <Input
-              value={data.wikipedia || ''}
-              onChange={(e) => setForm(prev => ({ ...prev, data: { ...prev.data, wikipedia: e.target.value } }))}
-              placeholder="Enter Wikipedia URL"
-              className="mb-3"
-            />
-            <Input
-              value={data.guidelineValue || ''}
-              onChange={(e) => setForm(prev => ({ ...prev, data: { ...prev.data, guidelineValue: e.target.value } }))}
-              placeholder="Enter Guideline Value URL"
-            />
+            <Select 
+              value={data.icon || 'FileText'}
+              onValueChange={(value) => setForm(prev => ({ ...prev, data: { ...prev.data, icon: value } }))}
+            >
+              <SelectTrigger className="bg-white border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+                <SelectValue placeholder="Select Icon" />
+              </SelectTrigger>
+              <SelectContent className="bg-white border-gray-200 shadow-lg">
+                <SelectItem value="FileText">File Text</SelectItem>
+                <SelectItem value="ShieldCheck">Shield Check</SelectItem>
+                <SelectItem value="Map">Map</SelectItem>
+                <SelectItem value="Globe">Globe</SelectItem>
+                <SelectItem value="Scale">Scale</SelectItem>
+                <SelectItem value="BookOpen">Book Open</SelectItem>
+                <SelectItem value="FileCode">File Code</SelectItem>
+                <SelectItem value="Clipboard">Clipboard</SelectItem>
+              </SelectContent>
+            </Select>
           </>
         )}
         {type !== 'sourceCategory' && type !== 'transactionType' && type !== 'source' && type !== 'documentation' && (
@@ -503,7 +568,21 @@ const renderFormFields = () => {
             <TableRow>
               {tabConfig.columns.map((col, idx) => (
                 <TableHead key={idx} className={col === 'Action' ? 'w-24' : col === 'S.No' ? 'w-16' : 'text-center'}>
-                  {col}
+                  {type === 'documentation' && col === 'Visible' ? (
+                    <div className="flex items-center justify-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={(() => {
+                          const docItems = getList('documentation');
+                          return docItems.length > 0 && docItems.every(item => item.visible);
+                        })()}
+                        onChange={(e) => handleToggleAllVisibility(e.target.checked)}
+                        className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500 cursor-pointer"
+                        title="Show/Hide All in Sidebar"
+                      />
+                      <span>Visible</span>
+                    </div>
+                  ) : col}
                 </TableHead>
               ))}
             </TableRow>
@@ -524,6 +603,19 @@ const renderFormFields = () => {
                         {item.status || 'active'}
                       </span>
                     </TableCell>
+                  </>
+                )}
+                {type === 'region' && (
+                  <>
+                    <TableCell className="text-center">{item.location}</TableCell>
+                    <TableCell className="text-center">{item.region}</TableCell>
+                  </>
+                )}
+                {type === 'zone' && (
+                  <>
+                    <TableCell className="text-center">{item.location}</TableCell>
+                    <TableCell className="text-center">{item.region}</TableCell>
+                    <TableCell className="text-center">{item.zone}</TableCell>
                   </>
                 )}
                 {type === 'type' && (
@@ -641,14 +733,20 @@ const renderFormFields = () => {
                         <span className="text-gray-400">No URL</span>
                       )}
                     </TableCell>
-                  </>
-                )}
-                {type !== 'location' && type !== 'type' && type !== 'stage' && type !== 'propertytype' && type !== 'sourceCategory' && type !== 'source' && type !== 'transactionType' && type !== 'documentation' && type !== 'notesCategory' && <TableCell className="text-center">{item.location}</TableCell>}
-                {type === 'region' && <TableCell className="text-center">{item.region}</TableCell>}
-                {type === 'zone' && (
-                  <>
-                    <TableCell className="text-center">{item.region}</TableCell>
-                    <TableCell className="text-center">{item.zone}</TableCell>
+                    <TableCell className="text-center">
+                      <input
+                        type="checkbox"
+                        checked={item.visible}
+                        readOnly
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          console.log('Checkbox clicked for:', item.id, 'current visible:', item.visible);
+                          handleToggleVisibility(item.id);
+                        }}
+                        className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500 cursor-pointer"
+                      />
+                    </TableCell>
                   </>
                 )}
                 <TableCell>
@@ -731,16 +829,14 @@ const renderFormFields = () => {
             <div key={tab.id}>
               <div className="flex justify-between items-center mb-6">
                 <h2 className="text-l font-bold " style={{ color: theme }}>{tab.label} Management</h2>
-                {tab.id !== 'documentation' && (
-                  <Button 
-                    className="flex items-center gap-2"
-                    style={{ backgroundColor: theme }}
-                    onClick={() => openForm(tab.id)}
-                  >
-                    <Plus className="h-4 w-4" />
-                    Add {tab.label}
-                  </Button>
-                )}
+                <Button 
+                  className="flex items-center gap-2"
+                  style={{ backgroundColor: theme }}
+                  onClick={() => openForm(tab.id)}
+                >
+                  <Plus className="h-4 w-4" />
+                  Add {tab.label}
+                </Button>
               </div>
               {renderTable(tab.id)}
             </div>
@@ -758,14 +854,14 @@ const renderFormFields = () => {
         }}>
           <h2 className="text-xl font-bold text-indigo-700">
             {form.editing
-              ? `Edit ${form.type === 'region' ? 'Zone' : form.type === 'zone' ? 'Area' : form.type === 'stage' ? 'Stage' : form.type === 'propertytype' ? 'Property Type' : form.type === 'type' ? 'Mediator Type' : form.type === 'sourceCategory' ? 'Source Category' : form.type === 'source' ? 'Source' : form.type === 'transactionType' ? 'Transaction Type' : form.type === 'documentation' ? 'Documentation URLs' : form.type}`
-              : `Update ${form.type === 'region' ? 'Zone' : form.type === 'zone' ? 'Area' : form.type === 'stage' ? 'Stage' : form.type === 'propertytype' ? 'Property Type' : form.type === 'type' ? 'Mediator Type' : form.type === 'sourceCategory' ? 'Source Category' : form.type === 'source' ? 'Source' : form.type === 'transactionType' ? 'Transaction Type' : form.type === 'documentation' ? 'Documentation URLs' : form.type}`
+              ? `Edit ${form.type === 'region' ? 'Zone' : form.type === 'zone' ? 'Area' : form.type === 'stage' ? 'Stage' : form.type === 'propertytype' ? 'Property Type' : form.type === 'type' ? 'Mediator Type' : form.type === 'sourceCategory' ? 'Source Category' : form.type === 'source' ? 'Source' : form.type === 'transactionType' ? 'Transaction Type' : form.type === 'documentation' ? 'Documentation Item' : form.type}`
+              : `Add ${form.type === 'region' ? 'Zone' : form.type === 'zone' ? 'Area' : form.type === 'stage' ? 'Stage' : form.type === 'propertytype' ? 'Property Type' : form.type === 'type' ? 'Mediator Type' : form.type === 'sourceCategory' ? 'Source Category' : form.type === 'source' ? 'Source' : form.type === 'transactionType' ? 'Transaction Type' : form.type === 'documentation' ? 'Documentation Item' : form.type}`
             }</h2>
           {renderFormFields()}
           <div className="flex justify-end space-x-2">
             <Button variant="outline" onClick={closeForm}>Cancel</Button>
             <Button onClick={handleSubmit}>
-              {form.editing ? 'Update' : 'Update'}
+              {form.editing ? 'Update' : 'Add'}
             </Button>
           </div>
         </div>

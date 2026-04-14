@@ -17,7 +17,6 @@ export const MasterProvider = ({ children }) => {
   
   // Utility functions for user role management
   const getCurrentUserRole = useCallback(() => {
-    // Use authStorage utility to get role from proper storage (localStorage or sessionStorage)
     const directRole = localStorage.getItem('userRole') || sessionStorage.getItem('userRole')
 
     if (directRole) {
@@ -840,6 +839,56 @@ export const MasterProvider = ({ children }) => {
     }
   }, [getCurrentUserRole, isAdmin, getCurrentUserInfo]);
 
+  // NEW: Add documentation item
+  const addDocumentationItem = useCallback(async (docId, itemData) => {
+    console.log('addDocumentationItem called:', { docId, itemData });
+    try {
+      const response = await documentationAPI.addItem(docId, itemData);
+      console.log('addDocumentationItem response:', response);
+      await fetchDocumentation();
+      return { success: true, data: response };
+    } catch (err) {
+      console.error('Failed to add documentation item:', err);
+      return { success: false, error: err.message };
+    }
+  }, [fetchDocumentation]);
+
+  // NEW: Update documentation item
+  const updateDocumentationItem = useCallback(async (docId, itemId, itemData) => {
+    try {
+      const response = await documentationAPI.updateItem(docId, itemId, itemData);
+      await fetchDocumentation();
+      return { success: true, data: response };
+    } catch (err) {
+      console.error('Failed to update documentation item:', err);
+      return { success: false, error: err.message };
+    }
+  }, [fetchDocumentation]);
+
+  // NEW: Delete documentation item
+  const deleteDocumentationItem = useCallback(async (docId, itemId) => {
+    try {
+      await documentationAPI.deleteItem(docId, itemId);
+      await fetchDocumentation();
+      return { success: true };
+    } catch (err) {
+      console.error('Failed to delete documentation item:', err);
+      return { success: false, error: err.message };
+    }
+  }, [fetchDocumentation]);
+
+  // NEW: Toggle documentation item visibility
+  const toggleDocumentationItemVisibility = useCallback(async (docId, itemId) => {
+    try {
+      await documentationAPI.toggleItemVisibility(docId, itemId);
+      await fetchDocumentation();
+      return { success: true };
+    } catch (err) {
+      console.error('Failed to toggle documentation item visibility:', err);
+      return { success: false, error: err.message };
+    }
+  }, [fetchDocumentation]);
+
   // Fetch notes categories from API
   const fetchNotesCategories = useCallback(async () => {
     setLoading(prev => ({ ...prev, notesCategories: true }));
@@ -960,6 +1009,10 @@ export const MasterProvider = ({ children }) => {
     fetchDocumentation,
     fetchNotesCategories,
     createOrUpdateDocumentation,
+    addDocumentationItem,
+    updateDocumentationItem,
+    deleteDocumentationItem,
+    toggleDocumentationItemVisibility,
     addLocation,
     updateLocation,
     deleteLocation,

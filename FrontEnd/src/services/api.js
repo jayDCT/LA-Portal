@@ -1086,6 +1086,43 @@ export const documentationAPI = {
       method: 'DELETE',
     });
   },
+
+  // Toggle documentation visibility (legacy)
+  toggleVisibility: async (id) => {
+    return await apiRequest(`/documentation/${id}/toggle-visibility`, {
+      method: 'PATCH',
+    });
+  },
+
+  // Add documentation item
+  addItem: async (id, itemData) => {
+    return await apiRequest(`/documentation/${id}/items`, {
+      method: 'POST',
+      body: JSON.stringify(itemData),
+    });
+  },
+
+  // Update documentation item
+  updateItem: async (id, itemId, itemData) => {
+    return await apiRequest(`/documentation/${id}/items/${itemId}`, {
+      method: 'PUT',
+      body: JSON.stringify(itemData),
+    });
+  },
+
+  // Delete documentation item
+  deleteItem: async (id, itemId) => {
+    return await apiRequest(`/documentation/${id}/items/${itemId}`, {
+      method: 'DELETE',
+    });
+  },
+
+  // Toggle specific item visibility
+  toggleItemVisibility: async (id, itemId) => {
+    return await apiRequest(`/documentation/${id}/items/${itemId}/toggle`, {
+      method: 'PATCH',
+    });
+  },
 };
 
 // Notes Category API

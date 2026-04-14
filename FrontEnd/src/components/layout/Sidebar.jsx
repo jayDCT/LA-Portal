@@ -19,7 +19,26 @@ import {
   UserRound,
   Handshake,
   Settings,
+  BookOpen,
+  FileCode,
+  Clipboard,
+  Eye,
+  EyeOff
 } from "lucide-react";
+
+// Icon mapping for dynamic documentation items
+const iconMap = {
+  FileText,
+  ShieldCheck,
+  Map,
+  Globe,
+  Scale,
+  BookOpen,
+  FileCode,
+  Clipboard,
+  Eye,
+  EyeOff
+};
 
 export const navItems = [
   { path: "/pages/dashboard", label: "Dashboard", icon: LayoutDashboard ,page: "dashboard"},
@@ -37,12 +56,6 @@ export const navItems = [
 
 ]
 
-const documentsItems = [
-  { hash: "#policies", label: "Policies", icon: ShieldCheck, getUrl: (doc) => doc?.policies },
-  { hash: "#cmda-master-plan", label: "CMDA Master Plan", icon: Map, getUrl: (doc) => doc?.cmdaMasterPlan },
-  { hash: "#wikimapia", label: "Wikipedia", icon: Globe, getUrl: (doc) => doc?.wikipedia },
-  { hash: "#guideline-value", label: "Guideline Value", icon: Scale, getUrl: (doc) => doc?.guidelineValue },
-];
 function Sidebar() {
   const location = useLocation();
   const { users, fetchUsers, loading } = useUsers();
@@ -168,31 +181,33 @@ function Sidebar() {
     borderColor: `${theme}99`, // 60% opacity
   }}>
             <div className="mt-2 space-y-1">
-              {documentsItems.map((item) => {
-                const Icon = item.icon;
-                const isActive = activeDocHash === item.hash;
-                const url = item.getUrl(documentation);
-                const hasUrl = url && url.trim() !== '';
-
-                return (
-                  <button
-                    key={item.hash}
-                    onClick={() => handleDocumentClick(item)}
-                    className={cn(
-                      "w-full group flex items-center gap-3 rounded-full px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                      isActive
-                        ? "bg-indigo-500/25 text-white"
-                        : "text-white/90 hover:bg-indigo-500/15 hover:text-white"
-                    )}
-                  >
-                    <Icon className="h-4 w-4" />
-                    <span className="truncate flex-1 text-left">{item.label}</span>
-                    {hasUrl && (
-                      <span className="w-2 h-2 bg-green-400 rounded-full" title="URL configured" />
-                    )}
-                  </button>
-                );
-              })}
+              {documentation?.items
+                ?.filter(item => item.visible !== false)
+                ?.sort((a, b) => (a.order || 0) - (b.order || 0))
+                ?.map((item) => {
+                  const IconComponent = iconMap[item.icon] || FileText;
+                  const isActive = activeDocHash === `#${item.id}`;
+                  const hasUrl = item.url && item.url.trim() !== '';
+                  
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => handleDocumentClick({ hash: `#${item.id}`, label: item.label, getUrl: () => item.url })}
+                      className={cn(
+                        "w-full group flex items-center gap-3 rounded-full px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                        isActive
+                          ? "bg-indigo-500/25 text-white"
+                          : "text-white/90 hover:bg-indigo-500/15 hover:text-white"
+                      )}
+                    >
+                      <IconComponent className="h-4 w-4" />
+                      <span className="truncate flex-1 text-left">{item.label}</span>
+                      {hasUrl && (
+                        <span className="w-2 h-2 bg-green-400 rounded-full" title="URL configured" />
+                      )}
+                    </button>
+                  );
+                })}
             </div>
           </div>
 

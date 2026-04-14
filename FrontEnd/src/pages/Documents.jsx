@@ -2,7 +2,19 @@ import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { documentationAPI } from '@/services/api';
 import { useAuth } from '@/context/AuthContext';
-import { ShieldCheck, Map, Globe, Scale, ExternalLink, Settings } from 'lucide-react';
+import { ExternalLink, Settings, FileText, BookOpen, FileCode, Clipboard, ShieldCheck, Map, Globe, Scale } from 'lucide-react';
+
+// Icon mapping for dynamic items
+const iconMap = {
+  ShieldCheck,
+  Map,
+  Globe,
+  Scale,
+  FileText,
+  BookOpen,
+  FileCode,
+  Clipboard
+};
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -65,61 +77,25 @@ const Documents = () => {
 
   // Redirect to specific URL based on hash
   useEffect(() => {
-    if (documentation) {
-      let targetUrl = '';
-      
-      switch (currentHash) {
-        case '#policies':
-          targetUrl = documentation.policies;
-          break;
-        case '#cmda-master-plan':
-          targetUrl = documentation.cmdaMasterPlan;
-          break;
-        case '#wikimapia':
-          targetUrl = documentation.wikipedia;
-          break;
-        case '#guideline-value':
-          targetUrl = documentation.guidelineValue;
-          break;
-      }
-      
-      if (targetUrl) {
-        // Open URL in new tab
-        window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    if (documentation?.items) {
+      const item = documentation.items.find(i => `#${i.id}` === currentHash);
+      if (item?.url) {
+        window.open(item.url, '_blank', 'noopener,noreferrer');
       }
     }
   }, [currentHash, documentation]);
 
-  const documentsItems = [
-    { 
-      id: 'policies', 
-      hash: '#policies', 
-      label: 'Policies', 
-      icon: ShieldCheck,
-      url: documentation?.policies 
-    },
-    { 
-      id: 'cmda-master-plan', 
-      hash: '#cmda-master-plan', 
-      label: 'CMDA Master Plan', 
-      icon: Map,
-      url: documentation?.cmdaMasterPlan 
-    },
-    { 
-      id: 'wikipedia', 
-      hash: '#wikimapia', 
-      label: 'Wikipedia', 
-      icon: Globe,
-      url: documentation?.wikipedia 
-    },
-    { 
-      id: 'guideline-value', 
-      hash: '#guideline-value', 
-      label: 'Guideline Value', 
-      icon: Scale,
-      url: documentation?.guidelineValue 
-    }
-  ];
+  // Build documents items from dynamic items
+  const documentsItems = documentation?.items
+    ?.filter(item => item.visible !== false)
+    ?.sort((a, b) => (a.order || 0) - (b.order || 0))
+    ?.map(item => ({
+      id: item.id,
+      hash: `#${item.id}`,
+      label: item.label,
+      icon: iconMap[item.icon] || FileText,
+      url: item.url
+    })) || [];
 
   const handleEdit = () => {
     setEditModalOpen(true);
