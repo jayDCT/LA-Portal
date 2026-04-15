@@ -734,8 +734,10 @@ export function BasicInfoFields({
 
       <SelectContent className="bg-white z-50 shadow-lg">
 
-        {/* If lead already approved, only allow Purchased */}
-        {formData.isApprovedLead ? (
+        {/* If user is management, only show Approved */}
+        {getCurrentUserRole() === 'management' ? (
+          <SelectItem value="Approved">Approved</SelectItem>
+        ) : formData.isApprovedLead ? (
           <SelectItem value="Purchased">Purchased</SelectItem>
         ) : (
           <>

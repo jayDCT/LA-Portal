@@ -1,18 +1,16 @@
 import { getToken, clearAllAuthData } from '../utils/authStorage';
 
-const API_BASE_URL = 'http://localhost:5000/api';
-// const API_BASE_URL = 'http://13.234.248.54:5000/api';
+// const API_BASE_URL = 'http://localhost:5000/api';
+const API_BASE_URL = 'http://13.234.248.54:5000/api';
 const REQUEST_TIMEOUT = 30000; // 30 seconds
 const MAX_RETRIES = 2;
 
-// Helper to extract user-friendly error messages
+
 const getErrorMessage = (error, statusCode) => {
-  // Handle network errors
+
   if (!statusCode) {
     return 'Could not connect. Please check your internet connection.';
   }
-
-  // Handle specific status codes
   switch (statusCode) {
     case 401:
       return 'Your session has expired. Please log in again.';

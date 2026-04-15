@@ -23,7 +23,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   const { mediators, loading: mediatorsLoading, fetched: mediatorsFetched, fetchMediators, getMediatorByPhone } = useMediators()
   const [mediatorFetchLoading, setMediatorFetchLoading] = useState(false)
   const { users, loading: usersLoading, fetchUsers } = useUsers()
-  const { masters, loading: stagesLoading, fetchStages, fetchPropertyTypes } = useMaster()
+  const { masters, loading: stagesLoading, fetchStages, fetchPropertyTypes, fetchSourceCategories, fetchSources, fetchTransactionTypes } = useMaster()
   const { formError, formLoading, clearFormError, getCurrentUserRole, getCurrentUserInfo, setFormError, transformLeadPayload, submitLeadForm, validateLeadForm } = useLeads()
   const { yieldResult, calculateYieldPercentage, updateYieldData, updateNestedYieldData } = useYield()
 
@@ -86,7 +86,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   useEffect(() => {
     const loadData = async () => {
       try {
-        await Promise.all([fetchStages(), fetchPropertyTypes()])
+        await Promise.all([fetchStages(), fetchPropertyTypes(), fetchSourceCategories(), fetchSources(), fetchTransactionTypes()])
 
         if (!mediatorsFetched && !mediatorsLoading && !mediators.length) {
           try {
@@ -585,7 +585,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
               getOptions={getOptions}
               getFilteredStaticRoles={getFilteredStaticRoles}
               canSelectRole={canSelectRole}
-              canEditBasicInfo={['admin', 'tele_caller'].includes(getCurrentUserRole())}
+              canEditBasicInfo={['admin', 'tele_caller', 'management'].includes(getCurrentUserRole())}
               canEditLiaison={getCurrentUserRole() === 'liaison'}
             />
 
@@ -658,7 +658,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         </div>
 
           {!viewMode && (
-            <div className="flex flex-col sm:flex-row justify-center gap-3 sm:gap-4 pb-2 mt-0">
+            <div className="flex flex-col sm:flex-row justify-center gap-3 sm:gap-4 pb-2 mt-3">
               <Button
                 variant="outline"
                 size="lg"
@@ -672,7 +672,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
                 size="lg"
                 onClick={handleSubmit}
                 style={{background:theme}}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 shadow-lg"
+                className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 xshadow-lg"
                 disabled={formLoading.submit}
               >
                 {formLoading.submit ? (

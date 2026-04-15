@@ -344,69 +344,71 @@ export function SiteVisitChecklistCard({
           </div>
         </div>
 
-        {/* Lision Stage Section */}
-        <div>
-          <SectionHeader title="Lision Stage" icon={FileText} />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <Label>Lision Stage</Label>
-              {!shouldShowAsEditable('lision_stage') ? (
-                <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
-                  {formData.lision_stage || "-"}
-                </div>
-              ) : (
-                <Select value={formData.lision_stage || ""} onValueChange={(v) => handleChange("lision_stage", v)} disabled={shouldDisableField('lision_stage')}>
-                  <SelectTrigger className="bg-gray-50/50">
-                    <SelectValue placeholder="Select lision stage" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-white z-50 shadow-lg max-h-60 overflow-y-auto">
-                    <SelectItem value="SALE_DEED">SALE DEED</SelectItem>
-                    <SelectItem value="DIGITAL_SURVEY">DIGITAL SURVEY / GOVT. SURVEY</SelectItem>
-                    <SelectItem value="LAYOUT_SKETCH">LAYOUT SKETCH</SelectItem>
-                    <SelectItem value="EB">EB</SelectItem>
-                    <SelectItem value="SUB_DIVISION">SUB DIVISION</SelectItem>
-                    <SelectItem value="PATTA">PATTA</SelectItem>
-                    <SelectItem value="REVENUE_DOCUMENTS">REVENUE DOCUMENTS</SelectItem>
-                    <SelectItem value="DTCP_APPLICATION">DTCP APPLICATION</SelectItem>
-                    <SelectItem value="CONVERSION">CONVERSION</SelectItem>
-                    <SelectItem value="GAZZETTE">GAZZETTE</SelectItem>
-                    <SelectItem value="LAYOUT_APPLICATION">LAYOUT APPLICATION</SelectItem>
-                    <SelectItem value="INSPECTION">INSPECTION</SelectItem>
-                    <SelectItem value="DTCP_HEAD_OFFICE">DTCP HEAD OFFICE</SelectItem>
-                    <SelectItem value="ROAD_PATTERN">ROAD PATTERN</SelectItem>
-                    <SelectItem value="ROAD_HANDOVER">ROAD HANDOVER</SelectItem>
-                    <SelectItem value="ROAD_PATTA">ROAD PATTA / SUB DIVISION</SelectItem>
-                    <SelectItem value="FEES">FEES</SelectItem>
-                    <SelectItem value="DTCP_FEES">DTCP FEES</SelectItem>
-                    <SelectItem value="LAYOUT_FINAL_APPROVAL">LAYOUT FINAL APPROVAL</SelectItem>
-                    <SelectItem value="LOCAL_BODY_INSPECTION">LOCAL BODY INSPECTION</SelectItem>
-                    <SelectItem value="LOCAL_BODY_FEES">LOCAL BODY FEES</SelectItem>
-                    <SelectItem value="LOCAL_BODY_APPROVAL">LOCAL BODY APPROVAL</SelectItem>
-                    <SelectItem value="RERA_APPLICATION">RERA APPLICATION</SelectItem>
-                    <SelectItem value="RERA_QUERY">RERA QUERY</SelectItem>
-                    <SelectItem value="RERA_APPROVAL">RERA APPROVAL</SelectItem>
-                    <SelectItem value="FIXATION">FIXATION</SelectItem>
-                  </SelectContent>
-                </Select>
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label>Lision Message</Label>
-              {!shouldShowAsEditable('lision_message') ? (
-                <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-                  {formData.lision_message || "-"}
-                </div>
-              ) : (
-                <Input 
-                  value={formData.lision_message} 
-                  onChange={(e) => handleChange("lision_message", e.target.value)} 
-                  placeholder="Enter lision message"
-                  disabled={shouldDisableField('lision_message')}
-                />
-              )}
+        {/* Lision Stage Section - Liaison Only */}
+        {getCurrentUserRole() === 'liaison' && (
+          <div>
+            <SectionHeader title="Lision Stage" icon={FileText} />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-2">
+                <Label>Lision Stage</Label>
+                {!shouldShowAsEditable('lision_stage') ? (
+                  <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
+                    {formData.lision_stage || "-"}
+                  </div>
+                ) : (
+                  <Select value={formData.lision_stage || ""} onValueChange={(v) => handleChange("lision_stage", v)} disabled={shouldDisableField('lision_stage')}>
+                    <SelectTrigger className="bg-gray-50/50">
+                      <SelectValue placeholder="Select lision stage" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-white z-50 shadow-lg max-h-60 overflow-y-auto">
+                      <SelectItem value="SALE_DEED">SALE DEED</SelectItem>
+                      <SelectItem value="DIGITAL_SURVEY">DIGITAL SURVEY / GOVT. SURVEY</SelectItem>
+                      <SelectItem value="LAYOUT_SKETCH">LAYOUT SKETCH</SelectItem>
+                      <SelectItem value="EB">EB</SelectItem>
+                      <SelectItem value="SUB_DIVISION">SUB DIVISION</SelectItem>
+                      <SelectItem value="PATTA">PATTA</SelectItem>
+                      <SelectItem value="REVENUE_DOCUMENTS">REVENUE DOCUMENTS</SelectItem>
+                      <SelectItem value="DTCP_APPLICATION">DTCP APPLICATION</SelectItem>
+                      <SelectItem value="CONVERSION">CONVERSION</SelectItem>
+                      <SelectItem value="GAZZETTE">GAZZETTE</SelectItem>
+                      <SelectItem value="LAYOUT_APPLICATION">LAYOUT APPLICATION</SelectItem>
+                      <SelectItem value="INSPECTION">INSPECTION</SelectItem>
+                      <SelectItem value="DTCP_HEAD_OFFICE">DTCP HEAD OFFICE</SelectItem>
+                      <SelectItem value="ROAD_PATTERN">ROAD PATTERN</SelectItem>
+                      <SelectItem value="ROAD_HANDOVER">ROAD HANDOVER</SelectItem>
+                      <SelectItem value="ROAD_PATTA">ROAD PATTA / SUB DIVISION</SelectItem>
+                      <SelectItem value="FEES">FEES</SelectItem>
+                      <SelectItem value="DTCP_FEES">DTCP FEES</SelectItem>
+                      <SelectItem value="LAYOUT_FINAL_APPROVAL">LAYOUT FINAL APPROVAL</SelectItem>
+                      <SelectItem value="LOCAL_BODY_INSPECTION">LOCAL BODY INSPECTION</SelectItem>
+                      <SelectItem value="LOCAL_BODY_FEES">LOCAL BODY FEES</SelectItem>
+                      <SelectItem value="LOCAL_BODY_APPROVAL">LOCAL BODY APPROVAL</SelectItem>
+                      <SelectItem value="RERA_APPLICATION">RERA APPLICATION</SelectItem>
+                      <SelectItem value="RERA_QUERY">RERA QUERY</SelectItem>
+                      <SelectItem value="RERA_APPROVAL">RERA APPROVAL</SelectItem>
+                      <SelectItem value="FIXATION">FIXATION</SelectItem>
+                    </SelectContent>
+                  </Select>
+                )}
+              </div>
+              {/* <div className="space-y-2">
+                <Label>Lision Message</Label>
+                {!shouldShowAsEditable('lision_message') ? (
+                  <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
+                    {formData.lision_message || "-"}
+                  </div>
+                ) : (
+                  <Input 
+                    value={formData.lision_message} 
+                    onChange={(e) => handleChange("lision_message", e.target.value)} 
+                    placeholder="Enter lision message"
+                    disabled={shouldDisableField('lision_message')}
+                  />
+                )}
+              </div> */}
             </div>
           </div>
-        </div>
+        )}
 
         {/* Additional Details Section */}
         {!["tele_caller", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (

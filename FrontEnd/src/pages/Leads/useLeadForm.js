@@ -791,23 +791,17 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
 
   }, [data?._id, calls?.length, calls?.[0]?._id, calls?.[0]?.updatedAt])
 
-  // Keep Lead Stage restriction in the hook:
-  // If backend was Approved OR Purchased → allow Purchased only (even after reopening).
   useEffect(() => {
-    // Avoid forcing values while hydrating/switching leads
-    if (isHydrating) return
 
-    // Only enforce this rule for existing leads (edit mode)
+    if (isHydrating) return
     if (!data) return
 
     const locked = originalLeadStage === "Approved" || originalLeadStage === "Purchased"
 
-    // expose the lock to UI via existing flag
     if (formData.isApprovedLead !== locked) {
       setFormData((prev) => ({ ...prev, isApprovedLead: locked }))
     }
 
-    // If locked, force the current value to Purchased to avoid showing other stages
     if (locked && formData.lead_stage !== "Purchased") {
       setFormData((prev) => ({ ...prev, lead_stage: "Purchased", isApprovedLead: true }))
     }

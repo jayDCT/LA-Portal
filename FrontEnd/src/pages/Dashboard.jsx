@@ -867,11 +867,7 @@ function Dashboard() {
   return (
     <div className="min-h-full bg-white">
       <div className="mx-auto max-w-[1400px] px-4 py-3 sm:px-6">
-        {/* HEADER + FILTERS */}
-
         <div className="mb-1 flex items-start justify-between">
-          {/* LEFT SIDE - Title */}
-
           <div>
             <div className="text-xl font-bold " style={{ color: theme }}>
               Dashboard
@@ -880,11 +876,7 @@ function Dashboard() {
             <div className="text-sm text-slate-500">CRM Analytics Overview</div>
           </div>
 
-          {/* RIGHT SIDE - Filters */}
-
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center lg:flex-nowrap">
-            {/* Location */}
-
             <Select
               value={selectedLocation.id}
               onValueChange={(value) => {
@@ -918,8 +910,6 @@ function Dashboard() {
                 ))}
               </SelectContent>
             </Select>
-
-            {/* From Date */}
 
             <div className="flex items-center gap-2 w-full sm:w-auto">
               <Label className="text-xs sm:text-sm text-gray-600 whitespace-nowrap w-8">
@@ -955,8 +945,6 @@ function Dashboard() {
                 max={new Date().toISOString().split("T")[0]}
               />
             </div>
-
-            {/* Clear Date Filters Button */}
 
             {(fromDate || toDate) && (
               <Button
@@ -994,16 +982,12 @@ function Dashboard() {
 
         <div className="flex flex-col gap-4">
           <div className="flex justify-end items-center">
-            {/* <DashboardFilters filters={filters} setFilters={setFilters} /> */}
-
             <Button
               variant="outline"
               size="sm"
               onClick={async () => {
                 try {
                   await handleRefreshDashboard();
-
-                  // Also refresh pie charts data
 
                   setNewChartsLoading(true);
 
@@ -1090,30 +1074,51 @@ function Dashboard() {
           </div>
         </section>
 
-        {/* NEW PIE CHARTS SECTION */}
+        {/* NEW PIE CHARTS SECTION - ADMIN ONLY */}
 
-        <section className="mb-3 mt-2">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            {newPieCharts.map((d, index) => (
-              <div key={d.title}>
-                <DonutChart {...d} />
-              </div>
-            ))}
-          </div>
-        </section>
+        {(() => {
+          const directRole =
+            localStorage.getItem("userRole") ||
+            sessionStorage.getItem("userRole");
 
-        {/* WIDE CARDS */}
+          const userData =
+            localStorage.getItem("user") || sessionStorage.getItem("user");
+
+          let userRole = "tele_caller";
+
+          if (directRole) {
+            userRole = directRole;
+          } else if (userData) {
+            try {
+              const parsed = JSON.parse(userData);
+              userRole = parsed.role || "tele_caller";
+            } catch (e) {
+              console.error("Error parsing user data:", e);
+            }
+          }
+
+          if (userRole === "admin" || userRole === "super_admin") {
+            return (
+              <section className="mb-3 mt-2">
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                  {newPieCharts.map((d, index) => (
+                    <div key={d.title}>
+                      <DonutChart {...d} />
+                    </div>
+                  ))}
+                </div>
+              </section>
+            );
+          }
+
+          return null;
+        })()}
 
         <section className="mb-1">
-          {/* Leads Section */}
 
           <div className="p-2">
             <div className="mb-1 flex items-center gap-3">
-              {/* <div className="rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 p-3 shadow-lg">
-
-                <FileCheck2 className="h-6 w-6 text-white" />
-
-              </div> */}
+           
 
               <div>
                 <h3 className="text-lg font-bold text-amber-900">
@@ -1220,11 +1225,7 @@ function Dashboard() {
 
           <div className="p-2">
             <div className="mb-1 flex items-center gap-3">
-              {/* <div className="rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500 p-3 shadow-lg">
-
-                <Phone className="h-6 w-6 text-white" />
-
-              </div> */}
+              
 
               <div>
                 <h3 className="text-lg font-bold text-purple-900">
