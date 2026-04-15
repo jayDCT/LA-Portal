@@ -1049,7 +1049,7 @@ function Dashboard() {
                 } catch (error) {
                   console.error("Error refreshing data:", error);
 
-                  toast.error("Failed to refresh data");
+                  // toast.error("Failed to refresh data");
                 } finally {
                   setNewChartsLoading(false);
                 }

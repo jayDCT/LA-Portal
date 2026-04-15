@@ -196,7 +196,7 @@ exports.createUser = async (req, res) => {
 exports.updateUser = async (req, res) => {
   try {
     const { user_id } = req.params;
-    const { name, phone_number, location, status, company, theme, email } = req.body;
+    const { name, phone_number, location, status, company, theme, email , calculation} = req.body;
 
     // Handle logo image upload
     let logoImgUrl = null;
@@ -287,6 +287,7 @@ exports.updateUser = async (req, res) => {
     if (location !== undefined) user.location = location;
     if (company !== undefined) user.company = company;
     if (status !== undefined) user.status = status;
+    if (calculation !== undefined) user.calculation = calculation;
     if (logoImgUrl !== null) user.logoImg = logoImgUrl;
 
     // 3️⃣ Update audit fields
@@ -326,6 +327,7 @@ exports.updateUser = async (req, res) => {
         company: user.company,
         logoImg: user.logoImg,
         status: user.status,
+        calculation: user.calculation,
         updated_by: user.updated_by,
         updated_at: user.updated_at,
         theme: {
@@ -382,6 +384,7 @@ exports.getAllUsers = async (req, res) => {
           company: user.company,
           logoImg: user.logoImg,
           status: user.status,
+          calculation: user.calculation,
           created_by: user.created_by,
           created_at: user.created_at,
           updated_at: user.updated_at,
@@ -467,6 +470,8 @@ exports.getUserById = async (req, res) => {
         company: user.company,
         logoImg: user.logoImg,
         status: user.status,
+        calculation: user.calculation,
+        created_by: user.created_by,
         created_at: user.created_at,
         updated_at: user.updated_at,
         theme: themeRecord ? {

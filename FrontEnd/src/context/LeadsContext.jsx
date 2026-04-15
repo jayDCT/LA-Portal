@@ -441,7 +441,9 @@ export const LeadsProvider = ({ children }) => {
         return {
           user_id: parsed._id || parsed.id || parsed.user_id || 'unknown_user',
           name: parsed.name || parsed.fullName || 'Unknown User',
-          role: parsed.role || 'tele_caller'
+          role: parsed.role || 'tele_caller',
+          calculation: parsed.calculation || 'no',
+          created_by: parsed.created_by
         }
       } catch (e) {
         console.error('❌ Error parsing user data from storage:', e)
@@ -452,7 +454,9 @@ export const LeadsProvider = ({ children }) => {
     const fallbackUser = {
       user_id: 'unknown_user',
       name: 'Unknown User',
-      role: 'tele_caller'
+      role: 'tele_caller',
+      calculation: 'no',
+      created_by: null
     }
     return fallbackUser
   }, []);

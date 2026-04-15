@@ -95,6 +95,12 @@ const userSchema = new mongoose.Schema({
   firstLogin: {
     type: Boolean,
     default: true
+  },
+
+  calculation: {
+    type: String,
+    enum: ["yes", "no"],
+    default: "no"
   }
 
 });

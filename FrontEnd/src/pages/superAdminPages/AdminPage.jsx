@@ -48,7 +48,8 @@ function AdminPage() {
     company: "",
     theme: "",
     status: "active",
-    logoImg: ""
+    logoImg: "",
+    calculation: "no"
   });
 
   // Form validation state
@@ -282,7 +283,8 @@ function AdminPage() {
         phone_number: "",
         // location: "",
         status: "active",
-        logoImg: ""
+        logoImg: "",
+        calculation: "no"
       });
       setLogoFile(null);
       setLogoPreview("");
@@ -320,7 +322,8 @@ function AdminPage() {
         phone_number: "",
         // location: "",
         status: "active",
-        logoImg: ""
+        logoImg: "",
+        calculation: "no"
       });
       setLogoFile(null);
       setLogoPreview("");
@@ -358,7 +361,8 @@ function AdminPage() {
       company: user.company || "",
       theme: (user.theme && user.theme.theme) || "#000000",
       status: user.status,
-      logoImg: user.logoImg || ""
+      logoImg: user.logoImg || "",
+      calculation: user.calculation || "no"
     });
     setLogoPreview(user.logoImg || "");
     setLogoFile(null);
@@ -495,7 +499,8 @@ function AdminPage() {
                           phone_number: "",
                           // location: "",
                           status: "active",
-                          logoImg: ""
+                          logoImg: "",
+                          calculation: "no"
                         });
                         setLogoFile(null);
                         setLogoPreview("");
@@ -624,7 +629,7 @@ function AdminPage() {
                         Status
                       </TableHead>
                       <TableHead className="px-3 sm:px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
-                        Yield Toggle
+                        Calculation
                       </TableHead>
                       <TableHead className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Registered Date
@@ -799,11 +804,61 @@ function AdminPage() {
                             </Tooltip>
                           </div>
                         </TableCell>
+                        <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm">
+                          <div className="flex items-center justify-center gap-3">
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <div className="flex items-center gap-3">
+                                  <Switch
+                                    checked={user.calculation === "yes"}
+                                    disabled={updatingStatus.has(user.user_id)}
+                                    onCheckedChange={async (checked) => {
+                                      if (updatingStatus.has(user.user_id)) return;
+
+                                      setUpdatingStatus(prev => new Set(prev).add(user.user_id));
+                                      try {
+                                        await updateUser(user.user_id, { calculation: checked ? "yes" : "no" });
+                                        await fetchUsers();
+                                        toast.success(`Calculation toggle ${checked ? 'enabled' : 'disabled'} successfully`);
+                                      } catch (error) {
+                                        toast.error('Could not update calculation toggle. Please try again.');
+                                        console.error("Error updating calculation toggle:", error);
+                                      } finally {
+                                        setUpdatingStatus(prev => {
+                                          const newSet = new Set(prev);
+                                          newSet.delete(user.user_id);
+                                          return newSet;
+                                        });
+                                      }
+                                    }}
+                                    id={`yield-toggle-${user.user_id}`}
+                                    className="data-[state=checked]:bg-blue-600 data-[state=unchecked]:bg-gray-300 h-4 w-8.5 [&>span]:h-3 [&>span]:w-3"
+                                  />
+                                  <Label
+                                    htmlFor={`yield-toggle-${user.user_id}`}
+                                    className={`text-sm font-medium cursor-pointer ${user.calculation === "yes"
+                                        ? "text-blue-700"
+                                        : "text-gray-500"
+                                      }`}
+                                  >
+                                    {user.calculation === "yes" ? "Yes" : "No"}
+                                  </Label>
+                                </div>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                {user.calculation === "yes"
+                                  ? "Click to hide calculation for this admin and their users"
+                                  : "Click to show calculation for this admin and their users"
+                                }
+                              </TooltipContent>
+                            </Tooltip>
+                          </div>
+                        </TableCell>
                         <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                          {user.created_at ? new Date(user.created_at).toLocaleDateString('en-US', { 
-                            month: 'short', 
-                            day: '2-digit', 
-                            year: 'numeric' 
+                          {user.created_at ? new Date(user.created_at).toLocaleDateString('en-US', {
+                            month: 'short',
+                            day: '2-digit',
+                            year: 'numeric'
                           }) : '-'}
                         </TableCell>
                         <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm">

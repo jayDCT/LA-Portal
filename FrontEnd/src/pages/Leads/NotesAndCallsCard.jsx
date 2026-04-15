@@ -360,19 +360,14 @@ export function NotesAndCallsCard({
               </SelectTrigger>
               <SelectContent className="bg-white">
                 {loading?.notesCategories ? (
-                  <SelectItem value="" disabled>Loading...</SelectItem>
+                  <SelectItem value="loading" disabled>Loading...</SelectItem>
                 ) : masters?.notesCategories && masters.notesCategories.length > 0 ? (
                   masters.notesCategories.map((category) => (
                     <SelectItem key={category.id} value={category.name}>
                       {category.name}
                     </SelectItem>
                   ))
-                ) : (
-                  <>
-                    <SelectItem value="General">General</SelectItem>
-                    <SelectItem value="Call Notes">Call Notes</SelectItem>
-                  </>
-                )}
+                ): null}
               </SelectContent>
             </Select>
           )}

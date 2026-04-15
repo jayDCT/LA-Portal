@@ -75,6 +75,7 @@ exports.login = async (req, res) => {
         location: user.location,
         company: user.company,
         logoImg: user.logoImg,
+        calculation: user.calculation,
         theme: themeData ? themeData.theme : null,
         status: user.status,
         firstLogin: isFirstLogin,

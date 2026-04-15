@@ -23,7 +23,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   const { mediators, loading: mediatorsLoading, fetched: mediatorsFetched, fetchMediators, getMediatorByPhone } = useMediators()
   const [mediatorFetchLoading, setMediatorFetchLoading] = useState(false)
   const { users, loading: usersLoading, fetchUsers } = useUsers()
-  const { masters, loading: stagesLoading, fetchStages, fetchPropertyTypes, fetchSourceCategories, fetchSources, fetchTransactionTypes } = useMaster()
+  const { masters, loading: stagesLoading, fetchStages, fetchPropertyTypes, fetchSourceCategories, fetchSources, fetchTransactionTypes, fetchNotesCategories } = useMaster()
   const { formError, formLoading, clearFormError, getCurrentUserRole, getCurrentUserInfo, setFormError, transformLeadPayload, submitLeadForm, validateLeadForm } = useLeads()
   const { yieldResult, calculateYieldPercentage, updateYieldData, updateNestedYieldData } = useYield()
 
@@ -86,7 +86,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   useEffect(() => {
     const loadData = async () => {
       try {
-        await Promise.all([fetchStages(), fetchPropertyTypes(), fetchSourceCategories(), fetchSources(), fetchTransactionTypes()])
+        await Promise.all([fetchStages(), fetchPropertyTypes(), fetchSourceCategories(), fetchSources(), fetchTransactionTypes(), fetchNotesCategories()])
 
         if (!mediatorsFetched && !mediatorsLoading && !mediators.length) {
           try {
@@ -458,7 +458,23 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
 
   const isYieldVisible = () => {
     const role = getCurrentUserRole()
-    return !["tele_caller", "land_executive", "feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(role)
+    const currentUser = getCurrentUserInfo()
+    const roleBasedVisible = !["tele_caller", "land_executive", "feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(role)
+
+    if (!roleBasedVisible) return false
+
+    if (currentUser && currentUser.calculation === "no") {
+      return false
+    }
+
+    if (currentUser && currentUser.created_by && role !== 'admin') {
+      const adminUser = users.find(u => u.user_id === currentUser.created_by)
+      if (adminUser && adminUser.calculation === "no") {
+        return false
+      }
+    }
+
+    return true
   }
 
   const showRightColumn = isYieldVisible() || canViewSection("call_history")

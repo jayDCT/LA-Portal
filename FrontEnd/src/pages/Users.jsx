@@ -908,14 +908,14 @@ function Users() {
                       >
                         Finance
                       </DropdownMenuItem>
-                      <DropdownMenuItem
+                      {/* <DropdownMenuItem
                         onClick={() =>
                           setFormData({ ...formData, role: "admin" })
                         }
                         className="cursor-pointer"
                       >
                         Admin
-                      </DropdownMenuItem>
+                      </DropdownMenuItem> */}
                       <DropdownMenuItem
                         onClick={() =>
                           setFormData({ ...formData, role: "management" })
