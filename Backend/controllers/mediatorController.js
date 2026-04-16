@@ -25,7 +25,32 @@ exports.createMediator = async (req, res) => {
     const existingMediator = await Mediator.findOne({ email });
     if (existingMediator) {
       return res.status(409).json({
-        message: "Mediator with this email already exists"
+        message: "already user exit try to another email"
+      });
+    }
+
+    // Check if email exists in User model
+    const UserModel = require("../models/User");
+    const existingUserByEmail = await UserModel.findOne({ email });
+    if (existingUserByEmail) {
+      return res.status(409).json({
+        message: "already user exit try to another email"
+      });
+    }
+
+    // Check if phone_primary exists in Mediator model
+    const existingMediatorByPhone = await Mediator.findOne({ phone_primary });
+    if (existingMediatorByPhone) {
+      return res.status(409).json({
+        message: "already user exit try to another mobile"
+      });
+    }
+
+    // Check if phone_primary exists in User model
+    const existingUserByPhone = await UserModel.findOne({ phone: phone_primary });
+    if (existingUserByPhone) {
+      return res.status(409).json({
+        message: "already user exit try to another mobile"
       });
     }
 
@@ -63,7 +88,7 @@ exports.createMediator = async (req, res) => {
 
     // Upload files to S3 with admin-specific folder structure (only for mediators)
     let panUploadUrl, aadharUploadUrl;
-    
+    if(panUploadUrl || aadharUploadUrl){
     if (user_type === 'mediator') {
       if (req.files?.pan_upload && req.files?.aadhar_upload) {
         // Get admin-specific folder paths
@@ -78,7 +103,7 @@ exports.createMediator = async (req, res) => {
         });
       }
     }
-
+  }
     const mediatorData = {
       name,
       email,

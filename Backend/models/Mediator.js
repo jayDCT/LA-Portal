@@ -59,12 +59,12 @@ const mediatorSchema = new mongoose.Schema({
 
   pan_upload: {
     type: String,
-    required: function() { return this.user_type === 'mediator'; }
+    // required: function() { return this.user_type === 'mediator'; }
   },
 
   aadhar_upload: {
     type: String,
-    required: function() { return this.user_type === 'mediator'; }
+    // required: function() { return this.user_type === 'mediator'; }
   },
 
   location: {
