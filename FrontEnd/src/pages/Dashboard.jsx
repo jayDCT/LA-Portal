@@ -1,11 +1,7 @@
 import { useState, useEffect } from "react";
-
 import { useDashboard } from "../context/DashboardContext";
-
 import { locationsAPI, dashboardAPI } from "../services/api";
-
 import { getTheme } from "@/utils/authStorage";
-
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -15,7 +11,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-
 import {
   Select,
   SelectContent,
@@ -23,7 +18,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-
 import {
   AlertTriangle,
   BadgeCheck,
@@ -36,22 +30,14 @@ import {
   Users,
   Phone,
 } from "lucide-react";
-
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
-
 import { Input } from "@/components/ui/input";
-
 import { Label } from "@/components/ui/label";
-
 import toast from "react-hot-toast";
-
-import DateFilter from "@/components/ui/datefilter";
-
+// import DateFilter from "@/components/ui/datefilter";
 import { Button } from "@/components/ui/button";
-
 import { RefreshCw, X } from "lucide-react";
-
-/* -------------------- DONUT CHART -------------------- */
+import { useLeads } from "../context/LeadsContext";
 
 function DonutChart({ title, dateRange, total, segments, tone }) {
   const toneStyles = {
@@ -255,31 +241,23 @@ function WideMetricCard({
   );
 }
 
-/* -------------------- DASHBOARD -------------------- */
-
 function Dashboard() {
   const {
     dashboardData,
-
     loading,
-
     error,
-
     fetchDashboardData,
-
     refreshDashboard,
-
     updateFilters,
   } = useDashboard();
 
+  const { getCurrentUserRole, getCurrentUserInfo } = useLeads();
   // Refresh dashboard data with current filters
 
   const handleRefreshDashboard = () => {
     fetchDashboardData({
       fromDate,
-
       toDate,
-
       location:
         selectedLocation.name !== "All Locations"
           ? selectedLocation.name
@@ -288,42 +266,24 @@ function Dashboard() {
   };
 
   const navigate = useNavigate();
-
   const [locations, setLocations] = useState([
-    { label: "All Locations", value: "all" },
-  ]);
-
+    { label: "All Locations", value: "all" },]);
   const [selectedLocation, setSelectedLocation] = useState({
     id: "all",
-
     name: "All Locations",
   });
-
   const [fromDate, setFromDate] = useState("");
-
   const [toDate, setToDate] = useState("");
-
   const theme = getTheme();
-
-  // State for new pie charts
-
   const [leadSourceData, setLeadSourceData] = useState([]);
-
   const [touchStatusData, setTouchStatusData] = useState({});
-
   const [userDistributionData, setUserDistributionData] = useState([]);
-
   const [newChartsLoading, setNewChartsLoading] = useState(false);
-
-  // Update date range when fromDate, toDate, or location changes
 
   useEffect(() => {
     const filters = {};
-
     if (fromDate) filters.fromDate = fromDate;
-
     if (toDate) filters.toDate = toDate;
-
     if (selectedLocation.name !== "All Locations")
       filters.location = selectedLocation.name;
 
@@ -336,16 +296,12 @@ function Dashboard() {
     const fetchLocations = async () => {
       try {
         // Get user role and admin info
-
         const directRole =
           localStorage.getItem("userRole") ||
           sessionStorage.getItem("userRole");
-
         const userData =
           localStorage.getItem("user") || sessionStorage.getItem("user");
-
         let userRole = "tele_caller";
-
         let adminId = null;
 
         if (directRole) {
@@ -361,7 +317,6 @@ function Dashboard() {
         }
 
         let parsedUserData = null;
-
         if (userData) {
           try {
             parsedUserData = JSON.parse(userData);
@@ -387,9 +342,7 @@ function Dashboard() {
         } else {
           adminId = parsedUserData?.created_by;
         }
-
         const locationsData = await locationsAPI.getAll(userRole, adminId);
-
         const formattedLocations = [
           { label: "All Locations", value: "all" },
 
@@ -414,11 +367,8 @@ function Dashboard() {
 
         setLocations([
           { label: "All Locations", value: "all" },
-
           { label: "Chennai", value: "chennai" },
-
           { label: "Bangalore", value: "bangalore" },
-
           { label: "Mysore", value: "mysore" },
         ]);
       }
@@ -433,20 +383,14 @@ function Dashboard() {
     const fetchNewPieChartsData = async () => {
       try {
         setNewChartsLoading(true);
-
-        // Get user role and admin info for API calls
-
         const directRole =
           localStorage.getItem("userRole") ||
           sessionStorage.getItem("userRole");
 
         const userData =
           localStorage.getItem("user") || sessionStorage.getItem("user");
-
         let userRole = "tele_caller";
-
         let adminId = null;
-
         let userId = null;
 
         if (directRole) {
@@ -464,7 +408,6 @@ function Dashboard() {
         }
 
         let parsedUserData = null;
-
         if (userData) {
           try {
             parsedUserData = JSON.parse(userData);
@@ -489,23 +432,16 @@ function Dashboard() {
           adminId = parsedUserData?.created_by;
         }
 
-        // Prepare filters for API calls
-
         const filters = {
           fromDate,
-
           toDate,
-
           location:
             selectedLocation.name !== "All Locations"
               ? selectedLocation.name
               : undefined,
-
           userId,
-
           role: userRole,
-
-          adminId,
+         adminId,
         };
 
         // Fetch all three pie chart data sources in parallel
@@ -520,9 +456,7 @@ function Dashboard() {
           ]);
 
         setLeadSourceData(leadSourceResult);
-
         setTouchStatusData(touchStatusResult);
-
         setUserDistributionData(userDistributionResult);
       } catch (error) {
         console.error("Failed to fetch new pie charts data:", error);
@@ -532,52 +466,34 @@ function Dashboard() {
         setNewChartsLoading(false);
       }
     };
-
     fetchNewPieChartsData();
   }, [fromDate, toDate, selectedLocation.name]);
 
-  // Extract data from API response
-
   const {
     leadStatusCounts = {},
-
     leadStageCounts = {},
-
     workStageCounts = {},
-
     totals = {},
   } = dashboardData;
 
   // Use API response data directly without mapping
 
   const activeLeadsCount = leadStatusCounts.pendingLeads || 0;
-
   const approvedLeadsCount = totals.approvedLeads || 0;
-
   const purchasedLeadsCount = totals.purchasedLeads || 0;
-
   const totalCallsCount = totals.totalCalls || 0;
-
   const todayCallsCount = totals.todayCalls || 0;
-
   const yesterdayCallsCount = totals.yesterdayCalls || 0;
 
   // Use leadStageCounts directly from API
 
   const leadStages = {
     ...leadStageCounts,
-
-    // Ensure all expected keys exist with default 0
-
     hot: leadStageCounts.hot || 0,
-
     warm: leadStageCounts.warm || 0,
-
     cold: leadStageCounts.cold || 0,
-
     management_hot:
       leadStageCounts.management_hot || leadStageCounts["management hot"] || 0,
-
     step1: leadStageCounts.step1 || 0,
   };
 
@@ -588,22 +504,15 @@ function Dashboard() {
   const donutCards = [
     {
       title: "Leads Status",
-
       // dateRange: "2025-08-30 – 2025-11-30",
-
       total: Object.values(leadStatusCounts).reduce(
         (sum, count) => sum + (Number(count) || 0),
-
         0,
       ),
-
       tone: "blue",
-
       segments: Object.entries(leadStatusCounts).map(([status, count]) => ({
         label: status,
-
         value: count,
-
         color:
           ["#22c55e", "#f59e0b", "#ef4444", "#3b82f6", "#8b5cf6"][
             Object.keys(leadStatusCounts).indexOf(status) % 5
@@ -613,24 +522,17 @@ function Dashboard() {
 
     {
       title: "Leads Stage",
-
       // dateRange: "2025-08-30 – 2025-11-30",
-
       total: Object.values(leadStageCounts).reduce(
         (sum, count) => sum + (Number(count) || 0),
-
         0,
       ),
-
       tone: "red",
-
       segments: Object.entries(leadStageCounts).map(([stage, count]) => ({
         label: stage
           .replace(/_/g, " ")
           .replace(/\b\w/g, (l) => l.toUpperCase()),
-
         value: count,
-
         color:
           ["#ef4444", "#f59e0b", "#3b82f6", "#22c55e", "#8b5cf6"][
             Object.keys(leadStageCounts).indexOf(stage) % 5
@@ -640,136 +542,29 @@ function Dashboard() {
 
     {
       title: "Work Stages with Profile",
-
       // dateRange: "2025-08-30 – 2025-11-30",
-
       total: Object.values(workStages).reduce((sum, count) => sum + count, 0),
-
       tone: "purple",
-
       segments: Object.entries(workStages).map(([label, value], index) => ({
         label: label
           .replace(/_/g, " ")
           .replace(/\b\w/g, (l) => l.toUpperCase()),
 
         value: value,
-
         color: [
           "#0f172a",
-
           "#22c55e",
-
           "#3b82f6",
-
           "#f59e0b",
-
           "#8b5cf6",
-
           "#ec4899",
-
           "#14b8a6",
-
           "#f97316",
-
           "#6366f1",
         ][index % 9],
       })),
     },
   ];
-
-  const donutCards1 = [
-    {
-      title: "Leads Status",
-
-      // dateRange: "2025-08-30 – 2025-11-30",
-
-      total: Object.values(leadStatusCounts).reduce(
-        (sum, count) => sum + (Number(count) || 0),
-
-        0,
-      ),
-
-      tone: "blue",
-
-      segments: Object.entries(leadStatusCounts).map(([status, count]) => ({
-        label: status,
-
-        value: count,
-
-        color:
-          ["#22c55e", "#f59e0b", "#ef4444", "#3b82f6", "#8b5cf6"][
-            Object.keys(leadStatusCounts).indexOf(status) % 5
-          ] || "#94a3b8",
-      })),
-    },
-
-    {
-      title: "Leads Stage",
-
-      // dateRange: "2025-08-30 – 2025-11-30",
-
-      total: Object.values(leadStageCounts).reduce(
-        (sum, count) => sum + (Number(count) || 0),
-
-        0,
-      ),
-
-      tone: "red",
-
-      segments: Object.entries(leadStageCounts).map(([stage, count]) => ({
-        label: stage
-          .replace(/_/g, " ")
-          .replace(/\b\w/g, (l) => l.toUpperCase()),
-
-        value: count,
-
-        color:
-          ["#ef4444", "#f59e0b", "#3b82f6", "#22c55e", "#8b5cf6"][
-            Object.keys(leadStageCounts).indexOf(stage) % 5
-          ] || "#94a3b8",
-      })),
-    },
-
-    {
-      title: "Work Stages with Profile",
-
-      // dateRange: "2025-08-30 – 2025-11-30",
-
-      total: Object.values(workStages).reduce((sum, count) => sum + count, 0),
-
-      tone: "purple",
-
-      segments: Object.entries(workStages).map(([label, value], index) => ({
-        label: label
-          .replace(/_/g, " ")
-          .replace(/\b\w/g, (l) => l.toUpperCase()),
-
-        value: value,
-
-        color: [
-          "#0f172a",
-
-          "#22c55e",
-
-          "#3b82f6",
-
-          "#f59e0b",
-
-          "#8b5cf6",
-
-          "#ec4899",
-
-          "#14b8a6",
-
-          "#f97316",
-
-          "#6366f1",
-        ][index % 9],
-      })),
-    },
-  ];
-
-  // New pie charts data structure
 
   const newPieCharts = [
     {
@@ -872,7 +667,6 @@ function Dashboard() {
             <div className="text-xl font-bold " style={{ color: theme }}>
               Dashboard
             </div>
-
             <div className="text-sm text-slate-500">CRM Analytics Overview</div>
           </div>
 
@@ -884,13 +678,11 @@ function Dashboard() {
                   (loc) => loc.value === value,
                 ) || {
                   value: "all",
-
                   label: "All Locations",
                 };
 
                 setSelectedLocation({
                   id: selected.value,
-
                   name: selected.label,
                 });
               }}
@@ -952,16 +744,10 @@ function Dashboard() {
                 size="sm"
                 onClick={() => {
                   setFromDate("");
-
                   setToDate("");
-
-                  // Force immediate filter update with cleared dates
-
                   updateFilters({
                     fromDate: undefined,
-
                     toDate: undefined,
-
                     location:
                       selectedLocation.name !== "All Locations"
                         ? selectedLocation.name
@@ -988,11 +774,8 @@ function Dashboard() {
               onClick={async () => {
                 try {
                   await handleRefreshDashboard();
-
                   setNewChartsLoading(true);
-
                   const { userId, role } = user || {};
-
                   let adminId;
 
                   if (role === "admin") {
@@ -1065,102 +848,97 @@ function Dashboard() {
         {/* DONUT CHARTS */}
 
         <section className="mb-3 mt-2">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            {donutCards.map((d, index) => (
-              <div key={d.title}>
-                <DonutChart {...d} />
-              </div>
-            ))}
+          <div
+            className={`grid grid-cols-1 gap-6 ${
+              (getCurrentUserRole() === "admin" ||
+                getCurrentUserRole() === "management" ||
+                getCurrentUserRole() === "l1_md")
+                ? "lg:grid-cols-3"
+                : "lg:grid-cols-2"
+            }`}
+          >
+            {donutCards
+              .slice(
+                0,
+                (getCurrentUserRole() === "admin" ||
+                  getCurrentUserRole() === "management" ||
+                  getCurrentUserRole() === "l1_md")
+                  ? donutCards.length
+                  : 2
+              )
+              .map((d, index) => (
+                <div key={d.title}>
+                  <DonutChart {...d} />
+                </div>
+              ))}
           </div>
         </section>
 
         {/* NEW PIE CHARTS SECTION - ADMIN ONLY */}
 
-        {(() => {
-          const directRole =
-            localStorage.getItem("userRole") ||
-            sessionStorage.getItem("userRole");
-
-          const userData =
-            localStorage.getItem("user") || sessionStorage.getItem("user");
-
-          let userRole = "tele_caller";
-
-          if (directRole) {
-            userRole = directRole;
-          } else if (userData) {
-            try {
-              const parsed = JSON.parse(userData);
-              userRole = parsed.role || "tele_caller";
-            } catch (e) {
-              console.error("Error parsing user data:", e);
-            }
-          }
-
-          if (userRole === "admin" || userRole === "super_admin") {
-            return (
-              <section className="mb-3 mt-2">
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                  {newPieCharts.map((d, index) => (
-                    <div key={d.title}>
-                      <DonutChart {...d} />
-                    </div>
-                  ))}
+        {(getCurrentUserRole() === "admin" ||
+          getCurrentUserRole() === "super_admin") && (
+          <section className="mb-3 mt-2">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+              {newPieCharts.map((d, index) => (
+                <div key={d.title}>
+                  <DonutChart {...d} />
                 </div>
-              </section>
-            );
-          }
-
-          return null;
-        })()}
+              ))}
+            </div>
+          </section>
+        )}
 
         <section className="mb-1">
+          {(getCurrentUserRole() === "admin" ||
+            getCurrentUserRole() === "l1_md" ||
+            getCurrentUserRole() === "management") && (
+            <>
+              <div className="p-2">
+                <div className="mb-1 flex items-center gap-3">
+                  <div>
+                    <h3 className="text-lg font-bold text-amber-900">
+                      Leads Overview
+                    </h3>
 
-          <div className="p-2">
-            <div className="mb-1 flex items-center gap-3">
-           
+                    {/* <p className="text-sm text-amber-700 font-medium">Track your lead pipeline performance</p> */}
+                  </div>
+                </div>
 
-              <div>
-                <h3 className="text-lg font-bold text-amber-900">
-                  Leads Overview
-                </h3>
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                  <WideMetricCard
+                    icon={FileCheck2}
+                    label="Pending Leads"
+                    value={totals.pendingLeads}
+                    tone="warning"
+                    onClick={() => {
+                      navigate("/pages/leads");
+                    }}
+                  />
 
-                {/* <p className="text-sm text-amber-700 font-medium">Track your lead pipeline performance</p> */}
+                  <WideMetricCard
+                    icon={Users}
+                    label="Approved Leads"
+                    value={totals.approvedLeads}
+                    tone="success"
+                    onClick={() => {
+                      navigate("/pages/approvedleads");
+                    }}
+                  />
+
+                  <WideMetricCard
+                    icon={FileCheck2}
+                    label="Purchased Leads"
+                    value={purchasedLeadsCount}
+                    tone="info"
+                    onClick={() => {
+                      navigate("/pages/purchasedleads");
+                    }}
+                  />
+                </div>
               </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-              <WideMetricCard
-                icon={FileCheck2}
-                label="Pending Leads"
-                value={totals.pendingLeads}
-                tone="warning"
-                onClick={() => {
-                  navigate("/pages/leads");
-                }}
-              />
-
-              <WideMetricCard
-                icon={Users}
-                label="Approved Leads"
-                value={totals.approvedLeads}
-                tone="success"
-                onClick={() => {
-                  navigate("/pages/approvedleads");
-                }}
-              />
-
-              <WideMetricCard
-                icon={FileCheck2}
-                label="Purchased Leads"
-                value={purchasedLeadsCount}
-                tone="info"
-                onClick={() => {
-                  navigate("/pages/purchasedleads");
-                }}
-              />
-            </div>
-          </div>
+            </>
+          )}
 
           <section>
             <div className="p-3">
@@ -1225,8 +1003,6 @@ function Dashboard() {
 
           <div className="p-2">
             <div className="mb-1 flex items-center gap-3">
-              
-
               <div>
                 <h3 className="text-lg font-bold text-purple-900">
                   Call Activity

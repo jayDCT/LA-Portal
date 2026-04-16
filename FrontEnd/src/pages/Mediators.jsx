@@ -230,12 +230,7 @@ function Mediators() {
       if (!formData.officeIndividual.trim()) {
         newErrors.officeIndividual = "Office Individual is required";
       }
-      if (!files.pan_upload) {
-        newErrors.panUpload = "PAN Upload is required";
-      }
-      if (!files.aadhar_upload) {
-        newErrors.aadharUpload = "Aadhaar Upload is required";
-      }
+     
     }
     
     setErrors(newErrors);
@@ -472,7 +467,7 @@ return (
             {/* Enhanced Form Card */}
             <Card className="border-0 shadow-xl bg-white/80 backdrop-blur-sm overflow-hidden">
               <div  style={{ backgroundColor: theme }} className="h-1.5 bg-indigo-500" />
-              <CardHeader className="bg-gradient-to-br from-slate-50 to-blue-50/30 border-b border-slate-100 p-4 sm:p-6">
+              <CardHeader className="bg-gradient-to-br from-slate-50 to-blue-50/30 border-b border-slate-100 p-2 sm:p-4">
                 <div className="flex items-center gap-2 sm:gap-3">
                   <div className="p-1.5 sm:p-2 bg-indigo-100 rounded-lg">
                     <FileText className="h-4 w-4 sm:h-5 sm:w-5 text-indigo-600" />
@@ -764,7 +759,7 @@ return (
                 <div className="space-y-2">
                   <Label htmlFor="panUpload" className="text-slate-700 font-medium flex items-center gap-2">
                     <FileText className="h-4 w-4 text-slate-500" />
-                    PAN Upload <span className="text-red-500">*</span>
+                    PAN Upload 
                   </Label>
                   <div className="relative">
                     <Input
@@ -815,7 +810,7 @@ return (
                 <div className="space-y-2">
                   <Label htmlFor="aadharUpload" className="text-slate-700 font-medium flex items-center gap-2">
                     <FileText className="h-4 w-4 text-slate-500" />
-                    Aadhaar Upload<span className="text-red-500">*</span>
+                    Aadhaar Upload
                   </Label>
                   <div className="relative">
                     <Input
