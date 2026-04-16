@@ -15,13 +15,13 @@ export function useLeadRoles() {
 
     if (role === "admin") return true
 
-    if (sectionKey === "call_history") {
-      return ["tele_caller", "land_executive", "management", "liaison"].includes(role)
-    }
+    // if (sectionKey === "call_history") {
+    //   return ["tele_caller", "land_executive", "management", "liaison"].includes(role)
+    // }
 
-    if (sectionKey === "notes_calls") {
-      return ["tele_caller", "land_executive", "management", "liaison"].includes(role)
-    }
+    // if (sectionKey === "notes_calls") {
+    //   return ["tele_caller", "land_executive", "management", "liaison"].includes(role)
+    // }
 
     return true
   }
