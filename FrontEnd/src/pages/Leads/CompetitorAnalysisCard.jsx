@@ -30,46 +30,46 @@ export function CompetitorAnalysisCard({ formData, viewMode, handleChange, leadI
   const prevLeadIdRef = useRef(leadId)
 
   // Helper to build competitors from formData
-  const buildCompetitorsFromFormData = () => {
-    if (Array.isArray(formData.competitorAnalysis) && formData.competitorAnalysis.length > 0) {
-      return formData.competitorAnalysis.map((c) => ({
-        developerName: c.developerName || "",
-        projectName: c.projectName || "",
-        productType: c.productType || "",
-        location: c.location || "",
-        plotUnitSize: c.plotUnitSize || "",
-        landExtent: c.landExtent || "",
-        priceRange: c.priceRange || "",
-        approxPrice: c.approxPrice || "",
-        approxPriceCent: c.approxPriceCent || "",
-        totalPlotsUnits: c.totalPlotsUnits || "",
-        keyAmenities: Array.isArray(c.keyAmenities) ? c.keyAmenities.join(", ") : (c.keyAmenities || ""),
-        uspPositioning: c.uspPositioning || "",
-      }))
-    }
-    if (
-      formData.competitorDeveloperName ||
-      formData.competitorProjectName ||
-      formData.competitorProductType ||
-      formData.competitorLocation
-    ) {
-      return [{
-        developerName: formData.competitorDeveloperName || "",
-        projectName: formData.competitorProjectName || "",
-        productType: formData.competitorProductType || "",
-        location: formData.competitorLocation || "",
-        plotUnitSize: formData.competitorPlotSize || "",
-        landExtent: formData.competitorLandExtent || "",
-        priceRange: formData.competitorPriceRange || "",
-        approxPrice: formData.competitorApproxPrice || "",
-        approxPriceCent: formData.competitorApproxPriceCent || "",
-        totalPlotsUnits: formData.competitorTotalUnits || "",
-        keyAmenities: formData.competitorKeyAmenities || "",
-        uspPositioning: formData.competitorUSP || "",
-      }]
-    }
-    return [emptyCompetitor]
-  }
+  // const buildCompetitorsFromFormData = () => {
+  //   if (Array.isArray(formData.competitorAnalysis) && formData.competitorAnalysis.length > 0) {
+  //     return formData.competitorAnalysis.map((c) => ({
+  //       developerName: c.developerName || "",
+  //       projectName: c.projectName || "",
+  //       productType: c.productType || "",
+  //       location: c.location || "",
+  //       plotUnitSize: c.plotUnitSize || "",
+  //       landExtent: c.landExtent || "",
+  //       priceRange: c.priceRange || "",
+  //       approxPrice: c.approxPrice || "",
+  //       approxPriceCent: c.approxPriceCent || "",
+  //       totalPlotsUnits: c.totalPlotsUnits || "",
+  //       keyAmenities: Array.isArray(c.keyAmenities) ? c.keyAmenities.join(", ") : (c.keyAmenities || ""),
+  //       uspPositioning: c.uspPositioning || "",
+  //     }))
+  //   }
+  //   if (
+  //     formData.competitorDeveloperName ||
+  //     formData.competitorProjectName ||
+  //     formData.competitorProductType ||
+  //     formData.competitorLocation
+  //   ) {
+  //     return [{
+  //       developerName: formData.competitorDeveloperName || "",
+  //       projectName: formData.competitorProjectName || "",
+  //       productType: formData.competitorProductType || "",
+  //       location: formData.competitorLocation || "",
+  //       plotUnitSize: formData.competitorPlotSize || "",
+  //       landExtent: formData.competitorLandExtent || "",
+  //       priceRange: formData.competitorPriceRange || "",
+  //       approxPrice: formData.competitorApproxPrice || "",
+  //       approxPriceCent: formData.competitorApproxPriceCent || "",
+  //       totalPlotsUnits: formData.competitorTotalUnits || "",
+  //       keyAmenities: formData.competitorKeyAmenities || "",
+  //       uspPositioning: formData.competitorUSP || "",
+  //     }]
+  //   }
+  //   return [emptyCompetitor]
+  // }
 
   // Initialize from formData - sync when formData.competitorAnalysis arrives (fixes edit mode race)
   useEffect(() => {
@@ -323,11 +323,11 @@ export function CompetitorAnalysisCard({ formData, viewMode, handleChange, leadI
     <Card className="border-0 mt-4 shadow-md bg-white">
       <CardHeader className="flex flex-row items-center justify-between gap-4">
         <CardTitle className="text-xl text-gray-800">Competitor Analysis</CardTitle>
-        {!leadId && (
+        {/* {!leadId && ( */}
           <Button type="button" variant="outline" size="sm" onClick={addCompetitor}>
             + Add Competitor
           </Button>
-        )}
+        {/* )} */}
       </CardHeader>
       <CardContent className="space-y-6">
         {competitors.map((comp, index) => (

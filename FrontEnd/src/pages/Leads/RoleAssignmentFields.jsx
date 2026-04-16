@@ -79,8 +79,7 @@ export function RoleAssignmentFields({
             </div>
           ) : (
             <Select value={formData.assignedTo} onValueChange={(v) => handleChange("assignedTo", v)}>
-              <SelectTrigger className="bg-gray-50/50">
-                <SelectValue placeholder="Select Role" />
+<SelectTrigger className="bg-blue-50 border border-blue-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">                <SelectValue placeholder="Select Role" />
               </SelectTrigger>
               <SelectContent className="bg-white z-50 shadow-lg">
                 {getFilteredStaticRoles().map((role) => {
@@ -144,8 +143,7 @@ export function RoleAssignmentFields({
 //test
               return String(assignToUser);
             })()} onValueChange={(v) => handleChange("assignToUser", v)}>
-              <SelectTrigger className="bg-gray-50/50">
-                {usersLoading ? (
+<SelectTrigger className="bg-blue-50 border border-blue-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">                {usersLoading ? (
                   <div className="flex items-center gap-2">
                     <Loader2 className="h-4 w-4 animate-spin" />
                     <SelectValue placeholder="Loading users..." />

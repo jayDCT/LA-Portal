@@ -6,7 +6,7 @@ import { getTheme } from "@/utils/authStorage";
 const STAGES = [
   { id: "tele_caller", label: "TeleCaller" },
   { id: "land_executive", label: "LandExecutive" },
-  { id: "analytics_team", label: "AnalyticsTeam" },
+  // { id: "analytics_team", label: "AnalyticsTeam" },
   { id: "feasibility_team", label: "FeasibilityTeam" },
   { id: "field_study", label: "Fieldstudy" },
   { id: "l1_md", label: "L1MD" },

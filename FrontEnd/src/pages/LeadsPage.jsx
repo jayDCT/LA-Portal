@@ -83,7 +83,8 @@ export default function LeadsPage() {
   const [leadToDelete, setLeadToDelete] = useState(null);
   const [selectedLeads, setSelectedLeads] = useState([]);
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
-  const { leads, loading, error, fetchLeads, createLead, updateLead, deleteLead, getLeadById } = useLeads()
+  const { leads, loading, error, fetchLeads, createLead,getCurrentUserRole, updateLead, deleteLead, getLeadById } = useLeads()
+
   const [assignRole, setAssignRole] = useState("");
   const [assignUser, setAssignUser] = useState("");
   const [currentStep, setCurrentStep] = useState(1)
@@ -1310,7 +1311,7 @@ export default function LeadsPage() {
                     <Edit className="h-4 w-4 mr-2" />
                     Edit
                   </DropdownMenuItem>
-
+{getCurrentUserRole() === 'admin' && (
                   <DropdownMenuItem
                     onClick={() => handleDeleteLead(lead)}
                     className="text-red-600 hover:bg-red-50"
@@ -1318,6 +1319,7 @@ export default function LeadsPage() {
                     <Trash2 className="h-4 w-4 mr-2" />
                     Delete
                   </DropdownMenuItem>
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
             </TableCell>

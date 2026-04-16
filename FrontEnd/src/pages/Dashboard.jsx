@@ -251,9 +251,8 @@ function Dashboard() {
     updateFilters,
   } = useDashboard();
 
-  const { getCurrentUserRole, getCurrentUserInfo } = useLeads();
+  const { getCurrentUserRole } = useLeads();
   // Refresh dashboard data with current filters
-
   const handleRefreshDashboard = () => {
     fetchDashboardData({
       fromDate,

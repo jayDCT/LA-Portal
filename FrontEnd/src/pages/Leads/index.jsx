@@ -624,7 +624,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
               handleFileChange={handleFileChange}
               getCurrentUserRole={getCurrentUserRole}
               isFieldEditable={isFieldEditable}
-              canEditLiaison={getCurrentUserRole() === 'liaison'}
+              canEditLiaison={getCurrentUserRole() === 'liaison'|| 'cmo_cro'}
             />
 
             {canViewSection("notes_calls") && (

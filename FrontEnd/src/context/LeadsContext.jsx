@@ -580,44 +580,44 @@ export const LeadsProvider = ({ children }) => {
     }
 
     // Validate call date and time when call notes are entered
-    const callNotesValue = formData.callNotes || (formData.calls?.[0]?.note) || "";
-    if (callNotesValue.trim()) {
-      const callDateValue = formData.callDate || (formData.calls?.[0]?.callDate) || "";
-      const callTimeValue = formData.callTime || (formData.calls?.[0]?.callTime) || "";
+    // const callNotesValue = formData.callNotes || (formData.calls?.[0]?.note) || "";
+    // if (callNotesValue.trim()) {
+    //   const callDateValue = formData.callDate || (formData.calls?.[0]?.callDate) || "";
+    //   const callTimeValue = formData.callTime || (formData.calls?.[0]?.callTime) || "";
       
-      if (!callDateValue) {
-        nextErrors.callDate = "Call date is required when call notes are entered";
-      } else {
-        // Validate that call date is not in the future
-        const selectedDate = new Date(callDateValue);
-        const today = new Date();
-        today.setHours(23, 59, 59, 999); // End of today
-        if (selectedDate > today) {
-          nextErrors.callDate = "Call date cannot be in the future";
-        }
-      }
+    //   if (!callDateValue) {
+    //     nextErrors.callDate = "Call date is required when call notes are entered";
+    //   } else {
+    //     // Validate that call date is not in the future
+    //     const selectedDate = new Date(callDateValue);
+    //     const today = new Date();
+    //     today.setHours(23, 59, 59, 999); // End of today
+    //     if (selectedDate > today) {
+    //       nextErrors.callDate = "Call date cannot be in the future";
+    //     }
+    //   }
       
-      if (!callTimeValue) {
-        nextErrors.callTime = "Call time is required when call notes are entered";
-      } else if (callDateValue) {
-        // Validate that call date + time is not in the future
-        const selectedDate = new Date(callDateValue);
-        const [hours, minutes] = callTimeValue.split(':').map(Number);
-        const callDateTime = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate(), hours || 0, minutes || 0);
-        const now = new Date();
+    //   if (!callTimeValue) {
+    //     nextErrors.callTime = "Call time is required when call notes are entered";
+    //   } else if (callDateValue) {
+    //     // Validate that call date + time is not in the future
+    //     const selectedDate = new Date(callDateValue);
+    //     const [hours, minutes] = callTimeValue.split(':').map(Number);
+    //     const callDateTime = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate(), hours || 0, minutes || 0);
+    //     const now = new Date();
         
-        // Check if selected date is today
-        const isToday = selectedDate.toDateString() === now.toDateString();
+    //     // Check if selected date is today
+    //     const isToday = selectedDate.toDateString() === now.toDateString();
         
-        if (callDateTime > now) {
-          if (isToday) {
-            nextErrors.callTime = "Call time cannot be in the future for today";
-          } else {
-            nextErrors.callTime = "Call time cannot be in the future";
-          }
-        }
-      }
-    }
+    //     if (callDateTime > now) {
+    //       if (isToday) {
+    //         nextErrors.callTime = "Call time cannot be in the future for today";
+    //       } else {
+    //         nextErrors.callTime = "Call time cannot be in the future";
+    //       }
+    //     }
+    //   }
+    // }
 
     return nextErrors
   }, []);

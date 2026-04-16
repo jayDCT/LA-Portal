@@ -597,18 +597,18 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
       }
     }
 
-    const callNotesValue = dataToValidate.callNotes || (dataToValidate.calls?.[0]?.note) || "";
-    if (callNotesValue.trim()) {
-      const callDateValue = dataToValidate.callDate || (dataToValidate.calls?.[0]?.callDate) || "";
-      const callTimeValue = dataToValidate.callTime || (dataToValidate.calls?.[0]?.callTime) || "";
+    // const callNotesValue = dataToValidate.callNotes || (dataToValidate.calls?.[0]?.note) || "";
+    // if (callNotesValue.trim()) {
+    //   const callDateValue = dataToValidate.callDate || (dataToValidate.calls?.[0]?.callDate) || "";
+    //   const callTimeValue = dataToValidate.callTime || (dataToValidate.calls?.[0]?.callTime) || "";
       
-      if (!callDateValue) {
-        nextErrors.callDate = "Call date is required when call notes are entered";
-      }
-      if (!callTimeValue) {
-        nextErrors.callTime = "Call time is required when call notes are entered";
-      }
-    }
+    //   if (!callDateValue) {
+    //     nextErrors.callDate = "Call date is required when call notes are entered";
+    //   }
+    //   if (!callTimeValue) {
+    //     nextErrors.callTime = "Call time is required when call notes are entered";
+    //   }
+    // }
 
     return nextErrors
   }
