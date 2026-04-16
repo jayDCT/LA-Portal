@@ -36,17 +36,9 @@ export function SiteVisitChecklistCard({
     const currentUserRole = getCurrentUserRole();
     // Admin users can edit Features section (checkbox fields)
     const isAdminOrSuperAdmin = currentUserRole === 'admin' || currentUserRole === 'super_admin';
-    const isFeaturesField = fieldName.startsWith('check') && (
-      fieldName === 'checkFutureGovtProjects' ||
-      fieldName === 'checkAirportExpansion' ||
-      fieldName === 'checkRoadExpansion' ||
-      fieldName === 'checkSchool' ||
-      fieldName === 'checkMalls' ||
-      fieldName === 'checkITParks' ||
-      fieldName === 'checkHospitals'
-    );
+    
 
-    if (isAdminOrSuperAdmin && isFeaturesField) {
+    if (isAdminOrSuperAdmin ) {
       return !viewMode;
     }
 
