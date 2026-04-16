@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { CheckCircle2, FileText, Upload, AlertCircle } from "lucide-react"
 import { SectionHeader } from "./SectionHeader"
 import { CheckboxTile } from "./CheckboxTile"
+import { useMaster } from "@/context/Mastercontext"
 
 export function SiteVisitChecklistCard({
   formData,
@@ -19,6 +20,7 @@ export function SiteVisitChecklistCard({
   isFieldEditable,
   canEditLiaison
 }) {
+  const { masters } = useMaster();
   // Helper function to determine if field is editable for liaison users
   const isFieldEditableForLiaison = (fieldName) => {
     if (!canEditLiaison) return false;
@@ -31,15 +33,40 @@ export function SiteVisitChecklistCard({
 
   // Unified function to check if field should be displayed as editable
   const shouldShowAsEditable = (fieldName) => {
-    return !viewMode && 
-           isFieldEditable(fieldName) && 
+    const currentUserRole = getCurrentUserRole();
+    // Admin users can edit Features section (checkbox fields)
+    const isAdminOrSuperAdmin = currentUserRole === 'admin' || currentUserRole === 'super_admin';
+    const isFeaturesField = fieldName.startsWith('check') && (
+      fieldName === 'checkFutureGovtProjects' ||
+      fieldName === 'checkAirportExpansion' ||
+      fieldName === 'checkRoadExpansion' ||
+      fieldName === 'checkSchool' ||
+      fieldName === 'checkMalls' ||
+      fieldName === 'checkITParks' ||
+      fieldName === 'checkHospitals'
+    );
+
+    if (isAdminOrSuperAdmin && isFeaturesField) {
+      return !viewMode;
+    }
+
+    return !viewMode &&
+           isFieldEditable(fieldName) &&
            (!canEditLiaison || isFieldEditableForLiaison(fieldName));
   };
 
   // Unified function to check if field should be disabled
   const shouldDisableField = (fieldName) => {
-    return viewMode || 
-           !isFieldEditable(fieldName) || 
+    const currentUserRole = getCurrentUserRole();
+    const isAdminOrSuperAdmin = currentUserRole === 'admin' || currentUserRole === 'super_admin';
+
+
+    if (isAdminOrSuperAdmin ) {
+      return viewMode;
+    }
+
+    return viewMode ||
+           !isFieldEditable(fieldName) ||
            (canEditLiaison && !isFieldEditableForLiaison(fieldName));
   };
 
@@ -53,7 +80,7 @@ export function SiteVisitChecklistCard({
       </CardHeader>
       <CardContent className="space-y-8 pt-6">
         {/* Land Details Section */}
-        {!["finance", "legal", "tele_caller"].includes(getCurrentUserRole()) && (
+        {![ "legal", "tele_caller"].includes(getCurrentUserRole()) && (
           <div>
             <SectionHeader title="Land Details" icon={FileText} />
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -142,7 +169,7 @@ export function SiteVisitChecklistCard({
         )}
 
         {/* Valuation & Pricing Section */}
-        {!["finance", "legal", "tele_caller","land_executive"].includes(getCurrentUserRole()) && (
+        {![ "legal", "tele_caller","land_executive"].includes(getCurrentUserRole()) && (
           <div>
             <SectionHeader title="Valuation & Pricing" icon={FileText} />
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -203,7 +230,7 @@ export function SiteVisitChecklistCard({
         )}
 
 {/* Features  Section */}
-{!["tele_caller", "legal", "finance"].includes(getCurrentUserRole()) && (
+{!["tele_caller", "legal"].includes(getCurrentUserRole()) && (
           <div>
             <SectionHeader title="Features" icon={CheckCircle2} />
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -218,7 +245,7 @@ export function SiteVisitChecklistCard({
           </div>
         )}
         {/* Constraints Section */}
-        {!["tele_caller", "legal", "finance"].includes(getCurrentUserRole()) && (
+        {!["tele_caller", "legal"].includes(getCurrentUserRole()) && (
           <div>
             <SectionHeader title="Constraints" icon={CheckCircle2} />
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -345,13 +372,13 @@ export function SiteVisitChecklistCard({
         </div>
 
         {/* Lision Stage Section - Liaison Only */}
-        {getCurrentUserRole() === 'liaison' && (
+        {['liaison', 'finance', 'management','admin'].includes(getCurrentUserRole()) && (
           <div>
             <SectionHeader title="Lision Stage" icon={FileText} />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
                 <Label>Lision Stage</Label>
-                {!shouldShowAsEditable('lision_stage') ? (
+                {!((getCurrentUserRole() === 'liaison' || getCurrentUserRole() === 'admin') && shouldShowAsEditable('lision_stage')) ? (
                   <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
                     {formData.lision_stage || "-"}
                   </div>
@@ -361,57 +388,40 @@ export function SiteVisitChecklistCard({
                       <SelectValue placeholder="Select lision stage" />
                     </SelectTrigger>
                     <SelectContent className="bg-white z-50 shadow-lg max-h-60 overflow-y-auto">
-                      <SelectItem value="SALE_DEED">SALE DEED</SelectItem>
-                      <SelectItem value="DIGITAL_SURVEY">DIGITAL SURVEY / GOVT. SURVEY</SelectItem>
-                      <SelectItem value="LAYOUT_SKETCH">LAYOUT SKETCH</SelectItem>
-                      <SelectItem value="EB">EB</SelectItem>
-                      <SelectItem value="SUB_DIVISION">SUB DIVISION</SelectItem>
-                      <SelectItem value="PATTA">PATTA</SelectItem>
-                      <SelectItem value="REVENUE_DOCUMENTS">REVENUE DOCUMENTS</SelectItem>
-                      <SelectItem value="DTCP_APPLICATION">DTCP APPLICATION</SelectItem>
-                      <SelectItem value="CONVERSION">CONVERSION</SelectItem>
-                      <SelectItem value="GAZZETTE">GAZZETTE</SelectItem>
-                      <SelectItem value="LAYOUT_APPLICATION">LAYOUT APPLICATION</SelectItem>
-                      <SelectItem value="INSPECTION">INSPECTION</SelectItem>
-                      <SelectItem value="DTCP_HEAD_OFFICE">DTCP HEAD OFFICE</SelectItem>
-                      <SelectItem value="ROAD_PATTERN">ROAD PATTERN</SelectItem>
-                      <SelectItem value="ROAD_HANDOVER">ROAD HANDOVER</SelectItem>
-                      <SelectItem value="ROAD_PATTA">ROAD PATTA / SUB DIVISION</SelectItem>
-                      <SelectItem value="FEES">FEES</SelectItem>
-                      <SelectItem value="DTCP_FEES">DTCP FEES</SelectItem>
-                      <SelectItem value="LAYOUT_FINAL_APPROVAL">LAYOUT FINAL APPROVAL</SelectItem>
-                      <SelectItem value="LOCAL_BODY_INSPECTION">LOCAL BODY INSPECTION</SelectItem>
-                      <SelectItem value="LOCAL_BODY_FEES">LOCAL BODY FEES</SelectItem>
-                      <SelectItem value="LOCAL_BODY_APPROVAL">LOCAL BODY APPROVAL</SelectItem>
-                      <SelectItem value="RERA_APPLICATION">RERA APPLICATION</SelectItem>
-                      <SelectItem value="RERA_QUERY">RERA QUERY</SelectItem>
-                      <SelectItem value="RERA_APPROVAL">RERA APPROVAL</SelectItem>
-                      <SelectItem value="FIXATION">FIXATION</SelectItem>
+                      {masters.liaisonStages && masters.liaisonStages.length > 0 ? (
+                        masters.liaisonStages.map((stage) => (
+                          <SelectItem key={stage.id} value={stage.name}>
+                            {stage.name}
+                          </SelectItem>
+                        ))
+                      ) : (
+                        <SelectItem value="SALE_DEED">SALE DEED</SelectItem>
+                      )}
                     </SelectContent>
                   </Select>
                 )}
               </div>
-              {/* <div className="space-y-2">
+              <div className="space-y-2">
                 <Label>Lision Message</Label>
-                {!shouldShowAsEditable('lision_message') ? (
+                {!(shouldShowAsEditable('lision_message') && getCurrentUserRole() === 'liaison') ? (
                   <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
                     {formData.lision_message || "-"}
                   </div>
                 ) : (
-                  <Input 
-                    value={formData.lision_message} 
-                    onChange={(e) => handleChange("lision_message", e.target.value)} 
+                  <Input
+                    value={formData.lision_message}
+                    onChange={(e) => handleChange("lision_message", e.target.value)}
                     placeholder="Enter lision message"
                     disabled={shouldDisableField('lision_message')}
                   />
                 )}
-              </div> */}
+              </div>
             </div>
           </div>
         )}
 
         {/* Additional Details Section */}
-        {!["tele_caller", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
+        {!["tele_caller", "cmo_cro",].includes(getCurrentUserRole()) && (
           <div>
             <SectionHeader title="Additional Details" icon={FileText} />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

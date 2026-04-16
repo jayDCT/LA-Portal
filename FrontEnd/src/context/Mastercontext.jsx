@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
-import { locationsAPI, typesAPI, propertyTypesAPI, stagesAPI, sourceCategoriesAPI, sourcesAPI, transactionTypesAPI, documentationAPI, notesCategoryAPI } from '@/services/api';
+import { locationsAPI, typesAPI, propertyTypesAPI, stagesAPI, sourceCategoriesAPI, sourcesAPI, transactionTypesAPI, documentationAPI, notesCategoryAPI, liaisonStagesAPI } from '@/services/api';
 import { useAuth } from './AuthContext';
 
 const MasterContext = createContext();
@@ -84,11 +84,12 @@ export const MasterProvider = ({ children }) => {
     stages: [],
     documentation: null,
     notesCategories: [],
+    liaisonStages: [],
   });
   
   const [loading, setLoading] = useState({
     locations: false,
-    regions: false, 
+    regions: false,
     zones: false,
     types: false,
     propertytype: false,
@@ -98,6 +99,7 @@ export const MasterProvider = ({ children }) => {
     stages: false,
     documentation: false,
     notesCategories: false,
+    liaisonStages: false,
   });
   
   const [error, setError] = useState({
@@ -112,6 +114,7 @@ export const MasterProvider = ({ children }) => {
     stages: null,
     documentation: null,
     notesCategories: null,
+    liaisonStages: null,
   });
 
   // Fetch locations from API
@@ -959,12 +962,89 @@ export const MasterProvider = ({ children }) => {
     }
   }, [fetchNotesCategories]);
 
+  // Fetch liaison stages from API
+  const fetchLiaisonStages = useCallback(async () => {
+    setLoading(prev => ({ ...prev, liaisonStages: true }));
+    setError(prev => ({ ...prev, liaisonStages: null }));
+    try {
+      const userRole = getCurrentUserRole();
+      let adminId = null;
+      if (isAdmin()) {
+        adminId = getCurrentUserInfo().user_id;
+      } else {
+        adminId = sessionStorage.getItem('admin_id');
+      }
+
+      const liaisonStagesData = await liaisonStagesAPI.getAll(userRole, adminId);
+      // Transform API data to match component structure
+      const transformedLiaisonStages = liaisonStagesData.map(ls => ({
+        id: ls._id,
+        name: ls.stage_name,
+        stage_id: ls.stage_id,
+        status: 'active', // Default status since API doesn't provide it
+        created_by: ls.created_by,
+        created_at: ls.created_at,
+        updated_at: ls.updated_at,
+        updated_by: ls.updated_by
+      }));
+
+      setMasters(prev => ({ ...prev, liaisonStages: transformedLiaisonStages }));
+    } catch (err) {
+      setError(prev => ({ ...prev, liaisonStages: err.message }));
+      console.error('Failed to fetch liaison stages:', err);
+      setLoading(prev => ({ ...prev, liaisonStages: false }));
+    } finally {
+      setLoading(prev => ({ ...prev, liaisonStages: false }));
+    }
+  }, [getCurrentUserRole, isAdmin, getCurrentUserInfo]);
+
+  // API-based CRUD operations for liaison stages
+  const addLiaisonStage = useCallback(async (data) => {
+    try {
+      const liaisonStageData = { stage_name: data.name };
+      await liaisonStagesAPI.create(liaisonStageData);
+      await fetchLiaisonStages();
+      return { success: true };
+    } catch (err) {
+      console.error('Failed to create liaison stage:', err);
+      setError(prev => ({ ...prev, liaisonStages: err.message }));
+      return { success: false, error: err.message };
+    }
+  }, [fetchLiaisonStages]);
+
+  const updateLiaisonStage = useCallback(async (itemId, data) => {
+    try {
+      const liaisonStageData = { stage_name: data.name };
+      await liaisonStagesAPI.update(itemId, liaisonStageData);
+      // Refresh liaison stages after successful update
+      await fetchLiaisonStages();
+      return { success: true };
+    } catch (err) {
+      console.error('Failed to update liaison stage:', err);
+      setError(prev => ({ ...prev, liaisonStages: err.message }));
+      return { success: false, error: err.message };
+    }
+  }, [fetchLiaisonStages]);
+
+  const deleteLiaisonStage = useCallback(async (itemId) => {
+    try {
+      await liaisonStagesAPI.delete(itemId);
+      // Refresh liaison stages after successful deletion
+      await fetchLiaisonStages();
+      return { success: true };
+    } catch (err) {
+      console.error('Failed to delete liaison stage:', err);
+      setError(prev => ({ ...prev, liaisonStages: err.message }));
+      return { success: false, error: err.message };
+    }
+  }, [fetchLiaisonStages]);
+
   const fetchAllData = useCallback(async () => {
     // Double-check authentication before making API calls
     if (!isAuthenticated) {
       return;
     }
-    
+
     try {
       await Promise.all([
         fetchLocations(),
@@ -975,7 +1055,8 @@ export const MasterProvider = ({ children }) => {
         fetchTransactionTypes(),
         fetchStages(),
         fetchDocumentation(),
-        fetchNotesCategories()
+        fetchNotesCategories(),
+        fetchLiaisonStages()
       ]);
     } catch (error) {
       console.error('Error fetching master data:', error);
@@ -991,6 +1072,7 @@ export const MasterProvider = ({ children }) => {
     fetchStages,
     fetchDocumentation,
     fetchNotesCategories,
+    fetchLiaisonStages,
     isAuthenticated
   ]);
 
@@ -1008,6 +1090,7 @@ export const MasterProvider = ({ children }) => {
     fetchStages,
     fetchDocumentation,
     fetchNotesCategories,
+    fetchLiaisonStages,
     createOrUpdateDocumentation,
     addDocumentationItem,
     updateDocumentationItem,
@@ -1043,6 +1126,9 @@ export const MasterProvider = ({ children }) => {
     addNotesCategory,
     updateNotesCategory,
     deleteNotesCategory,
+    addLiaisonStage,
+    updateLiaisonStage,
+    deleteLiaisonStage,
   };
 
   return (

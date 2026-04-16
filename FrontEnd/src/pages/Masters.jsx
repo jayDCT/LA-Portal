@@ -57,6 +57,9 @@ const Masters = () => {
     addNotesCategory,
     updateNotesCategory,
     deleteNotesCategory,
+    addLiaisonStage,
+    updateLiaisonStage,
+    deleteLiaisonStage,
   } = useMaster();
 
   // Icon mapping for documentation
@@ -91,6 +94,7 @@ const Masters = () => {
     transactionType: 1,
     documentation: 1,
     notesCategory: 1,
+    liaisonStage: 1,
   });
   const itemsPerPage = 10;
   const theme = getTheme();
@@ -133,7 +137,7 @@ const Masters = () => {
     }
     const keyMap = {
       'location': 'locations',
-      'region': 'regions', 
+      'region': 'regions',
       'zone': 'zones',
       'type': 'types',
       'propertytype': 'propertyTypes',
@@ -141,14 +145,15 @@ const Masters = () => {
       'sourceCategory': 'sourceCategories',
       'source': 'sources',
       'transactionType': 'transactionTypes',
-      'notesCategory': 'notesCategories'
+      'notesCategory': 'notesCategories',
+      'liaisonStage': 'liaisonStages'
     };
     return masters ? (masters[keyMap[type]] || []) : [];
   }, [masters, documentationUrls]);
   const setList = useCallback((type, newList) => {
     const keyMap = {
       'location': 'locations',
-      'region': 'regions', 
+      'region': 'regions',
       'zone': 'zones',
       'type': 'types',
       'propertytype': 'propertyTypes',
@@ -156,7 +161,8 @@ const Masters = () => {
       'sourceCategory': 'sourceCategories',
       'source': 'sources',
       'transactionType': 'transactionTypes',
-      'notesCategory': 'notesCategories'
+      'notesCategory': 'notesCategories',
+      'liaisonStage': 'liaisonStages'
     };
     setMasters(prev => ({ ...prev, [keyMap[type]]: newList }));
   }, []);
@@ -195,6 +201,8 @@ const Masters = () => {
       result = await deleteTransactionType(itemId);
     } else if (type === 'notesCategory') {
       result = await deleteNotesCategory(itemId);
+    } else if (type === 'liaisonStage') {
+      result = await deleteLiaisonStage(itemId);
     } else if (type === 'documentation') {
       // Handle documentation item deletion
       const currentDoc = masters.documentation;
@@ -206,7 +214,7 @@ const Masters = () => {
     if (result?.success) {
       setDeleteDialog({ open: false, type: '', item: null });
     }
-  }, [deleteLocation, deleteRegion, deleteZone, deleteType, deletePropertyType, deleteStage, deleteSourceCategory, deleteSource, deleteTransactionType, deleteNotesCategory, deleteDocumentationItem, masters.documentation]);
+  }, [deleteLocation, deleteRegion, deleteZone, deleteType, deletePropertyType, deleteStage, deleteSourceCategory, deleteSource, deleteTransactionType, deleteNotesCategory, deleteLiaisonStage, deleteDocumentationItem, masters.documentation]);
 
   const openForm = useCallback((type, editing = null) => {
     setForm({ open: true, type, editing, data: editing || getDefaultData(type) });
@@ -335,6 +343,12 @@ const Masters = () => {
       } else {
         result = await addNotesCategory(formattedData);
       }
+    } else if (type === 'liaisonStage') {
+      if (editing) {
+        result = await updateLiaisonStage(editing.id, formattedData);
+      } else {
+        result = await addLiaisonStage(formattedData);
+      }
     } else if (type === 'documentation') {
       // Handle documentation item add/edit
       const formatUrl = (url) => {
@@ -367,7 +381,7 @@ const Masters = () => {
     if (result?.success) {
       closeForm();
     }
-  }, [form, formatName, addLocation, updateLocation, addRegion, updateRegion, addZone, updateZone, addType, updateType, addPropertyType, updatePropertyType, addStage, updateStage, addSourceCategory, updateSourceCategory, addSource, updateSource, addTransactionType, updateTransactionType, addNotesCategory, updateNotesCategory, createOrUpdateDocumentation, addDocumentationItem, updateDocumentationItem, masters.documentation]);
+  }, [form, formatName, addLocation, updateLocation, addRegion, updateRegion, addZone, updateZone, addType, updateType, addPropertyType, updatePropertyType, addStage, updateStage, addSourceCategory, updateSourceCategory, addSource, updateSource, addTransactionType, updateTransactionType, addNotesCategory, updateNotesCategory, addLiaisonStage, updateLiaisonStage, createOrUpdateDocumentation, addDocumentationItem, updateDocumentationItem, masters.documentation]);
 
   const sidebarTabs = [
   { id: 'location', label: 'Location', columns: ['S.No', 'Location', 'Status', 'Action'] },
@@ -380,6 +394,7 @@ const Masters = () => {
   { id: 'stage', label: 'Stage', columns: ['S.No', 'Stage', 'Status','Action'] },
   { id: 'type', label: 'Mediator Type', columns: ['S.No', 'Type', 'Status', 'Action'] },
   { id: 'notesCategory', label: 'Notes Category', columns: ['S.No', 'Notes Category', 'Status', 'Action'] },
+  { id: 'liaisonStage', label: 'Liaison Stage', columns: ['S.No', 'Liaison Stage', 'Status', 'Action'] },
   { id: 'documentation', label: 'Documentation', columns: ['S.No', 'Document Name', 'URL', 'Visible', 'Action'] },
 ];
 
@@ -460,11 +475,11 @@ const renderFormFields = () => {
             </Select>
           </>
         )}
-        {(type === 'sourceCategory' || type === 'transactionType') && (
+        {(type === 'sourceCategory' || type === 'transactionType' || type === 'liaisonStage') && (
           <Input
             value={data.name || ''}
             onChange={(e) => setForm(prev => ({ ...prev, data: { ...prev.data, name: e.target.value } }))}
-            placeholder={`Enter ${type === 'sourceCategory' ? 'source category' : 'transaction type'} name`}
+            placeholder={`Enter ${type === 'sourceCategory' ? 'source category' : type === 'transactionType' ? 'transaction type' : 'liaison stage'} name`}
           />
         )}
         {(type === 'source') && (
@@ -508,11 +523,11 @@ const renderFormFields = () => {
             </Select>
           </>
         )}
-        {type !== 'sourceCategory' && type !== 'transactionType' && type !== 'source' && type !== 'documentation' && (
+        {type !== 'sourceCategory' && type !== 'transactionType' && type !== 'source' && type !== 'documentation' && type !== 'liaisonStage' && (
           <Input
             value={
-              type === 'region' ? (data.region || '') : 
-              type === 'zone' ? (data.zone || '') : 
+              type === 'region' ? (data.region || '') :
+              type === 'zone' ? (data.zone || '') :
               type === 'stage' ? (data.name || '') :
               type === 'propertytype' ? (data.name || '') :
               type === 'type' ? (data.name || '') :
@@ -703,6 +718,20 @@ const renderFormFields = () => {
                   </>
                 )}
                 {type === 'notesCategory' && (
+                  <>
+                    <TableCell className="text-center">{item.name}</TableCell>
+                    <TableCell className="text-center">
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                        item.status === 'active' 
+                          ? 'bg-green-100 text-green-800' 
+                          : 'bg-gray-100 text-gray-800'
+                      }`}>
+                        {item.status || 'active'}
+                      </span>
+                    </TableCell>
+                  </>
+                )}
+                {type === 'liaisonStage' && (
                   <>
                     <TableCell className="text-center">{item.name}</TableCell>
                     <TableCell className="text-center">

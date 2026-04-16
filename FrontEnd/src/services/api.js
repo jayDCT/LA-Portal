@@ -868,7 +868,51 @@ export const stagesAPI = {
     });
   },
 }
- 
+
+// Liaison Stages API
+export const liaisonStagesAPI = {
+  // Get all liaison stages (with optional admin_id filtering for admin role)
+  getAll: async (userRole = null, adminId = null) => {
+    const params = new URLSearchParams();
+    if ((userRole === 'admin' || (userRole !== 'admin' && userRole !== 'super_admin')) && adminId) params.append('admin_id', adminId);
+
+    const queryString = params.toString();
+    const endpoint = `/liaison-stages${queryString ? `?${queryString}` : ''}`;
+    const response = await apiRequest(endpoint);
+    // The API returns { count: number, data: [...] }
+    // We want to return the data array
+    return response.data || [];
+  },
+
+  // Get liaison stage by ID
+  getById: async (id) => {
+    return await apiRequest(`/liaison-stages/${id}`);
+  },
+
+  // Create new liaison stage
+  create: async (stageData) => {
+    return await apiRequest('/liaison-stages', {
+      method: 'POST',
+      body: JSON.stringify(stageData),
+    });
+  },
+
+  // Update liaison stage
+  update: async (id, stageData) => {
+    return await apiRequest(`/liaison-stages/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(stageData),
+    });
+  },
+
+  // Delete liaison stage
+  delete: async (id) => {
+    return await apiRequest(`/liaison-stages/${id}`, {
+      method: 'DELETE',
+    });
+  },
+}
+
 // Calls API
 export const callsAPI = {
   // Get all calls (with optional admin_id filtering for admin role)

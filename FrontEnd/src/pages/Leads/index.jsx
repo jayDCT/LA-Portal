@@ -605,10 +605,10 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
               canEditLiaison={getCurrentUserRole() === 'liaison'}
             />
 
-            {!["tele_caller", "land_executive", "feasibility_team", "l1_md", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
+            {!["tele_caller", "land_executive", "feasibility_team", "l1_md", "legal", "liaison"].includes(getCurrentUserRole()) && (
               <CompetitorAnalysisCard
                 formData={formData}
-                viewMode={viewMode}
+                viewMode={viewMode || getCurrentUserRole() === 'finance'}
                 handleChange={handleChange}
                 leadId={data?._id}
               />
