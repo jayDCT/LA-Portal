@@ -587,6 +587,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
               handleMultipleChanges={handleMultipleChanges}
               handleLocationChange={handleLocationChange}
               handleZoneChange={handleZoneChange}
+              currentLeadStage={formData.lead_stage}
               handleContactNumberChange={handleContactNumberChange}
               mediatorFetchLoading={mediatorFetchLoading}
               isFieldEditable={isFieldEditable}

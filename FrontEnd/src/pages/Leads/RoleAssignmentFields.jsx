@@ -14,11 +14,14 @@ export function RoleAssignmentFields({
   usersLoading,
   getFilteredStaticRoles,
   canSelectRole,
-  canEditLiaison
+  canEditLiaison,
+  currentLeadStage,
+  isFieldEditable
 }) {
   const currentRole = getCurrentUserRole()
   const isManagement = currentRole === 'management'
   const isLiaison = currentRole === 'liaison'
+  const isLostLead = currentLeadStage && (currentLeadStage.toLowerCase() === 'losts' || currentLeadStage.toLowerCase() === 'lost')
 
   // Helper function to determine if field should be editable for liaison users
   const isFieldEditableForLiaison = (fieldName) => {
@@ -32,13 +35,13 @@ export function RoleAssignmentFields({
   // Unified function to check if field should be displayed as editable
   const shouldShowAsEditable = (fieldName) => {
     return !viewMode && 
-           (canSelectRole || (isLiaison && isFieldEditableForLiaison(fieldName)));
+           (canSelectRole || (isLiaison && isFieldEditableForLiaison(fieldName)) || (isManagement && isLostLead));
   };
 
   // Unified function to check if field should be disabled
   const shouldDisableField = (fieldName) => {
     return viewMode || 
-           (!canSelectRole && (!isLiaison || !isFieldEditableForLiaison(fieldName)));
+           (!canSelectRole && (!isLiaison || !isFieldEditableForLiaison(fieldName)) && !(isManagement && isLostLead));
   };
 
   return (
@@ -66,8 +69,8 @@ export function RoleAssignmentFields({
         </div>
       )}
 
-      {/* Assigned To - Role Dropdown - Hidden for management */}
-      {!isManagement  || currentRole =='admin' && (
+      {/* Assigned To - Role Dropdown - Hidden for management unless lead is lost */}
+      {(!isManagement || isLostLead) && (
         <div className="space-y-2">
           <Label className="text-gray-700 font-medium">Assigned To(Role)</Label>
           {!shouldShowAsEditable('assignedTo') ? (
@@ -105,8 +108,8 @@ export function RoleAssignmentFields({
       )}
 
 
-      {/* Assign To - User Dropdown based on selected role - Hidden for management */}
-      {!isManagement || currentRole =='admin' && formData.assignedTo && (
+      {/* Assign To - User Dropdown based on selected role - Hidden for management unless lead is lost */}
+      {(!isManagement || isLostLead) && formData.assignedTo && (
         <div className="space-y-2">
           <Label className="text-gray-700 font-medium">Assign To(User) </Label>
           {!shouldShowAsEditable('assignToUser') ? (

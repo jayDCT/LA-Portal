@@ -28,7 +28,8 @@ export function BasicInformationCard({
   getFilteredStaticRoles,
   canSelectRole,
   canEditBasicInfo,
-  canEditLiaison
+  canEditLiaison,
+  currentLeadStage
 }) {
   const theme = getTheme();
   return (
@@ -96,6 +97,8 @@ export function BasicInformationCard({
           getFilteredStaticRoles={getFilteredStaticRoles}
           canSelectRole={canSelectRole}
           canEditLiaison={canEditLiaison}
+          currentLeadStage={currentLeadStage}
+          isFieldEditable={isFieldEditable}
         />
       </CardContent>
     </Card>

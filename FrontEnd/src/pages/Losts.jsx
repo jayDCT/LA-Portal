@@ -282,7 +282,7 @@ const Losts = () => {
               <Leads
                 data={selectedLead}
                 editMode={true}
-                editableFields={["lead_stage"]}
+                editableFields={["lead_stage", "assignedTo", "assignToUser"]}
                 onClose={() => {
                   setIsEditMode(false);
                   setCalls([]);
