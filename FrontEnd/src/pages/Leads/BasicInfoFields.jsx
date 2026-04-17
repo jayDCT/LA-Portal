@@ -734,8 +734,19 @@ export function BasicInfoFields({
 
       <SelectContent className="bg-white z-50 shadow-lg">
 
-        {/* If user is management, only show Approved */}
-        {getCurrentUserRole() === 'management' ? (
+        {/* If user is management and lead is Lost, show Enquired and Reflect options */}
+        {getCurrentUserRole() === 'management' && (formData.lead_stage === 'Losts' || formData.lead_stage === 'Lost') ? (
+          <>
+            {masters?.stages?.map((stage) => (
+              <SelectItem
+                key={stage.id || stage.stage_id}
+                value={stage.name}
+              >
+                {stage.name}
+              </SelectItem>
+            ))}
+          </>
+        ) : getCurrentUserRole() === 'management' ? (
           <SelectItem value="Approved">Approved</SelectItem>
         ) : formData.isApprovedLead ? (
           <SelectItem value="Purchased">Purchased</SelectItem>
