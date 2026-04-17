@@ -35,10 +35,11 @@ export function SiteVisitChecklistCard({
   const shouldShowAsEditable = (fieldName) => {
     const currentUserRole = getCurrentUserRole();
     // Admin users can edit Features section (checkbox fields)
-    const isAdminOrSuperAdmin = currentUserRole === 'admin' || currentUserRole === 'super_admin';
-    
+    const isAdminOrSuperAdmin = currentUserRole === 'admin' || currentUserRole === 'feasibility_team';
+    const isLandExecutive = currentUserRole === 'land_executive';
+    const isLegal = currentUserRole === 'legal';
 
-    if (isAdminOrSuperAdmin ) {
+    if (isAdminOrSuperAdmin || isLandExecutive || isLegal) {
       return !viewMode;
     }
 
@@ -50,10 +51,11 @@ export function SiteVisitChecklistCard({
   // Unified function to check if field should be disabled
   const shouldDisableField = (fieldName) => {
     const currentUserRole = getCurrentUserRole();
-    const isAdminOrSuperAdmin = currentUserRole === 'admin' || currentUserRole === 'super_admin';
+    const isAdminOrSuperAdmin = currentUserRole === 'admin' || currentUserRole === 'feasibility_team';
+    const isLandExecutive = currentUserRole === 'land_executive';
+    const isLegal = currentUserRole === 'legal';
 
-
-    if (isAdminOrSuperAdmin ) {
+    if (isAdminOrSuperAdmin || isLandExecutive || isLegal) {
       return viewMode;
     }
 

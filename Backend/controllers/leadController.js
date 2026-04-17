@@ -540,11 +540,11 @@ exports.createLead = async (req, res) => {
 
         userId,
 
-        name: leadData.name || 'Unknown User', // Get name from leadData
+        name: leadData.name , // Get name from leadData
 
-        role: role || 'user',
+        role: role ,
 
-        note: note || "Initial lead created",
+        note: note,
 
         location: leadData.location,
 
