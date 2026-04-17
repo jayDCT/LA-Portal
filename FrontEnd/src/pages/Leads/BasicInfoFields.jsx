@@ -35,11 +35,24 @@ export function BasicInfoFields({
     return editableFieldsForLiaison.includes(fieldName);
   };
 
+  // Helper function to determine if field is editable for l1_md and finance users
+  const isFieldEditableForL1MdAndFinance = (fieldName) => {
+    const currentRole = getCurrentUserRole();
+    
+    // l1_md and finance users can only edit lead_stage field
+    if (currentRole === 'l1_md' || currentRole === 'finance') {
+      const editableFieldsForL1MdAndFinance = ['lead_stage'];
+      return editableFieldsForL1MdAndFinance.includes(fieldName);
+    }
+    
+    return false;
+  };
+
   // Unified function to check if field should be displayed as editable
   const shouldShowAsEditable = (fieldName) => {
     return !viewMode && 
            isFieldEditable(fieldName) && 
-           canEditBasicInfo && 
+           (canEditBasicInfo || isFieldEditableForL1MdAndFinance(fieldName)) && 
            (!canEditLiaison || isFieldEditableForLiaison(fieldName));
   };
 
@@ -47,7 +60,7 @@ export function BasicInfoFields({
   const shouldDisableField = (fieldName) => {
     return viewMode || 
            !isFieldEditable(fieldName) || 
-           !canEditBasicInfo || 
+           (!canEditBasicInfo && !isFieldEditableForL1MdAndFinance(fieldName)) || 
            (canEditLiaison && !isFieldEditableForLiaison(fieldName));
   };
 

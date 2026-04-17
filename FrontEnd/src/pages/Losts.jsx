@@ -20,8 +20,8 @@ import { formatCallDate } from "@/utils/dateUtils";
 import { leadsAPI, callsAPI } from "../services/api";
 import Leads from "./Leads/index";
 import Modal from "@/components/ui/modal";
-import { getToken } from "@/utils/authStorage";
 import { getTheme } from "@/utils/authStorage";
+import { useLeads } from "../context/LeadsContext";
 
 const getStatusBadge = (status) => {
   switch (status?.toUpperCase()) {
@@ -33,6 +33,7 @@ const getStatusBadge = (status) => {
 };
 
 const Losts = () => {
+  const { getCurrentUserRole } = useLeads();
   const [leads, setLeads] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -51,6 +52,9 @@ const Losts = () => {
   const [calls, setCalls] = useState([]);
   const itemsPerPage = 10;
   const theme = getTheme();
+
+  const currentUserRole = getCurrentUserRole();
+
   const leadComments = [
     selectedLead?.remark,
     selectedLead?.comment,
@@ -308,7 +312,7 @@ const Losts = () => {
               <Leads
                 data={selectedLead}
                 editMode={true}
-                editableFields={["lead_stage", "assignedTo", "assignToUser"]}
+                editableFields={currentUserRole === 'management' ? [] : ["lead_stage", "assignedTo", "assignToUser"]}
                 onClose={() => {
                   setIsEditMode(false);
                   setCalls([]);
