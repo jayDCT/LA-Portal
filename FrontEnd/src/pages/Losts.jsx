@@ -86,6 +86,32 @@ const Losts = () => {
     }
   };
 
+  const handleResendBack = async (lead) => {
+    // Show confirmation popup
+    const confirmed = window.confirm('Are you sure you want to resend this lead back? This will change the lead stage to ReEnquire.');
+    
+    if (!confirmed) {
+      return; // User cancelled, do nothing
+    }
+    
+    const resendToast = toast.loading('Restoring lead...');
+    try {
+      // Use the lead's own assignedTo field directly
+      const updatePayload = {
+        lead_stage: 'ReEnquire',
+        assignedTo: lead.assignedTo || [],
+        currentRole: lead.currentRole || []
+      };
+      
+      await leadsAPI.update(lead._id || lead.id, updatePayload);
+      toast.success('Lead restored successfully!', { id: resendToast });
+      fetchLostLeads();
+    } catch (err) {
+      const errorMessage = err.response?.data?.message || err.message || 'Failed to restore lead. Please try again.';
+      toast.error(errorMessage, { id: resendToast });
+    }
+  };
+
   const fetchLostLeads = async () => {
     try {
       setLoading(true);
@@ -501,6 +527,10 @@ const Losts = () => {
                                 <DropdownMenuItem onClick={() => handleEdit(lead)}>
                                   <Edit className="mr-2 h-4 w-4" />
                                   <span>Edit</span>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleResendBack(lead)}>
+                                  <RefreshCw className="mr-2 h-4 w-4" />
+                                  <span>Resend Back</span>
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>
