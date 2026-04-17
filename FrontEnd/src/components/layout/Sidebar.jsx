@@ -53,6 +53,7 @@ export const navItems = [
   { path: "/pages/masters", label: "Masters", icon: Settings , page: "masters"  },
   { path: "/pages/calculation", label: "Calculation", icon: BarChart3, page: "calculation" },
   { path: "/pages/reports", label: "Reports", icon: BarChart3, page: "reports" },
+  { path: "/pages/losts", label: "Losts", icon: EyeOff, page: "losted" },
 
 ]
 

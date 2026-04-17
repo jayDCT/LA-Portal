@@ -22,7 +22,7 @@ import { callsAPI } from "../services/api";
 import Modal from "@/components/ui/modal";
 import Leads from "../pages/Leads";
 import LeadStepper from "@/components/ui/LeadStepper";
-import { getToken } from "@/utils/authStorage";
+// import { getToken } from "@/utils/authStorage";
 import { getTheme } from "@/utils/authStorage";
 const getStatusBadge = (status) => {
   switch (status?.toUpperCase()) {
@@ -35,7 +35,7 @@ const getStatusBadge = (status) => {
 };
  
 export default function ApprovedLeads() {
-  const { approvedLeads, loading, error, fetchApprovedLeads, fetchPurchasedLeads, updateLead } = useLeads();
+  const { approvedLeads, loading, error, fetchApprovedLeads, fetchPurchasedLeads, updateLead , getCurrentUserRole } = useLeads();
   const [open, setOpen] = useState(false);
   const [selectedLead, setSelectedLead] = useState(null);
   const [viewLead, setViewLead] = useState(null);
@@ -51,7 +51,7 @@ export default function ApprovedLeads() {
   const [currentPage, setCurrentPage] = useState(1);
   const [calls, setCalls] = useState([]);
   const itemsPerPage = 10;//checked
-  
+
   const theme = getTheme();
   const leadComments = [
     selectedLead?.remark,
@@ -519,10 +519,12 @@ export default function ApprovedLeads() {
                                   <Eye className="mr-2 h-4 w-4" />
                                   <span>View</span>
                                 </DropdownMenuItem>
+                                {getCurrentUserRole() !== 'management' && (
                                 <DropdownMenuItem onClick={() => handleEdit(lead)}>
                                   <Edit className="mr-2 h-4 w-4" />
                                   <span>Edit</span>
                                 </DropdownMenuItem>
+                                )}
                               </DropdownMenuContent>
                             </DropdownMenu>
                           </TableCell>

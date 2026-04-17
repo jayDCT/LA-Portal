@@ -18,6 +18,7 @@ import ChangePassword from "@/pages/auth/ChangePassword";
 import FirstTimePasswordChange from "@/pages/auth/FirstTimePasswordChange";
 import ApprovedLeads from "@/pages/ApprovedLeads";
 import PurchasedLeads from "@/pages/PurchasedLeads";
+import Losts from "@/pages/Losts";
 import Leads from "@/pages/Leads/index";
 import Unauthorized from "@/pages/Unauthorized";
 import Calls from "@/pages/Calls";
@@ -96,6 +97,11 @@ function AppRoutes() {
             <Route path="purchasedLeads" element={
               <ProtectedRoute requiredPermission={PERMISSIONS.PAGE_LEADS}>
                 <PurchasedLeads />
+              </ProtectedRoute>
+            } />
+            <Route path="losts" element={
+              <ProtectedRoute requiredPermission={PERMISSIONS.PAGE_LOSTS}>
+                <Losts />
               </ProtectedRoute>
             } />
             <Route path="leads/new" element={

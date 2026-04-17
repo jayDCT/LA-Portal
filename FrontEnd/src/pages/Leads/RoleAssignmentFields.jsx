@@ -67,7 +67,7 @@ export function RoleAssignmentFields({
       )}
 
       {/* Assigned To - Role Dropdown - Hidden for management */}
-      {!isManagement && (
+      {!isManagement  || currentRole =='admin' && (
         <div className="space-y-2">
           <Label className="text-gray-700 font-medium">Assigned To(Role)</Label>
           {!shouldShowAsEditable('assignedTo') ? (
@@ -106,7 +106,7 @@ export function RoleAssignmentFields({
 
 
       {/* Assign To - User Dropdown based on selected role - Hidden for management */}
-      {!isManagement && formData.assignedTo && (
+      {!isManagement || currentRole =='admin' && formData.assignedTo && (
         <div className="space-y-2">
           <Label className="text-gray-700 font-medium">Assign To(User) </Label>
           {!shouldShowAsEditable('assignToUser') ? (

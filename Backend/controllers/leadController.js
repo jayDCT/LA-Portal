@@ -1320,7 +1320,7 @@ exports.getPendingLeads = async (req, res) => {
 
     let query = {
 
-      lead_stage: { $nin: ["APPROVED", "PURCHASED", "Purchased", "Approved"] }
+      lead_stage: { $nin: ["APPROVED", "PURCHASED", "Purchased", "Approved", 'LOST' ,'Lost'] }
 
     };
 
@@ -1468,6 +1468,69 @@ exports.getApprovedLeads = async (req, res) => {
     return res.status(500).json({
 
       message: "Could not load approved leads. Please try again.",
+
+      error: error.message
+
+    });
+
+  }
+
+};
+
+exports.getLostLeads = async (req, res) => {
+
+  try {
+
+    const { location, userId, admin_id } = req.query;
+
+    const query = {
+      lead_stage: "Lost",
+      status: "active"
+
+    };
+
+    if (location) {
+
+      query.location = { $regex: new RegExp(`^${location}$`, 'i') };
+
+    }
+
+    if (admin_id) {
+      try {
+        query.admin_id = ObjectId(admin_id);
+      } catch {
+        query.admin_id = admin_id;
+      }
+    }
+
+    if (userId) {
+
+      // Query for leads assigned to user directly from leads table
+
+      query.assignedTo = { $elemMatch: { user_id: userId } };
+
+    }
+    const leads = await Lead.find(query)
+    // .sort({ created_at: -1 });
+    return res.status(200).json({
+
+      message: "Lost leads loaded successfully",
+
+      count: leads.length,
+
+      data: leads
+
+    });
+
+
+
+  } catch (error) {
+
+    console.error("Get Lost Leads Error:", error);
+
+    return res.status(500).json({
+
+      message: "Could not load lost leads. Please try again.",
 
       error: error.message
 
