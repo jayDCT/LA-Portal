@@ -459,19 +459,13 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   const isYieldVisible = () => {
     const role = getCurrentUserRole()
     const currentUser = getCurrentUserInfo()
-    const roleBasedVisible = !["tele_caller", "land_executive", "feasibility_team", "l1_md", "cmo_cro", "legal", "liaison", "finance"].includes(role)
+    const roleBasedVisible = !["tele_caller", "land_executive", "feasibility_team", "cmo_cro", "legal", "liaison", "finance"].includes(role)
 
     if (!roleBasedVisible) return false
 
+    // Backend now returns the admin's calculation flag for non-admin users
     if (currentUser && currentUser.calculation === "no") {
       return false
-    }
-
-    if (currentUser && currentUser.created_by && role !== 'admin') {
-      const adminUser = users.find(u => u.user_id === currentUser.created_by)
-      if (adminUser && adminUser.calculation === "no") {
-        return false
-      }
     }
 
     return true

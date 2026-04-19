@@ -275,11 +275,12 @@ export const leadsAPI = {
   // Get all leads
   getAllLeads: async (userId = null, userRole = null, adminId = null, location = null) => {
     const params = new URLSearchParams();
-    
-    if (userId) params.append('user_id', userId);
     if (location) params.append('location', location);
-    if ((userRole === 'admin' || (userRole !== 'admin' && userRole !== 'super_admin')) && adminId) {
-      params.append('admin_id', adminId);
+    
+    if (userRole === 'admin') {
+      if (adminId) params.append('admin_id', adminId);
+    } else {
+      if (userId) params.append('user_id', userId);
     }
     
     const queryString = params.toString();

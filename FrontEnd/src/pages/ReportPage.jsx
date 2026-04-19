@@ -36,7 +36,7 @@ const ReportPage = () => {
   // Check user role for access control
   const userRole = getUserRole();
   const isAdmin = userRole === 'admin';
-
+  const isManagement = userRole === 'management';
   // Debounce utility function
   const debounce = (func, delay) => {
     let timeoutId;
@@ -56,10 +56,21 @@ const ReportPage = () => {
       
       // determine current role and adminId from storage
       const userRoleStr = getUserRole();
-      const isAdminUser = userRoleStr === 'admin' || userRoleStr === 'super_admin';
-      const adminIdFromStorage = sessionStorage.getItem('user_id') || localStorage.getItem('user_id');
-      const adminId = isAdminUser ? adminIdFromStorage : null;
-
+      console.log('userRoleStr', userRoleStr)
+      const isAdminUser = userRoleStr === 'admin' || userRoleStr === 'management';
+      const userData = localStorage.getItem('user') || sessionStorage.getItem('user');
+      let adminId = null;
+      console.log('isAdminUser', isAdminUser)
+      if (isAdminUser && userData) {
+        try {
+        console.log("vanea")
+          const parsed = JSON.parse(userData);
+          adminId = parsed._id || parsed.id || parsed.user_id;
+        } catch (e) {
+          console.error('Error parsing user data for adminId:', e);
+        }
+      }
+console.log('adminId', adminId)
       // Use existing leads API with optional adminId
       const response = await leadsAPI.getAllLeads(null, userRoleStr, adminId);
       const data = response;
@@ -131,18 +142,8 @@ const ReportPage = () => {
         S: parseFloat(formData.S) || 0
       };
 
-      // Update the lead
-      await fetch(`http://localhost
- :5000/api/leads/${selectedReport._id}`, {
-        method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${sessionStorage.getItem('token')}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          finalReportInput
-        })
-      });
+      // Update the lead using leadsAPI
+      await leadsAPI.update(selectedReport._id, { finalReportInput });
 
       // Refresh reports list
       fetchReports();
@@ -544,7 +545,7 @@ const ReportPage = () => {
   return (
     <>
     {/* Show "Report will be updated soon" for non-admin users */}
-    {!isAdmin ? (
+    {!isAdmin && !isManagement ? (
       <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="text-center">
           <h2 className="text-2xl font-semibold text-gray-700 mb-4">Report will be updated soon.</h2>
@@ -845,7 +846,8 @@ const ReportPage = () => {
       {editFormOpen && (
         <FinalReportForm
           report={selectedReport}
-          onSave={handleSaveFinalReport}
+          onSave={
+            handleSaveFinalReport}
           onCancel={handleCancelEdit}
         />
       )}

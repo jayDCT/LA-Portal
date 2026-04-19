@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState } from 'react';
 import { mediatorsAPI } from '../services/api';
 import toast from 'react-hot-toast';
+import { getCurrentUserRole, getCurrentUserInfo, isAdmin } from '../utils/authUtils';
 
 const MediatorsContext = createContext(null);
 
@@ -20,49 +21,7 @@ export const MediatorsProvider = ({ children }) => {
   const [lastUserKey, setLastUserKey] = useState(null);
 
   const fetchMediators = async (force = false) => {
-    // Use the same pattern as other contexts
-    const getCurrentUserRole = () => {
-      const directRole = localStorage.getItem('userRole') || sessionStorage.getItem('userRole');
-      if (directRole) return directRole;
-      
-      const userData = localStorage.getItem('user') || sessionStorage.getItem('user');
-      if (userData) {
-        try {
-          const parsed = JSON.parse(userData);
-          if (parsed.role) return parsed.role;
-        } catch (e) {
-          console.error('❌ getCurrentUserRole - error parsing userData:', e);
-        }
-      }
-      return 'tele_caller';
-    };
-
-    const getCurrentUserInfo = () => {
-      const userData = localStorage.getItem('user') || sessionStorage.getItem('user');
-      if (userData) {
-        try {
-          const parsed = JSON.parse(userData);
-          return {
-            user_id: parsed._id || parsed.id || parsed.user_id || 'unknown_user',
-            name: parsed.name || parsed.fullName || 'Unknown User',
-            role: parsed.role || 'tele_caller'
-          };
-        } catch (e) {
-          console.error('❌ Error parsing user data from storage:', e);
-        }
-      }
-      return {
-        user_id: 'unknown_user',
-        name: 'Unknown User',
-        role: 'tele_caller'
-      };
-    };
-
-    const isAdmin = () => {
-      const role = getCurrentUserRole();
-      return role === 'admin' || role === 'super_admin';
-    };
-
+    // Use shared auth utility functions
     const userRole = getCurrentUserRole();
     const adminId = isAdmin() ? getCurrentUserInfo().user_id : sessionStorage.getItem('admin_id');
     const currentUserKey = `${userRole}-${adminId}`;

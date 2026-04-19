@@ -528,14 +528,18 @@ const Losts = () => {
                                   <Eye className="mr-2 h-4 w-4" />
                                   <span>View</span>
                                 </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => handleEdit(lead)}>
-                                  <Edit className="mr-2 h-4 w-4" />
-                                  <span>Edit</span>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => handleResendBack(lead)}>
-                                  <RefreshCw className="mr-2 h-4 w-4" />
-                                  <span>Resend Back</span>
-                                </DropdownMenuItem>
+                                {currentUserRole !== 'admin' && currentUserRole !== 'super_admin' && (
+                                  <>
+                                    <DropdownMenuItem onClick={() => handleEdit(lead)}>
+                                      <Edit className="mr-2 h-4 w-4" />
+                                      <span>Edit</span>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => handleResendBack(lead)}>
+                                      <RefreshCw className="mr-2 h-4 w-4" />
+                                      <span>Resend Back</span>
+                                    </DropdownMenuItem>
+                                  </>
+                                )}
                               </DropdownMenuContent>
                             </DropdownMenu>
                           </TableCell>

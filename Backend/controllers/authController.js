@@ -56,13 +56,22 @@ exports.login = async (req, res) => {
       themeData = await Theme.findOne({ user_id: user.created_by });
     }
     
-    // 7️⃣ Check if it's first login
+    // 7️⃣ Get admin's calculation flag for non-admin users
+    let adminCalculation = user.calculation;
+    if (user.role !== 'admin' && user.created_by) {
+      const adminUser = await User.findById(user.created_by).select('calculation');
+      if (adminUser) {
+        adminCalculation = adminUser.calculation;
+      }
+    }
+    
+    // 8️⃣ Check if it's first login
     const isFirstLogin = user.firstLogin;
 
-    // 8️⃣ Generate JWT
+    // 9️⃣ Generate JWT
     const token = generateToken(user);
 
-    // 9️⃣ Send response
+    // 🔟 Send response
     res.status(200).json({
       message: "Login successful",
       token,
@@ -75,7 +84,7 @@ exports.login = async (req, res) => {
         location: user.location,
         company: user.company,
         logoImg: user.logoImg,
-        calculation: user.calculation,
+        calculation: adminCalculation,
         theme: themeData ? themeData.theme : null,
         status: user.status,
         firstLogin: isFirstLogin,
