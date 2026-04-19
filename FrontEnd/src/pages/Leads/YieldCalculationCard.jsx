@@ -17,7 +17,7 @@ export function YieldCalculationCard({
     <Card className="border-0 shadow-md bg-white max-h-[35vh] flex flex-col">
       <CardContent className="flex-1 overflow-y-auto p-4">
         {/* YIELD Display */}
-        {data && !["tele_caller", "land_executive", "feasibility_team", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
+        {data && !["tele_caller", "land_executive", "feasibility_team", "cmo_cro", "legal", "liaison"].includes(getCurrentUserRole()) && (
           <div>
             <Label className="text-sm font-medium text-gray-700">Yield (%)</Label>
             <div className="p-2 bg-gray-50 border rounded-md mt-1">
@@ -30,7 +30,7 @@ export function YieldCalculationCard({
         )}
 
         {/* Yield Input Fields */}
-        {!["tele_caller", "land_executive", "feasibility_team", "cmo_cro", "legal", "liaison", "finance"].includes(getCurrentUserRole()) && (
+        {!["tele_caller", "land_executive", "feasibility_team", "cmo_cro", "legal", "liaison"].includes(getCurrentUserRole()) && (
           <YieldInputFields
             formData={formData}
             viewMode={viewMode}
