@@ -1,5 +1,3 @@
-
- 
 import React, { useState, useEffect } from "react";
 import { useMediators } from "../context/MediatorsContext.jsx";
 import { useMaster } from "../context/Mastercontext.jsx";
@@ -11,6 +9,7 @@ import { useLeads } from "../context/LeadsContext.jsx";
 import { Textarea } from "@/components/ui/textarea";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { useEntityAction } from "@/hooks/useEntityAction";
+import { leadsAPI } from "../services/api";
    
 import {
   Table,
@@ -70,13 +69,40 @@ function Mediators() {
   const [loadingLeads, setLoadingLeads] = useState(false); // Added state for loading leads
   const [showLeadsModal, setShowLeadsModal] = useState(false); // Added state for popup modal
   const [selectedMediatorLeads, setSelectedMediatorLeads] = useState([]); // Added state for selected mediator leads
+  const [allLeads, setAllLeads] = useState([]); // Separate state for all leads without filtering
 
    useEffect(() => {
     fetchMediators();
     fetchTypes();
     fetchLocations();
     fetchLeads(); // Fetch leads data
+    fetchAllLeadsForCounting(); // Fetch all leads for accurate counting
   }, []);
+
+  // Fetch all leads without role-based filtering for accurate lead count
+  const fetchAllLeadsForCounting = async () => {
+    try {
+      const userRole = localStorage.getItem('userRole') || sessionStorage.getItem('userRole');
+      const userData = localStorage.getItem('user') || sessionStorage.getItem('user');
+      let adminId = null;
+
+      if (userRole === 'admin' || userRole === 'super_admin') {
+        if (userData) {
+          try {
+            const parsed = JSON.parse(userData);
+            adminId = parsed._id || parsed.id || parsed.user_id;
+          } catch (e) {
+            console.error('Error parsing user data for adminId:', e);
+          }
+        }
+      }
+
+      const allLeadsData = await leadsAPI.getAllLeads(null, userRole, adminId);
+      setAllLeads(allLeadsData);
+    } catch (error) {
+      console.error('Failed to fetch all leads for counting:', error);
+    }
+  };
 
   // Reset to page 1 when filters change
   useEffect(() => {
@@ -366,7 +392,7 @@ function Mediators() {
   };
 
   const getLeadCountForMediator = (mediatorPhone) => {
-    if (!mediatorPhone || !leads) return 0;
+    if (!mediatorPhone || !allLeads) return 0;
   let phoneVariations = [mediatorPhone];
   
   // If mediatorPhone starts with +91, add variation without +91
@@ -380,7 +406,7 @@ function Mediators() {
     phoneVariations.push(`+91${mediatorPhone}`);
   }
   
-  const matchingLeads = leads.filter(lead => {
+  const matchingLeads = allLeads.filter(lead => {
     const leadContactNumber = lead.contactNumber || lead.contact_number;
     
     // Check if lead contact number matches any variation
@@ -393,30 +419,30 @@ function Mediators() {
 const handleShowLeads = async (mediator) => {
   setLoadingLeads(true);
   setShowLeadsModal(true);
-  
+
   try {
     // Prepare phone number variations for matching (same logic as getLeadCountForMediator)
     let phoneVariations = [mediator.phone_primary];
-    
+
     // If mediatorPhone starts with +91, add variation without +91
     if (mediator.phone_primary && mediator.phone_primary.startsWith('+91')) {
       const withoutPrefix = mediator.phone_primary.substring(3);
       phoneVariations.push(withoutPrefix);
     }
-    
+
     // If mediatorPhone doesn't start with +91, add variation with +91
     if (mediator.phone_primary && !mediator.phone_primary.startsWith('+91')) {
       phoneVariations.push(`+91${mediator.phone_primary}`);
     }
-    
+
     // Filter leads that match the mediator's primary phone number
-    const matchingLeads = leads.filter(lead => {
+    const matchingLeads = allLeads.filter(lead => {
       const leadContactNumber = lead.contactNumber || lead.contact_number;
-      
+
       // Check if lead contact number matches any variation
       return phoneVariations.some(variation => leadContactNumber === variation);
     });
-    
+
     setSelectedMediatorLeads(matchingLeads);
   } catch (error) {
     console.error('Error fetching leads:', error);
