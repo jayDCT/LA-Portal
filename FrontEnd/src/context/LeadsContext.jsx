@@ -752,8 +752,8 @@ export const LeadsProvider = ({ children }) => {
         })
       }
 
-      // Add current user ID for call creation
-      payload.userId = getCurrentUserInfo().user_id
+      // // Add current user ID for call creation
+      // payload.userId = getCurrentUserInfo().user_id
 
       // ✅ Always send lead_stage (from form leadStatus)
       payload.lead_stage = formData.lead_stage || null
@@ -764,7 +764,8 @@ export const LeadsProvider = ({ children }) => {
       const hasNewCallNotes = formData.callNotes && formData.callNotes.trim();
       const latestCall = hasExistingCalls ? formData.calls[0] : null;
       const isUpdatingExistingCall = hasExistingCalls && latestCall && latestCall.note !== formData.callNotes;
-      
+
+      // Only send call-related fields when call notes are present
       if (hasNewCallNotes && (!hasExistingCalls || isUpdatingExistingCall)) {
         payload.note = formData.callNotes
         const currentUser = getCurrentUserInfo()

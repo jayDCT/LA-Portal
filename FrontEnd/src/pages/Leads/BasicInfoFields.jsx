@@ -298,7 +298,7 @@ export function BasicInfoFields({
                   <SelectValue placeholder="Select location" />
                 )}
               </SelectTrigger>
-              <SelectContent className="bg-white z-50 shadow-xl border-gray-200">
+              <SelectContent className="bg-white z-50 shadow-xl border-gray-200 max-h-96" side="bottom" align="start">
                 {getOptions("location").length > 0 ? (
                   getOptions("location").map((opt) => (
                     <SelectItem key={opt.value} value={opt.value}>

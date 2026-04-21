@@ -86,7 +86,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   useEffect(() => {
     const loadData = async () => {
       try {
-        await Promise.all([fetchStages(), fetchPropertyTypes(), fetchSourceCategories(), fetchSources(), fetchTransactionTypes(), fetchNotesCategories()])
+        await Promise.all([fetchStages(), fetchPropertyTypes(), fetchSourceCategories(), fetchSources(), fetchTransactionTypes(), fetchNotesCategories(), fetchLocations()])
 
         if (!mediatorsFetched && !mediatorsLoading && !mediators.length) {
           try {
