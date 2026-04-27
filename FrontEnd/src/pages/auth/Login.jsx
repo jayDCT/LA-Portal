@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/context/AuthContext'
 import { Eye, EyeOff } from 'lucide-react'
-import loginBg from '@/assets/logincasaw.avif'
+import loginBg from '@/assets/bg_img.jpeg'
 import toast from 'react-hot-toast'
 import { getRememberedEmail, isRememberMeEnabled } from '@/utils/authStorage'
 
@@ -76,10 +76,17 @@ function Login() {
   }
  
   return (
-    <div
-  className="min-h-screen flex items-center justify-center bg-cover bg-center bg-no-repeat relative pt-20 overflow-hidden"
+//     <div
+//   className="min-h-screen flex items-center justify-center bg-cover bg-center bg-no-repeat relative pt-20 overflow-hidden"
+//   style={{
+//      backgroundImage: "url('https://images.pexels.com/photos/323705/pexels-photo-323705.jpeg')"
+ 
+//   }}
+// >
+ <div
+  className="min-h-screen flex items-center justify-center bg-contain bg-center bg-no-repeat relative pt-05 overflow-hidden"
   style={{
-    backgroundImage: "url('https://images.pexels.com/photos/323705/pexels-photo-323705.jpeg')"
+    backgroundImage: `url(${loginBg})`
   }}
 >
       <div className="absolute inset-0 bg-black opacity-20"></div>
