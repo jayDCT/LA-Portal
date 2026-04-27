@@ -22,6 +22,7 @@ router.get("/history/:leadId", verifyToken, leadController.getLeadHistoryById);
 router.get("/approved", verifyToken, leadController.getApprovedLeads);
 router.get("/purchased", verifyToken, leadController.getPurchasedLeads);
 router.get("/lost", verifyToken, leadController.getLostLeads);
+router.get("/lost/approved", verifyToken, leadController.getApprovedLostLeads);
 router.get("/:leadId", verifyToken, leadController.getLeadById);
  
 // Get all calls (optionally filtered by leadId)

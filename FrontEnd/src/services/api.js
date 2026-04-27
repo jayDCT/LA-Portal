@@ -1,7 +1,7 @@
 import { getToken, clearAllAuthData } from '../utils/authStorage';
 
-// const API_BASE_URL = 'http://localhost:5000/api';
-const API_BASE_URL = 'http://13.234.248.54:5000/api';
+const API_BASE_URL = 'http://localhost:5000/api';
+// const API_BASE_URL = 'http://13.234.248.54:5000/api';
 const REQUEST_TIMEOUT = 30000; // 30 seconds
 const MAX_RETRIES = 2;
 
@@ -459,6 +459,21 @@ export const leadsAPI = {
     // We want to return the data array
     return response.data || [];
   },
+
+  // Get approved lost leads
+  getApprovedLostLeads: async (userId = null, userRole = null, adminId = null, location = null) => {
+    const params = new URLSearchParams();
+    if (userId) params.append('user_id', userId);
+    if (location) params.append('location', location);
+    if ((userRole === 'admin' || (userRole !== 'admin' && userRole !== 'super_admin')) && adminId) params.append('admin_id', adminId);
+    
+    const queryString = params.toString();
+    const endpoint = `/leads/lost/approved${queryString ? `?${queryString}` : ''}`;
+    const response = await apiRequest(endpoint);
+    // The API returns { count: number, data: [...] }
+    // We want to return the data array
+    return response.data || [];
+  },
 };
 
 // Users API
@@ -495,11 +510,9 @@ export const usersAPI = {
     return response.users || [];
   },
 
-  // Get user by ID
+
   getById: async (id) => {
     const response = await apiRequest(`/users/${id}`);
-    // The API returns { message: string, data: {...} }
-    // We want to return the data object
     return response.data || response;
   },
 
@@ -552,8 +565,6 @@ export const usersAPI = {
         method: 'PUT',
         body: formData,
       });
-      // The API returns { message: string, user: {...} }
-      // We want to return the user object
       return response.user || response;
     } else {
       // Regular JSON update
@@ -561,8 +572,6 @@ export const usersAPI = {
         method: 'PUT',
         body: JSON.stringify(userData),
       });
-      // The API returns { message: string, user: {...} }
-      // We want to return the user object
       return response.user || response;
     }
   },
@@ -585,8 +594,6 @@ export const locationsAPI = {
     const queryString = params.toString();
     const endpoint = `/locations/all${queryString ? `?${queryString}` : ''}`;
     const response = await apiRequest(endpoint);
-    // The API returns { message: string, locations: [...] }
-    // We want to return the locations array
     return response.locations || [];
   },
  

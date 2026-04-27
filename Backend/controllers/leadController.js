@@ -1485,7 +1485,8 @@ exports.getLostLeads = async (req, res) => {
 
     const query = {
       lead_stage: "Lost",
-      status: "active"
+      status: "active",
+      // lostleads_initial: { $ne: true }  
 
     };
 
@@ -1531,6 +1532,71 @@ exports.getLostLeads = async (req, res) => {
     return res.status(500).json({
 
       message: "Could not load lost leads. Please try again.",
+
+      error: error.message
+
+    });
+
+  }
+
+};
+
+// Get Approved Lost Leads
+exports.getApprovedLostLeads = async (req, res) => {
+
+  try {
+
+    const { location, userId, admin_id } = req.query;
+
+    const query = {
+      lead_stage: "Lost",
+      status: "active",
+      lostleads_initial: true  // Only show approved lost leads
+
+    };
+
+    if (location) {
+
+      query.location = { $regex: new RegExp(`^${location}$`, 'i') };
+
+    }
+
+    if (admin_id) {
+      try {
+        query.admin_id = ObjectId(admin_id);
+      } catch {
+        query.admin_id = admin_id;
+      }
+    }
+
+    if (userId) {
+
+      // Query for leads assigned to user directly from leads table
+
+      query.assignedTo = { $elemMatch: { user_id: userId } };
+
+    }
+    const leads = await Lead.find(query)
+    // .sort({ created_at: -1 });
+    return res.status(200).json({
+
+      message: "Approved lost leads loaded successfully",
+
+      count: leads.length,
+
+      data: leads
+
+    });
+
+
+
+  } catch (error) {
+
+    console.error("Get Approved Lost Leads Error:", error);
+
+    return res.status(500).json({
+
+      message: "Could not load approved lost leads. Please try again.",
 
       error: error.message
 

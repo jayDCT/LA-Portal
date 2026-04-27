@@ -14,7 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { format } from "date-fns";
-import { Search, MoreVertical, RefreshCw, Eye, ChevronDown, AlertCircle, X, Edit } from "lucide-react";
+import { Search, MoreVertical, RefreshCw, Eye, ChevronDown, AlertCircle, X, Edit, Check } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { formatCallDate } from "@/utils/dateUtils";
 import { leadsAPI, callsAPI } from "../services/api";
@@ -92,7 +92,7 @@ const Losts = () => {
 
   const handleResendBack = async (lead) => {
     // Show confirmation popup
-    const confirmed = window.confirm('Are you sure you want to resend this lead back? This will change the lead stage to ReEnquire.');
+    const confirmed = window.confirm('Are you sure you want to resend this lead back? This will change the lead stage to ReOpen.');
     
     if (!confirmed) {
       return; // User cancelled, do nothing
@@ -102,7 +102,7 @@ const Losts = () => {
     try {
       // Use the lead's own assignedTo field directly
       const updatePayload = {
-        lead_stage: 'ReEnquire',
+        lead_stage: 'ReOpen',
         assignedTo: lead.assignedTo || [],
         currentRole: lead.currentRole || []
       };
@@ -113,6 +113,30 @@ const Losts = () => {
     } catch (err) {
       const errorMessage = err.response?.data?.message || err.message || 'Failed to restore lead. Please try again.';
       toast.error(errorMessage, { id: resendToast });
+    }
+  };
+
+  const handleApprove = async (lead) => {
+    // Show confirmation popup
+    const confirmed = window.confirm('Are you sure you want to approve this Lost lead?');
+    
+    if (!confirmed) {
+      return; // User cancelled, do nothing
+    }
+    
+    const approveToast = toast.loading('Approving lead...');
+    try {
+      // Update the lead with lostleads_initial flag set to true
+      const updatePayload = {
+        lostleads_initial: true
+      };
+      
+      await leadsAPI.update(lead._id || lead.id, updatePayload);
+      toast.success('Lead Lost approved successfully!', { id: approveToast });
+      fetchLostLeads();
+    } catch (err) {
+      const errorMessage = err.response?.data?.message || err.message || 'Failed to approve lead. Please try again.';
+      toast.error(errorMessage, { id: approveToast });
     }
   };
 
@@ -508,8 +532,8 @@ const Losts = () => {
                             {lead.date ? format(new Date(lead.date), 'MMM dd, yyyy') : (lead.created_at || lead.createdAt ? format(new Date(lead.created_at || lead.createdAt), 'MMM dd, yyyy') : "—")}
                           </TableCell>
                           <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap">
-                            <span className={`px-2 sm:px-2.5 py-1 rounded-full text-xs font-medium ${getStatusBadge(lead.lead_stage)}`}>
-                              {lead.lead_stage || "—"}
+                            <span className={`px-2 sm:px-2.5 py-1 rounded-full text-xs font-medium ${lead.lostleads_initial ? 'bg-green-100 text-green-800' : getStatusBadge(lead.lead_stage)}`}>
+                              {lead.lostleads_initial ? 'Lost - Approved' : (lead.lead_stage || "—")}
                             </span>
                           </TableCell>
                           <TableCell className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm font-medium">
@@ -530,19 +554,33 @@ const Losts = () => {
                                 </DropdownMenuItem>
                                 {currentUserRole !== 'admin' && currentUserRole !== 'super_admin' && (
                                   <>
+                                                                                                      {currentUserRole === 'management' && !lead.lostleads_initial && (
+<>
                                     <DropdownMenuItem onClick={() => handleEdit(lead)}>
                                       <Edit className="mr-2 h-4 w-4" />
                                       <span>Edit</span>
                                     </DropdownMenuItem>
+
                                     <DropdownMenuItem onClick={() => handleResendBack(lead)}>
                                       <RefreshCw className="mr-2 h-4 w-4" />
                                       <span>Resend Back</span>
                                     </DropdownMenuItem>
+                             
+                                  
+                              
+                       
+                                  <DropdownMenuItem onClick={() => handleApprove(lead)}>
+                                    <Check className="mr-2 h-4 w-4" />
+                                    <span>Approve</span>
+                                  </DropdownMenuItem>
+
+                                  </>
+                                                                                                      )}
                                   </>
                                 )}
                               </DropdownMenuContent>
                             </DropdownMenu>
-                          </TableCell>
+                          </TableCell>                           
                         </TableRow>
                       ))
                     )}
