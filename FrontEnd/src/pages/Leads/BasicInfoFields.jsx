@@ -731,15 +731,14 @@ export function BasicInfoFields({
     Lead Stage <span className="text-red-500">*</span>
   </Label>
 
-  {!shouldShowAsEditable("lead_stage") ? (
+  {/* {!shouldShowAsEditable("lead_stage") ? (
     <div className="p-2 bg-white border border-gray-300 rounded-md text-gray-800 min-h-[40px] flex items-center capitalize">
       {formData.lead_stage || "-"}
     </div>
-  ) : (
+  ) : ( */}
     <Select
       value={formData.lead_stage || ""}
       onValueChange={(value) => handleChange("lead_stage", value)}
-      disabled={shouldDisableField("lead_stage")}
     >
       <SelectTrigger className="bg-white border-gray-300" data-editable="true">
         <SelectValue placeholder="Select Lead Stage" />
@@ -778,7 +777,7 @@ export function BasicInfoFields({
 
       </SelectContent>
     </Select>
-  )}
+  {/* )} */}
 </div>
 
       {/* Inquired By - only show when Lead Stage is "Enquired" */}
