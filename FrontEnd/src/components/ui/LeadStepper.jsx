@@ -15,7 +15,7 @@ const STAGES = [
   { id: "liaison", label: "Liaison" },
   { id: "finance", label: "Finance" },
   { id: "management", label: "Management " },
-  { id: "admin", label: "Admin" },
+  // { id: "admin", label: "Admin" },
 ]
 
 export default function LeadStepper({ stageName, currentStep = 1, onStepChange, className, isNewLead = false }) {

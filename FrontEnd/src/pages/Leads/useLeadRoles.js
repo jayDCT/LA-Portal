@@ -54,13 +54,13 @@ export function useLeadRoles() {
     "liaison",
     "finance",
     "management",
-    "admin"
+    // "admin"
   ]
 
   const roleHierarchy = {
     'tele_caller': 1,
     'land_executive': 2,
-    // 'analytics_team': 3,
+   
     'feasibility_team': 3,
     'field_study': 4,
     'l1_md': 5,
@@ -69,7 +69,7 @@ export function useLeadRoles() {
     'liaison': 8,
     'finance': 9,
     'management': 10,
-    'admin': 11
+    // 'admin': 11
   }
 
   const getFilteredStaticRoles = () => {
