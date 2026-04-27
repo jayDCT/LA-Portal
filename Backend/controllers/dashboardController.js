@@ -40,37 +40,38 @@ export const getDashboardStats = async (req, res) => {
    
     // Add userId and role filter if provided
     if (userId) {
-     
-      if (role === 'tele_caller') {
-        // For tele_caller role: check leads created by user OR assigned in LeadHistory
-        // Get lead IDs from LeadHistory where user is assignedTo
-        const assignedLeadIds = await LeadHistory.find({
-          'assignedTo.user_id': userId
-        }).distinct('leadId');
+      // Use same filtering logic as getPendingLeads in leadController
+      // if (role === 'tele_caller') {
+      //   // For tele_caller role: check leads created by user OR assigned in LeadHistory
+      //   // Get lead IDs from LeadHistory where user is assignedTo
+      //   const assignedLeadIds = await LeadHistory.find({
+      //     'assignedTo.user_id': userId
+      //   }).distinct('leadId');
        
        
-        // Convert string IDs to ObjectId for MongoDB matching
-        const assignedLeadObjectIds = assignedLeadIds.map(id => new mongoose.Types.ObjectId(id));
+      //   // Convert string IDs to ObjectId for MongoDB matching
+      //   const assignedLeadObjectIds = assignedLeadIds.map(id => new mongoose.Types.ObjectId(id));
        
-        // Filter leads by: created by user OR assigned in LeadHistory
-        matchStage.$or = [
-          { created_by: new mongoose.Types.ObjectId(userId) },    // Created by user
-          { _id: { $in: assignedLeadObjectIds } }                // Assigned in LeadHistory
-        ];
-      } else {
-        // For other roles: check only LeadHistory assignments
-        const assignedLeadIds = await LeadHistory.find({
-          'assignedTo.user_id': userId
-        }).distinct('leadId');
+      //   // Filter leads by: created by user OR assigned in LeadHistory
+      //   matchStage.$or = [
+      //     { created_by: new mongoose.Types.ObjectId(userId) },    // Created by user
+      //     { _id: { $in: assignedLeadObjectIds } }                // Assigned in LeadHistory
+      //   ];
+      // } else {
+      //   // For other roles: check only LeadHistory assignments
+      //   const assignedLeadIds = await LeadHistory.find({
+      //     'assignedTo.user_id': userId
+      //   }).distinct('leadId');
        
        
-        // Convert string IDs to ObjectId for MongoDB matching
-        const assignedLeadObjectIds = assignedLeadIds.map(id => new mongoose.Types.ObjectId(id));
+      //   // Convert string IDs to ObjectId for MongoDB matching
+      //   const assignedLeadObjectIds = assignedLeadIds.map(id => new mongoose.Types.ObjectId(id));
        
-        // Filter leads only by assignments in LeadHistory
-        matchStage._id = { $in: assignedLeadObjectIds };
-      }
-     
+      //   // Filter leads only by assignments in LeadHistory
+      //   matchStage._id = { $in: assignedLeadObjectIds };
+      // }
+      // Filter by assignedTo field directly in lead document
+      matchStage.assignedTo = { $elemMatch: { user_id: userId } };
     }
    
     const dashboardData = await Lead.aggregate([
@@ -336,26 +337,28 @@ export const getLeadSourceDistribution = async (req, res) => {
    
     // Add userId and role filter if provided
     if (userId) {
-      if (role === 'tele_caller') {
-        const assignedLeadIds = await LeadHistory.find({
-          'assignedTo.user_id': userId
-        }).distinct('leadId');
+      //  if (role === 'tele_caller') {
+      //   const assignedLeadIds = await LeadHistory.find({
+      //     'assignedTo.user_id': userId
+      //   }).distinct('leadId');
         
-        const assignedLeadObjectIds = assignedLeadIds.map(id => new mongoose.Types.ObjectId(id));
+      //   const assignedLeadObjectIds = assignedLeadIds.map(id => new mongoose.Types.ObjectId(id));
         
-        matchStage.$or = [
-          { created_by: new mongoose.Types.ObjectId(userId) },
-          { _id: { $in: assignedLeadObjectIds } }
-        ];
-      } else {
-        const assignedLeadIds = await LeadHistory.find({
-          'assignedTo.user_id': userId
-        }).distinct('leadId');
+      //   matchStage.$or = [
+      //     { created_by: new mongoose.Types.ObjectId(userId) },
+      //     { _id: { $in: assignedLeadObjectIds } }
+      //   ];
+      // } else {
+      //   const assignedLeadIds = await LeadHistory.find({
+      //     'assignedTo.user_id': userId
+      //   }).distinct('leadId');
         
-        const assignedLeadObjectIds = assignedLeadIds.map(id => new mongoose.Types.ObjectId(id));
+      //   const assignedLeadObjectIds = assignedLeadIds.map(id => new mongoose.Types.ObjectId(id));
         
-        matchStage._id = { $in: assignedLeadObjectIds };
-      }
+      //   matchStage._id = { $in: assignedLeadObjectIds };
+      // }
+      // Use same filtering logic as getPendingLeads in leadController
+      matchStage.assignedTo = { $elemMatch: { user_id: userId } };
     }
     
     const sourceDistribution = await Lead.aggregate([
@@ -404,27 +407,29 @@ export const getTouchStatusDistribution = async (req, res) => {
       try {
         leadMatch.admin_id = new mongoose.Types.ObjectId(adminIdQuery);
       } catch (e) {
+        console.warn(`Invalid adminId provided: ${adminIdQuery}`);
       }
     }
 
-
     if (userId) {
-      const assignedLeadIds = await LeadHistory.find({
-        "assignedTo.user_id": userId,
-      }).distinct("leadId");
+      //  const assignedLeadIds = await LeadHistory.find({
+      //   "assignedTo.user_id": userId,
+      // }).distinct("leadId");
 
-      const assignedIds = assignedLeadIds.map(
-        (id) => new mongoose.Types.ObjectId(id)
-      );
+      // const assignedIds = assignedLeadIds.map(
+      //   (id) => new mongoose.Types.ObjectId(id)
+      // );
 
-      if (role === "tele_caller") {
-        leadMatch.$or = [
-          { created_by: new mongoose.Types.ObjectId(userId) },
-          { _id: { $in: assignedIds } },
-        ];
-      } else {
-        leadMatch._id = { $in: assignedIds };
-      }
+      // if (role === "tele_caller") {
+      //   leadMatch.$or = [
+      //     { created_by: new mongoose.Types.ObjectId(userId) },
+      //     { _id: { $in: assignedIds } },
+      //   ];
+      // } else {
+      //   leadMatch._id = { $in: assignedIds };
+      // }
+      // Use same filtering logic as getPendingLeads in leadController
+      leadMatch.assignedTo = { $elemMatch: { user_id: userId } };
     }
 
     const today = new Date();

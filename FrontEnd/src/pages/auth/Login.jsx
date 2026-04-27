@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/context/AuthContext'
 import { Eye, EyeOff } from 'lucide-react'
-import loginBg from '@/assets/bg_img.jpeg'
+import loginBg from '@/assets/bg_img1.jpg'
 import toast from 'react-hot-toast'
 import { getRememberedEmail, isRememberMeEnabled } from '@/utils/authStorage'
 
@@ -76,31 +76,27 @@ function Login() {
   }
  
   return (
-//     <div
-//   className="min-h-screen flex items-center justify-center bg-cover bg-center bg-no-repeat relative pt-20 overflow-hidden"
-//   style={{
-//      backgroundImage: "url('https://images.pexels.com/photos/323705/pexels-photo-323705.jpeg')"
- 
-//   }}
-// >
+
  <div
-  className="min-h-screen flex items-center justify-center bg-contain bg-center bg-no-repeat relative pt-05 overflow-hidden"
+  className="min-h-screen flex items-center justify-center bg-cover bg-center bg-no-repeat relative pt-25 overflow-hidden"
   style={{
-    backgroundImage: `url(${loginBg})`
+    backgroundImage: `url(${loginBg})`,
+    // backgroundPosition:"center",
+    backgroundSize:"100%",
+    width:"100%"
   }}
 >
       <div className="absolute inset-0 bg-black opacity-20"></div>
       <Card
   className="w-full max-w-md shadow-2xl border-0 overflow-hidden relative z-10 bg-blue-50" style={{backgroundColor:"#5b92bcc9"}}
 >
-{/* <center><h6 className='bg-blue-500 '>Version: 2.0</h6></center> */}
   <div className="flex">
     <div className="w-full p-6 lg:p-8">
       <div className="max-w-xs mx-auto">
        
         {/* Header */}
         <div className="flex items-center justify-center mb-6">
-          <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center mr-3">
+          <div className="w-10 h-10 bg-blue-800 rounded-full flex items-center justify-center mr-3">
             <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
             </svg>
@@ -165,7 +161,7 @@ function Login() {
  
           <Button
             type="submit"
-            className="w-full py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700"
+            className="w-full py-2 text-xs font-semibold bg-blue-800 hover:bg-blue-700"
             disabled={isLoading}
           >
             {isLoading ? 'Signing in...' : 'Sign In'}
