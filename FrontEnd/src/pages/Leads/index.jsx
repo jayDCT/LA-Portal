@@ -457,7 +457,7 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
   const isYieldVisible = () => {
     const role = getCurrentUserRole()
     const currentUser = getCurrentUserInfo()
-    const roleBasedVisible = !["tele_caller", "land_executive", "feasibility_team", "cmo_cro", "legal", "liaison"].includes(role)
+    const roleBasedVisible = !["tele_caller", "land_executive", "cmo_cro", "legal", "liaison"].includes(role)
 
     if (!roleBasedVisible) return false
 
