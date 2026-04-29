@@ -172,6 +172,7 @@ exports.createLead = async (req, res) => {
       checkListPage = [],
       lead_status,
       lead_stage,
+      lost_message,
       yield_data,
       callDate,
       callTime,
@@ -467,6 +468,7 @@ exports.createLead = async (req, res) => {
       competitorAnalysis: formattedCompetitorAnalysis,
       lead_status: lead_status,
       lead_stage: lead_stage,
+      lost_message: lost_message,
       currentRole: currentRole,
       created_by: createdBy,
       // adminId comes from the user record's created_by; fall back to the requester if not present
@@ -915,6 +917,8 @@ exports.updateLead = async (req, res) => {
         // Explicitly include lision stage fields
         lision_stage: updateData.lision_stage,
         lision_message: updateData.lision_message,
+        // Include lost_message field
+        lost_message: updateData.lost_message,
       },
       { new: true, runValidators: true },
     );

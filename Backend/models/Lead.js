@@ -180,6 +180,10 @@ const leadSchema = new mongoose.Schema({
     // default: "new"
   },
 
+  lost_message: {
+    type: String
+  },
+
   lostleads_initial: {
     type: Boolean,
     default: false

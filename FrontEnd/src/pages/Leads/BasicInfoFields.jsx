@@ -2,6 +2,7 @@
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Textarea } from "@/components/ui/textarea"
 import { AlertCircle, Loader2 } from "lucide-react"
 
 export function BasicInfoFields({
@@ -779,6 +780,33 @@ export function BasicInfoFields({
     </Select>
   {/* )} */}
 </div>
+
+      {/* Lost Message - only show when Lead Stage is "Lost" or "Losts" */}
+      {(formData.lead_stage === "Lost" || formData.lead_stage === "Losts") && (
+        <div className="space-y-2">
+          <Label className="text-gray-700 font-medium">Lost Message <span className="text-red-500">*</span></Label>
+          {viewMode ? (
+            <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[80px]">
+              {formData.lost_message || "-"}
+            </div>
+          ) : (
+            <Textarea
+              value={formData.lost_message || ""}
+              onChange={(e) => handleChange("lost_message", e.target.value)}
+              className={errors.lost_message ? "border-red-500 focus:border-red-500" : ""}
+              placeholder="Enter reason for lost lead..."
+              disabled={!canEditBasicInfo}
+              rows={3}
+            />
+          )}
+          {errors.lost_message && !viewMode && errors.lost_message.trim() && (
+            <p className="text-red-500 text-sm flex items-center gap-1">
+              <AlertCircle className="h-4 w-4" />
+              {errors.lost_message}
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Inquired By - only show when Lead Stage is "Enquired" */}
       {formData.lead_stage === "Enquired" && (

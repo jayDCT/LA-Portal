@@ -474,6 +474,12 @@ export const LeadsProvider = ({ children }) => {
     if (!formData.landName?.trim()) nextErrors.landName = "Land name is required"
     if (!formData.sourceCategory) nextErrors.sourceCategory = "Source category is required"
     if (!formData.source) nextErrors.source = "Source is required"
+
+    // Validate lost_message when lead_stage is Lost or Losts
+    const leadStage = formData.lead_stage?.toLowerCase()
+    if ((leadStage === "lost" || leadStage === "losts") && !formData.lost_message?.trim()) {
+      nextErrors.lost_message = "Lost message is required when lead stage is Lost"
+    }
     
     // assignedTo is required for new leads
     // if (!formData.assignedTo) nextErrors.assignedTo = "Assigned to role is required"
@@ -740,7 +746,7 @@ export const LeadsProvider = ({ children }) => {
         'transactionType', 'rate', 'builderShare', 'refundable', 'nonRefundable',
         'landmark', 'frontage', 'roadWidth', 'sspde', 'remark', 'lead_stage',
         'inquiredBy', 'L1_Qualification', 'directorSVStatus', 'callDate', 'callTime', 'note',
-        'lision_stage', 'lision_message'
+        'lision_stage', 'lision_message', 'lost_message'
       ]
 
       if (optionalFields && Array.isArray(optionalFields)) {
@@ -956,7 +962,7 @@ export const LeadsProvider = ({ children }) => {
       'transactionType', 'rate', 'builderShare', 'refundable', 'nonRefundable',
       'landmark', 'frontage', 'roadWidth', 'sspde', 'remark', 'lead_stage',
       'inquiredBy', 'L1_Qualification', 'directorSVStatus', 'callDate', 'callTime',
-      'lision_stage', 'lision_message'
+      'lision_stage', 'lision_message', 'lost_message'
     ]
 
     if (fieldsToCheck && Array.isArray(fieldsToCheck)) {
