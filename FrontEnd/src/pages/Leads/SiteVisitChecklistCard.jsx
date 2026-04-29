@@ -16,6 +16,8 @@ export function SiteVisitChecklistCard({
   handleChange,
   handleCheckboxChange,
   handleFileChange,
+  handleMultipleFileChange,
+  handleRemoveFile,
   getCurrentUserRole,
   isFieldEditable,
   canEditLiaison
@@ -361,6 +363,96 @@ export function SiteVisitChecklistCard({
                   )}
                 </div>
               )}
+            </div>
+
+            {/* Other Documentation - Multiple Files */}
+            <div className={`border-2 border-dashed rounded-xl p-6 transition-all border-gray-200 bg-gray-50`}>
+              <div className="flex items-center gap-3 mb-3">
+                <span className="font-semibold text-gray-700">Other Documentation</span>
+              </div>
+              <div className="mt-4">
+                {/* Display existing files */}
+                {viewMode ? (
+                  <div className="space-y-2">
+                    {((data?.checkListPage?.[0]?.otherDocumentation && data.checkListPage[0].otherDocumentation.length > 0) ||
+                      (formData.otherDocumentation && formData.otherDocumentation.length > 0)) ? (
+                      <>
+                        {/* Display files from data (backend) */}
+                        {data?.checkListPage?.[0]?.otherDocumentation && data.checkListPage[0].otherDocumentation.length > 0 &&
+                          data.checkListPage[0].otherDocumentation.map((filePath, index) => (
+                            <div key={`data-${index}`} className="p-3 bg-white border border-gray-200 rounded-md flex items-center justify-between">
+                              <p className="text-sm text-gray-600 truncate flex-1">{filePath.split('/').pop()}</p>
+                              <button
+                                className="ml-2 text-xs text-indigo-600 hover:text-indigo-800 underline"
+                                onClick={() => window.open(`/${filePath.replace(/\\/g, '/')}`, '_blank')}
+                              >
+                                View
+                              </button>
+                            </div>
+                          ))
+                        }
+                        {/* Display newly uploaded files from formData (not yet saved to backend) */}
+                        {formData.otherDocumentation && formData.otherDocumentation.length > 0 &&
+                          formData.otherDocumentation.map((file, index) => (
+                            <div key={`form-${index}`} className="p-3 bg-gray-50 border border-gray-200 rounded-md flex items-center justify-between">
+                              <p className="text-sm text-gray-600 truncate flex-1">{file.name}</p>
+                              <span className="ml-2 text-xs text-green-600">New upload</span>
+                            </div>
+                          ))
+                        }
+                      </>
+                    ) : (
+                      <p className="text-sm text-gray-500">No documents uploaded</p>
+                    )}
+                  </div>
+                ) : (
+                  <>
+                    {/* Display uploaded files */}
+                    {formData.otherDocumentation && formData.otherDocumentation.length > 0 && (
+                      <div className="space-y-2 mb-3">
+                        {formData.otherDocumentation.map((file, index) => (
+                          <div key={index} className="p-2 bg-white border border-gray-200 rounded-md flex items-center justify-between">
+                            <p className="text-sm text-gray-600 truncate flex-1">{file.name}</p>
+                            <button
+                              type="button"
+                              className="ml-2 text-xs text-red-600 hover:text-red-800"
+                              onClick={() => handleRemoveFile('otherDocumentation', index)}
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {/* Display existing files from data */}
+                    {data?.checkListPage?.[0]?.otherDocumentation && data.checkListPage[0].otherDocumentation.length > 0 && (
+                      <div className="space-y-2 mb-3">
+                        <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Existing Documents</Label>
+                        {data.checkListPage[0].otherDocumentation.map((filePath, index) => (
+                          <div key={index} className="p-2 bg-gray-50 border border-gray-200 rounded-md flex items-center justify-between">
+                            <p className="text-sm text-gray-600 truncate flex-1">{filePath.split('/').pop()}</p>
+                            <button
+                              type="button"
+                              className="ml-2 text-xs text-indigo-600 hover:text-indigo-800 underline"
+                              onClick={() => window.open(`/${filePath.replace(/\\/g, '/')}`, '_blank')}
+                            >
+                              View
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 block">Upload Files (JPG/PNG/PDF, ≤2MB each)</Label>
+                    <Input
+                      type="file"
+                      accept="image/png,image/jpeg,image/jpg,application/pdf"
+                      multiple
+                      onChange={(e) => handleMultipleFileChange("otherDocumentation", e.target.files)}
+                      className="bg-white"
+                    />
+                  </>
+                )}
+              </div>
             </div>
           </div>
         </div>

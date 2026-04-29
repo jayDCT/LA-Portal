@@ -744,7 +744,7 @@ export const LeadsProvider = ({ children }) => {
       const optionalFields = [
         'mediatorId', 'zone', 'unit', 'propertyType', 'fsi', 'asp', 'revenue',
         'transactionType', 'rate', 'builderShare', 'refundable', 'nonRefundable',
-        'landmark', 'frontage', 'roadWidth', 'sspde', 'remark', 'lead_stage',
+        'landmark', 'frontage', 'frontageUnit', 'roadWidth', 'roadWidthUnit', 'rateUnit', 'sspde', 'remark', 'lead_stage',
         'inquiredBy', 'L1_Qualification', 'directorSVStatus', 'callDate', 'callTime', 'note',
         'lision_stage', 'lision_message', 'lost_message'
       ]
@@ -754,6 +754,9 @@ export const LeadsProvider = ({ children }) => {
           if (field === 'lead_stage') payload.lead_stage = formData[field]
             else if (field === 'leadStatus') payload.lead_status = formData[field]
             else if (field === 'note') payload.note = formData.callNotes // Map callNotes to note
+            else if (field === 'frontage' && formData.frontage) payload.frontage = `${formData.frontage} ${formData.frontageUnit || 'feet'}`
+            else if (field === 'roadWidth' && formData.roadWidth) payload.roadWidth = `${formData.roadWidth} ${formData.roadWidthUnit || 'feet'}`
+            else if (field === 'rate' && formData.rate) payload.rate = `${formData.rate} ${formData.rateUnit || 'per sq.ft'}`
             else if (formData[field]) payload[field] = formData[field]
         })
       }
@@ -967,7 +970,18 @@ export const LeadsProvider = ({ children }) => {
 
     if (fieldsToCheck && Array.isArray(fieldsToCheck)) {
       fieldsToCheck.forEach(field => {
-        addIfChanged(field, formData[field], originalData?.[field])
+        if (field === 'frontage') {
+          const newValue = formData.frontage ? `${formData.frontage} ${formData.frontageUnit || 'feet'}` : ''
+          addIfChanged(field, newValue, originalData?.[field])
+        } else if (field === 'roadWidth') {
+          const newValue = formData.roadWidth ? `${formData.roadWidth} ${formData.roadWidthUnit || 'feet'}` : ''
+          addIfChanged(field, newValue, originalData?.[field])
+        } else if (field === 'rate') {
+          const newValue = formData.rate ? `${formData.rate} ${formData.rateUnit || 'per sq.ft'}` : ''
+          addIfChanged(field, newValue, originalData?.[field])
+        } else {
+          addIfChanged(field, formData[field], originalData?.[field])
+        }
       })
     }
 

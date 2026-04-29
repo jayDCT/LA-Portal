@@ -24,12 +24,15 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
     revenue: "",
     transactionType: "",
     rate: "",
+    rateUnit: "per sq.ft",
     builderShare: "",
     refundable: "",
     nonRefundable: "",
     landmark: "",
     frontage: "",
+    frontageUnit: "feet",
     roadWidth: "",
+    roadWidthUnit: "feet",
     sspde: "No",
     leadStatus: "Warm",
     remark: "",
@@ -91,6 +94,7 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
     fileFMBSketch: null,
     checkPattaChitta: false,
     filePattaChitta: null,
+    otherDocumentation: [],
     currentRole: "",
     assignedTo: "tele_caller",
     assignToUser: "",
@@ -171,12 +175,15 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
         revenue: "",
         transactionType: "",
         rate: "",
+        rateUnit: "per sq.ft",
         builderShare: "",
         refundable: "",
         nonRefundable: "",
         landmark: "",
         frontage: "",
+        frontageUnit: "feet",
         roadWidth: "",
+        roadWidthUnit: "feet",
         sspde: "No",
         leadStatus: "Warm",
         remark: "",
@@ -500,6 +507,42 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
     }
   }
 
+  const handleMultipleFileChange = (key, files) => {
+    if (files && files.length > 0) {
+      const validTypes = ['image/jpeg', 'image/png', 'application/pdf']
+      const maxSize = 2 * 1024 * 1024 // Match backend limit of 2MB
+
+      // Validate all files
+      const validFiles = Array.from(files).filter(file => {
+        if (!validTypes.includes(file.type)) {
+          // toast.error(`Invalid file type: ${file.name}. Please upload JPG, PNG, or PDF files.`)
+          return false
+        }
+        if (file.size > maxSize) {
+          // toast.error(`File too large: ${file.name}. Maximum size is 2MB.`)
+          return false
+        }
+        return true
+      })
+
+      if (validFiles.length === 0) return
+
+      // Append new files to existing array
+      setFormData((prev) => {
+        const existingFiles = prev[key] || []
+        return { ...prev, [key]: [...existingFiles, ...validFiles] }
+      })
+    }
+  }
+
+  const handleRemoveFile = (key, index) => {
+    setFormData((prev) => {
+      const existingFiles = prev[key] || []
+      const newFiles = existingFiles.filter((_, i) => i !== index)
+      return { ...prev, [key]: newFiles }
+    })
+  }
+
   const calculateSiteAreasForPayload = useCallback(() => {
     const currentAreaValue = formData.areaValue;
     const currentAreaUnit = formData.areaUnit;
@@ -663,13 +706,16 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
       asp: data.asp || "",
       revenue: data.revenue || "",
       transactionType: data.transactionType || "",
-      rate: data.rate || "",
+      rate: data.rate?.split(' ')[0] || data.rate || "",
+      rateUnit: data.rateUnit || data.rate?.split(' ')[1] || "per sq.ft",
       builderShare: data.builderShare || "",
       refundable: data.refundable || "",
       nonRefundable: data.nonRefundable || "",
       landmark: data.landmark || "",
-      frontage: data.frontage || "",
-      roadWidth: data.roadWidth || "",
+      frontage: data.frontage?.split(' ')[0] || data.frontage || "",
+      frontageUnit: data.frontageUnit || data.frontage?.split(' ')[1] || "feet",
+      roadWidth: data.roadWidth?.split(' ')[0] || data.roadWidth || "",
+      roadWidthUnit: data.roadWidthUnit || data.roadWidth?.split(' ')[1] || "feet",
       sspde: data.sspde || "No",
       competitorAnalysis: Array.isArray(data.competitorAnalysis) ? data.competitorAnalysis : [],
       competitorDeveloperName: firstCompetitor?.developerName || "",
@@ -725,6 +771,7 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
       checkWaterList: (firstChecklist?.waterList || "").toLowerCase() === "yes",
       checkFMBSketch: !!(firstChecklist?.fmbSketchPath),
       checkPattaChitta: !!(firstChecklist?.pattaChittaPath),
+      otherDocumentation: firstChecklist?.otherDocumentation || [],
       channelWidth: (data.yieldCalculation?.inputs?.channel?.width ?? 0).toString(),
       channelLength: (data.yieldCalculation?.inputs?.channel?.mannualLength ?? data.yieldCalculation?.inputs?.channel?.length ?? 0).toString(),
       channelInBetween: (data.yieldCalculation?.inputs?.channel?.inBetweenSite ?? data.yieldCalculation?.inputs?.channel?.inBetween ?? 0).toString(),
@@ -825,6 +872,8 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
     handleCheckboxChange,
     handleCallChange,
     handleFileChange,
+    handleMultipleFileChange,
+    handleRemoveFile,
     validateForm,
     isFieldEditable,
     calculateAreaInCents,

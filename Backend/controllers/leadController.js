@@ -178,12 +178,14 @@ exports.createLead = async (req, res) => {
       callTime,
       fmbSketchPath,
       pattaChittaPath,
+      otherDocumentation,
       ...restLeadData
     } = leadData;
 
     // Handle file uploads to S3 with admin-specific folder structure
     let uploadedFmbSketchPath = "";
     let uploadedPattaChittaPath = "";
+    let uploadedOtherDocumentation = [];
 
     try {
       if (req.files?.fmb_sketch?.[0]) {
@@ -209,6 +211,19 @@ exports.createLead = async (req, res) => {
           pattaChittaFolderPath,
         );
       }
+
+      // Handle multiple other documentation files
+      if (req.files?.other_documentation && req.files.other_documentation.length > 0) {
+        const otherDocFolderPath = await getAdminFolderPath(
+          adminId,
+          adminCompany,
+          "leads/other-docs",
+        );
+        for (const file of req.files.other_documentation) {
+          const uploadedPath = await uploadFileToS3(file, otherDocFolderPath);
+          uploadedOtherDocumentation.push(uploadedPath);
+        }
+      }
     } catch (error) {
       console.error("Error uploading files to S3:", error);
       return res.status(500).json({
@@ -224,6 +239,8 @@ exports.createLead = async (req, res) => {
           fmbSketchPath: uploadedFmbSketchPath,
 
           pattaChittaPath: uploadedPattaChittaPath,
+
+          otherDocumentation: uploadedOtherDocumentation.length > 0 ? uploadedOtherDocumentation : (item.otherDocumentation || []),
         }))
       : []; // documents uploaded to s3
 
@@ -629,6 +646,7 @@ exports.updateLead = async (req, res) => {
     // Handle file uploads to S3 with admin-specific folder structure
     let fmbSketchPath = "";
     let pattaChittaPath = "";
+    let uploadedOtherDocumentation = [];
 
     try {
       if (req.files?.fmb_sketch?.[0]) {
@@ -653,6 +671,19 @@ exports.updateLead = async (req, res) => {
           req.files.patta_chitta[0],
           pattaChittaFolderPath,
         );
+      }
+
+      // Handle multiple other documentation files
+      if (req.files?.other_documentation && req.files.other_documentation.length > 0) {
+        const otherDocFolderPath = await getAdminFolderPath(
+          adminId,
+          adminCompany,
+          "leads/other-docs",
+        );
+        for (const file of req.files.other_documentation) {
+          const uploadedPath = await uploadFileToS3(file, otherDocFolderPath);
+          uploadedOtherDocumentation.push(uploadedPath);
+        }
       }
     } catch (error) {
       console.error("Error uploading files to S3:", error);
@@ -892,7 +923,7 @@ exports.updateLead = async (req, res) => {
     );
 
     // Handle file paths in checkListPage if files were uploaded
-    if (fmbSketchPath || pattaChittaPath) {
+    if (fmbSketchPath || pattaChittaPath || uploadedOtherDocumentation.length > 0) {
       const existingCheckListPage = Array.isArray(updateData.checkListPage)
         ? updateData.checkListPage
         : [];
@@ -900,6 +931,7 @@ exports.updateLead = async (req, res) => {
         ...item,
         fmbSketchPath: fmbSketchPath || item.fmbSketchPath,
         pattaChittaPath: pattaChittaPath || item.pattaChittaPath,
+        otherDocumentation: uploadedOtherDocumentation.length > 0 ? uploadedOtherDocumentation : (item.otherDocumentation || []),
       }));
       updateData.checkListPage = updatedCheckListPage;
     }

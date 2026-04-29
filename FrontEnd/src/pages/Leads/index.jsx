@@ -44,6 +44,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
     handleCheckboxChange,
     handleCallChange,
     handleFileChange,
+    handleMultipleFileChange,
+    handleRemoveFile,
     validateForm,
     isFieldEditable,
     calculateAreaInCents,
@@ -386,25 +388,35 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
       const leadPayload = transformLeadPayload(updatedFormData, data, users);
       
       const files = {};
-      
+
       // Handle file uploads for edit mode
       if (data) {
         // Edit mode: Only send new files if they are selected
         if (updatedFormData.checkFMBSketch && updatedFormData.fileFMBSketch) {
           files.fmb_sketch = updatedFormData.fileFMBSketch;
         }
-        
+
         if (updatedFormData.checkPattaChitta && updatedFormData.filePattaChitta) {
           files.patta_chitta = updatedFormData.filePattaChitta;
+        }
+
+        // Handle other documentation files (multiple files)
+        if (updatedFormData.otherDocumentation && updatedFormData.otherDocumentation.length > 0) {
+          files.other_documentation = updatedFormData.otherDocumentation;
         }
       } else {
         // New lead mode: Send files if checkboxes are checked and files exist
         if (updatedFormData.checkFMBSketch && updatedFormData.fileFMBSketch) {
           files.fmb_sketch = updatedFormData.fileFMBSketch;
         }
-        
+
         if (updatedFormData.checkPattaChitta && updatedFormData.filePattaChitta) {
           files.patta_chitta = updatedFormData.filePattaChitta;
+        }
+
+        // Handle other documentation files (multiple files)
+        if (updatedFormData.otherDocumentation && updatedFormData.otherDocumentation.length > 0) {
+          files.other_documentation = updatedFormData.otherDocumentation;
         }
       }
 
@@ -414,13 +426,16 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         try {
           await onSubmit(leadPayload, files);
 
-          if (Object.keys(files).length > 0) {
-            toast.success('Files uploaded successfully', { duration: 2000 })
-          }
+          // if (Object.keys(files).length > 0) {
+          //   toast.success('Files uploaded successfully', { duration: 2000 })
+          // }
         } catch (onSubmitError) {
           throw onSubmitError
         }
       }
+
+      // Don't clear otherDocumentation from formData - keep it visible in view mode
+      // The data prop will be refreshed when the component re-renders with updated data from parent
     } catch (error) {
       if (error.validationErrors) {
         setErrors(error.validationErrors)
@@ -615,6 +630,8 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
               handleChange={handleChange}
               handleCheckboxChange={handleCheckboxChange}
               handleFileChange={handleFileChange}
+              handleMultipleFileChange={handleMultipleFileChange}
+              handleRemoveFile={handleRemoveFile}
               getCurrentUserRole={getCurrentUserRole}
               isFieldEditable={isFieldEditable}
               canEditLiaison={getCurrentUserRole() === 'liaison'|| 'cmo_cro'}

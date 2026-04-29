@@ -280,6 +280,7 @@ const leadSchema = new mongoose.Schema({
   // File paths
   fmbSketchPath: { type: String },
   pattaChittaPath: { type: String },
+  otherDocumentation: [{ type: String }],
 
   roadWidth: { type: String },
   govtLandAcquisition: { type: String },

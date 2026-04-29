@@ -557,10 +557,21 @@ export function BasicInfoFields({
           <Label className="text-gray-700 font-medium">Frontage</Label>
           {viewMode || !canEditBasicInfo ? (
             <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-              {formData.frontage || "-"}
+              {formData.frontage ? `${formData.frontage} ${formData.frontageUnit || 'feet'}` : "-"}
             </div>
           ) : (
-            <Input type="number" value={formData.frontage} onChange={(e) => handleChange("frontage", e.target.value)} className="bg-gray-50/50" disabled={!canEditBasicInfo} />
+            <div className="flex gap-2">
+              <Input type="number" value={formData.frontage} onChange={(e) => handleChange("frontage", e.target.value)} className="bg-gray-50/50 flex-1" disabled={!canEditBasicInfo} />
+              <Select value={formData.frontageUnit || "feet"} onValueChange={(value) => handleChange("frontageUnit", value)} disabled={!canEditBasicInfo}>
+                <SelectTrigger className="w-32 bg-gray-50/50">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-white z-50 shadow-lg">
+                  <SelectItem value="feet">Feet</SelectItem>
+                  <SelectItem value="meters">Meters</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           )}
         </div>
       )}
@@ -571,10 +582,21 @@ export function BasicInfoFields({
           <Label className="text-gray-700 font-medium">Road Width</Label>
           {viewMode || !canEditBasicInfo ? (
             <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-              {formData.roadWidth || "-"}
+              {formData.roadWidth ? `${formData.roadWidth} ${formData.roadWidthUnit || 'feet'}` : "-"}
             </div>
           ) : (
-            <Input type="number" value={formData.roadWidth} onChange={(e) => handleChange("roadWidth", e.target.value)} className="bg-gray-50/50" disabled={!canEditBasicInfo} />
+            <div className="flex gap-2">
+              <Input type="number" value={formData.roadWidth} onChange={(e) => handleChange("roadWidth", e.target.value)} className="bg-gray-50/50 flex-1" disabled={!canEditBasicInfo} />
+              <Select value={formData.roadWidthUnit || "feet"} onValueChange={(value) => handleChange("roadWidthUnit", value)} disabled={!canEditBasicInfo}>
+                <SelectTrigger className="w-32 bg-gray-50/50">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-white z-50 shadow-lg">
+                  <SelectItem value="feet">Feet</SelectItem>
+                  <SelectItem value="meters">Meters</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           )}
         </div>
       )}
@@ -586,10 +608,22 @@ export function BasicInfoFields({
           <Label className="text-gray-700 font-medium">Rate</Label>
           {viewMode || !canEditBasicInfo ? (
             <div className="p-2 bg-gray-50 border border-gray-200 rounded-md text-gray-800 min-h-[40px] flex items-center">
-              {formData.rate || "-"}
+              {formData.rate ? `${formData.rate} ${formData.rateUnit || 'per sq.ft'}` : "-"}
             </div>
           ) : (
-            <Input type="number" value={formData.rate} onChange={(e) => handleChange("rate", e.target.value)} className="bg-gray-50/50" disabled={!canEditBasicInfo} />
+            <div className="flex gap-2">
+              <Input type="number" value={formData.rate} onChange={(e) => handleChange("rate", e.target.value)} className="bg-gray-50/50 flex-1" disabled={!canEditBasicInfo} />
+              <Select value={formData.rateUnit || "per sq.ft"} onValueChange={(value) => handleChange("rateUnit", value)} disabled={!canEditBasicInfo}>
+                <SelectTrigger className="w-30 bg-gray-50/50">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-white z-50 shadow-lg">
+                  <SelectItem value="per sq.ft">Per sq.ft</SelectItem>
+                  <SelectItem value="per sq.m">Per sq.m</SelectItem>
+                  <SelectItem value="per cent">Per cent</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           )}
         </div>
       )}
