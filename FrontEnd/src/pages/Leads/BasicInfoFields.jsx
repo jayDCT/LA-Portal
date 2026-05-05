@@ -4,6 +4,7 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { AlertCircle, Loader2 } from "lucide-react"
+import { getTheme } from "@/utils/authStorage"
 
 export function BasicInfoFields({
   formData,
@@ -26,6 +27,8 @@ export function BasicInfoFields({
   canEditBasicInfo,
   canEditLiaison
 }) {
+  const theme = getTheme();
+
   // Helper function to determine if field is editable for liaison users
   const isFieldEditableForLiaison = (fieldName) => {
     if (!canEditLiaison) return false;
@@ -93,9 +96,10 @@ export function BasicInfoFields({
                 }}
                 disabled={shouldDisableField('leadType')}
                 className={`px-4 py-2 rounded-md text-sm font-medium transition-all cursor-pointer ${formData.leadType === type
-                  ? "bg-indigo-600 text-white shadow-sm"
+                  ? "text-white shadow-sm"
                   : "bg-transparent text-gray-600 hover:bg-gray-200"
                   }`}
+                style={formData.leadType === type ? { background: theme } : {}}
               >
                 {type.charAt(0).toUpperCase() + type.slice(1)}
               </button>
