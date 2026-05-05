@@ -1099,6 +1099,36 @@ export const dashboardAPI = {
     const params = new URLSearchParams();
     
     // Add query parameters if provided
+    if (filters.location) {
+      params.append('location', filters.location);
+    }
+    if (filters.fromDate) {
+      params.append('fromDate', filters.fromDate);
+    }
+    if (filters.toDate) {
+      params.append('toDate', filters.toDate);
+    }
+    if (filters.userId) {
+      params.append('userId', filters.userId);
+    }
+    if (filters.role) {
+      params.append('role', filters.role);
+    }
+    if (filters.adminId) {
+      params.append('adminId', filters.adminId);
+    }
+    
+    const queryString = params.toString() ? `?${params}` : '';
+    const response = await apiRequest(`/dashboard/userdistribution${queryString}`);
+
+    return response.data || response;
+  },
+
+  // Get property type distribution for pie chart
+  getPropertyTypeDistribution: async (filters = {}) => {
+    const params = new URLSearchParams();
+    
+    // Add query parameters if provided
     if (filters.fromDate) params.append('fromDate', filters.fromDate);
     if (filters.toDate) params.append('toDate', filters.toDate);
     if (filters.userId) params.append('userId', filters.userId);
@@ -1110,17 +1140,31 @@ export const dashboardAPI = {
     }
     
     const queryString = params.toString() ? `?${params}` : '';
-    const response = await apiRequest(`/dashboard/userdistribution${queryString}`);
+    const response = await apiRequest(`/dashboard/propertytype${queryString}`);
 
     return response.data || response;
   },
-};
 
-export const accessAPI = {
-  getAll: async () => {
-    const response = await apiRequest('/access/get');
-    return response.data;
-  }
+  // Get transaction type distribution for pie chart
+  getTransactionTypeDistribution: async (filters = {}) => {
+    const params = new URLSearchParams();
+    
+    // Add query parameters if provided
+    if (filters.fromDate) params.append('fromDate', filters.fromDate);
+    if (filters.toDate) params.append('toDate', filters.toDate);
+    if (filters.userId) params.append('userId', filters.userId);
+    if (filters.role) params.append('role', filters.role);
+    if (filters.admin_id) params.append('admin_id', filters.admin_id);
+    if (filters.adminId) params.append('adminId', filters.adminId);
+    if (filters.location && filters.location !== 'all' && filters.location.trim() !== '') {
+      params.append('location', filters.location);
+    }
+    
+    const queryString = params.toString() ? `?${params}` : '';
+    const response = await apiRequest(`/dashboard/transactiontype${queryString}`);
+
+    return response.data || response;
+  },
 };
 
 // Documentation API
@@ -1242,7 +1286,6 @@ export default {
   callsAPI,
   authAPI,
   dashboardAPI,
-  accessAPI,
   documentationAPI,
   notesCategoryAPI,
 }

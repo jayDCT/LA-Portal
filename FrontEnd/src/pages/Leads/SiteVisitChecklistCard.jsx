@@ -285,7 +285,9 @@ export function SiteVisitChecklistCard({
                     <div className="space-y-2">
                       <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">FMB Sketch Document</Label>
                       <div className="p-3 bg-white border border-gray-200 rounded-md">
-                        <p className="text-sm text-gray-600 truncate">{data.checkListPage[0].fmbSketchPath}</p>
+                        <p className="text-sm text-gray-600 truncate" title={data.checkListPage[0].fmbSketchPath ? decodeURIComponent(data.checkListPage[0].fmbSketchPath).split('/').pop() : 'Unknown File'}>
+                          {data.checkListPage[0].fmbSketchPath ? decodeURIComponent(data.checkListPage[0].fmbSketchPath).split('/').pop() : 'Unknown File'}
+                        </p>
                         <button
                           className="mt-2 text-xs text-indigo-600 hover:text-indigo-800 underline"
                           onClick={() => window.open(`/${data.checkListPage[0].fmbSketchPath.replace(/\\/g, '/')}`, '_blank')}
@@ -334,7 +336,9 @@ export function SiteVisitChecklistCard({
                     <div className="space-y-2">
                       <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Patta / Chitta Document</Label>
                       <div className="p-3 bg-white border border-gray-200 rounded-md">
-                        <p className="text-sm text-gray-600 truncate">{data.checkListPage[0].pattaChittaPath}</p>
+                        <p className="text-sm text-gray-600 truncate" title={data.checkListPage[0].pattaChittaPath ? decodeURIComponent(data.checkListPage[0].pattaChittaPath).split('/').pop() : 'Unknown File'}>
+                          {data.checkListPage[0].pattaChittaPath ? decodeURIComponent(data.checkListPage[0].pattaChittaPath).split('/').pop() : 'Unknown File'}
+                        </p>
                         <button
                           className="mt-2 text-xs text-indigo-600 hover:text-indigo-800 underline"
                           onClick={() => window.open(`/${data.checkListPage[0].pattaChittaPath.replace(/\\/g, '/')}`, '_blank')}
@@ -379,17 +383,30 @@ export function SiteVisitChecklistCard({
                       <>
                         {/* Display files from data (backend) */}
                         {data?.checkListPage?.[0]?.otherDocumentation && data.checkListPage[0].otherDocumentation.length > 0 &&
-                          data.checkListPage[0].otherDocumentation.map((filePath, index) => (
-                            <div key={`data-${index}`} className="p-3 bg-white border border-gray-200 rounded-md flex items-center justify-between">
-                              <p className="text-sm text-gray-600 truncate flex-1">{filePath.split('/').pop()}</p>
-                              <button
-                                className="ml-2 text-xs text-indigo-600 hover:text-indigo-800 underline"
-                                onClick={() => window.open(`/${filePath.replace(/\\/g, '/')}`, '_blank')}
-                              >
-                                View
-                              </button>
-                            </div>
-                          ))
+                          data.checkListPage[0].otherDocumentation.map((filePath, index) => {
+                            // Extract filename from path, handle both S3 paths and regular paths
+                            const getFileName = (path) => {
+                              if (!path) return 'Unknown File';
+                              // Remove URL encoding and extract filename
+                              const decodedPath = decodeURIComponent(path);
+                              const fileName = decodedPath.split('/').pop();
+                              return fileName || 'Unknown File';
+                            };
+                            
+                            return (
+                              <div key={`data-${index}`} className="p-3 bg-white border border-gray-200 rounded-md flex items-center justify-between">
+                                <p className="text-sm text-gray-600 truncate flex-1" title={getFileName(filePath)}>
+                                  {getFileName(filePath)}
+                                </p>
+                                <button
+                                  className="ml-2 text-xs text-indigo-600 hover:text-indigo-800 underline"
+                                  onClick={() => window.open(filePath, '_blank')}
+                                >
+                                  View
+                                </button>
+                              </div>
+                            );
+                          })
                         }
                         {/* Display newly uploaded files from formData (not yet saved to backend) */}
                         {formData.otherDocumentation && formData.otherDocumentation.length > 0 &&
@@ -428,18 +445,40 @@ export function SiteVisitChecklistCard({
                     {data?.checkListPage?.[0]?.otherDocumentation && data.checkListPage[0].otherDocumentation.length > 0 && (
                       <div className="space-y-2 mb-3">
                         <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Existing Documents</Label>
-                        {data.checkListPage[0].otherDocumentation.map((filePath, index) => (
-                          <div key={index} className="p-2 bg-gray-50 border border-gray-200 rounded-md flex items-center justify-between">
-                            <p className="text-sm text-gray-600 truncate flex-1">{filePath.split('/').pop()}</p>
-                            <button
-                              type="button"
-                              className="ml-2 text-xs text-indigo-600 hover:text-indigo-800 underline"
-                              onClick={() => window.open(`/${filePath.replace(/\\/g, '/')}`, '_blank')}
-                            >
-                              View
-                            </button>
-                          </div>
-                        ))}
+                        {data.checkListPage[0].otherDocumentation.map((filePath, index) => {
+                          // Extract filename from path, handle both S3 paths and regular paths
+                          const getFileName = (path) => {
+                            if (!path) return 'Unknown File';
+                            // Remove URL encoding and extract filename
+                            const decodedPath = decodeURIComponent(path);
+                            const fileName = decodedPath.split('/').pop();
+                            return fileName || 'Unknown File';
+                          };
+                          
+                          return (
+                            <div key={index} className="p-2 bg-gray-50 border border-gray-200 rounded-md flex items-center justify-between">
+                              <p className="text-sm text-gray-600 truncate flex-1" title={getFileName(filePath)}>
+                                {getFileName(filePath)}
+                              </p>
+                              <div className="flex gap-2">
+                                <button
+                                  type="button"
+                                  className="ml-2 text-xs text-indigo-600 hover:text-indigo-800 underline"
+                                  onClick={() => window.open(filePath, '_blank')}
+                                >
+                                  View
+                                </button>
+                                <button
+                                  type="button"
+                                  className="text-xs text-red-600 hover:text-red-800"
+                                  onClick={() => handleRemoveFile('otherDocumentation', index, true, filePath)}
+                                >
+                                  Remove
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
                     )}
                     <Label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 block">Upload Files (JPG/PNG/PDF, ≤2MB each)</Label>

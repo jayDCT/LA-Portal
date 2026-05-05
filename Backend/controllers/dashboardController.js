@@ -1,9 +1,17 @@
-import mongoose from "mongoose";
-import Lead from "../models/Lead.js";
-import LeadHistory from "../models/LeadHistory.js";
-import Call from "../models/Call.js";
+const mongoose = require("mongoose");
+
+// Import models with proper CommonJS handling
+const LeadModel = require("../models/Lead.js");
+const LeadHistory = require("../models/LeadHistory.js");
+const Call = require("../models/Call.js");
+
+// Get the Lead model properly
+const Lead = LeadModel.default || LeadModel;
+
+// Debug logging to check if Lead model is imported correctly
+console.log('Lead model:', typeof Lead, Lead ? 'loaded' : 'not loaded');
  
-export const getDashboardStats = async (req, res) => {
+const getDashboardStats = async (req, res) => {
   try {
     const { location, fromDate, toDate, userId, role } = req.query;
     // support both camel and snake query param
@@ -301,7 +309,7 @@ export const getDashboardStats = async (req, res) => {
  
  
 
-export const getLeadSourceDistribution = async (req, res) => {
+const getLeadSourceDistribution = async (req, res) => {
   try {
     const { location, fromDate, toDate, userId, role } = req.query;
     const adminIdQuery = req.query.adminId || req.query.admin_id;
@@ -392,7 +400,7 @@ export const getLeadSourceDistribution = async (req, res) => {
 };
 
 
-export const getTouchStatusDistribution = async (req, res) => {
+const getTouchStatusDistribution = async (req, res) => {
   try {
     const { location, userId, role } = req.query;
     const adminIdQuery = req.query.adminId || req.query.admin_id;
@@ -505,7 +513,7 @@ export const getTouchStatusDistribution = async (req, res) => {
 };
 
 
-export const getUserLeadDistribution = async (req, res) => {
+const getUserLeadDistribution = async (req, res) => {
   try {
     const { location, fromDate, toDate, userId, role } = req.query;
     const adminIdQuery = req.query.adminId || req.query.admin_id;
@@ -570,4 +578,173 @@ export const getUserLeadDistribution = async (req, res) => {
       error: error.message
     });
   }
+};
+
+const getPropertyTypeDistribution = async (req, res) => {
+  try {
+    const { location, fromDate, toDate, userId, role } = req.query;
+    const adminIdQuery = req.query.adminId || req.query.admin_id;
+    
+    // Create base match stage (same logic as other dashboard functions)
+    let leadMatchStage = {};
+    
+    // Add location filter if provided
+    if (location) {
+      leadMatchStage.location = location;
+    }
+    
+    // Add date range filter if provided
+    if (fromDate || toDate) {
+      const dateFilter = {};
+      if (fromDate) {
+        dateFilter.$gte = new Date(fromDate);
+      }
+      if (toDate) {
+        dateFilter.$lte = new Date(toDate + 'T23:59:59.999Z');
+      }
+      leadMatchStage.date = dateFilter;
+    }
+
+    // Add adminId filter if provided
+    if (adminIdQuery) {
+      try {
+        leadMatchStage.admin_id = new mongoose.Types.ObjectId(adminIdQuery);
+      } catch (e) {
+        console.warn(`Invalid adminId provided for property type distribution: ${adminIdQuery}`);
+      }
+    }
+
+    // Add userId and role filter if provided (same logic as other functions)
+    if (userId) {
+      if (role === 'tele_caller') {
+        const assignedLeadIds = await LeadHistory.find({
+          'assignedTo.user_id': userId
+        }).distinct('leadId');
+        
+        leadMatchStage.$or = [
+          { created_by: new mongoose.Types.ObjectId(userId) },
+          { _id: { $in: assignedLeadIds.map(id => new mongoose.Types.ObjectId(id)) } }
+        ];
+      } else {
+        leadMatchStage.created_by = new mongoose.Types.ObjectId(userId);
+      }
+    }
+
+    const propertyTypeDistribution = await Lead.aggregate([
+      ...(Object.keys(leadMatchStage).length ? [{ $match: leadMatchStage }] : []),
+      {
+        $group: {
+          _id: "$propertyType",
+          count: { $sum: 1 }
+        }
+      },
+      {
+        $project: {
+          propertyType: "$_id",
+          count: 1,
+          _id: 0
+        }
+      },
+      { $sort: { count: -1 } }
+    ]);
+    
+    res.status(200).json({
+      message: "Property type distribution fetched successfully",
+      data: propertyTypeDistribution
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Failed to fetch property type distribution",
+      error: error.message
+    });
+  }
+};
+
+const getTransactionTypeDistribution = async (req, res) => {
+  try {
+    const { location, fromDate, toDate, userId, role } = req.query;
+    const adminIdQuery = req.query.adminId || req.query.admin_id;
+    
+    // Create base match stage (same logic as other dashboard functions)
+    let leadMatchStage = {};
+    
+    // Add location filter if provided
+    if (location) {
+      leadMatchStage.location = location;
+    }
+    
+    // Add date range filter if provided
+    if (fromDate || toDate) {
+      const dateFilter = {};
+      if (fromDate) {
+        dateFilter.$gte = new Date(fromDate);
+      }
+      if (toDate) {
+        dateFilter.$lte = new Date(toDate + 'T23:59:59.999Z');
+      }
+      leadMatchStage.date = dateFilter;
+    }
+
+    // Add adminId filter if provided
+    if (adminIdQuery) {
+      try {
+        leadMatchStage.admin_id = new mongoose.Types.ObjectId(adminIdQuery);
+      } catch (e) {
+        console.warn(`Invalid adminId provided for transaction type distribution: ${adminIdQuery}`);
+      }
+    }
+
+    // Add userId and role filter if provided (same logic as other functions)
+    if (userId) {
+      if (role === 'tele_caller') {
+        const assignedLeadIds = await LeadHistory.find({
+          'assignedTo.user_id': userId
+        }).distinct('leadId');
+        
+        leadMatchStage.$or = [
+          { created_by: new mongoose.Types.ObjectId(userId) },
+          { _id: { $in: assignedLeadIds.map(id => new mongoose.Types.ObjectId(id)) } }
+        ];
+      } else {
+        leadMatchStage.created_by = new mongoose.Types.ObjectId(userId);
+      }
+    }
+
+    const transactionTypeDistribution = await Lead.aggregate([
+      ...(Object.keys(leadMatchStage).length ? [{ $match: leadMatchStage }] : []),
+      {
+        $group: {
+          _id: "$transactionType",
+          count: { $sum: 1 }
+        }
+      },
+      {
+        $project: {
+          transactionType: "$_id",
+          count: 1,
+          _id: 0
+        }
+      },
+      { $sort: { count: -1 } }
+    ]);
+    
+    res.status(200).json({
+      message: "Transaction type distribution fetched successfully",
+      data: transactionTypeDistribution
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Failed to fetch transaction type distribution",
+      error: error.message
+    });
+  }
+};
+
+module.exports = {
+  getDashboardStats,
+  getLeadSourceDistribution,
+  getTouchStatusDistribution,
+  getUserLeadDistribution,
+  getPropertyTypeDistribution,
+  getTransactionTypeDistribution
 };

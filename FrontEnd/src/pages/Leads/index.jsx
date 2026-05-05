@@ -403,6 +403,13 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         // Handle other documentation files (multiple files)
         if (updatedFormData.otherDocumentation && updatedFormData.otherDocumentation.length > 0) {
           files.other_documentation = updatedFormData.otherDocumentation;
+          console.log('EDIT MODE: Sending other_documentation files:', files.other_documentation);
+        }
+
+        // Handle removal of existing other documentation files
+        if (updatedFormData.otherDocumentationToRemove && updatedFormData.otherDocumentationToRemove.length > 0) {
+          files.other_documentation_to_remove = updatedFormData.otherDocumentationToRemove;
+          console.log('EDIT MODE: Removing other_documentation files:', files.other_documentation_to_remove);
         }
       } else {
         // New lead mode: Send files if checkboxes are checked and files exist
@@ -417,10 +424,16 @@ export default function Leads({ data = null, onSubmit, onClose, viewMode = false
         // Handle other documentation files (multiple files)
         if (updatedFormData.otherDocumentation && updatedFormData.otherDocumentation.length > 0) {
           files.other_documentation = updatedFormData.otherDocumentation;
+          console.log('NEW LEAD MODE: Sending other_documentation files:', files.other_documentation);
         }
       }
 
       const result = await submitLeadForm(formData, data, files, users);
+
+      // Clear removal tracking after successful submission
+      if (updatedFormData.otherDocumentationToRemove) {
+        handleMultipleChanges({ otherDocumentationToRemove: [] });
+      }
 
       if (onSubmit) {
         try {

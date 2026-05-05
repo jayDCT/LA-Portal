@@ -277,6 +277,8 @@ function Dashboard() {
   const [leadSourceData, setLeadSourceData] = useState([]);
   const [touchStatusData, setTouchStatusData] = useState({});
   const [userDistributionData, setUserDistributionData] = useState([]);
+  const [propertyTypeData, setPropertyTypeData] = useState([]);
+  const [transactionTypeData, setTransactionTypeData] = useState([]);
   const [newChartsLoading, setNewChartsLoading] = useState(false);
 
   useEffect(() => {
@@ -443,20 +445,26 @@ function Dashboard() {
          adminId,
         };
 
-        // Fetch all three pie chart data sources in parallel
+        // Fetch all five pie chart data sources in parallel
 
-        const [leadSourceResult, touchStatusResult, userDistributionResult] =
+        const [leadSourceResult, touchStatusResult, userDistributionResult, propertyTypeResult, transactionTypeResult] =
           await Promise.all([
             dashboardAPI.getLeadSourceDistribution(filters),
 
             dashboardAPI.getTouchStatusDistribution(filters),
 
             dashboardAPI.getUserLeadDistribution(filters),
+
+            dashboardAPI.getPropertyTypeDistribution(filters),
+
+            dashboardAPI.getTransactionTypeDistribution(filters),
           ]);
 
         setLeadSourceData(leadSourceResult);
         setTouchStatusData(touchStatusResult);
         setUserDistributionData(userDistributionResult);
+        setPropertyTypeData(propertyTypeResult);
+        setTransactionTypeData(transactionTypeResult);
       } catch (error) {
         console.error("Failed to fetch new pie charts data:", error);
 
@@ -656,6 +664,58 @@ function Dashboard() {
         ],
       })),
     },
+
+    {
+      title: "Property Type",
+
+      total: propertyTypeData.reduce((sum, item) => sum + (item.count || 0), 0),
+
+      tone: "red",
+
+      segments: propertyTypeData.map((item, index) => ({
+        label: item.propertyType || "Unknown",
+
+        value: item.count || 0,
+
+        color: [
+          "#ef4444",
+          "#f59e0b",
+          "#22c55e",
+          "#3b82f6",
+          "#8b5cf6",
+          "#ec4899",
+          "#14b8a6",
+          "#f97316",
+          "#6366f1"
+        ][index % 9],
+      })),
+    },
+
+    {
+      title: "Transaction Type",
+
+      total: transactionTypeData.reduce((sum, item) => sum + (item.count || 0), 0),
+
+      tone: "indigo",
+
+      segments: transactionTypeData.map((item, index) => ({
+        label: item.transactionType || "Unknown",
+
+        value: item.count || 0,
+
+        color: [
+          "#6366f1",
+          "#8b5cf6",
+          "#ec4899",
+          "#14b8a6",
+          "#f97316",
+          "#ef4444",
+          "#f59e0b",
+          "#22c55e",
+          "#3b82f6"
+        ][index % 9],
+      })),
+    },
   ];
 
   return (
@@ -813,12 +873,18 @@ function Dashboard() {
                     leadSourceResult,
                     touchStatusResult,
                     userDistributionResult,
+                    propertyTypeResult,
+                    transactionTypeResult,
                   ] = await Promise.all([
                     dashboardAPI.getLeadSourceDistribution(filters),
 
                     dashboardAPI.getTouchStatusDistribution(filters),
 
                     dashboardAPI.getUserLeadDistribution(filters),
+
+                    dashboardAPI.getPropertyTypeDistribution(filters),
+
+                    dashboardAPI.getTransactionTypeDistribution(filters),
                   ]);
 
                   setLeadSourceData(leadSourceResult);
@@ -826,6 +892,10 @@ function Dashboard() {
                   setTouchStatusData(touchStatusResult);
 
                   setUserDistributionData(userDistributionResult);
+
+                  setPropertyTypeData(propertyTypeResult);
+
+                  setTransactionTypeData(transactionTypeResult);
 
                   toast.success("Dashboard data refreshed");
                 } catch (error) {
@@ -878,12 +948,23 @@ function Dashboard() {
         {(getCurrentUserRole() === "admin" ||
           getCurrentUserRole() === "super_admin") && (
           <section className="mb-3 mt-2">
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-              {newPieCharts.map((d, index) => (
-                <div key={d.title}>
-                  <DonutChart {...d} />
-                </div>
-              ))}
+            <div className="space-y-6">
+              {/* First row - 3 charts */}
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                {newPieCharts.slice(0, 3).map((d, index) => (
+                  <div key={d.title}>
+                    <DonutChart {...d} />
+                  </div>
+                ))}
+              </div>
+              {/* Second row - 2 charts */}
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 xl:grid-cols-3  mx-auto">
+                {newPieCharts.slice(3, 5).map((d, index) => (
+                  <div key={d.title}>
+                    <DonutChart {...d} />
+                  </div>
+                ))}
+              </div>
             </div>
           </section>
         )}

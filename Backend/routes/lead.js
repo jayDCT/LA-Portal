@@ -7,11 +7,13 @@ const { verifyToken } = require("../middleware/authMiddleware");
  
 router.post("/create", verifyToken, upload.fields([
     { name: "fmb_sketch", maxCount: 1 },
-    { name: "patta_chitta", maxCount: 1 }
+    { name: "patta_chitta", maxCount: 1 },
+    { name: "other_documentation", maxCount: 10 }
 ]), leadController.createLead);
 router.put("/update/:leadId",verifyToken, upload.fields([
   { name: "fmb_sketch", maxCount: 1 },
-  { name: "patta_chitta", maxCount: 1 }
+  { name: "patta_chitta", maxCount: 1 },
+  { name: "other_documentation", maxCount: 10 }
 ]), leadController.updateLead);
 router.delete("/delete/:leadId", verifyToken, leadController.deleteLead);
 router.delete("/competitor-analysis/:leadId/:analysisId", verifyToken, leadController.deleteCompetitorAnalysis);

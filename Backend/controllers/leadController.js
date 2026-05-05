@@ -214,15 +214,20 @@ exports.createLead = async (req, res) => {
 
       // Handle multiple other documentation files
       if (req.files?.other_documentation && req.files.other_documentation.length > 0) {
+        console.log('Processing other_documentation files:', req.files.other_documentation.length);
         const otherDocFolderPath = await getAdminFolderPath(
           adminId,
           adminCompany,
           "leads/other-docs",
         );
+        console.log('Other doc folder path:', otherDocFolderPath);
         for (const file of req.files.other_documentation) {
+          console.log('Uploading file:', file.originalname);
           const uploadedPath = await uploadFileToS3(file, otherDocFolderPath);
+          console.log('Uploaded path:', uploadedPath);
           uploadedOtherDocumentation.push(uploadedPath);
         }
+        console.log('Final uploadedOtherDocumentation array:', uploadedOtherDocumentation);
       }
     } catch (error) {
       console.error("Error uploading files to S3:", error);
@@ -647,6 +652,7 @@ exports.updateLead = async (req, res) => {
     let fmbSketchPath = "";
     let pattaChittaPath = "";
     let uploadedOtherDocumentation = [];
+    let filesToRemove = null;
 
     try {
       if (req.files?.fmb_sketch?.[0]) {
@@ -675,14 +681,33 @@ exports.updateLead = async (req, res) => {
 
       // Handle multiple other documentation files
       if (req.files?.other_documentation && req.files.other_documentation.length > 0) {
+        console.log('UPDATE: Processing other_documentation files:', req.files.other_documentation.length);
         const otherDocFolderPath = await getAdminFolderPath(
           adminId,
           adminCompany,
           "leads/other-docs",
         );
+        console.log('UPDATE: Other doc folder path:', otherDocFolderPath);
         for (const file of req.files.other_documentation) {
+          console.log('UPDATE: Uploading file:', file.originalname);
           const uploadedPath = await uploadFileToS3(file, otherDocFolderPath);
+          console.log('UPDATE: Uploaded path:', uploadedPath);
           uploadedOtherDocumentation.push(uploadedPath);
+        }
+        console.log('UPDATE: Final uploadedOtherDocumentation array:', uploadedOtherDocumentation);
+      }
+
+      // Handle removal of existing other documentation files
+      filesToRemove = req.body.other_documentation_to_remove;
+      if (filesToRemove && Array.isArray(filesToRemove) && filesToRemove.length > 0) {
+        console.log('UPDATE: Removing files:', filesToRemove);
+        for (const filePath of filesToRemove) {
+          try {
+            await deleteFileFromS3(filePath);
+            console.log('UPDATE: Deleted file from S3:', filePath);
+          } catch (error) {
+            console.error('UPDATE: Error deleting file from S3:', filePath, error);
+          }
         }
       }
     } catch (error) {
@@ -922,17 +947,31 @@ exports.updateLead = async (req, res) => {
       req.user.user_id,
     );
 
-    // Handle file paths in checkListPage if files were uploaded
-    if (fmbSketchPath || pattaChittaPath || uploadedOtherDocumentation.length > 0) {
+    // Handle file paths in checkListPage if files were uploaded or removed
+    if (fmbSketchPath || pattaChittaPath || uploadedOtherDocumentation.length > 0 || filesToRemove) {
       const existingCheckListPage = Array.isArray(updateData.checkListPage)
         ? updateData.checkListPage
         : [];
-      const updatedCheckListPage = existingCheckListPage.map((item) => ({
-        ...item,
-        fmbSketchPath: fmbSketchPath || item.fmbSketchPath,
-        pattaChittaPath: pattaChittaPath || item.pattaChittaPath,
-        otherDocumentation: uploadedOtherDocumentation.length > 0 ? uploadedOtherDocumentation : (item.otherDocumentation || []),
-      }));
+      const updatedCheckListPage = existingCheckListPage.map((item) => {
+        let updatedOtherDocs = item.otherDocumentation || [];
+
+        // Add newly uploaded files
+        if (uploadedOtherDocumentation.length > 0) {
+          updatedOtherDocs = [...updatedOtherDocs, ...uploadedOtherDocumentation];
+        }
+
+        // Remove files marked for deletion
+        if (filesToRemove && Array.isArray(filesToRemove) && filesToRemove.length > 0) {
+          updatedOtherDocs = updatedOtherDocs.filter(doc => !filesToRemove.includes(doc));
+        }
+
+        return {
+          ...item,
+          fmbSketchPath: fmbSketchPath || item.fmbSketchPath,
+          pattaChittaPath: pattaChittaPath || item.pattaChittaPath,
+          otherDocumentation: updatedOtherDocs,
+        };
+      });
       updateData.checkListPage = updatedCheckListPage;
     }
 

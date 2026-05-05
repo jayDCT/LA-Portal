@@ -535,12 +535,21 @@ export function useLeadForm(data, calls, viewMode, editableFields, validateLeadF
     }
   }
 
-  const handleRemoveFile = (key, index) => {
-    setFormData((prev) => {
-      const existingFiles = prev[key] || []
-      const newFiles = existingFiles.filter((_, i) => i !== index)
-      return { ...prev, [key]: newFiles }
-    })
+  const handleRemoveFile = (key, index, isExistingFile = false, filePath = null) => {
+    if (isExistingFile && filePath) {
+      // For existing files from backend, store the file path to remove
+      setFormData((prev) => {
+        const filesToRemove = prev[`${key}ToRemove`] || []
+        return { ...prev, [`${key}ToRemove`]: [...filesToRemove, filePath] }
+      })
+    } else {
+      // For newly uploaded files in formData
+      setFormData((prev) => {
+        const existingFiles = prev[key] || []
+        const newFiles = existingFiles.filter((_, i) => i !== index)
+        return { ...prev, [key]: newFiles }
+      })
+    }
   }
 
   const calculateSiteAreasForPayload = useCallback(() => {
