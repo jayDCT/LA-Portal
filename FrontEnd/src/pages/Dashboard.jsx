@@ -121,7 +121,7 @@ function DonutChart({ title, dateRange, total, segments, tone }) {
 
 /* -------------------- STATUS CARD -------------------- */
 
-function StatusCard({ icon: Icon, label, value, tone, stageName, navigate }) {
+function StatusCard({ icon: Icon, label, value, tone, stageName, navigate,onClick }) {
   const cardStyles = {
     success:
       "bg-gradient-to-br from-emerald-50 to-green-50 border-emerald-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer hover:scale-105",
@@ -156,7 +156,8 @@ function StatusCard({ icon: Icon, label, value, tone, stageName, navigate }) {
   return (
     <div
       className={cardStyles[tone] || cardStyles.info}
-      onClick={handleClick}
+      // onClick={handleClick}
+      onClick={onClick}
       title={`Click to view all ${label} leads`}
     >
       <div className="p-4">
@@ -1037,7 +1038,9 @@ function Dashboard() {
                   value={leadStageCounts.Enquired || 0}
                   tone="success"
                   stageName="Enquired"
-                  navigate={navigate}
+                  onClick={() => {
+                    navigate("/pages/leads?stage=Enquired");
+                  }}
                 />
 
                 <StatusCard
@@ -1046,7 +1049,9 @@ function Dashboard() {
                   value={leadStageCounts["Lead allocated"] || 0}
                   tone="info"
                   stageName="Lead allocated"
-                  navigate={navigate}
+                  onClick={() => {
+                    navigate("/pages/leads?stage=Leadallocated");
+                  }}
                 />
 
                 <StatusCard
@@ -1055,7 +1060,9 @@ function Dashboard() {
                   value={leadStageCounts["Site visit"] || 0}
                   tone="info"
                   stageName="Site visit"
-                  navigate={navigate}
+                  onClick={() => {
+                    navigate("/pages/leads?stage=Sitevisit");
+                  }}
                 />
 
                 <StatusCard
@@ -1064,7 +1071,10 @@ function Dashboard() {
                   value={leadStageCounts["First called"] || 0}
                   tone="warning"
                   stageName="First called"
-                  navigate={navigate}
+                  // navigate={navigate}
+                  onClick={() => {
+                    navigate("/pages/leads?stage=Firstcalled");
+                  }}
                 />
 
                 <StatusCard
@@ -1073,7 +1083,10 @@ function Dashboard() {
                   value={leadStageCounts.Lost || 0}
                   tone="destructive"
                   stageName="Lost"
-                  navigate={navigate}
+                  onClick={() => {
+                    navigate("/pages/losts?stage=Lost");
+                    
+                  }}
                 />
               </div>
             </div>
@@ -1109,7 +1122,7 @@ function Dashboard() {
                 value={todayCallsCount}
                 tone="info"
                 onClick={() => {
-                  navigate("/pages/calls");
+                  navigate("/pages/calls?date=today");
                 }}
               />
 
@@ -1119,7 +1132,7 @@ function Dashboard() {
                 value={yesterdayCallsCount}
                 tone="destructive"
                 onClick={() => {
-                  navigate("/pages/calls");
+                  navigate("/pages/calls?date=yesterday");
                 }}
               />
             </div>

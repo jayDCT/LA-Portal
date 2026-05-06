@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -49,6 +50,8 @@ const getStatusBadge = (status) => {
 
 const Losts = () => {
   const { getCurrentUserRole } = useLeads();
+  const [searchParams] = useSearchParams();
+  const stageFilter = searchParams.get("stage") || "";
   const [leads, setLeads] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -67,7 +70,7 @@ const Losts = () => {
   const [calls, setCalls] = useState([]);
   const itemsPerPage = 10;
   const theme = getTheme();
-
+const navigate = useNavigate()
   const currentUserRole = getCurrentUserRole();
 
   const leadComments = [selectedLead?.remark, selectedLead?.comment]
@@ -308,6 +311,9 @@ const Losts = () => {
       locationFilter === "all" || lead.location === locationFilter;
     const matchesStage =
       selectedLeadStage === "all" || lead.lead_stage === selectedLeadStage;
+
+    // Stage filtering from URL parameter
+    const matchesUrlStage = !stageFilter || (lead.lead_stage === stageFilter && lead.lostleads_initial === false);
     const matchesStatus =
       statusFilter === "all" || lead.status === statusFilter;
 
@@ -326,6 +332,7 @@ const Losts = () => {
       matchesSearch &&
       matchesLocation &&
       matchesStage &&
+      matchesUrlStage &&
       matchesStatus &&
       matchesDateRange()
     );
@@ -430,6 +437,22 @@ const Losts = () => {
                 >
                   Lost Leads
                 </h1>
+                 {stageFilter && (
+                    <div className="flex items-center gap-1">
+                      <span className="px-2 py-1 bg-red-100 text-red-700 text-xs font-medium rounded-full">
+                        {stageFilter}
+                      </span>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => navigate("/pages/losts")}
+                        className="h-5 w-5 p-0 text-red-600 hover:bg-red-100"
+                        title="Clear stage filter"
+                      >
+                        <X className="h-3 w-3" />
+                      </Button>
+                    </div>
+                  )}
                 <p className="text-xs sm:text-sm text-gray-500 mt-1">
                   Lost leads list · Last updated today
                 </p>

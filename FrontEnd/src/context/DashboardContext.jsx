@@ -24,6 +24,8 @@ export const DashboardProvider = ({ children }) => {
       purchasedLeads: 0
     }
   });
+
+  console.log("dashboardData",dashboardData)
   
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);

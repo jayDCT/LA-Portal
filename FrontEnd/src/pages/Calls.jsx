@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react"
+import { useSearchParams, useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card } from "@/components/ui/card"
@@ -24,6 +25,9 @@ import { format } from "date-fns"
 import { toast } from "react-hot-toast"
 import { getTheme } from "@/utils/authStorage";
 export default function Calls() {
+    const [searchParams] = useSearchParams()
+    const navigate = useNavigate()
+    const dateFilter = searchParams.get("date") || ""
     const { calls: apiCalls, loading, error, fetchCalls } = useCalls()
     const [expandedNotes, setExpandedNotes] = useState(new Set())
 
@@ -113,6 +117,34 @@ export default function Calls() {
                 (call.location && call.location.toLowerCase() === locationFilter.toLowerCase()) ||
                 (call.leadId?.location && call.leadId?.location.toLowerCase() === locationFilter.toLowerCase())
 
+            // Date filtering from URL parameter (today/yesterday)
+            let matchesUrlDate = true;
+            if (dateFilter) {
+                const callDateStr = call.created_at || call.createdAt;
+                if (callDateStr) {
+                    try {
+                        const callDate = new Date(callDateStr);
+                        const today = new Date();
+                        today.setHours(0, 0, 0, 0);
+                        const tomorrow = new Date(today);
+                        tomorrow.setDate(tomorrow.getDate() + 1);
+                        
+                        const yesterday = new Date(today);
+                        yesterday.setDate(yesterday.getDate() - 1);
+                        
+                        if (dateFilter === "today") {
+                            matchesUrlDate = callDate >= today && callDate < tomorrow;
+                        } else if (dateFilter === "yesterday") {
+                            matchesUrlDate = callDate >= yesterday && callDate < today;
+                        }
+                    } catch (error) {
+                        matchesUrlDate = false;
+                    }
+                } else {
+                    matchesUrlDate = false;
+                }
+            }
+
             // Enhanced date filtering with better error handling
             let matchesDateFrom = true;
             let matchesDateTo = true;
@@ -155,9 +187,9 @@ export default function Calls() {
                 }
             }
 
-            return matchesSearch && matchesUser && matchesDateFrom && matchesDateTo && matchesLocation
+            return matchesSearch && matchesUser && matchesUrlDate && matchesDateFrom && matchesDateTo && matchesLocation
         })
-    }, [calls, searchTerm, userFilter, locationFilter, fromDate, toDate])
+    }, [calls, searchTerm, userFilter, locationFilter, fromDate, toDate, dateFilter])
 
     // Pagination logic
     const paginatedCalls = useMemo(() => {
@@ -191,7 +223,25 @@ export default function Calls() {
             <div className="bg-white border-b px-4 sm:px-8 py-3 sm:py-4">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between max-w-400 mx-auto gap-3 sm:gap-0">
                     <div className="w-full sm:w-auto">
-                        <h1 className="text-xl sm:text-2xl font-semibold"  style={{ color: theme }} >Calls</h1>
+                        <div className="flex items-center gap-2">
+                            <h1 className="text-xl sm:text-2xl font-semibold"  style={{ color: theme }} >Calls</h1>
+                            {dateFilter && (
+                                <div className="flex items-center gap-1">
+                                    <span className="px-2 py-1 bg-blue-100 text-blue-700 text-xs font-medium rounded-full">
+                                        {dateFilter === "today" ? "Today" : "Yesterday"} Calls
+                                    </span>
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => navigate("/pages/calls")}
+                                        className="h-5 w-5 p-0 text-blue-600 hover:bg-blue-100"
+                                        title="Clear date filter"
+                                    >
+                                        <X className="h-3 w-3" />
+                                    </Button>
+                                </div>
+                            )}
+                        </div>
                         <p className="text-xs sm:text-sm text-gray-500 mt-1">Call history list · Last updated today</p>
                     </div>
                     <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
